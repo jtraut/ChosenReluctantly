@@ -3202,3 +3202,7 @@ Read `docs/playtests/2026-11-20-milestone-3.md` and opened all 16 shots in `docs
 
 ## 2026-11-28 - Battlemage freeze kept after D56 = A (game-lead)
 - **BAL1 still doesn't change `wizard_spiteful_ward`, `wizard_ward`, `wizard_hostile_feedback` or Thorned Boundary.** D56 = A keeps the deck "as it plays now", and the director called it fun. Shared Wizard or enemy changes still report the deck's §2 rows before and after. [Rejected: lift the freeze now that D56 is answered. That would let balance work drift a deck the director just approved.]
+
+## 2026-11-28 - SIM1 gate at 72 runs (game-lead; advisor-reviewed)
+- **The DF1 floors and ceilings now apply at 72 runs (six seeds) at the same rates.** Human Rogue 24-42, Wizard 20-40; off Rogue at least 62, Wizard at least 60 (MAP.md §11.4). BAL1-A exists so tuning acts on the wider measure, and the brief already gated the Rogue at 72. The ceilings themselves don't move. [Rejected: keep gating on seeds 1/13/25. That fits the game to three seeds: the human Wizard is 19/36 on them but 25/36 on 37/49/61.]
+- **Result: the human Wizard is over too (44/72 against 40), not only the Rogue (48 against 42).** BAL1-C may use a shared late act 3 lever under its existing rule. BAL1-D then only has to close what's left for the Wizard.

@@ -3194,3 +3194,8 @@ Read `docs/playtests/2026-11-20-milestone-3.md` and opened all 16 shots in `docs
 - **The Battlemage's own cards and relic are frozen while D56 is open, and the Wizard sitting goes last.** The Wizard ceiling sits at exactly 20/36, so shared changes can move the Battlemage. Before and after rows make any drift visible.
 - **Gold is a proposal, not a tune.** Cutting income contradicts GDD §4a; a gold sink is design.
 - **Eyes 61's "revisit in BAL1 with the director's feel" becomes eyes 71.** His notes gave no feel on it, so it can't be tuned from sim numbers alone. Default: keep it as built.
+
+## 2026-11-28 - BAL1-A split (game-lead; advisor-reviewed)
+- **BAL1-A becomes A1 (SIM1 at 72 runs a row, plus HP1's attribution) and A2 (item 3's baselines, then the ranked list).** The first A session ran about an hour of sims, then was cut off with nothing committed but the shop_report tool (b5be991). One sitting was too big for a cutoff-prone plan. [Rejected: re-run A as one sitting. The same cutoff would lose everything again.]
+- **Results are committed one row at a time, with the numbers in the commit body.** This follows SIM2a-4's precedent: its numbers went in commit bodies and the hand-back, not a new doc. A cutoff now costs at most one row. [Rejected: a results file in `docs/reviews/`. That folder holds qa and playtest reports, and gameplay-dev doesn't own docs.]
+- **The old logs are reused only when they identify themselves.** They ran against today's HEAD, since no game code or data changed after 2a2a351. A batch whose header doesn't state its class, preset, route and seed is re-run, not guessed at.

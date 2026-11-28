@@ -3,17 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-11-24 (director's M4b play notes recorded; UX1d briefed). Latest tag `playtest-2026-11-23-M4b`. STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `playtest-2026-11-23-M4b`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **BAL1 briefed (ROADMAP, four sittings A-D), not started.** UX1d closed 2026-11-24. The repo runs. After pulling, run `godot --headless --path . --import` once. The director's play build is still `playtest-2026-11-23-M4b`; UX1d rides in BAL1's tag.
+- **BAL1-A1 running (gameplay-dev, fresh agent).** BAL1 is briefed in ROADMAP (sittings A1, A2, B, C, D). UX1d closed 2026-11-24. The repo runs. After pulling, run `godot --headless --path . --import` once. The director's play build is still `playtest-2026-11-23-M4b`; UX1d ships in BAL1's tag.
+- **The first BAL1-A session (2026-11-24) was cut off with no `Remaining:` list.** Its only commit is b5be991, which adds `tools/shop_report.gd` and a test. No results were committed. Partial output is in the gitignored `logs/sim/*20261124T12*` and `*T13*` (about 60 logs, run against today's HEAD: no game code or data changed after 2a2a351, and the bot-sim hash is 3476063471). Truncated logs: 131110-45200, 131139-19044, 131221-14352 and 131411-19468. A was then split into A1 and A2 (DECISIONS "BAL1-A split").
 
 ## Exact next step
-1. **gameplay-dev runs BAL1-A (measure only)** from the ROADMAP brief. SIM1 at 72 runs a row is long: run the sims in the background.
-2. After A: game-lead reads the ranked list, writes the gold proposal for the director if the numbers support one, then BAL1-B.
-3. **BD3c waits on D56.** Optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` (with its `tl3b_capture_test` case) and fixing the `map_mini_boss` preset description.
+1. **gameplay-dev runs BAL1-A1** (SIM1 at 72 runs a row, plus HP1's attribution). It commits after each row with the numbers in the commit body.
+2. Then a fresh gameplay-dev runs **BAL1-A2** (item 3's baselines and the ranked list).
+3. After A2: game-lead reads the ranked list and writes the gold proposal for the director if the numbers support one. Then BAL1-B.
+4. **BD3c waits on D56.** There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` (with its `tl3b_capture_test` case) and fixing the `map_mini_boss` preset description.
 
-**Next role:** gameplay-dev (BAL1-A).
+**Next role:** gameplay-dev (BAL1-A1).
 
 ## Current baselines (SIM2a-4 qa f6c9db1, 2026-11-21; suite from TL4 qa f072262)
 - Suite 2966 in 221 suites measured (UX1d qa 1c2bee7), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
@@ -26,6 +28,7 @@ Last updated: 2026-11-24 (director's M4b play notes recorded; UX1d briefed). Lat
 
 ## Pending for the next docs pass
 - README's older "Last verification" section still shows UX1c-era figures; refresh at BAL1's pass.
+- Process change for the CHANGELOG: BAL1-A split into A1 (SIM1 rows, attribution) and A2 (baselines, ranked list) after a cutoff (DECISIONS "BAL1-A split").
 - Process change for the CHANGELOG: BAL1 re-briefed as four `safe to chain` sittings (DECISIONS "BAL1 brief"); old eyes 61 re-asked as eyes 71.
 
 ## Known issues

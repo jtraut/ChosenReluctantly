@@ -451,7 +451,7 @@ These are the numbers worked out on paper; BD1/BD3's content test (`CardDamageRu
   - it gets short-range single and AoE bursts that do slightly more than the ranged versions;
   - a key relic turns the light and heavy attacks into melee.
 
-  The rework runs after the Milestone 3 playtest (ROADMAP BD3c). **Starting values [PROPOSED]** (game-lead, 2026-11-20; DECISIONS "D54 recorded"):
+  **D56 = A (director, 2026-11-28):** no rework of the deck. This spellblade design becomes the **Battlemage subclass** (GDD §6), built with the subclasses in Milestone 4; BD3c is dropped. The `wizard-ward-battlemage` deck stays as it plays. **Starting values [PROPOSED]** for that subclass (game-lead, 2026-11-20; DECISIONS "D54 recorded"):
   - **Burst range.** About melee range, at most 2.5 m, the Rogue's heavy reach (`data/attacks.json`: Rogue light 1.8 m, heavy 2.4 m). Single-target bursts are a short cone or arc. AoE bursts are an area around you.
   - **"Slightly more" damage.** +15% over the comparable ranged card on its unconditional damage (a band of +10% to +20%). `CardDamageRule` still applies.
   - **The ward pays off from closing in, not only from being hit.** While the ward is up, the nova also fires when you dash or blink into enemies, or when at least 2 enemies are within 2.5 m. It keeps the 0.5 s internal cooldown.

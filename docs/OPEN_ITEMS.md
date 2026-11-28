@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-11-24 (your M4b play notes recorded)
-**Status:** **Thanks for the play.** Your notes are recorded: the map no longer starts a room on its own (UX1d, done; it'll be in your next play tag), eyes 68-70 are kept as they are, a larger boss rotation and a Battlemage subclass are in the GDD. BAL1 (balance) is next: four sittings, the first only measures. It won't move your difficulty ceilings or touch the Battlemage's own cards while D56 is open. One new question: D56 (does the Battlemage rework still happen). Your play build is still `playtest-2026-11-23-M4b`.
+Last updated: 2026-11-28 (D56 = A recorded)
+**Status:** **D56 = A recorded:** the Battlemage deck stays as it plays now, and the melee spellblade ideas become the Battlemage subclass in Milestone 4. BD3c is dropped. BAL1 (balance) is running: the first measuring sitting was cut off and split in two, and A1 is running now. It won't move your difficulty ceilings or touch the Battlemage's own cards. Your play build is still `playtest-2026-11-23-M4b`; BAL1's tag will carry UX1d.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -21,10 +21,7 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D57.
 
-- **D56. Does the Battlemage rework (BD3c) still happen?** On 2026-11-20 (D54) you asked for the Ward Battlemage to be reworked after your play into a melee "spellblade": it dives into packs, short-range bursts, a key relic that turns light and heavy attacks into melee. Now you've played it and said it's fun with working synergies, and that Battlemage is a good Wizard subclass. The rework is about four sittings and replaces today's deck.
-  - **A (my suggestion):** keep today's `wizard-ward-battlemage` deck as it plays now. The melee spellblade ideas become the design of the Battlemage *subclass* (its cards and passive), built with the subclasses later in Milestone 4. BD3c is dropped as a separate slice.
-  - **B:** run BD3c as planned now: rework the deck into the melee spellblade (after BAL1).
-  - **C:** keep today's deck and add only the melee relic (light and heavy become melee) as a new relic, one or two sittings, after BAL1.
+Nothing waiting right now.
 
 ## Needs your eyes
 

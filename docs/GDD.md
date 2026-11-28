@@ -206,7 +206,8 @@ Summary of BD0 (`docs/BUILD_DEPTH.md`, 2026-11-02). The full plan, numbers and c
 - **Relics:** run-scoped, reset between runs, one JSON file each, using the card effect format plus triggers on a new `CombatEvents` relay (there is no event bus today). Sources and count: see "Relic sources and stacking" above (elites, a relic stage, a merchant; 6-8 for a relic hunter in one act; over three acts it grows, hard cap 20, swap at the cap, no duplicates, D34 = C). Relic data already names future map nodes (merchant, curse/buff rooms, mini-bosses). 15 sketches, including the director's burn explosion ("Pyre Insurance") and 5 that reward light and heavy attacks.
 - **Archetypes:** 4 per class on Fire, each with a keystone card and a full legal deck. Rogue: Kindling, Hit and Run, Bleed Out, Grudge Brawler (the light/heavy build, only viable with its relics). Wizard: Controlled Burn, Thesis, Departure Lounge, Ward Battlemage.
   - **[DIRECTOR DECISION, 2026-11-20] (D54 = A)** Ward Battlemage ships in BD3b as built. Its checks stay informational, the director plays it in the Milestone 3 playtest, and it's reworked after that.
-  - **Where Ward Battlemage should end up (director, 2026-11-20).** It's the "spellblade" Wizard that wants to fight in melee:
+  - **[DIRECTOR DECISION, 2026-11-28] (D56 = A)** No rework. The `wizard-ward-battlemage` deck stays as it plays now; the director played it: "fun, synergies working". The spellblade direction below becomes the design of the Battlemage *subclass* (its cards and passive, §6), built with the subclasses in Milestone 4. BD3c is dropped as a separate slice.
+  - **Where the Battlemage should end up (director, 2026-11-20; since D56 = A, the Battlemage subclass).** It's the "spellblade" Wizard that wants to fight in melee:
     - It has higher defense than the standard Wizard.
     - It's played aggressively. Played well, it runs into packs on purpose, blows up, and shrugs off more of the incoming damage. The ward pays off from that, not from a rare hit it takes by accident.
     - Its kit includes short-range burst spells, both single-target and AoE. They only land within about melee range, and in return they do *slightly* more damage than the ranged equivalents.
@@ -232,7 +233,7 @@ Pick one **class** and one **element** (for example Fire Rogue).
 
 ### Wizard moved earlier **[DIRECTOR DECISION, 2026-10-29]**
 - The **Wizard** is added now, ahead of Milestone 4, as a ranged class: its **light and heavy attacks are ranged** and aimed at the reticle. Reason: an outside playtester expected left click to hit distant enemies under the reticle, and found the Rogue's melee swing confusing. Water and the subclasses stay in Milestone 4.
-  - Ranged stays the default. The Ward Battlemage key relic (§4a, director 2026-11-20) turns them into melee, but only for a player who picks that relic up.
+  - Ranged stays the default. The Battlemage key relic (§4a, director 2026-11-20; part of the Battlemage subclass since D56 = A) turns them into melee, but only for a player who picks that relic up.
 - **Wizard risk [DIRECTOR DECISION, 2026-10-30] (D18 = A):** the Wizard must not be the "easy way out". Its rooms should cost some HP, but less than the Rogue's. It should be squishier than it is today (HP is a tuning lever), starts with ~~2~~ **1 dodge charge** (the Rogue starts with ~~3~~ **2**; D29 = B, 2026-11-02), and has a slightly longer **Recovery** slot cooldown than the Rogue. All three are per-class data values.
 - **Wizard HP 22 [DIRECTOR DECISION, 2026-11-02] (D20 = B):** truly squishier. A full boss "Fan of regrets" volley (25) from full HP can kill the Wizard, and that's acceptable: "a player realistically shouldn't be hit by a full volley, only partial, and if they do that's their fault."
 - **The volley up close [DIRECTOR DECISION, 2026-11-04] (D36 = A):** leave the Fan of regrets as it is. At 6 m or closer its gaps are narrower than the player's body, so only the dodge saves you; up close is the risky place for a Wizard to be, and the dodge is the answer. No minimum range and no wider spread.
@@ -268,7 +269,7 @@ No off-class or off-element cards, with these planned exceptions:
 | Fire | Phoenix | Self-healing, possible revive |
 | Water | Ice | Piercing damage, more defense options |
 | Water | Holy Water | Healing and regeneration |
-| Wizard | Battlemage **[DIRECTOR DECISION, 2026-11-24]** | Close-range caster with a ward that pays off in the crowd (BUILD_DEPTH W-D). The director played the `wizard-ward-battlemage` deck: "fun, synergies working". |
+| Wizard | Battlemage **[DIRECTOR DECISION, 2026-11-24]** | Close-range caster with a ward that pays off in the crowd (BUILD_DEPTH W-D). The director played the `wizard-ward-battlemage` deck: "fun, synergies working". Its design is the §4a spellblade direction (D56 = A, 2026-11-28); the deck stays as it plays. |
 | Wizard | Elementalist | Access to extra elements |
 
 Subclass lists above exceed 2 per source in some cases. They are brainstorm material. Final selection is **[OPEN]**.

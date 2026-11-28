@@ -13,7 +13,7 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 1. **gameplay-dev runs BAL1-A1** (SIM1 at 72 runs a row, plus HP1's attribution). It commits after each row with the numbers in the commit body.
 2. Then a fresh gameplay-dev runs **BAL1-A2** (item 3's baselines and the ranked list).
 3. After A2: game-lead reads the ranked list and writes the gold proposal for the director if the numbers support one. Then BAL1-B.
-4. **BD3c waits on D56.** There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` (with its `tl3b_capture_test` case) and fixing the `map_mini_boss` preset description.
+4. BD3c is dropped (D56 = A). There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` (with its `tl3b_capture_test` case) and fixing the `map_mini_boss` preset description.
 
 **Next role:** gameplay-dev (BAL1-A1).
 
@@ -27,6 +27,7 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- [Director decision] D56 = A (2026-11-28): no Battlemage rework; the deck stays as it plays, and the spellblade design becomes the Battlemage subclass in M4. BD3c dropped. Recorded in GDD §4a/§5/§6, BUILD_DEPTH W-D and ROADMAP. RESOLVED: D56 with the answer (text in OPEN_ITEMS at 871685c).
 - README's older "Last verification" section still shows UX1c-era figures; refresh at BAL1's pass.
 - Process change for the CHANGELOG: BAL1-A split into A1 (SIM1 rows, attribution) and A2 (baselines, ranked list) after a cutoff (DECISIONS "BAL1-A split").
 - Process change for the CHANGELOG: BAL1 re-briefed as four `safe to chain` sittings (DECISIONS "BAL1 brief"); old eyes 61 re-asked as eyes 71.
@@ -45,9 +46,9 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D55 answered; D56 open (BD3c rework). Next free: D57. Eyes 71 open (BAL1 brief; expires at the close of the slice after BAL1). Next eyes number: 72.
+**D-numbers:** D21-D56 answered. Next free: D57. Eyes 71 open (BAL1 brief; expires at the close of the slice after BAL1). Next eyes number: 72.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D56; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 71; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

@@ -168,6 +168,12 @@ Added 2026-11-02 from the director's notes. The goals are director decisions. Th
   - Relic prices stay tiered and high: **tier 1 60, tier 2 90, tier 3 130** for one act. If a relic hunter falls short of the target, **gold income goes up; relic prices don't come down.**
   - **Card prices are tiered by card rarity too** (common, rare, legendary), and a card is **always cheaper than the equivalent relic tier.**
   - Rejected: halving relic prices to 30/45/65 (A, what MAP2 shipped as the default), accepting about 5 relics (C), and 45/65/90 (D).
+- **Leftover money stays in the run [DIRECTOR DECISION, 2026-11-29] (D57 = D):**
+  - Money left at the end of a run is simply lost. It never converts into the between-run currency, and there is no extra money sink for now.
+  - **The two currencies never mix.** In the director's words, if run money fed the between-run upgrades, players would be torn between spending it on relics and cards in the run and "always saving their gold and missing out on the real game mechanics". The between-run currency is company shares (§8).
+  - **"Gold" is now called money (dollars)** from here on, in player-facing text and in new docs. Older docs and code identifiers may still say `gold`.
+  - Spending is helped instead by the room-9 merchant (§9): every act has one merchant, right before the boss, so a planned route arrives with the act's full earnings.
+  - Rejected: converting leftover gold into the between-run currency (A), a heal-for-gold option at the merchant (B), and rising prices within one visit (C).
 - **More relic sources [DIRECTOR DECISION, 2026-11-04]:** the director likes these relic sources from Slay the Spire and The Last Flame:
   - elites and bosses;
   - a merchant with shop-only relics;
@@ -309,7 +315,8 @@ Rather than a full strength/weakness wheel, elements apply status effects (for e
 
 - **Passive skill trees** in the style of Path of Exile: one tree per class and one per element. Players grow stronger in the classes and elements they play, and tune them to a playstyle. **[DECIDED, non-negotiable]** This is the main source of excitement between runs and anticipation for the next run.
 - **Equipment and loot** gathered between and during runs, with depth modeled loosely on Tower of Babel: Survivors of Chaos. Equipment can modify slot cooldowns and card behavior.
-- **[OPEN]** what currency or XP earns passive points, and how fast.
+- **Company shares, the between-run currency [DIRECTOR DECISION, 2026-11-29]:** between-run upgrades are bought with **company shares**, never with run money (§4a, D57 = D). The player **wins shares for each mini-boss and the final boss they take down**: a terminated executive's shares are "redistributed back to the company employees". The player **allocates** shares to different upgrade paths (for example the class and element trees and the account-wide layer below). Still [OPEN], for the meta design pass: how many shares each boss gives, what the upgrade paths cost, and whether shares are the passive points themselves or buy them.
+- **[OPEN]** whether XP also earns passive points, and how fast. (The currency is decided above: company shares.)
 - **[PROPOSED]** start each tree small (30 to 40 nodes) for the vertical slice, and design the tree format as data so it can grow.
 - **Passive choices belong to loadouts [DIRECTOR DECISION, 2026-11-02]:** passive-tree allocations are linked to loadouts (§9), so each saved loadout can carry its own passive build. Until the tree exists, a loadout only reserves an empty, versioned `passive_allocation` field.
 - **An account-wide power layer [DIRECTOR DECISION, 2026-11-12]:** besides the per-class and per-element trees, the player levels up global modifiers (for example base health, attack, speed) that carry across classes. Modes scale a little with the player level, and difficulty tiers are the main answer to an over-levelled account (§9a). The mechanism is [OPEN].
@@ -342,6 +349,7 @@ Rather than a full strength/weakness wheel, elements apply status effects (for e
   - **Map plan [PROPOSED] (MAP0, 2026-11-03; full plan in `docs/MAP.md`):** a grid of 10 rooms by 4 columns, read left to right, the whole map visible. Every path is exactly 10 rooms: rooms 1-2 combat, room 10 the boss, and at least 6 fights on any path. From each node you go to 1-3 nodes in the next room, mostly 2. Node types: combat, elite (a relic), relic stage, rest, merchant (several relics at once, cards, card removal), and later mini-boss, curse room (a strong relic with a curse) and buff room. Gold is earned per fight (combat 12-18, elite 30-40, mini-boss 45-55) and lasts for the run; relic prices come from rarity (60/90/130). A relic-hunting route reaches 6-8 relics but only about 3 card offers; a route that ignores relics ends with 2-3 relics and about 7 card offers. XP and between-run points are reserved only (§8 is open). The seeded generator checks these rules on every path. Built as MAP1 (map, gold), MAP2 (merchant), MAP3 (mini-bosses, curse/buff rooms). **Director answers 2026-11-04:** D31 = A (rest: heal 30% or remove a card); D32 = A (4 lanes, whole map visible), with three acts of 10 rooms as above; **D33 = B: mini-bosses and curse/buff rooms come before loadouts (3d)**, as MAP3 (acts, mini-bosses, save/resume) and MAP4 (curse/buff rooms). **Director answers 2026-11-04:** D34 = C (relics grow with the run, hard cap 20, swap at the cap, no duplicates, mini-bosses give gold and a rare card offer; §4a), D35 = A (3 rejects per run, below).  - **A rest on every route [DIRECTOR DECISION, 2026-11-06] (D40 = A):** every path from room 1 to the boss has at least 1 rest (map path rule `min_rest` 1; the limit of 2 stays). Rejected: no guarantee (B), and a fixed rest on room 9 (C).
   - **The player always starts the next room [DIRECTOR DECISION, 2026-11-24]:** the map never picks or starts a room on its own, even when only one node is reachable. The player may want to look at the map or take a break first. This replaces UX1b's single-option beat (a game-lead call, DECISIONS "Milestone 3 review"). Built in UX1d.
   - **No merchant guarantee [DIRECTOR DECISION, 2026-11-06] (D42 = A):** a route may pass no merchant. Skipping it is part of the route choice, and from MAP3 gold carries over to the next act. Rejected: a merchant on every route in rooms 4-8 (B).
+  - **The merchant lives in room 9 [DIRECTOR DECISION, 2026-11-29]:** every act has a merchant in **room 9**, the room right before the act's boss, and **only there**. No merchant appears in rooms 1-8. The player isn't forced onto it: it's one node on the map, and reaching it is part of planning the route. D42 still holds, because a route may pass no merchant. This replaces MAP0's merchant in rooms 4-9 at weight 8. Built in slice MER1 (ROADMAP).
 
 ### Starting decks and loadouts **[DECIDED]**
 - The very first run uses preset defaults: the chosen class, element, and neutral starter cards.
@@ -456,7 +464,7 @@ The director provides top-level design direction only. Roles are defined as docu
 ---
 
 ## 14. Open Questions Summary
-1. Whether shops or drops exist alongside post-battle rewards. (Offer format resolved: pick 1 of 3 or reject all, see section 9. A merchant stop is wanted as a branching-map node, §9; its details are open.)
+1. Whether shops or drops exist alongside post-battle rewards. (2026-11-29: the merchant is a fixed room-9 node in every act, §9.) (Offer format resolved: pick 1 of 3 or reject all, see section 9. A merchant stop is wanted as a branching-map node, §9; its details are open.)
 2. ~~Space dodge roll vs the Movement slot.~~ Resolved 2026-11-02 (D29 = B, §3): dodge on Space, Movement cards on Ctrl.
 3. Attack split into Single and AoE for the prototype?
 4. Elementalist: all elements, or pick one extra?

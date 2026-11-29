@@ -1697,7 +1697,7 @@ un_offer_report.ps1`.
 - **Carried into the next milestone playtest:** the hand-scripted captures of `--deck=wizard-thesis`, `--deck=wizard-ward-battlemage` and the loadout screen, 1366x768, and a run with a build-aware bot.
 
 ### Run order
-UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, while the director plays BD3b) -> TL4 and UX1c (optional, `safe to chain`, while he plays M4a) -> UX1d (director's M4b note, `safe to chain`) -> BAL1 (unblocked: the director played M4b on 2026-11-24; BD3c dropped, D56 = A) -> the meta design pass (passive tree and the §8 account-wide layer; the D55 default points here) -> subclasses, Water, SIM2.
+UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, while the director plays BD3b) -> TL4 and UX1c (optional, `safe to chain`, while he plays M4a) -> UX1d (director's M4b note, `safe to chain`) -> BAL1 (unblocked: the director played M4b on 2026-11-24; BD3c dropped, D56 = A) -> MER1 (room-9 merchant and money, director 2026-11-29, `safe to chain`) -> the meta design pass (now including company shares, GDD §8) (passive tree and the §8 account-wide layer; the D55 default points here) -> subclasses, Water, SIM2.
 
 - [x] **UX1a, combat HUD readability. Done 2026-11-20** (ux 1abef8c; qa PASS e732d2e; playtest b06a637, no blocker; docs pass d7dc951; no tag, display only). Eyes 62-64 expired at this close, defaults kept. Original header: **UX1a, combat HUD readability (ux-designer, one sitting, well under 150 calls). `safe to chain`** (it changes no feel or balance; display only).
   - **Goal:** a crowded fight reads at a glance. The evidence is the shots `rogue-s3-crowded-fight.png`, `rogue-s3-act2-miniboss.png`, `rogue-s1off-final-boss.png` and `wizard-s1off-final-boss-half-hp.png`, plus STATE Known issues "Next ux polish".
@@ -1932,7 +1932,29 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **BAL1-D: no work (2026-11-28).** C's shared change already brought the human Wizard to 35/72 (ceiling 40) and the off Wizard to 67 (floor 60), so qa's pass confirms it.
   - **BAL1-D brief:** Keep the human Wizard at most 40/72 (A1: 44, over by 4, about 1 SD; seeds 1/13/25 alone gave 19/36) and the off Wizard at least 60/72 (A1: 67). If C's shared change already brings the Wizard under, D only confirms it with a 72-run row and closes. Otherwise use Wizard-side levers, sized to about 5 clears, with the Battlemage before/after (frozen cards). Controlled Burn with relics (27.2 s, 64% of the relic-free standard) is informational, not a target: the no-relic form is 70.6%. Report it.
   - **Then** one qa pass (full suite, SIM1 at 72 runs, gates), no smoke check unless a sitting changes something on screen, the docs pass, and a new play tag `playtest-YYYY-MM-DD-BAL1` (it carries UX1d).
-  - **Gold proposal (game-lead, after A):** from A's numbers, a director question on a gold sink (heal for gold, a price curve, or feeding the §8 between-run currency).
+  - **Gold proposal (game-lead, after A):** from A's numbers, a director question on a gold sink (heal for gold, a price curve, or feeding the §8 between-run currency). **Answered 2026-11-29: D57 = D** (leftover money stays in the run; company shares are the between-run currency; the merchant moves to room 9; slice MER1 below).
+- [ ] **MER1, the room-9 merchant and "money" (director, 2026-11-29; GDD §4a D57 = D, §9 "The merchant lives in room 9"; MAP.md §3). Three sittings, each well under 150 tool calls. `safe to chain`:** it builds the director's own structural rule and tunes no BAL1 number. If a gate trips in B, the retune is `needs your play first` and goes to the director as a proposal. It starts after BAL1 closes, so BAL1's tag carries BAL1's measured numbers.
+  - **MER1-A, the generator (gameplay-dev).**
+    1. Each act places **exactly one** merchant node, in room 9, and none in rooms 1-8. Do it in data where possible (`data/map.json` and the `merchant_on.json` fixture), with the generator change in code only if data can't express "exactly one in room 9". The merchant must be reachable from room 1 and lead to the boss. Not every room-8 node has to reach it (DECISIONS "D57 and the room-9 merchant"). Other room-9 nodes roll as before.
+    2. All path rules still hold on every path: `min_fights` 6, `min_rest` 1 (D40), `max_rest` 2, `max_merchants` 1, `relic_route`, `ignore_route_max`, `min_branching`. Sweep seeds 1001-4000 and report the worst attempts per act against `max_attempts`. If the room-9 merchant makes a rule unsatisfiable, stop and report.
+    3. Bots: check that `RouteBot`'s `relic` and `first` routes still reach a merchant when they used to, and that `safe` is unchanged in intent. Report merchant visit rates per route. Change no bot policy unless a route can no longer find the merchant at all.
+    4. Saves: a run saved before MER1 loads its map as saved. Test it.
+    5. Tests: room 9 has exactly one merchant in every act over a seed sweep; rooms 1-8 have none; reachability; the save case.
+    6. Hashes: a map change may move `run_bot_sim -Rooms 20 -Seed 3` (3476063471) and any map-on hash. Re-baseline only with the stated reason. The three `-NoMap` wave hashes must not move.
+  - **MER1-B, measure (gameplay-dev; results only, tunes nothing).** These are the same forms as BAL1's qa pass:
+    - Relic medians (`relic`, `safe`, `first`) for both classes at 72 runs. They gate on MAP.md §4.5, and both start on the band's lower edge.
+    - SIM1 `-Route first`, four rows at 72 runs (MAP.md §11.4).
+    - Leftover money per route and merchant visit rates.
+    - The money on arrival at the merchant, per act.
+    - Commit each row with its numbers in the commit body. If anything leaves its band, stop and report. Don't tune.
+  - **MER1-C, "money" in player-facing text (ux-designer).**
+    - Every on-screen "gold" becomes money with a `$` (for example `$120`). That covers the HUD badge, the merchant panel and prices, reward and event texts, relic and card descriptions in data, the map legend and tooltips, and the end-of-run summary.
+    - Proper names stay, for example the relic "Golden Handshake". Code identifiers and data keys keep `gold`.
+    - Before and after captures at 1152x648 and 1366x768 in `docs/playtests/img/mer1/`, including a map with the room-9 merchant visible.
+    - Hashes are unchanged.
+  - **Files likely:** `data/map.json`, `data/merchant_on.json`, `src/run/` map generator and `RouteBot`, `src/ui/GoldBadge.gd`, `src/ui/MapScreen.gd`, the merchant and reward UI, relic and event JSON text, new tests.
+  - **GDD:** §4a (D57 = D, money), §8 (company shares; not built here), §9 (room-9 merchant, D42 still holds).
+  - Then qa (full suite, generator sweep, the B rows), a playtester smoke check (map, merchant, `$` text), the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`.
 - [x] **BD3c, melee Wizard: the Ward Battlemage rework. DROPPED 2026-11-28 (D56 = A).** The deck stays as it plays; the spellblade design and the split sketch below move to the Battlemage subclass in Milestone 4 (GDD §4a, §6; BUILD_DEPTH W-D). Original header: **BD3c, melee Wizard: the Ward Battlemage rework (director, 2026-11-20, D54 = A; GDD §4a; BUILD_DEPTH W-D). `needs your play first`.**
   - **Why it waits:** the director plays W-D in the Milestone 3 playtest first. **He played it on 2026-11-24: "the battlemage feels fun and working synergies so far", and Battlemage is a good Wizard subclass (GDD §6). Whether this rework still runs, or the melee spellblade becomes the Battlemage subclass instead, is D56.** The brief is written after the milestone playtest review, alongside BAL1.
   - **Goal:** an aggressive, tankier "spellblade" Wizard. It has short-range single and AoE bursts, a ward that pays off when you close in, and a key relic that makes light and heavy melee.

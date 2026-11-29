@@ -12,8 +12,9 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 ## Exact next step
 1. **qa runs one BAL1 pass:** the full suite, SIM1 at 72 runs, and the gates. Range 918f2c4..57ed3fe; A1/A2 were results only. No smoke check, because nothing changed on screen.
 2. Then the docs pass (tech-writer), close, and the tag `playtest-YYYY-MM-DD-BAL1` (it carries UX1d).
-3. D57 (gold) is with the director. It doesn't block BAL1.
-4. There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` and fixing the `map_mini_boss` preset description. Small tooling gaps from A2: Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
+3. D57 is answered (D). MER1 is briefed.
+4. **After BAL1's close: MER1** (room-9 merchant and money, `safe to chain`; ROADMAP). MER1-A goes to gameplay-dev.
+5. There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` and fixing the `map_mini_boss` preset description. Small tooling gaps from A2: Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
 
 **Next role:** qa (BAL1).
 
@@ -30,6 +31,7 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- [Director decision] D57 = D (2026-11-29): leftover money stays in the run and never converts; "gold" is called money (`$`) on screen; company shares, won from mini-bosses and the final boss, are the between-run currency; one merchant per act, in room 9 only (slice MER1). Recorded in GDD §4a/§8/§9, MAP.md §2/§3/§4.4/§5, ROADMAP MER1, DECISIONS "D57 and the room-9 merchant". RESOLVED: D57 with the answer (text in OPEN_ITEMS at eb4f610).
 - [Director decision] D56 = A (2026-11-28): no Battlemage rework; the deck stays as it plays, and the spellblade design becomes the Battlemage subclass in M4. BD3c dropped. Recorded in GDD §4a/§5/§6, BUILD_DEPTH W-D and ROADMAP. RESOLVED: D56 with the answer (text in OPEN_ITEMS at 871685c).
 - README's older "Last verification" section still shows UX1c-era figures, and its SIM1 baselines are the 36-run ones. Refresh both at BAL1's pass (72-run rows: STATE baselines).
 - BAL1-C (bd57e85..71f1a95; measurements 7af6852..57ed3fe). Won runs got under 3% longer in the sim. Sim seconds count room time only (8-10 minutes), so the sim can't check the 15-20 minute target. `attack_damage`: melee_chaser 5.0 -> 5.25, ranged_shooter 4.0 -> 4.25, fire_resistant_golem 9.0 -> 9.5. `tiers.elite.hp_multiplier` 2.0 -> 2.5. The `-Plan` hash is now 2427461800, which goes in README's Wave sim line.
@@ -52,9 +54,9 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D56 answered; D57 open (gold sink). Next free: D58. Eyes 71 open (BAL1 brief; expires at the close of the slice after BAL1). Next eyes number: 72.
+**D-numbers:** D21-D57 answered. Next free: D58. Eyes 71 open (BAL1 brief; expires at the close of the slice after BAL1). Next eyes number: 72.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D57, eyes 71; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 71; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

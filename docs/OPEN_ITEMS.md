@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-11-28 (BAL1-A measured; D57 added)
-**Status:** BAL1 (balance) has finished measuring. At 72 runs a row, both classes win a little more often than your difficulty ceilings allow (Rogue 48 of 72 against 42, Wizard 44 against 40), so the next sittings make both a bit harder; the ceilings themselves don't move. Several old outliers turned out to be noise and were dropped. **One new question: D57 (what leftover gold is for).** D56 = A is recorded. Your play build is still `playtest-2026-11-23-M4b`; BAL1's tag will carry UX1d.
+Last updated: 2026-11-29 (D57 answered; MER1 briefed)
+**Status:** BAL1 (balance) has finished building. qa's final check is running: the full test suite passed (2969 tests, 0 failures), and the bot-run rows are finishing. **D57 = D is recorded:** leftover money stays in the run, company shares become the between-run currency (GDD §8), and every act gets one merchant in room 9 (GDD §9). That last part is the next slice, MER1, which also shows money as `$` on screen. Your play build is still `playtest-2026-11-23-M4b`; BAL1's tag will carry UX1d.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -21,11 +21,7 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D58.
 
-- **D57. What should leftover gold be for?** Bot runs end with a lot of unspent gold. On the relic-hunting route the merchant is visited 94% of the time, and runs still end with about 300-330 gold. On the default route it's about 600, but part of that is routes that skip the merchant, which is allowed by your D42. No bot rerolls with Request for Quotation, so a human may spend a bit more. Your rules stay as they are: income isn't cut, relic prices stay tiered and never come down, and you can buy several at once. **This doesn't block BAL1.**
-  - **A (my suggestion):** at the end of a run, leftover gold converts into the between-run currency (§8). The meta design pass right after BAL1 designs that currency anyway, so this costs almost nothing now and gives spare gold a purpose.
-  - **B:** a heal-for-gold option at the merchant (for example 40 gold for 5 HP, a few times per visit). Gold becomes survival as well as relics. It's one small sitting.
-  - **C:** each extra relic bought in the same visit costs more. This works against "buy several at once", so I don't recommend it.
-  - **D:** leave it. Spare gold is fine for now; revisit after the meta pass.
+Nothing waiting right now.
 
 ## Needs your eyes
 

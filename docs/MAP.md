@@ -34,7 +34,7 @@ C combat · E elite · R* relic stage · M merchant · Rs rest · (mini-boss and
 | `elite` | yes, elite tier | **Relic** offer (pick 1 of 3 or skip; replaces the card offer, BD2 rule), gold 30-40. Never cards. Relic tier odds rise per act (director 2026-11-04, §4.5) | 3-9 | MAP1 |
 | `relic_room` (the "dedicated relic reward stage", D22) | no | Treasure chest, small, medium or large and shown on the map; the size shifts the tier odds. Relic offer (pick 1 of 3 or skip) (BUILD_DEPTH §4.7) | 3-8 (was 3-9; game-lead 2026-11-05, BD2 playtest) | MAP1 |
 | `rest` | no | Today's rest: heal 30% or remove a card (**D31 = A**, director 2026-11-04) | 5-9 | MAP1 |
-| `merchant` | no | Spend gold: **several relics at once** if you can afford them, card removal, cards (§4.3) | 4-9 | MAP2 |
+| `merchant` | no | Spend gold (money): **several relics at once** if you can afford them, card removal, cards (§4.3) | ~~4-9~~ **9 only, one fixed node per act** (director 2026-11-29, GDD §9) | MAP2; room 9 in MER1 |
 | **act-end mini-boss** (`mini_boss`, fixed) | yes, new `mini_boss` tier | Gold 60, a **boss-tier relic** offer (the only source), then a card offer: **3 rare** (act 1) or **3 legendary** (act 2) (director 2026-11-04, §4.5) | 10 of acts 1-2 | MAP3 |
 | `mini_boss` (optional node inside an act) | yes, `mini_boss` tier | Gold and a relic offer using the next act's tier odds; **no boss-tier relic** (those come only from act-end mini-bosses) | 5-8 | **Deferred at MAP4** (2026-11-13, BUILD_DEPTH §13.1): weight stays 0 until there's a bespoke design (D44 = C) |
 | `event` ("?") | no (some choices start a fight) | A text event with 2-3 choices and trade-offs; event-only relics; the curse room, buff room and altar are event kinds (BUILD_DEPTH §4.7, director 2026-11-04). Design: BUILD_DEPTH §13 | 3-9 | MAP4 |
@@ -64,6 +64,7 @@ The generator is seeded from the run seed, like `RunGenerator` today: **the same
    - `max_merchants` 1 and `max_rest` 2 per path.
    - `min_rest` 1: every path has at least one rest (D40 = A, director 2026-11-06; built in MAP2-A).
    - **No `min_merchant`:** a path may pass no merchant (D42 = A, director 2026-11-06). `max_merchants` 1 stays.
+   - **Room-9 merchant (director 2026-11-29; slice MER1):** each act places **exactly one** merchant node, in room 9, and none in rooms 1-8. It replaces the weighted merchant (weight 8, rooms 4-9). It must be reachable from room 1 and connect to the boss. Other room-9 nodes roll as before. Game-lead default (DECISIONS "D57 and the room-9 merchant"): one node, not one per lane. Not every room-8 node has to reach it, so getting there takes planning. Stock, prices and removal are unchanged.
    - **Relic estimate** (§4.1): the best path scores in `relic_route` [6, 8], and the worst path scores at most `ignore_route_max` 3.
 4. **Shape rules:** rooms 2-9 each have 2-4 nodes. Every node has an outgoing edge, except the boss. At least `min_branching` (40%; was 60%, which 4 walks can't reach, MAP1-A 2026-11-05) of the nodes in rooms 1-8 have 2 or more next choices.
 5. **If a rule fails,** the generator redraws the types; after every 10 failed type draws it redraws the grid. The same rng keeps running, so the result stays deterministic. It gives up after `max_attempts` (200) with a loud error. A test sweeps 1000 seeds and requires zero failures.
@@ -124,7 +125,7 @@ Expected gold uses the mean income: combat 15, elite 35, mini-boss 50. The start
 - **Income (run.json `gold`):**
   - Start 0. Combat 12-18, elite 30-40, mini-boss 45-55; rolled from the run seed and room.
   - Non-fight rooms give 0.
-  - Unspent gold is lost when the run ends, because there's no meta-progression yet.
+  - Unspent gold is lost when the run ends. **This stays when meta-progression arrives (D57 = D, director 2026-11-29):** run money never converts into the between-run currency, company shares (GDD §8).
 - **Merchant stock (run.json `merchant`):**
   - **3 relics**, rarity-weighted from source `merchant`. Prices come from the relic's tier (run.json `relics.prices`): ~~tier 1 30, tier 2 45, tier 3 65~~ (shipped in MAP2 as the D41 default) **tier 1 60, tier 2 90, tier 3 130** (D41 = B, director 2026-11-06: keep the prices and raise gold income instead; rebuilt in MAP3). Old note: (MAP2-B sim, 2026-11-06, D41 default A; at 60/90 a relic hunter ends with 5, short of 6-8). Boss-tier relics are never sold.
   - **3 cards**, priced by rarity (D41 = B, director 2026-11-06): a card always costs less than the equivalent relic tier (common < tier 1, rare < tier 2, legendary < tier 3). Proposed from MAP3, when cards get `rarity`: common 40, rare 65, legendary 95 at the 60/90/130 scale (`run.json` `merchant.card_prices`). Until then every card is 40. Picked with the reward weights, including the "On your plan" highlight from 3d.
@@ -199,6 +200,8 @@ Starting values below are game-lead proposals (DECISIONS 2026-11-04), all data, 
 ## 5. Currencies
 
 - **Gold** is built in MAP1 (earned and shown) and spent in MAP2 (merchant). It lasts for the run only.
+- **Gold is now called money (dollars)** in player-facing text (director 2026-11-29). Data keys and code may keep `gold`.
+- **Company shares** are the between-run currency (director 2026-11-29, GDD §8): won from each mini-boss and the final boss, and allocated to upgrade paths. They are never bought with money. Amounts are [OPEN] for the meta design pass.
 - **XP and between-run points** are tied to the passive tree and meta-progression, which are [OPEN] in GDD §8. Default: they are **reserved only**.
   - Nodes carry a `rewards.xp` value of 0.
   - The run summary keeps an `xp_earned` field of 0.

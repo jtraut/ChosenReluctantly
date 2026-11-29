@@ -2,6 +2,33 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-11-29 (BAL1, balance; D56 and D57)
+
+No tag, no new third-party assets. Commit range 918f2c4^..52e2d2d. Code: gameplay-dev b5be991, 918f2c4, f7d6b03, bd57e85, c347780; the rest are results-only commits and game-lead docs. qa: PASS (434f492, `docs/reviews/2026-11-29-bal1-qa.md`). Suite: 2969 cases in 222 suites, 0 failures (qa measured; was 2966 / 221). The `-Plan` wave-sim hash changed (see Changed); the other three are unchanged.
+
+**Added**
+- `tools/shop_report.gd`: prints each relic's share of first merchant stocks per act (`--seeds=1000`, optional `--class=`), calling the real `Merchant.draw_stock`; test `tests/unit/bal1a_shop_report_test.gd` (b5be991).
+- A test that `tiers.boss` has no stat fields (918f2c4).
+
+**Changed (balance)**
+- Normal enemy `attack_damage` in `data/enemies.json`: melee_chaser 5.0 -> 5.25, ranged_shooter 4.0 -> 4.25, fire_resistant_golem 9.0 -> 9.5 (bd57e85). `enemy_stats_5d_test` follows the new values (c347780).
+- `tiers.elite.hp_multiplier` in `data/run.json` 2.0 -> 2.5 (bd57e85).
+- Effect in the sim (72 runs a row): human Rogue 46 -> 41 wins (ceiling 42), human Wizard 44 -> 35 (ceiling 40), off Rogue 68 -> 65 (floor 62), off Wizard 67 (floor 60). Won runs got under 3% longer; elite rooms +8-13%. Sim seconds count room time only, so the sim cannot check the 15-20 minute target. Margins are thin (see `docs/STATE.md`).
+- Request for Quotation moved from relic tier 1 to tier 2, and its price 80 -> 120 (f7d6b03). Its shop share by act 1 / 2 / 3: 70 / 13 / 10% -> 35 / 42 / 38% (qa, 1000 seeds). Liquidate Assets and As Per the Attached Document are each 35-42% in every act. Relic medians are unchanged (`relic` 14.0, `safe` 5.0).
+- The `-Plan` wave-sim hash (`-Seed 1 -Seconds 30 -Plan`) 1317880580 -> 2427461800, from the `attack_damage` retune (bd57e85). Hashes 3172486861 / 916264160 / 3476063471 are unchanged.
+- Measurement, no balance change (BAL1-A1/A2): at 72 runs a row, before BAL1-C, human Rogue was 48 (ceiling 42) and human Wizard 44 (ceiling 40), both over; the off rows were 67 / 67. Several old outliers were noise and were dropped, and parity with relics is no longer a target (DECISIONS "BAL1-A2 triage"). Median leftover money (off bot): `first` about 600-630, `safe` about 380-400, `relic` about 300-330.
+
+**Fixed**
+- Deleted the dead `hp_multiplier`, `armor`, `resistance_floor` and `resistance_cap` fields under `tiers.boss` in `data/run.json`; the boss takes its stats from `data/bosses.json`. `Enemy.apply_tier` and `RunConfig` no longer expect them (918f2c4). Hashes unchanged by this step.
+
+**Docs and process**
+- [Director decision] D56 = A (2026-11-28): no Battlemage rework. The deck `wizard-ward-battlemage` stays as it plays, and the spellblade design becomes the Battlemage subclass, built in Milestone 4. BD3c is dropped. Recorded in GDD sections 4a, 5 and 6, BUILD_DEPTH W-D and the ROADMAP.
+- [Director decision] D57 = D (2026-11-29): leftover money stays in the run and never converts or gets a new sink. "Gold" is called money (`$`) in player-facing text from slice MER1 (code identifiers keep `gold`). Company shares, won from mini-bosses and the final boss, are the between-run currency (GDD section 8); the two currencies never mix. One merchant per act, in room 9 only and nowhere else (GDD section 9). Slice MER1 builds this; it is planned, not built (fec2556).
+- Process: the SIM1 gate now runs at 72 runs a row at the same rates (`docs/MAP.md` section 11.4; DECISIONS "SIM1 gate at 72 runs"). Before: 36 runs a row.
+- Process: BAL1-A was split into A1 (SIM1 rows, attribution) and A2 (baselines, ranked list) after a cutoff (DECISIONS "BAL1-A split").
+- Process: BAL1 was re-briefed as four `safe to chain` sittings (DECISIONS "BAL1 brief"). Old eyes 61 (Thesis Defense's big hit) was re-asked as eyes 71.
+- README refreshed: suite count, the `-Plan` hash, the 72-run SIM1 baselines, the new shop report, the `--quit-after` exit code (0), and a new "Last verification" entry. ARCHITECTURE: the `tiers.boss` notes and Request for Quotation's shop share.
+
 ## 2026-11-24 (UX1d, the map never picks a room; director play notes)
 
 No tag, no new third-party assets. Commit range d7f6298..1c2bee7. Code: ux-designer 638b787, c41a17f; qa 1c2bee7 (`docs/reviews/2026-11-24-ux1d-qa.md`, PASS; screenshot `docs/playtests/img/ux1d/map_single_option_5s.png`). Suite: 2966 cases in 221 suites, 0 failures (qa measured). Sim hashes unchanged.

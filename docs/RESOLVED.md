@@ -2,6 +2,15 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-11-29 (BAL1 close; D56 and D57)
+
+Both answered by the director. D57 was asked in `git show eb4f610:docs/OPEN_ITEMS.md`; D56 in `git show 871685c:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| D57 (2026-11-29) | What should leftover gold be for? Bot runs end with a lot of unspent gold (about 300-330 on the relic route, about 600 on the default route). Rules stay as they are: income isn't cut, relic prices stay tiered, you can buy several at once. A (suggested): leftover gold converts into the between-run currency at the end of a run. B: a heal-for-gold option at the merchant (for example 40 gold for 5 HP, a few times per visit). C: each extra relic bought in the same visit costs more. D: leave it; revisit after the meta pass. | **D**, plus two directives. Leftover money stays in the run and never converts; "gold" is called money (`$`) on screen from slice MER1. The two currencies never mix: if run money fed the between-run upgrades, players would be torn between spending it in the run and saving it. Company shares, won from mini-bosses and the final boss, are the between-run currency. One merchant per act, in room 9 only, nowhere else. | GDD §4a, §8 and §9; `docs/MAP.md`; ROADMAP MER1; DECISIONS "D57 and the room-9 merchant" (fec2556). MER1 is planned, not built. |
+| D56 (2026-11-28) | Does the Battlemage rework (BD3c, a melee "spellblade" replacing today's `wizard-ward-battlemage` deck, about four sittings) still happen? A (suggested): keep today's deck; the spellblade ideas become the Battlemage subclass in M4; BD3c dropped. B: run BD3c now after BAL1. C: keep the deck and add only the melee relic. | **A** | GDD §4a, §5 and §6; BUILD_DEPTH W-D; ROADMAP. BD3c dropped. |
+
 ## 2026-11-24 (UX1d close, director play notes)
 
 All answered 2026-11-24. The original text is at `git show 02a202c:docs/OPEN_ITEMS.md`. His notes are recorded in d7f6298.

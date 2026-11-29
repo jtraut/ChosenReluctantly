@@ -6,20 +6,19 @@
 Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `playtest-2026-11-23-M4b`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **qa BAL1 pass, stopped early at b551303** (draft `docs/reviews/2026-11-29-bal1-qa.md`, verdict PENDING). Done: hashes, shop share, dead-field, standing rules, headless, soak. The full suite finished after the commit: **2969 tests in 222 suites, 0 failures, exit 0** (`logs/qa-bal1/tests.txt`). All runs have now finished (2026-11-29 ~12:30): 24 SIM1 files `logs/qa-bal1/sim-<class>-<preset>-<seed>.txt` and 24 median files `med-<route>-<class>-<seed>.txt`, each 12 runs with WAVE SIM OK. A fresh qa agent aggregates them (no reruns) and writes the verdict.
-- Remaining (b551303): full suite (now done), 72-run SIM1 rows and relic medians, final verdict in the review file.
+- **BAL1: qa PASS (434f492, `docs/reviews/2026-11-29-bal1-qa.md`).** Suite 2969 / 222, 0 failures. SIM1 at 72 runs reproduces 41 / 35 / 65 / 67, and the relic medians are 14.0 / 5.0 for both classes. The tech-writer docs pass is running now. After it: close, then tag `playtest-2026-11-29-BAL1`.
 
 ## Exact next step
-1. **qa runs one BAL1 pass:** the full suite, SIM1 at 72 runs, and the gates. Range 918f2c4..57ed3fe; A1/A2 were results only. No smoke check, because nothing changed on screen.
-2. Then the docs pass (tech-writer), close, and the tag `playtest-YYYY-MM-DD-BAL1` (it carries UX1d).
+1. qa PASS done (434f492).
+2. The docs pass (tech-writer), close, and the tag `playtest-2026-11-29-BAL1` (it carries UX1d).
 3. D57 is answered (D). MER1 is briefed.
 4. **After BAL1's close: MER1** (room-9 merchant and money, `safe to chain`; ROADMAP). MER1-A goes to gameplay-dev.
 5. There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` and fixing the `map_mini_boss` preset description. Small tooling gaps from A2: Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
 
-**Next role:** qa (BAL1).
+**Next role:** tech-writer (BAL1 docs pass), then game-lead close, then gameplay-dev (MER1-A).
 
 ## Current baselines (SIM2a-4 qa f6c9db1, 2026-11-21; suite from TL4 qa f072262)
-- Suite 2966 in 221 suites measured (UX1d qa 1c2bee7), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- Suite 2969 in 222 suites measured (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.

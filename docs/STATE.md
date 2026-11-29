@@ -6,15 +6,15 @@
 Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `playtest-2026-11-23-M4b`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **BAL1-B next (gameplay-dev, fresh agent).** A1 (5b445bf..622e52c) and A2 (923b625..ffc15f6) are done; neither has a Remaining list. B, C and D were re-briefed from A2's ranked list (ROADMAP; DECISIONS "BAL1-A2 triage"). The repo runs. After pulling, run `godot --headless --path . --import` once. The director's play build is still `playtest-2026-11-23-M4b`; UX1d ships in BAL1's tag.
-- Sim outputs and A2's analysers (`mine.py`, `boss.py`, `route.py`) are in the gitignored `logs/bal1a/`. The 2026-11-24 logs are in `logs/bal1a-old/`.
+- **BAL1-C next (gameplay-dev, fresh agent).** A1, A2 and B are done; none has a Remaining list. B's commits are 918f2c4 and f7d6b03. The repo runs. After pulling, run `godot --headless --path . --import` once. The director's play build is still `playtest-2026-11-23-M4b`; UX1d ships in BAL1's tag.
+- Sim outputs and analysers are in the gitignored `logs/bal1a/`.
 
 ## Exact next step
-1. **gameplay-dev runs BAL1-B** (delete the dead `tiers.boss` fields; Request for Quotation's act 1 shop share, data levers only), then C, then D, each in a fresh agent.
+1. **gameplay-dev runs BAL1-C** (the human Rogue to at most 42/72; the ROADMAP brief). Then D, then qa, the docs pass, and the tag.
 2. D57 (gold) is with the director. It doesn't block BAL1.
 3. There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` (with its `tl3b_capture_test` case) and fixing the `map_mini_boss` preset description. Small tooling gaps from A2: Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
 
-**Next role:** gameplay-dev (BAL1-B).
+**Next role:** gameplay-dev (BAL1-C).
 
 ## Current baselines (SIM2a-4 qa f6c9db1, 2026-11-21; suite from TL4 qa f072262)
 - Suite 2966 in 221 suites measured (UX1d qa 1c2bee7), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
@@ -24,12 +24,13 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 - Fingerprint 0.79 with relics, 0.45 without (Rogue). W-B vs W-A 0.71 with relics; W-B parity 79%, removal pain +22% to +28%. W-D informational (D54 = A). Boss parity 92% / 109% / 106%.
 - Relic medians, A2 at 72 runs (off): `relic` 14.0 for both classes, and `safe` 5.0. Both sit on the lower edge of their MAP.md §4.5 bands, so there's zero margin. Exactly 2 boss relics. Map generator worst attempts per act over seeds 1001-4000: 421 / 341 / 751 of 2000.
 - Boss-room form (A2 ffc15f6): Controlled Burn 30.0 s with no relics (70.6%) and 27.2 s with relics (64%, against the relic-free standard's 42.5). W-B 78% / 70.6%. W-D 112%. Human Kindling 92% with no relics and 68.3% with relics; off 71.5%. W-B removal pain is +30-34% with no relics and +21-23% with relics. W-D vs W-A fingerprint is 0.77.
-- Request for Quotation's shop share by act 1/2/3: 70 / 13 / 10%. No bot rerolls. Median leftover gold, Rogue/Wizard, off bot: `first` 628/606, `safe` 402/378, `relic` 301/334 (the merchant is visited in 94% of `relic` runs).
+- Request for Quotation's shop share by act 1/2/3, after BAL1-B: 35 / 42 / 38% (it was 70 / 13 / 10%). Liquidate Assets and As Per the Attached Document are now each 35-42% in every act. Relic medians after B: `relic` 14.0, `safe` 5.0, `first` 8.5 / 9.0. Human SIM1 after B: Rogue 46/72, Wizard 44/72. No bot rerolls. Median leftover gold, Rogue/Wizard, off bot: `first` 628/606, `safe` 402/378, `relic` 301/334 (the merchant is visited in 94% of `relic` runs).
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
 - [Director decision] D56 = A (2026-11-28): no Battlemage rework; the deck stays as it plays, and the spellblade design becomes the Battlemage subclass in M4. BD3c dropped. Recorded in GDD §4a/§5/§6, BUILD_DEPTH W-D and ROADMAP. RESOLVED: D56 with the answer (text in OPEN_ITEMS at 871685c).
 - README's older "Last verification" section still shows UX1c-era figures, and its SIM1 baselines are the 36-run ones. Refresh both at BAL1's pass (72-run rows: STATE baselines).
+- BAL1-B (918f2c4, f7d6b03): the `tiers.boss` stat fields are deleted, and ARCHITECTURE or README may still list them. Request for Quotation moved from tier 1 to tier 2, price 80 -> 120, with the shop shares above.
 - BAL1-A2 (923b625..ffc15f6): its baselines go in the README's formulated table and fingerprint paragraph. Items dropped from BAL1, and parity with relics is no longer a target (DECISIONS "BAL1-A2 triage").
 - Process change for the CHANGELOG: the SIM1 gate now runs at 72 runs a row at the same rates (MAP.md §11.4; DECISIONS "SIM1 gate at 72 runs").
 - Process change for the CHANGELOG: BAL1-A split into A1 (SIM1 rows, attribution) and A2 (baselines, ranked list) after a cutoff (DECISIONS "BAL1-A split").

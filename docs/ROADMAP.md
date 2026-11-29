@@ -1911,7 +1911,13 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
     2. Re-run HP1's attribution on the wider seeds: human Rogue with the two max HP relics removed from the pools, zeroed, and as built. Is the ceiling trip still offer reshuffle?
     3. Baselines for the later sittings: the formulated rows; the `wizard-ward-battlemage` §2 rows; Controlled Burn's boss time with relics; human-bot Kindling boss parity with relics; Request for Quotation's shop share; how often Paperwork Fire fires and Severance Package chains (per run); Liquidate Assets' value; the Rogue `safe` route and the Wizard `first` boss medians; the Wizard's act 1 losses per room; leftover gold per profile and route.
     4. Hand back a ranked list: which outliers are real at 72 runs and which were noise at 36.
-  - **BAL1-B, shop and housekeeping (gameplay-dev; small; re-briefed 2026-11-28 after A2). `safe to chain`.**
+  - **BAL1-B, shop and housekeeping. Done 2026-11-28 (gameplay-dev 918f2c4, f7d6b03; Remaining: none).**
+    - The dead `tiers.boss` fields are deleted, and the hashes are unchanged.
+    - Request for Quotation moved from tier 1 to tier 2, so its price goes 80 -> 120. The brief's "60 -> 90" was stale.
+    - Its act 1 shop share went from 70% to 35%; acts 2 and 3 went from 10-13% to 36-42%.
+    - Relic medians are unchanged (14.0 / 5.0).
+    - Human SIM1: Rogue 46/72, Wizard 44/72, both still over.
+  - **BAL1-B brief (as written).**
     1. Delete the dead stat fields under `tiers.boss` (`hp_multiplier`, `armor`, the resistance floor and cap; A2 found that the marker fields and `rank` are still read). The four hashes must stay unchanged. Say so with the numbers.
     2. **Request for Quotation's act 1 shop share (70.1% Rogue / 69.5% Wizard, fresh state, `tools/shop_report.gd` at 1000 seeds).** Bring it to at most about 40% using data levers only (its `rarity`, its `sources`, or merchant weights in data). Verify with `shop_report` and with the MAP.md §4.5 relic medians on all three routes. Both medians start at the lower edge: `relic` 14.0, `safe` 5.0. Note that a move to tier 2 raises its price from 60 to 90.
     3. If no data change lowers the share without dropping a relic median out of band, stop and report. A fourth shop-only relic is content and goes to the director.

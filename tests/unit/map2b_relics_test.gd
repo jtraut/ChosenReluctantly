@@ -69,7 +69,7 @@ func test_the_seven_new_relics_load_clean_with_the_right_pool_tier_and_sources()
 	assert_array(RelicDatabase.problems()).is_empty()
 	var expected: Dictionary = {
 		"asap_notice": ["neutral", "tier1"], "severance_package": ["rogue", "tier2"], "paperwork_fire": ["wizard", "tier1"], "grading_curve": ["wizard", "tier2"],
-		"liquidate_assets": ["neutral", "tier2"], "request_for_quotation": ["neutral", "tier1"], "as_per_the_attached_document": ["neutral", "tier2"],
+		"liquidate_assets": ["neutral", "tier2"], "request_for_quotation": ["neutral", "tier2"], "as_per_the_attached_document": ["neutral", "tier2"],
 	}
 	for id: String in expected.keys():
 		var relic: Dictionary = RelicDatabase.get_relic(id)

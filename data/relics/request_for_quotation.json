@@ -2,7 +2,7 @@
     "id": "request_for_quotation",
     "name": "Request for Quotation",
     "pool": "neutral",
-    "rarity": "tier1",
+    "rarity": "tier2",
     "sources": ["merchant"],
     "keywords": [],
     "modifiers": [ { "stat": "merchant.free_rerolls", "modifier_type": "additive", "value": 1.0 } ],

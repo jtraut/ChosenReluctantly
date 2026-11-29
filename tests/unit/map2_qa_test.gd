@@ -389,7 +389,7 @@ func test_every_price_is_read_from_data_not_hardcoded() -> void:
 	var st: RunState = _state(1, 0)
 	st.merchant_removals = 3
 	assert_int(Merchant.removal_price(st, shipped)).is_equal(125)
-	for pair: Array in [["asap_notice", 80], ["severance_package", 120], ["paperwork_fire", 80], ["grading_curve", 120], ["liquidate_assets", 120], ["request_for_quotation", 80], ["as_per_the_attached_document", 120]]:
+	for pair: Array in [["asap_notice", 80], ["severance_package", 120], ["paperwork_fire", 80], ["grading_curve", 120], ["liquidate_assets", 120], ["request_for_quotation", 120], ["as_per_the_attached_document", 120]]:
 		assert_int(Merchant.relic_price(String(pair[0]), shipped)).override_failure_message(String(pair[0])).is_equal(int(pair[1]))
 
 

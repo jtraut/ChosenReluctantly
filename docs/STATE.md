@@ -6,7 +6,8 @@
 Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `playtest-2026-11-23-M4b`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **BAL1 build work is done; qa's BAL1 pass is next.** A1, A2, B, C and C's remaining measurements (7af6852, 330117a, 57ed3fe) are complete, with no Remaining list. D needed no work. The repo runs. After pulling, run `godot --headless --path . --import` once. The director's play build is still `playtest-2026-11-23-M4b`.
+- **qa BAL1 pass, stopped early at b551303** (draft `docs/reviews/2026-11-29-bal1-qa.md`, verdict PENDING). Done: hashes, shop share, dead-field, standing rules, headless, soak. The full suite finished after the commit: **2969 tests in 222 suites, 0 failures, exit 0** (`logs/qa-bal1/tests.txt`). SIM1 human Rogue 6/6 seeds and human Wizard seeds 1/13/25 are complete. qa's `logs/qa-bal1/drv3.sh` (-P12) was still running at 2026-11-29 12:00 for the off rows and the relic medians (`med-<route>-<class>-<seed>.txt`). The human Wizard seeds 37/49/61 files are also being rewritten.
+- Remaining (b551303): full suite (now done), 72-run SIM1 rows and relic medians, final verdict in the review file.
 
 ## Exact next step
 1. **qa runs one BAL1 pass:** the full suite, SIM1 at 72 runs, and the gates. Range 918f2c4..57ed3fe; A1/A2 were results only. No smoke check, because nothing changed on screen.

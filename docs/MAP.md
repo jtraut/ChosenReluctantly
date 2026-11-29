@@ -226,6 +226,8 @@ Starting values below are game-lead proposals (DECISIONS 2026-11-04), all data, 
     "relic_room": { "weight": 14, "rooms": [3, 8], "no_repeat": true },
     "rest":       { "weight": 10, "rooms": [5, 9], "no_repeat": true },
     "merchant":   { "weight": 0,  "rooms": [4, 9], "no_repeat": true },
+    // MER1 (2026-11-29), shipped: "merchant": { "weight": 8, "rooms": [9, 9], "exactly": 1, "no_repeat": true }.
+    // "exactly": 1 places one node of the type in its one-room window on every grid. The weight is then only the on/off switch.
     "mini_boss":  { "weight": 0,  "rooms": [5, 8], "no_repeat": true },
     "curse_room": { "weight": 0,  "rooms": [3, 8], "no_repeat": true },
     "buff_room":  { "weight": 0,  "rooms": [3, 8], "no_repeat": true }

@@ -3228,3 +3228,9 @@ The director answered D57 = D and added two directives the same day: company sha
 - **"Money" applies to player-facing text, with `$` amounts.** Code identifiers and data keys keep `gold`, because renaming them touches saves, tools and about 3000 tests for no player benefit. Proper names like "Golden Handshake" stay. [A full rename of identifiers.]
 - **MER1 runs after BAL1 closes, and it's `safe to chain`.** It builds his rule and tunes nothing. Any retune it forces waits on his play. [Folding it into BAL1, which would change numbers qa has already measured for BAL1's tag.]
 - **A run saved before MER1 keeps its saved map.** [Regenerating the map on load, which would change a run in progress.]
+
+## 2026-11-29 - MER1-A calls (gameplay-dev, accepted by game-lead)
+- **`exactly` is an optional per-type key**, not a new top-level block. The weight stays the on/off switch (above 0 means on), so `MerchantSwitch` and `merchant_on.json` need no new logic, and the weight of 8 no longer sets frequency. `MapConfig` allows only `exactly` 1, a one-room window and a type that isn't fixed. [A separate `fixed_one` block in `map.json`.]
+- **The placement is redrawn on every generator attempt**, so a rejected grid can put the merchant in another lane. [One placement per seed, which would leave fewer valid grids.]
+- **An old save keeps the acts it has already generated.** An act 1 save from before MER1 gets a room-9 merchant map when it reaches act 2 or 3, because later acts are generated on entry. I accept that: the run in progress is unchanged, and the new rule applies from the next act. [Freezing the old rules for every saved run, which needs a save version flag for a one-time case.]
+- **The map-on golden hash is re-baselined** (1726783216 -> 3529191576), because the placement draws from the rng before the weighted types, so every map-on map is redrawn. The four sim hashes are unchanged.

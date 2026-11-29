@@ -6,13 +6,14 @@
 Last updated: 2026-11-29 (BAL1 closed; D57 answered; MER1 next). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing is half done. BAL1 closed 2026-11-29 (tag `playtest-2026-11-29-BAL1`). The repo runs. After pulling, run `godot --headless --path . --import` once.
+- **MER1-A done** (4692d26, 610612e). The room-9 merchant is in. The four sim hashes are unchanged; the map-on golden hash was re-baselined. **MER1-B (measure, gameplay-dev) is running.** Two untracked `.uid` files (`tools/shop_report.gd.uid`, `tests/unit/bal1a_shop_report_test.gd.uid`) are left over from BAL1-A; MER1-B commits them.
 
 ## Exact next step
-1. **MER1-A (gameplay-dev):** the room-9 merchant in the map generator. The brief is in ROADMAP under MER1, tagged `safe to chain`. Then MER1-B (measure), MER1-C (ux, `$` money text), qa, a playtester smoke check, the docs pass, and the tag.
-2. Optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` and fixing the `map_mini_boss` preset description. Small tooling gaps from A2: Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
+1. MER1-B measures: relic medians for 3 routes x 2 classes at 72 runs, SIM1 four rows at 72 runs, leftover money, and money on arrival at the merchant. Results only.
+2. Then MER1-C (ux-designer, `$` text), qa, a playtester smoke check, the docs pass, close, and the tag.
+3. Optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip`, the `map_mini_boss` preset description, Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
 
-**Next role:** gameplay-dev (MER1-A).
+**Next role:** gameplay-dev (MER1-B).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29)
 - Suite 2969 in 222 suites measured (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
@@ -27,7 +28,9 @@ Last updated: 2026-11-29 (BAL1 closed; D57 answered; MER1 next). Latest tag `pla
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- README has literal carriage-return characters in a few "Last verification" lines (near lines 436, 443 and 446), so `toolsun_wave_sim.ps1` renders broken. tech-writer repairs it at MER1's pass.
+- MER1-A (4692d26, 610612e): MAP.md §6 now shows the `exactly` key (game-lead). README map-config notes; CHANGELOG with the sweep and visit-rate numbers and the `GOLDEN_HASH_MERCHANT_ON` re-baseline 1726783216 -> 3529191576 (ROADMAP MER1-A).
+- README has literal carriage-return characters in a few "Last verification" lines (near lines 436, 443 and 446), so `tools
+un_wave_sim.ps1` renders broken. tech-writer repairs it at MER1's pass.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.

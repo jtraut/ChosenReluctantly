@@ -1062,7 +1062,7 @@ func _run_whole(run_seed: int) -> void:
 		RunSession.current.max_hp = 9999.0
 		RunSession.current.hp = 9999.0
 	_policy_rng.seed = run_seed * 977 + 13
-	var result: Dictionary = {"seed": run_seed, "rooms_total": rooms_in_run, "rooms_reached": 0, "outcome": "unfinished", "types": [], "wall_ms": 0, "sim_s": 0.0, "room_s": [], "room_min_hp": [], "max_by_len": {}}
+	var result: Dictionary = {"seed": run_seed, "rooms_total": rooms_in_run, "rooms_reached": 0, "outcome": "unfinished", "types": [], "merchant_arrivals": [], "wall_ms": 0, "sim_s": 0.0, "room_s": [], "room_min_hp": [], "max_by_len": {}}
 	for room: Dictionary in rooms:
 		(result["types"] as Array).append(String(room["type"]))
 	var wall_start := Time.get_ticks_msec()
@@ -1140,6 +1140,7 @@ func _run_whole(run_seed: int) -> void:
 		var next_room_index: int = room_index + 1
 		if controller.has_choice():
 			var guard: int = 0
+			var merchant_seen: bool = false
 			_watch_last_kind = ""
 			while controller.has_choice() and guard < 60:  # a merchant visit is many choices
 				guard += 1
@@ -1161,6 +1162,11 @@ func _run_whole(run_seed: int) -> void:
 					rooms = _follow_pick(run_state, choice_id.substr(5).to_int(), result, rooms.size())  # SIM2a-2: the pick may leave the planned route
 				if _watch != null:
 					await _watch_choice(controller, choice_id)
+				if run_state.pending == RunState.PENDING_MERCHANT and not merchant_seen:  # MER1-B: the money the bot arrives with, once per visit
+					merchant_seen = true
+					(result["merchant_arrivals"] as Array).append({"act": run_state.act, "money": run_state.gold})
+				elif run_state.pending == RunState.PENDING_NODE:
+					merchant_seen = false
 				var outcome: Dictionary = controller.choose(choice_id)
 				if not bool(outcome["ok"]):
 					_fail("run %d room %d: the bot choice '%s' was refused: %s" % [run_seed, room_index + 1, choice_id, str(outcome.get("reason", ""))])
@@ -1232,6 +1238,7 @@ func _run_whole(run_seed: int) -> void:
 		var route_info: Dictionary = result["route_summary"]
 		print("    route (%s): nodes %s | fights %d, elites %d, relic stages %d (chests %s), rests %d | gold %d, relics held %d" % [_route_policy, str(_route), int(route_info["fights"]), int(route_info["elites"]), int(route_info["relic_nodes"]), str(route_info["chests"]), int(route_info["rest"]), int(result["gold"]), int(result["relics_held"])])
 	if _merchant or (result.has("route_summary") and MerchantSwitch.shipped_is_on()):  # qa MAP2: the merchant ships on, so a plain -Route reports it too
+		print("    merchant arrivals (MER1-B): %s" % JSON.stringify(result.get("merchant_arrivals", [])))
 		print("    merchant: visited %s | gold spent %d | relics bought %d, cards bought %d, removals %d, rerolls %d" % [str(_visited_merchant(result)), int(result["gold_spent"]), int(result["shop_relics"]), int(result["shop_cards"]), int(result["shop_removals"]), int(result["shop_rerolls"])])
 	if _profile != "":
 		_print_formulated_run(result)

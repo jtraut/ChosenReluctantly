@@ -109,6 +109,15 @@ static func type_problems(map: Dictionary, cfg: Dictionary) -> Array[String]:
 		var window: Array = (entry_cfg as Dictionary)["rooms"]
 		if room < int(window[0]) or room > int(window[1]):
 			problems.append("node %d: %s is outside its rooms window [%d, %d] (room %d)" % [int(n["id"]), type_id, int(window[0]), int(window[1]), room])
+	# MER1-A: an `exactly` type that is on (weight above 0) holds exactly that many nodes in the whole map (its window is one room).
+	for type_id: Variant in MapConfig.placed_types(cfg).keys():
+		var found: int = 0
+		for value: Variant in type_of.values():
+			if String(value) == String(type_id):
+				found += 1
+		var want: int = int((MapConfig.placed_types(cfg)[type_id] as Dictionary)["count"])
+		if found != want:
+			problems.append("the map has %d %s nodes, but map.json places exactly %d" % [found, String(type_id), want])
 	for edge: Variant in (map.get("edges", []) as Array):
 		var from_type: String = String(type_of.get(int((edge as Array)[0]), ""))
 		if from_type == String(type_of.get(int((edge as Array)[1]), "-")):

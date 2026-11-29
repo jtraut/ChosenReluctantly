@@ -11,7 +11,7 @@
     "elite":      { "weight": 16, "rooms": [3, 9], "no_repeat": true },
     "relic_room": { "weight": 14, "rooms": [3, 8], "no_repeat": true },
     "rest":       { "weight": 25, "rooms": [5, 9], "no_repeat": true },
-    "merchant":   { "weight": 8,  "rooms": [4, 9], "no_repeat": true },
+    "merchant":   { "weight": 8,  "rooms": [9, 9], "no_repeat": true, "exactly": 1 },
     "mini_boss":  { "weight": 0,  "rooms": [5, 8], "no_repeat": true },
     "event":      { "weight": 0,   "rooms": [3, 9], "no_repeat": true }
   },

@@ -193,6 +193,7 @@ static func _draw_types(grid: Dictionary, preds: Dictionary, rng: RandomNumberGe
 	var type_ids: Array = types.keys()
 	type_ids.sort()
 	var type_of: Dictionary = {}
+	var placed: Dictionary = _place_exactly(grid, rng, cfg)
 	# Nodes are stored by room then column, so every predecessor is typed before the node itself.
 	for entry: Variant in (grid["nodes"] as Array):
 		var node: Dictionary = entry
@@ -200,12 +201,34 @@ static func _draw_types(grid: Dictionary, preds: Dictionary, rng: RandomNumberGe
 		var type_id: String = ""
 		if fixed.has(str(room)):
 			type_id = String(fixed[str(room)])
+		elif placed.has(int(node["id"])):
+			type_id = String(placed[int(node["id"])])
 		else:
 			type_id = _pick_type(rng, types, type_ids, room, preds.get(int(node["id"]), [] as Array[int]), type_of)
 			if type_id.is_empty():
 				return {}
 		type_of[int(node["id"])] = type_id
 	return type_of
+
+
+## MER1-A: the nodes of every `exactly` type (the room-9 merchant): {node id: type}. Each type picks its `count` distinct nodes of its room with the rng, once per type draw,
+## so a draw the path rules reject can put it in another lane. Weighted picks never draw these types (see _pick_type).
+static func _place_exactly(grid: Dictionary, rng: RandomNumberGenerator, cfg: Dictionary) -> Dictionary:
+	var placed: Dictionary = {}
+	var specs: Dictionary = MapConfig.placed_types(cfg)
+	var type_ids: Array = specs.keys()
+	type_ids.sort()
+	for type_id: Variant in type_ids:
+		var spec: Dictionary = specs[type_id]
+		var ids: Array[int] = []
+		for entry: Variant in (grid["nodes"] as Array):
+			if int((entry as Dictionary)["room"]) == int(spec["room"]) and not placed.has(int((entry as Dictionary)["id"])):
+				ids.append(int((entry as Dictionary)["id"]))
+		for _i in range(mini(int(spec["count"]), ids.size())):
+			var at: int = rng.randi_range(0, ids.size() - 1)
+			placed[ids[at]] = String(type_id)
+			ids.remove_at(at)
+	return placed
 
 
 ## A copy of `grid` with the drawn types set.
@@ -239,7 +262,7 @@ static func _pick_type(rng: RandomNumberGenerator, types: Dictionary, type_ids: 
 		var entry: Dictionary = types[type_id]
 		var weight: float = float(entry["weight"])
 		var window: Array = entry["rooms"]
-		if weight <= 0.0 or room < int(window[0]) or room > int(window[1]):
+		if weight <= 0.0 or entry.has("exactly") or room < int(window[0]) or room > int(window[1]):
 			continue
 		if bool(entry.get("no_repeat", false)) and pred_ids.any(func(p: int) -> bool: return String(type_of.get(p, "")) == String(type_id)):
 			continue

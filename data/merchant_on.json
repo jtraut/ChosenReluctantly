@@ -1,6 +1,6 @@
 {
     "map": {
-        "types": { "merchant": { "weight": 8 } },
+        "types": { "merchant": { "weight": 8, "rooms": [9, 9], "exactly": 1 } },
         "path_rules": { "max_merchants": 1, "relic_route": [6, 8] },
         "estimate": { "merchant_prices": [60, 60, 90] }
     },

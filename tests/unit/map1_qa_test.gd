@@ -302,7 +302,7 @@ func test_golden_maps_pin_determinism_across_runs_and_versions() -> void:
 
 
 const GOLDEN_HASH := 2713285137  # MAP2-A: min_rest 1 + rest weight 25 + max_attempts 1000 + 40 type draws per grid (was 1128919566)
-const GOLDEN_HASH_MERCHANT_ON := 1726783216  # MAP2-B: the same seeds with data/merchant_on.json applied (merchant weight 8, relic_route [6, 8], estimate prices 30/30/45)
+const GOLDEN_HASH_MERCHANT_ON := 3529191576  # MER1-A: the room-9 merchant (types.merchant.exactly 1, rooms [9, 9]) places it before the weighted draw, so every map moves (was 1726783216: MAP2-B, merchant weight 8 over rooms 4-9)
 
 
 func test_a_separate_process_prints_the_same_maps() -> void:

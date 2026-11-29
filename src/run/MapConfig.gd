@@ -23,7 +23,10 @@ const OPTIONAL_KEYS: Array[String] = ["chests", "acts", "multi_act"]
 const MULTI_ACT_RULE_KEYS: Array[String] = ["relic_route", "max_relic_rooms"]
 const CHEST_KEYS: Array[String] = ["weight", "act_offset", "act", "min_tier"]
 const CHEST_SIZES: Array[String] = ["small", "medium", "large"]
-const TYPE_KEYS: Array[String] = ["weight", "rooms", "no_repeat"]
+## `exactly` (MER1-A, optional): the type is placed on exactly that many nodes of its one room (`rooms` must be [r, r]) and is never drawn by weight. The weight
+## still switches the type on (above 0) or off (0). MAX_EXACTLY 1 keeps the count below the 2 nodes every room is guaranteed to hold, so a lane can skip it.
+const TYPE_KEYS: Array[String] = ["weight", "rooms", "no_repeat", "exactly"]
+const MAX_EXACTLY := 1
 const RULE_KEYS: Array[String] = ["min_fights", "max_elite_like", "max_merchants", "min_rest", "max_rest", "relic_route", "ignore_route_max", "min_branching"]
 ## Optional path rule (MAP3-B): the most relic stages on one path. Absent = no limit (the one-act rules).
 const OPTIONAL_RULE_KEYS: Array[String] = ["max_relic_rooms"]
@@ -69,6 +72,14 @@ static func validate(config: Variant) -> Array[String]:
 		_whole_in(c, "acts", 1, RunState.MAX_ACTS, "map.acts", errors)
 	if c.has("multi_act"):
 		_validate_multi_act(c["multi_act"], rooms, errors)
+	if rooms > 0 and typeof(c.get("types")) == TYPE_DICTIONARY and typeof(c.get("fixed")) == TYPE_DICTIONARY:
+		for type_key: Variant in (c["types"] as Dictionary).keys():
+			var type_entry: Variant = (c["types"] as Dictionary)[type_key]
+			if typeof(type_entry) != TYPE_DICTIONARY or not (type_entry as Dictionary).has("exactly"):
+				continue
+			var type_window: Variant = (type_entry as Dictionary).get("rooms")
+			if typeof(type_window) == TYPE_ARRAY and (type_window as Array).size() == 2 and _is_whole((type_window as Array)[0]) and (c["fixed"] as Dictionary).has(str(int((type_window as Array)[0]))):
+				errors.append("map.types.%s.exactly: room %d is fixed, so nothing can be placed there" % [str(type_key), int((type_window as Array)[0])])
 	if columns > 0 and rooms > 0 and c.has("types") and typeof(c["types"]) == TYPE_DICTIONARY:
 		var any_weight: bool = false
 		for entry: Variant in (c["types"] as Dictionary).values():
@@ -133,6 +144,10 @@ static func _validate_types(types: Variant, rooms: int, errors: Array[String]) -
 				errors.append("%s.rooms [%d, %d] must satisfy 1 <= first <= last <= %d" % [label, first, last, rooms])
 		if e.has("no_repeat") and typeof(e["no_repeat"]) != TYPE_BOOL:
 			errors.append("%s.no_repeat must be true or false" % label)
+		if e.has("exactly"):
+			_whole_in(e, "exactly", 1, MAX_EXACTLY, label + ".exactly", errors)
+			if typeof(window) == TYPE_ARRAY and (window as Array).size() == 2 and _is_whole((window as Array)[0]) and _is_whole((window as Array)[1]) and int((window as Array)[0]) != int((window as Array)[1]):
+				errors.append("%s.exactly needs a one-room window [r, r], found %s" % [label, str(window)])
 
 
 static func _validate_rules(rules: Variant, rooms: int, errors: Array[String]) -> void:
@@ -385,3 +400,13 @@ static func reset_cache() -> void:
 	_cache = {}
 	_loaded = false
 	_load_problems = []
+
+
+## The types placed by `exactly` (MER1-A) that are switched on (weight above 0): {type id: {room, count}}.
+static func placed_types(config: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for type_id: Variant in (config["types"] as Dictionary).keys():
+		var entry: Dictionary = (config["types"] as Dictionary)[type_id]
+		if entry.has("exactly") and float(entry["weight"]) > 0.0:
+			out[String(type_id)] = {"room": int((entry["rooms"] as Array)[0]), "count": int(entry["exactly"])}
+	return out

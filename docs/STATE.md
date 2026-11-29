@@ -6,7 +6,7 @@
 Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `playtest-2026-11-23-M4b`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **qa BAL1 pass, stopped early at b551303** (draft `docs/reviews/2026-11-29-bal1-qa.md`, verdict PENDING). Done: hashes, shop share, dead-field, standing rules, headless, soak. The full suite finished after the commit: **2969 tests in 222 suites, 0 failures, exit 0** (`logs/qa-bal1/tests.txt`). SIM1 human Rogue 6/6 seeds and human Wizard seeds 1/13/25 are complete. qa's `logs/qa-bal1/drv3.sh` (-P12) was still running at 2026-11-29 12:00 for the off rows and the relic medians (`med-<route>-<class>-<seed>.txt`). The human Wizard seeds 37/49/61 files are also being rewritten.
+- **qa BAL1 pass, stopped early at b551303** (draft `docs/reviews/2026-11-29-bal1-qa.md`, verdict PENDING). Done: hashes, shop share, dead-field, standing rules, headless, soak. The full suite finished after the commit: **2969 tests in 222 suites, 0 failures, exit 0** (`logs/qa-bal1/tests.txt`). All runs have now finished (2026-11-29 ~12:30): 24 SIM1 files `logs/qa-bal1/sim-<class>-<preset>-<seed>.txt` and 24 median files `med-<route>-<class>-<seed>.txt`, each 12 runs with WAVE SIM OK. A fresh qa agent aggregates them (no reruns) and writes the verdict.
 - Remaining (b551303): full suite (now done), 72-run SIM1 rows and relic medians, final verdict in the review file.
 
 ## Exact next step

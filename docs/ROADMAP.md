@@ -1946,7 +1946,15 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
     4. Saves: a run saved before MER1 loads its map as saved. Test it.
     5. Tests: room 9 has exactly one merchant in every act over a seed sweep; rooms 1-8 have none; reachability; the save case.
     6. Hashes: a map change may move `run_bot_sim -Rooms 20 -Seed 3` (3476063471) and any map-on hash. Re-baseline only with the stated reason. The three `-NoMap` wave hashes must not move.
-  - **MER1-B, measure (gameplay-dev; results only, tunes nothing).** These are the same forms as BAL1's qa pass:
+  - **MER1-B, measure. Done 2026-11-29 (31bb006, 7eceaee and the results commits after them; Remaining: none). No gate trips.**
+    - SIM1 at 72 runs: human 41 / 35 -> **38 / 32**; off 65 / 67 -> **63 / 61** (floors 62 / 60, margin 1 each).
+    - Relic medians: `relic` 14.0 / 14.0 -> 15.0 / 14.0; `safe` 5.0 / 5.0 unchanged (lower edge); `first` 8.5 / 9.0 unchanged.
+    - Leftover money, median, off bot: `relic` about 315 -> 24, `first` about 615 -> 425, `safe` about 380 -> 345.
+    - Merchant reached at least once: `relic` 71 / 71, `first` 54 / 53, `safe` 53 / 53 of 72 (before 68 / 66, 42 / 41, 44 / 47).
+    - Money on arrival at the merchant: about 220 in act 1 and 330-580 in acts 2-3.
+    - Boss relics are 2 per won run. Hashes are unchanged.
+    - `tools/wave_sim.gd` prints a new `merchant arrivals (MER1-B)` line per run (output only).
+  - **MER1-B brief (as written).** These are the same forms as BAL1's qa pass:
     - Relic medians (`relic`, `safe`, `first`) for both classes at 72 runs. They gate on MAP.md §4.5, and both start on the band's lower edge.
     - SIM1 `-Route first`, four rows at 72 runs (MAP.md §11.4).
     - Leftover money per route and merchant visit rates.

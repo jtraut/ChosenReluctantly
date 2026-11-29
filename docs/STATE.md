@@ -6,16 +6,17 @@
 Last updated: 2026-11-29 (BAL1 closed; D57 answered; MER1 next). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **MER1-A done** (4692d26, 610612e). The room-9 merchant is in. The four sim hashes are unchanged; the map-on golden hash was re-baselined. **MER1-B (measure, gameplay-dev) is running.** Two untracked `.uid` files (`tools/shop_report.gd.uid`, `tests/unit/bal1a_shop_report_test.gd.uid`) are left over from BAL1-A; MER1-B commits them.
+- **MER1-A and MER1-B are done; MER1-C (ux-designer, `$` money text) is next.** No gate tripped in B. The repo runs.
 
 ## Exact next step
-1. MER1-B measures: relic medians for 3 routes x 2 classes at 72 runs, SIM1 four rows at 72 runs, leftover money, and money on arrival at the merchant. Results only.
-2. Then MER1-C (ux-designer, `$` text), qa, a playtester smoke check, the docs pass, close, and the tag.
-3. Optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip`, the `map_mini_boss` preset description, Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
+1. MER1-C: on-screen "gold" becomes `$` money (brief in ROADMAP MER1). ux-designer.
+2. Then qa (full suite, the generator sweep, re-checking B's rows), a playtester smoke check, the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`. Eyes 71 expires at that close (default: keep as built).
+3. Optional tools sitting (`safe to chain`), as listed in ROADMAP and Known issues.
 
-**Next role:** gameplay-dev (MER1-B).
+**Next role:** ux-designer (MER1-C).
 
-## Current baselines (BAL1 qa 434f492, 2026-11-29)
+## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
+- **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
 - Suite 2969 in 222 suites measured (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
@@ -28,6 +29,7 @@ Last updated: 2026-11-29 (BAL1 closed; D57 answered; MER1 next). Latest tag `pla
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- MER1-B (31bb006, 7eceaee, results commits): the numbers in ROADMAP MER1-B. `tools/wave_sim.gd` prints a new `merchant arrivals (MER1-B)` line per run. The README SIM1 baselines and relic medians become the MER1-B rows.
 - MER1-A (4692d26, 610612e): MAP.md §6 now shows the `exactly` key (game-lead). README map-config notes; CHANGELOG with the sweep and visit-rate numbers and the `GOLDEN_HASH_MERCHANT_ON` re-baseline 1726783216 -> 3529191576 (ROADMAP MER1-A).
 - README has literal carriage-return characters in a few "Last verification" lines (near lines 436, 443 and 446), so `tools
 un_wave_sim.ps1` renders broken. tech-writer repairs it at MER1's pass.
@@ -36,7 +38,8 @@ un_wave_sim.ps1` renders broken. tech-writer repairs it at MER1's pass.
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
 - Next ux polish: a "now +N" readout for Performance Review (HP1).
 - In `docs/playtests/img/ux1b/crowd-1152x648_0.png` an enemy overlaps the top edge of the bottom-right card strip (camera framing or card layering). Not fixed in UX1b; a later ux polish item.
-- **Thin margins after BAL1-C:** off Rogue 3 above its floor, human Rogue 1 under its ceiling, and both relic medians on their lower edges. The human Wizard fell 44 -> 35 on a shared change that moved the Rogue only 5; it's unexplained, but within §11.4. Also: Wizard `relic` median 14.0, W-B removal pain +22% to +28%.
+- **Thin margins after MER1-B:** off Rogue and off Wizard are each 1 above their floor (63 / 61), and the `safe` relic median sits on its lower edge. Any shared change that makes runs harder has to check the off rows. The off Wizard fell 67 -> 61 from the merchant move alone (about 1.6 SD).
+- **Older, after BAL1-C:** off Rogue 3 above its floor, human Rogue 1 under its ceiling, and both relic medians on their lower edges. The human Wizard fell 44 -> 35 on a shared change that moved the Rogue only 5; it's unexplained, but within §11.4. Also: Wizard `relic` median 14.0, W-B removal pain +22% to +28%.
 - Wall-clock test waits remain in `attack_meter_test.gd:79`, `player_attack_test.gd:86`, `slice1_qa_test.gd:69` and `slice4_qa_test.gd:320`.
 - An old git stash (`stash@{0}`, from 85cd564) is still in the repo; the director decides whether to drop it.
 - ScreenshotCapture restarts its clock on a scene swap, so `map_beat_skip`'s 2.0 s shot fires about 2 s after the swap (TL4 note; not a blocker).

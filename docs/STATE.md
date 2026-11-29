@@ -3,21 +3,18 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `playtest-2026-11-23-M4b`. STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-11-29 (BAL1 closed; D57 answered; MER1 next). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **BAL1: qa PASS (434f492, `docs/reviews/2026-11-29-bal1-qa.md`).** Suite 2969 / 222, 0 failures. SIM1 at 72 runs reproduces 41 / 35 / 65 / 67, and the relic medians are 14.0 / 5.0 for both classes. The tech-writer docs pass is running now. After it: close, then tag `playtest-2026-11-29-BAL1`.
+- Nothing is half done. BAL1 closed 2026-11-29 (tag `playtest-2026-11-29-BAL1`). The repo runs. After pulling, run `godot --headless --path . --import` once.
 
 ## Exact next step
-1. qa PASS done (434f492).
-2. The docs pass (tech-writer), close, and the tag `playtest-2026-11-29-BAL1` (it carries UX1d).
-3. D57 is answered (D). MER1 is briefed.
-4. **After BAL1's close: MER1** (room-9 merchant and money, `safe to chain`; ROADMAP). MER1-A goes to gameplay-dev.
-5. There is also an optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` and fixing the `map_mini_boss` preset description. Small tooling gaps from A2: Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
+1. **MER1-A (gameplay-dev):** the room-9 merchant in the map generator. The brief is in ROADMAP under MER1, tagged `safe to chain`. Then MER1-B (measure), MER1-C (ux, `$` money text), qa, a playtester smoke check, the docs pass, and the tag.
+2. Optional tools sitting (`safe to chain`): the TL4 qa nits, the hit-flash capture hook, retiring `map_beat_skip` and fixing the `map_mini_boss` preset description. Small tooling gaps from A2: Severance chain depth, a bot reroll policy, and status damage credited to the relic that applied it.
 
-**Next role:** tech-writer (BAL1 docs pass), then game-lead close, then gameplay-dev (MER1-A).
+**Next role:** gameplay-dev (MER1-A).
 
-## Current baselines (SIM2a-4 qa f6c9db1, 2026-11-21; suite from TL4 qa f072262)
+## Current baselines (BAL1 qa 434f492, 2026-11-29)
 - Suite 2969 in 222 suites measured (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
@@ -30,15 +27,7 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- [Director decision] D57 = D (2026-11-29): leftover money stays in the run and never converts; "gold" is called money (`$`) on screen; company shares, won from mini-bosses and the final boss, are the between-run currency; one merchant per act, in room 9 only (slice MER1). Recorded in GDD §4a/§8/§9, MAP.md §2/§3/§4.4/§5, ROADMAP MER1, DECISIONS "D57 and the room-9 merchant". RESOLVED: D57 with the answer (text in OPEN_ITEMS at eb4f610).
-- [Director decision] D56 = A (2026-11-28): no Battlemage rework; the deck stays as it plays, and the spellblade design becomes the Battlemage subclass in M4. BD3c dropped. Recorded in GDD §4a/§5/§6, BUILD_DEPTH W-D and ROADMAP. RESOLVED: D56 with the answer (text in OPEN_ITEMS at 871685c).
-- README's older "Last verification" section still shows UX1c-era figures, and its SIM1 baselines are the 36-run ones. Refresh both at BAL1's pass (72-run rows: STATE baselines).
-- BAL1-C (bd57e85..71f1a95; measurements 7af6852..57ed3fe). Won runs got under 3% longer in the sim. Sim seconds count room time only (8-10 minutes), so the sim can't check the 15-20 minute target. `attack_damage`: melee_chaser 5.0 -> 5.25, ranged_shooter 4.0 -> 4.25, fire_resistant_golem 9.0 -> 9.5. `tiers.elite.hp_multiplier` 2.0 -> 2.5. The `-Plan` hash is now 2427461800, which goes in README's Wave sim line.
-- BAL1-B (918f2c4, f7d6b03): the `tiers.boss` stat fields are deleted, and ARCHITECTURE or README may still list them. Request for Quotation moved from tier 1 to tier 2, price 80 -> 120, with the shop shares above.
-- BAL1-A2 (923b625..ffc15f6): its baselines go in the README's formulated table and fingerprint paragraph. Items dropped from BAL1, and parity with relics is no longer a target (DECISIONS "BAL1-A2 triage").
-- Process change for the CHANGELOG: the SIM1 gate now runs at 72 runs a row at the same rates (MAP.md §11.4; DECISIONS "SIM1 gate at 72 runs").
-- Process change for the CHANGELOG: BAL1-A split into A1 (SIM1 rows, attribution) and A2 (baselines, ranked list) after a cutoff (DECISIONS "BAL1-A split").
-- Process change for the CHANGELOG: BAL1 re-briefed as four `safe to chain` sittings (DECISIONS "BAL1 brief"); old eyes 61 re-asked as eyes 71.
+- README has literal carriage-return characters in a few "Last verification" lines (near lines 436, 443 and 446), so `toolsun_wave_sim.ps1` renders broken. tech-writer repairs it at MER1's pass.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
@@ -53,7 +42,7 @@ Last updated: 2026-11-28 (BAL1-A cut off and split into A1/A2). Latest tag `play
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D57 answered. Next free: D58. Eyes 71 open (BAL1 brief; expires at the close of the slice after BAL1). Next eyes number: 72.
+**D-numbers:** D21-D57 answered. Next free: D58. Eyes 71 open (BAL1 brief; expires at MER1's close). Next eyes number: 72.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 

@@ -1,15 +1,15 @@
 # Director open items
 
-Last updated: 2026-11-29 (D57 answered; MER1 briefed)
-**Status:** BAL1 (balance) has finished building. qa's final check is running: the full test suite passed (2969 tests, 0 failures), and the bot-run rows are finishing. **D57 = D is recorded:** leftover money stays in the run, company shares become the between-run currency (GDD §8), and every act gets one merchant in room 9 (GDD §9). That last part is the next slice, MER1, which also shows money as `$` on screen. Your play build is still `playtest-2026-11-23-M4b`; BAL1's tag will carry UX1d.
+Last updated: 2026-11-29 (BAL1 closed and tagged; MER1 next)
+**Status:** **BAL1 is done and tagged `playtest-2026-11-29-BAL1`** (it also carries UX1d: the map never starts a room for you). Elites have 25% more HP (x2.0 -> x2.5), the three basic enemies hit about 5% harder, and Request for Quotation now costs 120 (tier 2) and shows up in a third of shops in every act instead of 70% of act 1 shops. The bots' win rates now sit inside your difficulty limits. **D57 = D is recorded**, and the next slice, MER1, builds the room-9 merchant and shows money as `$`.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
 ## How to playtest
 
-- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-11-23-M4b`, then `godot --path ../cr-play`.
+- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-11-29-BAL1`, then `godot --path ../cr-play`.
 - **Still useful when you next play:** time one full three-act run on a clock (the 15-20 minute target, GDD §9), and answer the vision check round 2 below.
-- **Latest known-good build:** `git checkout playtest-2026-11-23-M4b`, play, then `git checkout main`. The one before it is `playtest-2026-11-23-M4a`, and before that `playtest-2026-11-20-BD3b`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
+- **Latest known-good build:** `git checkout playtest-2026-11-29-BAL1`, play, then `git checkout main`. The one before it is `playtest-2026-11-23-M4b`, and before that `playtest-2026-11-23-M4a`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
 - **Relics:** `-- --relics=pyre_insurance+heavy_sigh` starts with relics; `-- --relic-cap=1` tries the give-one-up step.
 - **Normal run:** `godot --path .` (three acts of 10 rooms on a branching map; Continue on the class pick resumes a saved run). Extras: `-- --run-seed=5`, `-- --run-room=10` (act 1 mini-boss), `-- --run-room=30` (final boss), `-- --acts=1` (the old one-act run), `-- --no-map` (straight run), `-- --class=wizard`.
 - **Preset decks:** `godot --path . -- --list-decks`, then for example `-- --deck=fire-heavy-rogue --full-deck --run-room=10`.
@@ -27,7 +27,7 @@ Nothing waiting right now.
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-- **71. Thesis Defense's big hit, next time you play a Thesis Wizard** (`godot --path ../cr-play -- --class=wizard --deck=wizard-thesis --full-deck --run-room=10`). At 6 Charge it hits for 67, up to 157 with the Reading List relic. It shares the Attack: Single slot with Footnotes, the card that builds the Charge. Too big, fine, or does the shared slot feel awkward? This was parked "for BAL1 with your feel" (old eyes 61). **Default: keep both as built.** Added with BAL1's brief; it expires at the close of the slice after BAL1.
+- **71. Thesis Defense's big hit, next time you play a Thesis Wizard** (`godot --path ../cr-play -- --class=wizard --deck=wizard-thesis --full-deck --run-room=10`). At 6 Charge it hits for 67, up to 157 with the Reading List relic. It shares the Attack: Single slot with Footnotes, the card that builds the Charge. Too big, fine, or does the shared slot feel awkward? This was parked "for BAL1 with your feel" (old eyes 61). **Default: keep both as built.** Added with BAL1's brief; it expires at MER1's close.
 
 ## Later, optional
 

@@ -316,22 +316,23 @@ static func _validate_tiers(tiers: Variant) -> Array[String]:
 			errors.append("tiers.%s must be an object" % tier_id)
 			continue
 		var t: Dictionary = tier_value
-		var mult: Variant = t.get("hp_multiplier")
-		if not _is_number(mult) or float(mult) < 1.0 or float(mult) > 50.0:
-			errors.append("tiers.%s.hp_multiplier must be a number in [1, 50]" % tier_id)
-		var floor_value: Variant = t.get("resistance_floor")
-		var cap_value: Variant = t.get("resistance_cap")
-		if not _is_number(floor_value) or float(floor_value) < 0.0 or float(floor_value) > 1.0:
-			errors.append("tiers.%s.resistance_floor must be a number in [0, 1]" % tier_id)
-		if not _is_number(cap_value) or float(cap_value) < 0.0 or float(cap_value) > 1.0:
-			errors.append("tiers.%s.resistance_cap must be a number in [0, 1]" % tier_id)
-		elif _is_number(floor_value) and float(floor_value) > float(cap_value):
-			errors.append("tiers.%s.resistance_floor is above resistance_cap" % tier_id)
-		var armor_value: Variant = t.get("armor")
-		if not _is_number(armor_value) or float(armor_value) < 0.0 or float(armor_value) > 1000.0:
-			errors.append("tiers.%s.armor is required and must be a number in [0, 1000]" % tier_id)
-		elif _is_number(floor_value):
-			errors.append_array(ArmorConfig.parity_errors("tiers." + tier_id, float(armor_value), float(floor_value), ArmorConfig.k(), ArmorConfig.PARITY_TOLERANCE))
+		if tier_id != "boss":  # the boss tier has no stat fields (BAL1-B): the final boss takes its stats from data/bosses.json
+			var mult: Variant = t.get("hp_multiplier")
+			if not _is_number(mult) or float(mult) < 1.0 or float(mult) > 50.0:
+				errors.append("tiers.%s.hp_multiplier must be a number in [1, 50]" % tier_id)
+			var floor_value: Variant = t.get("resistance_floor")
+			var cap_value: Variant = t.get("resistance_cap")
+			if not _is_number(floor_value) or float(floor_value) < 0.0 or float(floor_value) > 1.0:
+				errors.append("tiers.%s.resistance_floor must be a number in [0, 1]" % tier_id)
+			if not _is_number(cap_value) or float(cap_value) < 0.0 or float(cap_value) > 1.0:
+				errors.append("tiers.%s.resistance_cap must be a number in [0, 1]" % tier_id)
+			elif _is_number(floor_value) and float(floor_value) > float(cap_value):
+				errors.append("tiers.%s.resistance_floor is above resistance_cap" % tier_id)
+			var armor_value: Variant = t.get("armor")
+			if not _is_number(armor_value) or float(armor_value) < 0.0 or float(armor_value) > 1000.0:
+				errors.append("tiers.%s.armor is required and must be a number in [0, 1000]" % tier_id)
+			elif _is_number(floor_value):
+				errors.append_array(ArmorConfig.parity_errors("tiers." + tier_id, float(armor_value), float(floor_value), ArmorConfig.k(), ArmorConfig.PARITY_TOLERANCE))
 		if typeof(t.get("rank")) != TYPE_STRING or not ["normal", "elite", "boss"].has(String(t["rank"])):
 			errors.append("tiers.%s.rank must be normal, elite or boss" % tier_id)
 		var scale_value: Variant = t.get("scale")

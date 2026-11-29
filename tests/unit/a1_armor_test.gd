@@ -175,7 +175,7 @@ func _run_problems(config: Dictionary) -> Array[String]:
 func test_tier_armor_validation() -> void:
 	var shipped: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RunConfig.PATH))
 	assert_array(_run_problems(shipped)).is_empty()
-	for tier_id: String in ["elite", "boss"]:
+	for tier_id: String in ["elite"]:  # the boss tier has no stat fields (BAL1-B)
 		var missing := shipped.duplicate(true)
 		(missing["tiers"][tier_id] as Dictionary).erase("armor")
 		assert_array(_run_problems(missing)).is_not_empty()
@@ -217,7 +217,6 @@ func test_shipped_tier_armor_matches_resistance_within_two_points() -> void:
 	var boss: Dictionary = BossConfig.boss("boss_guardian")
 	var cases: Array[Dictionary] = [
 		{"label": "elite", "armor": float(run["tiers"]["elite"]["armor"]), "res": float(run["tiers"]["elite"]["resistance_floor"])},
-		{"label": "boss tier", "armor": float(run["tiers"]["boss"]["armor"]), "res": float(run["tiers"]["boss"]["resistance_floor"])},
 		{"label": "final boss", "armor": float(boss["armor"]), "res": float(boss["resistance"])},
 	]
 	for c: Dictionary in cases:
@@ -235,3 +234,11 @@ func test_penetration_applies_to_dot_ticks_from_the_source() -> void:
 	manager.apply_status("bleed", {"damage_per_tick": 1.0, "damage_type": "physical", "tick_interval": 1.0}, 1.0, attacker)
 	manager._process(1.0)
 	assert_float(_lost(h, 1000.0)).is_equal_approx(1.0, 0.0001)
+
+
+func test_boss_tier_has_no_stat_fields_and_still_validates() -> void:
+	var shipped: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RunConfig.PATH))
+	var boss_tier: Dictionary = shipped["tiers"]["boss"]
+	for key: String in ["hp_multiplier", "armor", "resistance_floor", "resistance_cap"]:
+		assert_bool(boss_tier.has(key)).override_failure_message("tiers.boss.%s is dead data (BAL1-B)" % key).is_false()
+	assert_array(_run_problems(shipped)).is_empty()

@@ -358,7 +358,7 @@ func _run_problems(config: Dictionary) -> Array[String]:
 func test_parity_mutation_every_tier_both_directions_and_message_names_the_tier() -> void:
 	var shipped := _shipped_run()
 	assert_array(_run_problems(shipped)).is_empty()
-	for tier_id: String in ["elite", "boss"]:
+	for tier_id: String in ["elite", "mini_boss"]:
 		for delta: float in [3.0, -3.0, 15.0]:  # 3 armor points ~ 2.2 / 1.7 reduction points at these tiers: see below
 			var mutated := shipped.duplicate(true)
 			mutated["tiers"][tier_id]["armor"] = float(shipped["tiers"][tier_id]["armor"]) + delta
@@ -382,7 +382,7 @@ func test_parity_mutation_every_tier_both_directions_and_message_names_the_tier(
 func test_parity_also_catches_changing_the_resistance_alone() -> void:
 	var shipped := _shipped_run()
 	var mutated := shipped.duplicate(true)
-	mutated["tiers"]["boss"]["resistance_floor"] = 0.5
+	mutated["tiers"]["elite"]["resistance_floor"] = 0.5
 	assert_array(_run_problems(mutated)).is_not_empty()
 	var boss_cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BossConfig.PATH))
 	boss_cfg["bosses"]["boss_guardian"]["resistance"] = 0.4

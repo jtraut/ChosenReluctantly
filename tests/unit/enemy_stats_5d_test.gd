@@ -2,11 +2,12 @@ class_name EnemyStats5dTest
 extends GdUnitTestSuite
 ## 5d item 3: per-type combat stats live in data/enemies.json. OLD holds the values the scene exports
 ## had before the move (frozen here on purpose); a spawned enemy of each type must still have them.
+## BAL1-C: attack_damage was retuned in data (5 -> 5.25, 4 -> 4.25, 9 -> 9.5); the other fields are still the frozen scene values.
 
 const OLD: Dictionary = {
-	"melee_chaser": {"move_speed": 4.0, "is_ranged": false, "attack_range": 1.5, "preferred_range": 6.0, "attack_damage": 5.0, "attack_damage_type": "physical", "attack_cooldown": 1.2, "telegraph_duration": 0.45, "projectile_speed": 10.0, "projectile_max_range": 20.0},
-	"ranged_shooter": {"move_speed": 3.0, "is_ranged": true, "attack_range": 1.6, "preferred_range": 7.0, "attack_damage": 4.0, "attack_damage_type": "physical", "attack_cooldown": 1.6, "telegraph_duration": 0.45, "projectile_speed": 9.0, "projectile_max_range": 18.0},
-	"fire_resistant_golem": {"move_speed": 2.0, "is_ranged": false, "attack_range": 2.0, "preferred_range": 6.0, "attack_damage": 9.0, "attack_damage_type": "physical", "attack_cooldown": 1.8, "telegraph_duration": 0.7, "projectile_speed": 10.0, "projectile_max_range": 20.0},
+	"melee_chaser": {"move_speed": 4.0, "is_ranged": false, "attack_range": 1.5, "preferred_range": 6.0, "attack_damage": 5.25, "attack_damage_type": "physical", "attack_cooldown": 1.2, "telegraph_duration": 0.45, "projectile_speed": 10.0, "projectile_max_range": 20.0},
+	"ranged_shooter": {"move_speed": 3.0, "is_ranged": true, "attack_range": 1.6, "preferred_range": 7.0, "attack_damage": 4.25, "attack_damage_type": "physical", "attack_cooldown": 1.6, "telegraph_duration": 0.45, "projectile_speed": 9.0, "projectile_max_range": 18.0},
+	"fire_resistant_golem": {"move_speed": 2.0, "is_ranged": false, "attack_range": 2.0, "preferred_range": 6.0, "attack_damage": 9.5, "attack_damage_type": "physical", "attack_cooldown": 1.8, "telegraph_duration": 0.7, "projectile_speed": 10.0, "projectile_max_range": 20.0},
 }
 
 

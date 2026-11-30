@@ -6,13 +6,13 @@
 Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). Latest tag `playtest-2026-11-30-UX1e`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META0 is proposed (`docs/META.md`). D58-D60 are with the director (OPEN_ITEMS).** Nothing is being built. The repo runs.
+- **META0 is proposed (`docs/META.md`); D58-D60 are with the director. META1 is briefed in ROADMAP, and gameplay-dev was started 2026-11-30.** The repo runs.
 
 ## Exact next step
-1. META1 (`safe to chain`, it doesn't depend on D58-D60). game-lead writes the brief in ROADMAP from META.md §2, §6 and §7, then gameplay-dev builds it. Its key test: a populated `profile.json` on disk leaves all four hashes and the map-on golden unchanged.
+1. gameplay-dev builds META1 (profile v2, shares banked at boss kills, gated, isolation test). Then ux-designer does the screen lines, then qa, a playtester smoke check, the docs pass, close, and the tag.
 2. When D58-D60 are answered, record them in GDD §8 and §14 (the text is in META.md §9), close META0, and brief META2.
 
-**Next role:** game-lead (META1 brief), then gameplay-dev.
+**Next role:** gameplay-dev (META1).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

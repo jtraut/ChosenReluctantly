@@ -1981,8 +1981,30 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **GDD:** §9 (room-9 merchant), §4a (money).
   - Then qa (targeted suites plus the map and merchant UI suites), a playtester smoke check, docs pass, close.
 - [ ] **META0, the meta design pass (game-lead, docs only). Proposed 2026-11-30: `docs/META.md`.** Shares 10 / 20 / 40 per boss, trees of 30-40 nodes (node costs 10 / 30 / 60, notables built from relic rules), Company Benefits as the account layer, `profile.json` version 2 with test isolation, and slices META1-6. Waits on the director: D58 (who can spend what), D59 (shares are the points), D60 (anything beyond bosses). Done when they're answered and the GDD §8 and §14 text (META.md §9) is applied.
-- [ ] **META1, shares are earned and saved (gameplay-dev, then ux for the end-screen lines). `safe to chain`** (it doesn't depend on D58-D60 and tunes nothing). Brief to be written when it starts: META.md §2, §6, §7.
-  - **Must hold:** sims, scenarios, debug launches and tests never read or write the real profile. A test shows that a populated profile on disk leaves all four hashes and the map-on golden unchanged.
+- [ ] **META1, shares are earned and saved (game-lead brief 2026-11-30; META.md §2, §6, §7). gameplay-dev sitting (under 120 tool calls), then ux-designer for the screen lines. `safe to chain`:** it doesn't depend on D58-D60 and tunes nothing in a run. Nothing spends shares yet.
+  - **Goal:** every real run banks company shares at each boss kill into the saved profile, and the player sees what they earned.
+  - **Acceptance (gameplay-dev):**
+    1. **Data:** a new `meta` block in data (for example `data/meta.json`, validated like the other data): `shares_per_boss` `{mini_boss_act1: 10, mini_boss_act2: 20, final_boss: 40}`. Values come only from data.
+    2. **Profile version 2** (`user://profile.json`, `PlayerProfile`). It keeps `runs_finished` and adds:
+       - `shares_wallet`;
+       - `shares_earned` `{total, by_class: {}, by_element: {}}`;
+       - `bosses_defeated` `{mini_boss_act1, mini_boss_act2, final_boss}`;
+       - `elites_defeated` `{by_class: {}, by_element: {}}` (counted only; earns nothing now, for D60);
+       - `benefit_ranks: {}` (empty, reserved).
+       - A version 1 file migrates with zeros and keeps `runs_finished`. A bad file behaves as today (ignored, `.bak` on the next write).
+    3. **Banking:** shares are added **at the boss kill**, once per run and boss. A save and resume, a double signal or a scene swap can't pay twice: store a per-run "paid" marker in the run save. Elites are counted at the kill the same way. The class comes from the run. The element comes from the run's element value, which is `fire` for every run today (META.md §4). Use what exists; if no element field exists, record `fire` from one named constant.
+    4. **Who earns:** only launches that may write the real profile (`LoadoutSession.default_files_allowed()`, the same gate as `runs_finished`). Any debug flag (`--class=`, `--deck=`, `--run-room=`, scenarios, sims, headless, scripts) earns nothing. `--profile-path=` scratch files work for tests and captures, as today.
+    5. **Exposed for the UI:** the shares earned this run (per boss) and the wallet total, readable by the game-over/victory screens and the act-transition screen.
+    6. **Tests:** v1 -> v2 migration; the bad-file path; banking at each boss tier with the data values; no double pay across save and resume; elites counted; a gated launch earns nothing and writes nothing. **Must hold:** with a populated v2 `profile.json` on disk, the four hashes (3172486861 / 916264160 / 2427461800 / bot `-Rooms 20 -Seed 3` 3476063471) and the map-on golden 3529191576 are unchanged. Show it by a test or a recorded run.
+  - **Acceptance (ux-designer, after gameplay-dev):**
+    - The act-transition screen shows "+N shares" when a mini-boss paid.
+    - The game-over and victory screens show the shares earned this run, one line per boss, and the wallet total.
+    - Use the game's dry office tone (shares "redistributed back to the company employees").
+    - Before and after captures at 1152x648 and 1366x768 in `docs/playtests/img/meta1/` (use `--profile-path=` scratch files so the gate allows it).
+  - **Out of scope:** spending, trees, HQ screen, Benefits, loadout element field (META2+).
+  - **Files likely:** `src/loadouts/PlayerProfile.gd`, `src/loadouts/LoadoutSession.gd`, the run controller's boss-kill and elite-kill points, `src/run/RunSave.gd` (paid marker), `data/meta.json`, the end and act screens, new tests.
+  - **GDD:** §8 (company shares, director 2026-11-29), §9 (acts and bosses).
+  - Then qa (full suite in the background, plus the isolation check), a playtester smoke check (end-screen lines, and a real windowed run banks shares), the docs pass, close, and the tag `playtest-YYYY-MM-DD-META1`.
 - [x] **TL5, tools sitting: run-mode scripted input and capture presets (game-lead, 2026-11-30, from the MER1 and UX1e smoke checks). One gameplay-dev sitting, under 100 tool calls. `safe to chain`. CLOSED 2026-11-30: built 5ac0c4c (root cause: `capture_screenshot.ps1` split `-Extra` at every comma), qa PASS 89b2e49, docs pass cd0595f; no tag (no player-visible change).** Tools only; no game rule, feel or balance changes.
   - **Goal:** the playtester can check input in a real run, and the capture presets land on the screens their names promise after MER1-A moved the merchant.
   - **Acceptance:**

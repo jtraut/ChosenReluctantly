@@ -431,7 +431,7 @@ func _is_shop_relic() -> bool:
 	return look == Look.SHOP and String(option.get("kind", "")) == "buy_relic"
 
 
-## What a shop tile says about its price, as {text, mode}: mode "price" (buyable), "short" (too expensive), "sold" or "free". Pure, unit-tested.
+## What a shop tile says about its price, as {text, mode}: mode "price" (buyable), "short" (too expensive), "blocked" (the rule forbids it: greyed), "sold" or "free". Pure, unit-tested.
 ## `gold` is what the player holds; `texts` is run.json ui.merchant.
 static func shop_price_state(opt: Dictionary, gold: int, texts: Dictionary) -> Dictionary:
 	var price: int = int(opt.get("price", 0))
@@ -442,7 +442,13 @@ static func shop_price_state(opt: Dictionary, gold: int, texts: Dictionary) -> D
 	var text: String = String(texts.get("price_format", "%d")) % price
 	# MAP4 ux: an event's discount made the price lower than the base price: the old one comes back as `was_text` (struck through on the tile).
 	var was_text: String = String(texts.get("price_format", "%d")) % int(opt.get("base_price", price)) if int(opt.get("base_price", price)) > price else ""
-	var state: Dictionary = {"text": text, "mode": "short" if String(opt.get("reason_code", "")) == "too_expensive" else "price"}
+	var mode: String = "price"
+	match String(opt.get("reason_code", "")):
+		"too_expensive":
+			mode = "short"
+		"none_removable", "removal_blocked":
+			mode = "blocked"  # UX1e: nothing to buy here, so the price greys out (the reason line says why)
+	var state: Dictionary = {"text": text, "mode": mode}
 	if was_text != "":
 		state["was_text"] = was_text  # only a discounted tile carries the key
 	return state

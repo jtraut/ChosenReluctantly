@@ -54,7 +54,9 @@ func _draw() -> void:
 		return
 	var centre: Vector2 = size * 0.5
 	var node_state: String = state()
-	var alpha: float = float(_cfg.get("dim_alpha", 0.5)) if node_state == MapLayout.STATE_FUTURE else 1.0
+	var is_merchant: bool = String(info.get("type", "")) == "merchant"
+	# UX1e: the merchant is the destination to plan for, so it is never dimmed (it gets an outline instead, below).
+	var alpha: float = float(_cfg.get("dim_alpha", 0.5)) if node_state == MapLayout.STATE_FUTURE and not is_merchant else 1.0
 	var fill := Color(shape_color, alpha)
 	var dark := Color(0.05, 0.03, 0.04, alpha)
 	var pts: PackedVector2Array = RunIcons.polygon(RunIcons.shape_for(String(info.get("type", ""))), radius)
@@ -67,6 +69,9 @@ func _draw() -> void:
 	var ring_w: float = maxf(float(_cfg.get("ring_width", 4)) * _unit(), 2.0)
 	if node_state == MapLayout.STATE_TAKEN or node_state == MapLayout.STATE_CURRENT:
 		draw_polyline(outline, Color.html(String(_cfg.get("path_color", "#ffd7a8"))), maxf(ring_w * 0.8, 2.0), true)
+	elif is_merchant:
+		# UX1e: a money-yellow outline, solid, so a merchant that cannot be picked yet is still the easiest node to find.
+		draw_polyline(outline, Color.html(String(_cfg.get("merchant_outline_color", "#ffd23f"))), maxf(radius * 0.22, 2.5), true)
 	else:
 		draw_polyline(outline, dark, maxf(radius * 0.14, 1.5), true)
 	_draw_pips(centre, alpha)

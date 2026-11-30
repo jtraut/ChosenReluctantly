@@ -2,6 +2,14 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-11-30 (MER1 close)
+
+Expired, not answered. Default kept. The original text is at `git show 78b3eeb:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| Eyes 71 | Thesis Defense's big hit: 6 Charge hits for 67, up to 157 with Reading List. It shares Attack: Single with Footnotes. Does it feel right? | Expired at MER1's close (2026-11-30): default kept, both cards as built. Parked from old eyes 61 and added with BAL1's brief. | No change to the cards. Recorded in the CHANGELOG (2026-11-30). |
+
 ## 2026-11-29 (BAL1 close; D56 and D57)
 
 Both answered by the director. D57 was asked in `git show eb4f610:docs/OPEN_ITEMS.md`; D56 in `git show 871685c:docs/OPEN_ITEMS.md`.

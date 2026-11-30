@@ -2,6 +2,36 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-11-30 (MER1, the room-9 merchant and "money"; D57 = D)
+
+No new third-party assets. Commit range 4692d26..78b3eeb. Code and data: gameplay-dev 4692d26, 610612e (A) and 31bb006, 7eceaee, 015f21b..84065b2 (B, measurement); ux-designer 4554002, a361e76, 04d1f16, 83cb772 (C). qa: PASS (b9fc596). Playtester smoke check: a0971a6 (`docs/playtests/2026-11-30-mer1-smoke.md`). Suite: 2977 cases in 224 suites expected (2975 in 223 measured, plus the 2 cases of qa's `mer1_qa_test`; the docs pass did not re-run it). The four sim hashes are unchanged. Plan: ROADMAP "MER1, the room-9 merchant".
+
+**Added**
+- Optional per-type key `exactly` in `data/map.json`: a type with it is placed on exactly that many nodes of its one room and is never drawn by weight. `MapConfig` accepts only `exactly` 1, a one-room window and a type that is not a fixed room. The placement is redrawn on each generator attempt (4692d26, 610612e).
+- Tests: `tests/unit/mer1a_room9_merchant_test.gd` (6 cases: one merchant in room 9 of every act over a seed sweep, none in rooms 1-8, reachability, a pre-MER1 save keeps its map). qa's `tests/unit/mer1_qa_test.gd` (2 cases) fails if lowercase "gold" appears in any data string (b9fc596).
+- `tools/wave_sim.gd` prints a new `merchant arrivals (MER1-B)` line per run (output only).
+- 16 before/after capture pairs in `docs/playtests/img/mer1/` (HUD, map, merchant, poor merchant, removal list, reward, event, act summary, at two sizes).
+
+**Changed**
+- [Director decision] D57 = D (2026-11-29): each act has exactly one merchant, in room 9, and none in rooms 1-8. Before, a merchant could draw in rooms 4 to 9, at most one on any route. Merchant on the route, act 1 / 2 / 3: `relic` 0.47 / 0.47 / 0.68 -> 0.97 / 0.97 / 0.98; `first` 0.23 / 0.25 / 0.32 -> 0.37 / 0.38 / 0.37; `safe` 0.22 / 0.24 / 0.28 -> 0.35 / 0.36 / 0.34. Every map-on map is redrawn; pre-MER1 saves keep their saved map.
+- Map sweep, seeds 1001-4000: 0 failures. Worst attempts per act 421 / 341 / 751 -> 275 / 313 / 486 (of 2000).
+- `GOLDEN_HASH_MERCHANT_ON` (`map1_qa_test`) 1726783216 -> 3529191576, because every map-on map is redrawn. The four sim hashes (3172486861 / 916264160 / 2427461800 / bot sim 3476063471) are unchanged.
+- SIM1 at 72 runs (MER1-B, measurement only; no gate tripped, nothing tuned), wins: human Rogue / Wizard 41 / 35 -> 38 / 32; off Rogue / Wizard 65 / 67 -> 63 / 61 (floors 62 / 60, so a margin of 1 each). Relic medians (Rogue / Wizard): `relic` 14.0 / 14.0 -> 15.0 / 14.0; `safe` 5.0 / 5.0 and `first` 8.5 / 9.0 unchanged. Median leftover money (off bot): `relic` about 315 -> 24, `first` about 615 -> 425, `safe` about 380 -> 345. Merchant reached at least once (Rogue / Wizard of 72): `relic` 68 / 66 -> 71 / 71, `first` 42 / 41 -> 54 / 53, `safe` 44 / 47 -> 53 / 53. Money on arrival at the merchant: about 220 in act 1 and 330-580 in acts 2-3. Details: ROADMAP MER1-B.
+- [Director decision] D57 = D, "money": player-facing "gold" now reads `$N` (a361e76, 83cb772). Proper names such as Golden Handshake, code identifiers and data keys keep "gold". The text lives in `data/run.json` and `data/relics/liquidate_assets.json`, plus UI fallbacks. Strings, old -> new:
+  - `%d gold` / `+%d gold` (price, HUD badge, map badge) -> `$%d` / `+$%d`; map label "Gold" -> "Money".
+  - Merchant line "Spend your gold, then leave. You have %d gold." -> "Spend your money, then leave. You have $%d."; item and removal formats `%s - %d gold`, `Remove a card - %d gold` -> `%s - $%d`, `Remove a card - $%d`.
+  - "Need %d more gold" -> "Need $%d more"; "Not enough gold" -> "Not enough money"; swap and removal lines "It costs %d gold..." and "Removing a card costs %d gold..." -> `$%d`.
+  - Removal detail "Each removal costs %d more." -> "Each removal costs $%d more." (83cb772).
+  - Events: "Gain %d gold" / "Lose %d gold" -> "Gain $%d" / "Lose $%d"; the requirement "Needs %d gold (you have %d)" -> "Needs $%d (you have $%d)".
+  - Act summary "HP %d of %d, %d gold, relics: %d" -> "HP %d of %d, $%d, relics: %d".
+  - Map hovers "Combat: pick 1 of {cards} cards, {gold} gold" -> "..., ${gold}" (same for Elite and Mini-boss); "Merchant: spend gold on relics, cards or a card removal" -> "...spend money on...".
+  - Liquidate Assets: "for every 50 gold you have spent" -> "for every $50 you have spent".
+- Money stays in the run: it never converts into the between-run currency (company shares, GDD section 8) and gets no new sink.
+
+**Docs and process**
+- Eyes 71 (Thesis Defense's big hit) expired at MER1's close with the default kept: both cards as built. It moves to `docs/RESOLVED.md`.
+- README: MER1 test baseline, MER1-B SIM1 rows, `exactly` notes, `$` strings in the preset table, the merchant examples (seed 54 with `--acts=1` is node 32), and a repair of three README lines where a stray carriage return broke the `toolsun_wave_sim.ps1`, `toolsun_offer_report.ps1` paths. ARCHITECTURE: the generator's `exactly` placement.
+
 ## 2026-11-29 (BAL1, balance; D56 and D57)
 
 No tag, no new third-party assets. Commit range 918f2c4^..52e2d2d. Code: gameplay-dev b5be991, 918f2c4, f7d6b03, bd57e85, c347780; the rest are results-only commits and game-lead docs. qa: PASS (434f492, `docs/reviews/2026-11-29-bal1-qa.md`). Suite: 2969 cases in 222 suites, 0 failures (qa measured; was 2966 / 221). The `-Plan` wave-sim hash changed (see Changed); the other three are unchanged.
@@ -954,7 +984,7 @@ Commit range c1754cd..33765f0. gameplay-dev BD1-A a141865..7c5a66b (engine), BD1
 - **PL3 carry-overs** (17fbe44, 22ee886): a scenario with its own `character` plus a different `--class` is now refused with exit 2 (as `--deck` is); `-StartRoom` past the last room prints a plain "note:", because the PowerShell wrappers fail on any WARNING line; capture scenarios use fixed decks so a capture shows the same cards every time; new capture presets (above); the dodge input is released in `DodgeSwitch.reset()` so a press can't leak between test suites.
 
 #### Docs and process
-- README (tech-writer): the corrupted `toolsun_wave_sim.ps1` command lines are `tools\run_wave_sim.ps1` again (a lone carriage return in the file had also made git treat README as binary); the contradictory `--class` lines are one rule; `--full-deck` counts are 30 Rogue / 28 Wizard (were 24 / 22); the removal example uses room 6; new sections for `-Plan`, `-Deck`, `-Preset`, `--run-offer`, the `deck` and `_note` scenario keys and the HUD cues; the Last verification block is rewritten with this pass's runs.
+- README (tech-writer): the corrupted `tools\run_wave_sim.ps1` command lines are `tools\run_wave_sim.ps1` again (a lone carriage return in the file had also made git treat README as binary); the contradictory `--class` lines are one rule; `--full-deck` counts are 30 Rogue / 28 Wizard (were 24 / 22); the removal example uses room 6; new sections for `-Plan`, `-Deck`, `-Preset`, `--run-offer`, the `deck` and `_note` scenario keys and the HUD cues; the Last verification block is rewritten with this pass's runs.
 - BD1 was split into two gameplay-dev sittings (BD1-A engine, BD1-B content and tooling), with one ux, qa, playtest and docs pass after both (b66bc0a).
 - The relic candidate lists from the director's two Gemini rounds are adapted, unscheduled, in `docs/BUILD_DEPTH.md` sections 4.5 and 4.8.
 - Still open in `docs/OPEN_ITEMS.md`: item 47 (my numbers for the relic and card tiers) and item 35 (builds, after BD2). D34 to D39 and items 39 to 42 are archived in `docs/RESOLVED.md`.
@@ -1138,7 +1168,7 @@ Verbatim in `docs/playtests/2026-11-02-director-open-items-pass.md`, recorded in
 #### Docs and process
 - **[Director decision]** `docs/OPEN_ITEMS.md` holds only active items. Resolved, received and acknowledged items move to `docs/RESOLVED.md`, owned by tech-writer (`CLAUDE.md`). New file `docs/RESOLVED.md` created with the history up to 3befb9d.
 - Housekeeping (D21): `docs/.gdignore` so Godot stops importing playtest PNGs (642d546); missing `.uid` files tracked (c3f5ac1); `.gitattributes` extended: `text=auto`, LF for text types, binaries marked (98595d4). No renormalisation commit was needed; the index was already LF.
-- README: removed 4 stray CR bytes that made git treat it as binary (they had turned `tools\run_*.ps1` into `toolsun_*.ps1` in the "Last verification" list), updated the test count, hashes and `-LightHeavyOnly` description, and added notes on LF and `docs/.gdignore`. ARCHITECTURE: added the pressure knobs and the `-LightHeavyOnly` fix.
+- README: removed 4 stray CR bytes that made git treat it as binary (they had turned `tools\run_*.ps1` into `tools\run_*.ps1` in the "Last verification" list), updated the test count, hashes and `-LightHeavyOnly` description, and added notes on LF and `docs/.gdignore`. ARCHITECTURE: added the pressure knobs and the `-LightHeavyOnly` fix.
 
 ### Slice K1: key labels follow the bindings
 

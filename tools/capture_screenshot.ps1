@@ -64,7 +64,7 @@ if ($AtBossAttack) {
     $AtBossAttack = $resolved.Id
     # TL4: with no scenario and no --run-room / --run-node there is no boss to wait for, and the game would sit for ScreenshotCapture's 90 s ANCHOR_TIMEOUT before exiting 1.
     $hasBossRoom = $false
-    foreach ($arg in @($Extra | ForEach-Object { $_ -split "," })) { if ($arg -match '^--run-(room|node)=') { $hasBossRoom = $true } }
+    foreach ($arg in @($Extra | ForEach-Object { $_ -split ",(?=--)" })) { if ($arg -match '^--run-(room|node)=') { $hasBossRoom = $true } }
     $scenarioHasBoss = $false
     if ($Scenario) {
         $scenarioEntry = (Get-Content -Raw (Join-Path $root "data/scenarios.json") | ConvertFrom-Json).PSObject.Properties[$Scenario]
@@ -81,7 +81,8 @@ if ($Scenario) { $userArgs += "--scenario=$Scenario" }
 if ($Class) { $userArgs += "--class=$Class" }
 if ($Actions) { $userArgs += "--press=$Actions" }
 if ($AtBossAttack) { $userArgs += "--at-boss-attack=$AtBossAttack" }
-$userArgs += ($Extra | ForEach-Object { $_ -split "," } | Where-Object { $_ })  # "-File" passes "a","b" as one comma string, so split it
+# "-File" passes "a","b" as one comma string, so split it, but only before a "--": a "--press=0.5:dodge,1:slot_1" list keeps its commas (TL5: a plain "," split cut it to its first step).
+$userArgs += ($Extra | ForEach-Object { $_ -split ",(?=--)" } | Where-Object { $_ })
 if ($TrueSize -and -not $Scenario) { $userArgs += "--run" }  # VpCapture hosts RunMain only with --run
 
 # TL4: join a kill-on-close job so a hard-killed wrapper takes the Godot child with it (tools/job_guard.ps1).

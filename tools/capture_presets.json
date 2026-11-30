@@ -160,7 +160,7 @@
         ]
     },
     "map_mid": {
-        "description": "MAP1-B: mid-run. Seed 54 along the first route, room 7 cleared (gold paid), its card offer rejected, so the map screen is open to pick the next node with 6 nodes already walked (a medium chest relic stage sits at room 6).",
+        "description": "MAP1-B: mid-run. Seed 54 along the first route, room 7 (an elite) cleared ($ paid) and its relic offer skipped (the elite has no card offer), so the map screen is open to pick the next node with 7 nodes walked.",
         "class": "rogue",
         "scenario": "",
         "after": "3.0",
@@ -170,25 +170,41 @@
             "--run-seed=54",
             "--run-room=7",
             "--run-clear-after=1",
-            "--run-auto-choose=skip"
-        ]
+            "--run-auto-choose=relic_skip"
+        ],
+        "node_type": "elite"
     },
     "map_room9": {
-        "description": "MAP1-B: room 9. Seed 54, room 9 (an elite) cleared and its relic offer skipped; the only way on is the boss.",
+        "description": "MAP1-B: room 9. Seed 54, one-act map, node 34 (the room 9 elite) cleared and its relic offer skipped; the only way on is the boss.",
         "class": "rogue",
         "scenario": "",
-        "after": "1.3",
+        "after": "3.0",
         "extra": [
             "--map",
             "--acts=1",
             "--run-seed=54",
-            "--run-room=9",
+            "--run-node=34",
             "--run-clear-after=1",
-            "--run-auto-choose=skip"
-        ]
+            "--run-auto-choose=relic_skip"
+        ],
+        "node_type": "elite"
     },
     "map_chest_large": {
-        "description": "MAP1-B: a large chest relic stage (seed 157, room 5, first route). No fight, the offer opens at once. A large chest draws from the act 3 row (tier 1 5, tier 2 25, tier 3 70 as shipped, min_tier 1).",
+        "description": "MAP1-B: a large chest relic stage (seed 2, room 3, first route). No fight, the offer opens at once. A large chest draws from the act 3 row (tier 1 5, tier 2 25, tier 3 70 as shipped, min_tier 1).",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--map",
+            "--acts=1",
+            "--run-seed=2",
+            "--run-room=3"
+        ],
+        "node_type": "relic_room",
+        "chest": "large"
+    },
+    "map_chest_medium": {
+        "description": "MAP1-B: a medium chest relic stage (seed 157, room 8, first route).",
         "class": "rogue",
         "scenario": "",
         "after": "3.0",
@@ -196,23 +212,13 @@
             "--map",
             "--acts=1",
             "--run-seed=157",
-            "--run-room=5"
-        ]
-    },
-    "map_chest_medium": {
-        "description": "MAP1-B: a medium chest relic stage (seed 54, room 6, first route).",
-        "class": "rogue",
-        "scenario": "",
-        "after": "3.0",
-        "extra": [
-            "--map",
-            "--acts=1",
-            "--run-seed=54",
-            "--run-room=6"
-        ]
+            "--run-room=8"
+        ],
+        "node_type": "relic_room",
+        "chest": "medium"
     },
     "merchant_shop": {
-        "description": "MAP2 (qa): the merchant's shop. Seed 54, map node 33 (the room 9 merchant), 200 gold, starter deck (the removal entry is greyed with its reason). Re-check the node id with tools\\run_map_print.ps1 -Seed 54 if the generator changes.",
+        "description": "MAP2 (qa): the merchant's shop. Seed 54, one-act map, node 32 (the room 9 merchant), $200, starter deck (the removal entry is greyed with its reason). tests/unit/tl5_presets_test.gd fails when the node id goes stale; re-check it with tools\\run_map_print.ps1 -Seed 54 -Acts 1.",
         "class": "rogue",
         "scenario": "",
         "after": "3.0",
@@ -220,12 +226,13 @@
             "--map",
             "--acts=1",
             "--run-seed=54",
-            "--run-node=33",
+            "--run-node=32",
             "--run-gold=200"
-        ]
+        ],
+        "node_type": "merchant"
     },
     "merchant_shop_poor": {
-        "description": "MAP2 (qa): the same shop with 20 gold, so every item shows its 'Need N more gold' reason.",
+        "description": "MAP2 (qa): the same shop with $20, so every item shows its 'Need $N more' reason.",
         "class": "rogue",
         "scenario": "",
         "after": "3.0",
@@ -233,12 +240,13 @@
             "--map",
             "--acts=1",
             "--run-seed=54",
-            "--run-node=33",
+            "--run-node=32",
             "--run-gold=20"
-        ]
+        ],
+        "node_type": "merchant"
     },
     "merchant_removal": {
-        "description": "MAP2 (qa): the merchant's card removal list with a full deck and 200 gold (the opening option id is merchant_remove_menu).",
+        "description": "MAP2 (qa): the merchant's card removal list with a full deck and $200 (the opening option id is merchant_remove_menu).",
         "class": "rogue",
         "scenario": "",
         "after": "4.0",
@@ -246,11 +254,12 @@
             "--map",
             "--acts=1",
             "--run-seed=54",
-            "--run-node=33",
+            "--run-node=32",
             "--run-gold=200",
             "--full-deck",
             "--run-auto-choose=merchant_remove_menu"
-        ]
+        ],
+        "node_type": "merchant"
     },
     "mini_boss_act1": {
         "description": "MB1: the act 1 mini-boss (room 10 of a three-act run): the brute, Head of Facilities, alone (its chasers come from its phases). Run mode, seed 1.",
@@ -365,16 +374,17 @@
         "after": "0.7,1.0"
     },
     "event_screen": {
-        "description": "MAP4-D: an event choice screen (The Mandatory Exit Interview, with a fight, a relic offer and a leave). Seed 3, act 1's event node 8 (room 3), 60 gold. Re-check the node id with tools\run_map_print.ps1 -Seed 3 if the generator changes.",
+        "description": "MAP4-D: an event choice screen (The Mandatory Exit Interview, with a fight, a relic offer and a leave). Seed 3, act 1's event node 21 (room 6), $60. The other event is node 30. tests/unit/tl5_presets_test.gd fails when the id goes stale; re-check with tools\\run_map_print.ps1 -Seed 3.",
         "class": "rogue",
         "scenario": "",
         "after": "3.0",
         "extra": [
             "--run-seed=3",
-            "--run-node=8",
+            "--run-node=21",
             "--event=exit_interview",
             "--run-gold=60"
-        ]
+        ],
+        "node_type": "event"
     },
     "event_screen_requires": {
         "description": "MAP4-D: an event with greyed choices (The Performance Evaluation Altar with no relic held, so both give-up choices show their reason).",
@@ -383,20 +393,22 @@
         "after": "3.0",
         "extra": [
             "--run-seed=3",
-            "--run-node=8",
+            "--run-node=21",
             "--event=performance_altar"
-        ]
+        ],
+        "node_type": "event"
     },
     "rest_dig": {
-        "description": "MAP4-D: a rest with the Gravedigger's Spade, so the Dig shows beside the heal and removal. Seed 3, act 1's rest node 16 (room 5).",
+        "description": "MAP4-D: a rest with the Gravedigger's Spade, so the Dig shows beside the heal and removal. Seed 3, act 1's rest node 19 (room 5).",
         "class": "rogue",
         "scenario": "",
         "after": "3.0",
         "extra": [
             "--run-seed=3",
-            "--run-node=16",
+            "--run-node=19",
             "--relics=gravediggers_spade"
-        ]
+        ],
+        "node_type": "rest"
     },
     "curse_hud": {
         "description": "MAP4-D: the slot HUD holding curse cards. Seed 3, room 4 (a fight), with --run-curses adding Property Damage twice and the other two curses once (so one is likely the current card of its slot); take several -After times. A curse is also gained in play through an event (The Loyalty Pledge, Sign in blood).",
@@ -407,6 +419,20 @@
             "--run-seed=3",
             "--run-room=4",
             "--run-curses=curse_property_damage+curse_reply_all_storm+curse_mandatory_training"
+        ]
+    },
+    "merchant_pickable": {
+        "description": "TL5: the map with the merchant pickable. Seed 54 (three acts), room-8 combat node 30 cleared at 1 s and its card offer skipped, so the map opens with Merchant (node 33) and Event both pickable and room 8 as 'you are here'. Captured at 4.0 s.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "4.0",
+        "node_type": "combat",
+        "leads_to": "merchant",
+        "extra": [
+            "--run-seed=54",
+            "--run-node=30",
+            "--run-clear-after=1",
+            "--run-auto-choose=skip"
         ]
     }
 }

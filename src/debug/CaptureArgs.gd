@@ -26,8 +26,12 @@ const MAX_HOLD := 120.0
 ## means no capture; empty `scenario` means no scenario.
 static func parse(args: PackedStringArray) -> Dictionary:
 	var values: Dictionary = {}
+	var stray_step := ""
 	for arg: String in args:
 		if not arg.begins_with("--"):
+			# TL5: a bare "<t>:<action>" is a --press list that a comma split cut apart; refuse it instead of dropping the steps.
+			if stray_step == "" and not parse_press_step(arg).is_empty():
+				stray_step = arg
 			continue
 		var eq := arg.find("=")
 		if eq == -1:
@@ -62,6 +66,8 @@ static func parse(args: PackedStringArray) -> Dictionary:
 				presses.append(step)
 	if values.has("press") and String(values["press"]).strip_edges() == "":
 		press_error = "--press needs a value, as --press=<seconds>:<input action>[:<hold seconds>][,...]"
+	if press_error == "" and stray_step != "":
+		press_error = "stray press step '%s' without --press= (a --press list was split at its commas; keep the list in one --press=... argument)" % stray_step
 	if press_error != "":
 		error = press_error
 	var boss_attack: String = String(values.get("at-boss-attack", ""))

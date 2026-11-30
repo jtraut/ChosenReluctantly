@@ -4,6 +4,25 @@ A plain-language history of the project for the director, grouped by date (from 
 
 ## 2026-11-30 (MER1, the room-9 merchant and "money"; D57 = D)
 
+**TL5, tools sitting: run-mode scripted input and capture presets**
+
+No new third-party assets. Commit range 1ab7031..7bbc448. Code: 5ac0c4c. qa: PASS (89b2e49, `docs/reviews/2026-11-30-tl5-qa.md`). Suite: 2985 cases in 226 suites expected (2980 in 225 plus the 5 cases of `tl5_presets_test`; the docs pass did not re-run the full suite, only that new suite: 5 cases, 0 failures). Sim hashes unchanged.
+
+*Fixed*
+- `tools/capture_screenshot.ps1` split every `-Extra` element at every comma, so `--press=0.15:a,1:b` reached the game as one step plus stray args. It now splits only at a comma followed by `--`, so a `--press` list or `--run-auto-choose=a,b` goes in `-Extra` intact. The UX1e smoke report had blamed ScriptedInput; that was wrong (5ac0c4c).
+- Stale preset ids in `tools/capture_presets.json`: `merchant_shop`, `merchant_shop_poor`, `merchant_removal` -> node 32 (acts=1, seed 54); `event_screen`, `event_screen_requires` -> node 21 (seed 3); `rest_dig` -> node 19; `map_mid` adds `--run-auto-choose=relic_skip`; `map_room9` -> node 34 with `relic_skip` and `-After 3.0`; `map_chest_large` -> seed 2, room 3; `map_chest_medium` -> seed 157, room 8. Preset descriptions say `$` for money, and two `toolsun_map_print` backslashes that JSON read as carriage returns are fixed.
+
+*Changed*
+- `src/debug/CaptureArgs.gd`: a bare stray `<t>:<action>[:<hold>]` arg now sets `press_error`, and the launch exits 2 with "stray press step". Valid arg forms are unchanged.
+- Presets take optional keys `node_type`, `leads_to` and `chest` (the ps1 ignores them). A preset with `--run-node` must carry `node_type`. `map_beat_skip` stays as it was (stale since UX1d, read by `tl3b_capture_test`).
+
+*Added*
+- Preset `merchant_pickable`: `--run-seed=54 --run-node=30 --run-clear-after=1 --run-auto-choose=skip`, `-After 4.0`.
+- `tests/unit/tl5_presets_test.gd` (5 cases): presets with a `node_type` resolve through `MapGenerator` to a node of that type; the `merchant_pickable` recipe; no "gold" in preset descriptions; the stray-step guard; the ps1 split.
+
+*Docs and process*
+- README: `-Extra` and `--run-auto-choose` descriptions use the new split rule, the preset table is updated, and a one-suite test command is documented. ARCHITECTURE notes the split rule, the stray-step refusal and the preset keys.
+
 **UX1e, room-9 merchant readability (from the MER1 smoke check)**
 
 No new third-party assets. Commit range 67893f1..c90f967. Code and data: f5656b8 (before captures), 52ed117 (changes). qa: PASS (4a00bbb, `tests/unit/ux1e_qa_test.gd`, 3 cases, `docs/reviews/2026-11-30-ux1e-qa.md`). Playtester smoke: ab140ed (`docs/playtests/2026-11-30-ux1e-smoke.md`, no blocker). Suite: 2980 cases in 225 suites expected (the docs pass did not re-run it). Sim hashes unchanged (3172486861 / 916264160 / `-Plan` 2427461800, bot sim 3476063471, map-on golden 3529191576).

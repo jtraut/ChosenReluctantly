@@ -259,7 +259,7 @@ func _show_win() -> void:
 		"title": String(text["title"]),
 		"subtitle": "",
 		"line": String(text["line"]),
-		"rows": RunPromptRows.win_rows(history, _controller.run_room_total(), _controller.last_summary(), text),
+		"rows": RunPromptRows.win_rows(history, _controller.run_room_total(), _controller.last_summary(), text) + ShareText.controller_rows(_controller),
 		"button": String(text["button"]),
 		"hint": String(text.get("hint", "")),
 		"icon_shape": RunIcons.shape_for("boss"),

@@ -54,7 +54,7 @@ func _already_over() -> bool:
 func show_screen() -> void:
 	if not is_node_ready():
 		return
-	line_label.text = String(UiConfig.game_over()["line"]) + run_line()
+	line_label.text = String(UiConfig.game_over()["line"]) + run_line() + shares_text()
 	visible = true
 	var delay: float = float(UiConfig.run_ui().get("prompt_option_arm_delay", 0.4))
 	_armed_at_msec = Time.get_ticks_msec() + roundi(delay * 1000.0)
@@ -108,6 +108,14 @@ func run_line() -> String:
 " + template % [int(controller.call(reached)), int(controller.call(of_total))]
 
 
+## META1: the share lines, one per line ("Head of Facilities, terminated: +10", "Wallet: 10"), or the dry "no executives" line when
+## nothing paid. Empty in the arena and when this launch can't earn.
+func shares_text() -> String:
+	var controller: Node = _main.get_node_or_null("RunController") if _main != null else null
+	var lines: Array[String] = ShareText.rows_as_text(ShareText.controller_rows(controller))
+	return "" if lines.is_empty() else "\n" + "\n".join(lines)
+
+
 ## Pixel scale for a viewport height, relative to the config's reference height.
 static func ui_scale(viewport_height: float, reference_height: float) -> float:
 	if reference_height <= 0.0 or viewport_height <= 0.0:
@@ -119,7 +127,7 @@ func _apply_config() -> void:
 	var cfg := UiConfig.game_over()
 	var s := ui_scale(get_viewport().get_visible_rect().size.y, float(cfg["reference_height"]))
 	title_label.text = cfg["title"]
-	line_label.text = String(cfg["line"]) + run_line()
+	line_label.text = String(cfg["line"]) + run_line() + shares_text()
 	try_again.text = cfg["button"]
 	hint_label.text = cfg["hint"]
 	_set_font(title_label, int(cfg["title_font_size"]), s)

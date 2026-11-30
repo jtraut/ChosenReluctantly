@@ -20,6 +20,10 @@ var column: VBoxContainer = null
 var title_label: Label = null
 var line_label: Label = null
 var heal_label: Label = null
+## META1: the share lines ("+10 shares", who paid, the wallet). Shown only on the transition that follows the kill, never on a resume.
+var share_label: Label = null
+var share_note_label: Label = null
+var wallet_label: Label = null
 var flavor_label: Label = null
 var button: Button = null
 var hint_label: Label = null
@@ -60,17 +64,26 @@ func disarm() -> void:
 
 
 func _on_act_started(_act: int, summary_in: Dictionary) -> void:
-	show_act(summary_in)
+	show_act(summary_in, true)  # act_started fires only in the call that advanced the act, right after the mini-boss kill
 
 
-## Opens the screen for an act summary (RunController.act_summary: title, line, ...).
-func show_act(summary_in: Dictionary) -> void:
+## Opens the screen for an act summary (RunController.act_summary: title, line, ...). `fresh_kill` is true only when the summary comes from the
+## act_started signal: the summary's `shares_last_boss` persists in a resumed run (its paid marker is saved), so any other caller (default false)
+## gets no share lines and "+10 shares" cannot show twice.
+func show_act(summary_in: Dictionary, fresh_kill: bool = false) -> void:
 	_summary = summary_in
 	var texts: Dictionary = RunConfig.ui().get("act", {})
 	title_label.text = String(summary_in.get("title", ""))
 	line_label.text = ActText.summary_line(summary_in)
 	heal_label.text = ActText.heal_line(summary_in)
 	heal_label.visible = heal_label.text != ""
+	var enabled: bool = _controller != null and _controller.shares_enabled()
+	var share_lines: Array[String] = ShareText.act_lines(summary_in, fresh_kill, enabled)
+	share_label.text = share_lines[0] if share_lines.size() > 0 else ""
+	share_note_label.text = share_lines[1] if share_lines.size() > 1 else ""
+	wallet_label.text = share_lines[2] if share_lines.size() > 2 else ""
+	for share_part: Label in [share_label, share_note_label, wallet_label]:
+		share_part.visible = share_part.text != ""
 	flavor_label.text = String(texts.get("flavor", ""))
 	flavor_label.visible = flavor_label.text != ""
 	button.text = String(texts.get("button", "Continue"))
@@ -150,6 +163,12 @@ func _build() -> void:
 	column.add_child(title_label)
 	column.add_child(line_label)
 	column.add_child(heal_label)
+	share_label = _make_label("Shares")
+	share_note_label = _make_label("ShareNote")
+	wallet_label = _make_label("Wallet")
+	column.add_child(share_label)
+	column.add_child(share_note_label)
+	column.add_child(wallet_label)
 	column.add_child(flavor_label)
 	button = Button.new()
 	button.name = "Continue"
@@ -194,6 +213,12 @@ func _apply_style() -> void:
 	line_label.add_theme_color_override("font_color", Color.html(String(RunConfig.ui().get("act", {}).get("low_hp_color", "#ff6b6b"))) if low else text_color)
 	heal_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * s))
 	heal_label.add_theme_color_override("font_color", text_color)
+	share_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * 1.15 * s))
+	share_label.add_theme_color_override("font_color", Color.html(String(cfg["prompt_title_color"])))
+	share_note_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * 0.9 * s))
+	share_note_label.add_theme_color_override("font_color", text_color.darkened(0.15))
+	wallet_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * s))
+	wallet_label.add_theme_color_override("font_color", text_color)
 	flavor_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * s))
 	flavor_label.add_theme_color_override("font_color", text_color.darkened(0.15))
 	hint_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * 0.85 * s))

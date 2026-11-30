@@ -4,13 +4,36 @@ A plain-language history of the project for the director, grouped by date (from 
 
 ## 2026-11-30 (MER1, the room-9 merchant and "money"; D57 = D)
 
+**META0 and META1: company shares earned and saved**
+
+No new third-party assets. Commit range d51e1ff..315cb88. Code: 2c7c6ea, 241a002 (gameplay-dev), 501c6e7 (ux-designer). qa: PASS (00f9f36, `docs/reviews/2026-11-30-meta1-qa.md`). Playtester smoke: no blocker (6ce7902, `docs/playtests/2026-11-30-meta1-smoke.md`). Suite: 3021 cases in 229 suites expected (3014 in 228 was measured by qa before the last follow-up; the new total is not re-measured). In this docs pass the three META1 suites were run on their own: 36 cases, 0 failures. Sim hashes unchanged.
+
+*Added*
+- `docs/META.md` (META0, game-lead, docs only): a proposal for the between-run layer. Shares per boss 10 / 20 / 40, passive trees of 30-40 nodes with node costs 10 / 30 / 60, Company Benefits as the account layer, profile version 2, slices META1 to META6. Nothing in it is decided: questions D58 to D60 are open with the director. `CLAUDE.md` now lists it under game-lead's docs.
+- [Director decision] (2026-11-29, GDD section 8): company shares, won from bosses, are the between-run currency. META1 builds the earning and saving half of it. Spending is not built (META2 on).
+- `data/meta.json`: `shares_per_boss` for `mini_boss_act1`, `mini_boss_act2` and `final_boss` (the amounts are in the file). `src/loadouts/MetaConfig.gd` validates it, and `Main` checks it at every run start (a bad file is a `push_error`, and no boss pays) (2c7c6ea).
+- `src/loadouts/MetaShares.gd`: the banking rules. A boss kill pays its shares once. An elite kill (also an event's elite fight) is counted, not paid. Runs have no element yet, so the element is `DEFAULT_ELEMENT` ("fire") (2c7c6ea, 241a002).
+- `user://profile.json` is now version 2. It keeps `runs_finished` and adds `shares_wallet`, `shares_earned {total, by_class, by_element}`, `bosses_defeated` (per boss key), `elites_defeated {by_class, by_element}` and `benefit_ranks {}`. A version 1 file migrates with zeros and keeps a `.bak`. New `PlayerProfile.can_earn()`.
+- Only a plain launch (no debug flag) earns, or a launch that names a `--profile-path=` scratch file (that file is then the profile). Any debug flag, sim, scenario, headless or script launch earns nothing and writes nothing, so tests and tools never touch the real profile.
+- No double pay: `RunState` has `shares_paid` and `kills_counted` (saved). `RunSave.patch_markers` writes the marker into the existing save at the kill, so quitting and choosing Continue cannot pay twice. Hooks: `RunController._finish_room` and `_finish_event_fight`.
+- Act screen after a mini-boss kill shows "+N shares", "<boss>, terminated. Their shares go back to the company employees. You are one, technically." and "Wallet: N shares", and only right after the kill (`ActScreen.show_act(summary, fresh_kill)`, so a Continue into the same act does not repeat it). The end screens show a row per boss ("<boss>, terminated" / "+N"), "Shares earned this run" and "Wallet". With no boss killed: "No executives terminated. Their shares stay put." Boss labels: "Head of Facilities", "Corporate Raider", "The Overly Enthusiastic Guardian". Strings are `ui.shares` in `data/run.json`, built by `src/ui/ShareText.gd` (501c6e7).
+- Follow-up: a one-line hint under the wallet, "Spend them at HQ. HQ is under construction.", and a blank-line gap before the share block on game over (86a690a).
+- Tests: `meta1_test` (18 cases), `meta1_ux_test` (15), `meta1_qa_test` (3). Screenshots in `docs/playtests/img/meta1/` (d66869c). ad92b14 committed stray `.uid` files.
+
+*Fixed*
+- `tests/unit/map3_ux_test.gd` asserted "coin" in `spend_line`, which UX1e changed to "room 9". The test now expects "room 9" (155f2f1).
+
+*Docs and process*
+- README: test baseline, `data/meta.json`, the profile v2 shape and who earns, the capture recipe for a game over with a share line, and the `-Preset` / `-Extra` gotcha. ARCHITECTURE: a "Shares and the profile (META1)" section.
+
 **TL5, tools sitting: run-mode scripted input and capture presets**
 
 No new third-party assets. Commit range 1ab7031..7bbc448. Code: 5ac0c4c. qa: PASS (89b2e49, `docs/reviews/2026-11-30-tl5-qa.md`). Suite: 2985 cases in 226 suites expected (2980 in 225 plus the 5 cases of `tl5_presets_test`; the docs pass did not re-run the full suite, only that new suite: 5 cases, 0 failures). Sim hashes unchanged.
 
 *Fixed*
 - `tools/capture_screenshot.ps1` split every `-Extra` element at every comma, so `--press=0.15:a,1:b` reached the game as one step plus stray args. It now splits only at a comma followed by `--`, so a `--press` list or `--run-auto-choose=a,b` goes in `-Extra` intact. The UX1e smoke report had blamed ScriptedInput; that was wrong (5ac0c4c).
-- Stale preset ids in `tools/capture_presets.json`: `merchant_shop`, `merchant_shop_poor`, `merchant_removal` -> node 32 (acts=1, seed 54); `event_screen`, `event_screen_requires` -> node 21 (seed 3); `rest_dig` -> node 19; `map_mid` adds `--run-auto-choose=relic_skip`; `map_room9` -> node 34 with `relic_skip` and `-After 3.0`; `map_chest_large` -> seed 2, room 3; `map_chest_medium` -> seed 157, room 8. Preset descriptions say `$` for money, and two `toolsun_map_print` backslashes that JSON read as carriage returns are fixed.
+- Stale preset ids in `tools/capture_presets.json`: `merchant_shop`, `merchant_shop_poor`, `merchant_removal` -> node 32 (acts=1, seed 54); `event_screen`, `event_screen_requires` -> node 21 (seed 3); `rest_dig` -> node 19; `map_mid` adds `--run-auto-choose=relic_skip`; `map_room9` -> node 34 with `relic_skip` and `-After 3.0`; `map_chest_large` -> seed 2, room 3; `map_chest_medium` -> seed 157, room 8. Preset descriptions say `$` for money, and two `tools
+un_map_print` backslashes that JSON read as carriage returns are fixed.
 
 *Changed*
 - `src/debug/CaptureArgs.gd`: a bare stray `<t>:<action>[:<hold>]` arg now sets `press_error`, and the launch exits 2 with "stray press step". Valid arg forms are unchanged.

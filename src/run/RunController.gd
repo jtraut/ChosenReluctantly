@@ -605,6 +605,9 @@ func _finish_room(healed: float) -> void:
 	var relay := CombatLink.events()
 	if relay != null:
 		relay.notify_room_cleared(int(room["index"]), String(room["type"]))
+	# META1: a boss kill banks its company shares now (once per run and boss; a launch that may not earn pays nothing), an elite kill is counted.
+	var paid: Dictionary = MetaShares.on_room_cleared(_state, String(room["type"]))
+	_summary["shares"] = int(paid.get("amount", 0))
 	if _state.room_index >= _rooms.size() - 1 and not RunNodes.has_next_act(_state):
 		_state.outcome = "won"
 		_delete_own_save()
@@ -638,6 +641,7 @@ func _finish_event_fight() -> void:
 		"index": int(room["index"]), "type": String(room["type"]), "wave_id": String(_state.event_fight.get("wave_id", "")),
 		"hp": health.current_health, "max_hp": health.max_health, "healed": 0.0, "seconds": seconds, "gold": 0, "node_id": int(room.get("node_id", -1)), "event_fight": true,
 	}
+	MetaShares.on_event_fight_won(_state, String(_state.event_fight.get("tier", "")))  # META1: an event's elite fight counts as an elite kill
 	var gold_before: int = _state.gold
 	var result: Dictionary = EventEngine.fight_won(_state, _ctx)
 	_after_event_result(result, gold_before)
@@ -1132,7 +1136,31 @@ func act_summary() -> Dictionary:
 		# D45 = B: the act-start heal. hp_before is HP on entering the act (equal to hp_after when no heal ran, e.g. start_heal 0 or a run resumed from a save).
 		"hp_before": float(_act_heal.get("before", _state.hp)), "hp_after": _state.hp, "healed": float(_act_heal.get("after", _state.hp)) - float(_act_heal.get("before", _state.hp)),
 		"heal_fraction": RunConfig.act_start_heal() if not _act_heal.is_empty() else 0.0,
+		# META1: shares the act's mini-boss just paid (0 when none: a launch that cannot earn, or act 1), the run's shares so far, the wallet.
+		"shares_last_boss": int(_state.shares_paid.get(MetaShares.boss_key("mini_boss", _state.act - 1), 0)) if _state.act > 1 else 0,
+		"shares_run_total": shares_this_run(), "shares_wallet": shares_wallet(),
 	}
+
+
+## META1: what the screens read. The shares this run has banked, per boss: [{boss_key, amount}] in boss order (act 1 mini-boss, act 2 mini-boss, final boss).
+## Empty when no boss paid yet, or the launch cannot earn (a debug launch, sim, scenario, headless, script: nothing is paid or saved there).
+func shares_lines() -> Array[Dictionary]:
+	return MetaShares.lines(_state)
+
+
+## META1: the total of `shares_lines()`.
+func shares_this_run() -> int:
+	return _state.shares_this_run() if _state != null else 0
+
+
+## META1: the wallet in the profile (what the player holds to spend; nothing spends it yet). 0 for a launch with no real or scratch profile.
+func shares_wallet() -> int:
+	return LoadoutSession.profile().shares_wallet
+
+
+## META1: true when this launch banks shares at all (the real profile or a `--profile-path=` scratch file). A screen can hide its share lines when false.
+func shares_enabled() -> bool:
+	return LoadoutSession.profile().can_earn()
 
 
 ## 1-based number for display.

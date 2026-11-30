@@ -79,9 +79,29 @@ static func autosave(state: RunState) -> bool:
 	return write(state)
 
 
+## META1: copies the paid markers (`shares_paid`, `kills_counted`) of `state` into the save file already on disk, leaving the rest of that save as it was.
+## The save holds the room's start (a boss kill is not a boundary), so without this a quit at the reward screen plus Continue would refight the boss and pay it again.
+## Does nothing (false) when persistence is off, there is no readable save, or the save belongs to another run (a different seed or class).
+static func patch_markers(state: RunState) -> bool:
+	if state == null or not persistence_enabled() or not FileAccess.file_exists(path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY or typeof((parsed as Dictionary).get("run")) != TYPE_DICTIONARY:
+		return false
+	var run_data: Dictionary = (parsed as Dictionary)["run"]
+	if not _is_number(run_data.get("seed")) or int(run_data["seed"]) != state.seed_value or str(run_data.get("character", "")) != state.character_id:
+		return false
+	run_data["shares_paid"] = state.shares_paid.duplicate()
+	run_data["kills_counted"] = state.kills_counted.duplicate()
+	return _write_text(JSON.stringify(parsed))
+
+
 ## Writes `state` to the slot (through a temp file, so a crash mid-write leaves the old save). No boundary or persistence checks.
 static func write(state: RunState) -> bool:
-	var text: String = JSON.stringify({"save_version": SAVE_VERSION, "run": state.to_dict()})
+	return _write_text(JSON.stringify({"save_version": SAVE_VERSION, "run": state.to_dict()}))
+
+
+static func _write_text(text: String) -> bool:
 	var temp: String = path + ".tmp"
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:

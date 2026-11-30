@@ -93,6 +93,11 @@ var path: Array[int] = []
 var gold: int = 0
 ## Reserved for the passive tree and meta-progression (MAP.md section 5): always 0 for now.
 var xp_earned: int = 0
+## META1: the company shares this run has banked, per boss: {boss_key: shares}. It is also the "paid" marker (a key present = that boss already paid), saved with the run so a
+## save and resume cannot pay twice. Empty in a launch that cannot earn (a debug launch, a sim, a scenario).
+var shares_paid: Dictionary = {}
+## META1: the elite kills already counted into the profile, as "a<act>_r<room_index>" (event fights add "_event"); saved for the same reason as `shares_paid`.
+var kills_counted: Array[String] = []
 ## MAP2-A: card removals bought at the merchant this run (each raises the next removal's price).
 var merchant_removals: int = 0
 ## MAP2-A: gold spent at the merchant this run (a later relic scales with it).
@@ -310,6 +315,8 @@ func to_dict() -> Dictionary:
 		"path": path.duplicate(),
 		"gold": gold,
 		"xp_earned": xp_earned,
+		"shares_paid": shares_paid.duplicate(),
+		"kills_counted": kills_counted.duplicate(),
 		"merchant_removals": merchant_removals,
 		"gold_spent_merchant": gold_spent_merchant,
 		"merchant_visit": merchant_visit.duplicate(true),
@@ -432,6 +439,8 @@ static func from_dict(data: Dictionary) -> RunState:
 	_read_run_fields(state, data)
 	_read_event_fields(state, data)
 	state.plan = _id_list(data.get("plan", []), "plan")
+	state.shares_paid = _shares_paid_of(data.get("shares_paid", {}))  # META1: a missing key (an older save) is empty
+	state.kills_counted = _id_list(data.get("kills_counted", []), "kills_counted")
 	if state.pending == PENDING_EVENT and not _event_choice_fits(state):
 		push_error("RunState.from_dict: pending 'event' has no usable event ('%s'); no choice is open" % state.event_id)
 		state.pending = PENDING_NONE
@@ -810,6 +819,29 @@ static func _id_list(value: Variant, label: String) -> Array[String]:
 		if not ids.has(String(item)):
 			ids.append(String(item))
 	return ids
+
+
+## META1: the saved paid markers: boss key -> shares (a whole number from 0). Anything else is dropped with an error.
+static func _shares_paid_of(value: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(value) != TYPE_DICTIONARY:
+		push_error("RunState.from_dict: 'shares_paid' must be an object; using none")
+		return out
+	for key: Variant in (value as Dictionary).keys():
+		var entry: Variant = (value as Dictionary)[key]
+		if typeof(key) == TYPE_STRING and not String(key).is_empty() and _is_number(entry) and float(entry) >= 0.0 and float(entry) == floorf(float(entry)):
+			out[String(key)] = int(entry)
+		else:
+			push_error("RunState.from_dict: 'shares_paid' entry '%s' is not a boss key with a whole number of shares; dropped" % str(key))
+	return out
+
+
+## META1: the shares this run has banked so far, all bosses.
+func shares_this_run() -> int:
+	var total: int = 0
+	for amount: Variant in shares_paid.values():
+		total += int(amount)
+	return total
 
 
 ## Notes that a card was removed from the deck (D47 = B): it is never offered again this run. No duplicates.

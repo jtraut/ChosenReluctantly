@@ -1,0 +1,7 @@
+{
+	"shares_per_boss": {
+		"mini_boss_act1": 10,
+		"mini_boss_act2": 20,
+		"final_boss": 40
+	}
+}

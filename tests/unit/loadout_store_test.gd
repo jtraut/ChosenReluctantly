@@ -65,7 +65,7 @@ func test_a_profile_round_trips_and_counts_each_finished_run() -> void:
 	assert_int(again.runs_finished).is_equal(2)
 	assert_bool(again.is_first_run()).is_false()
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PROFILE_PATH))
-	assert_int(int((parsed as Dictionary)["version"])).is_equal(1)
+	assert_int(int((parsed as Dictionary)["version"])).is_equal(PlayerProfile.VERSION)
 
 
 func test_a_bad_profile_reads_zero_flags_a_problem_and_is_kept_as_a_backup_on_write() -> void:

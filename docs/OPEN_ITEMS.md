@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-11-30 (MER1 and UX1e closed and tagged)
-**Status:** **MER1 and UX1e are done; the latest tag is `playtest-2026-11-30-UX1e`.** Every act has exactly one merchant, always in room 9. Getting there is a route choice, and money you don't spend stays with you. Money shows as `$120`. On the map the merchant is now the brightest node with a yellow outline, the subtitle says "The merchant is always in room 9", the legend says "Bright ring: you are here", and a blocked card removal shows its price in grey. The bots still clear inside your difficulty limits, but the off-bot rows have only 1 win to spare.
+Last updated: 2026-11-30 (TL5 closed; the meta design proposal is out: D58-D60)
+**Status:** **MER1 and UX1e are done; the latest tag is `playtest-2026-11-30-UX1e`.** Every act has exactly one merchant, always in room 9. Getting there is a route choice, and money you don't spend stays with you. Money shows as `$120`. On the map the merchant is now the brightest node with a yellow outline, the subtitle says "The merchant is always in room 9", the legend says "Bright ring: you are here", and a blocked card removal shows its price in grey. The bots still clear inside your difficulty limits, but the off-bot rows have only 1 win to spare. **New: the meta design proposal** (`docs/META.md`): company shares, the passive trees and the account-wide layer. Three questions below need you before the trees get built. Saving the shares (META1) starts meanwhile.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -20,9 +20,21 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D58.
+Next new number: D61.
 
-Nothing waiting right now.
+The full proposal is `docs/META.md`. In short: the act 1 mini-boss pays 10 shares, the act 2 mini-boss 20 and the final boss 40, so a won run pays 70. A tree node costs 10, a build-defining one 30, and a big rule-changer 60. A full tree is about 600 shares. An average player banks about 35-70 shares before their first win. All of these numbers are data and easy to change. Tell me if any feel off.
+
+- **D58. Who can spend shares where?** Your §8 line says players "grow stronger in the classes and elements they play". Your 2026-11-29 note says the player "allocates shares to different upgrade paths". These pull slightly apart.
+  - **A.** One wallet, spend anywhere. Simplest, but playing only the Rogue could fill the Wizard's tree.
+  - **B.** A run's shares count in full for that run's class tree, its element tree and the account layer, all at once. Growth follows play exactly, but there's no choosing between paths.
+  - **C (my default).** One wallet you split between paths. But a tree only takes as many shares as you've earned playing it: a Fire Rogue run that earns 30 lets you put up to 30 more into the Rogue tree and the Fire tree. Your Wizard tree stays empty until you play the Wizard. It keeps both of your lines.
+- **D59. Are shares the passive points themselves?**
+  - **A (my default).** Yes: a node costs shares.
+  - **B.** Shares buy passive points at a rising price. That's a second currency and another screen, and I don't see what it adds.
+- **D60. Does anything besides bosses earn shares?** You said shares come from the mini-bosses and the final boss. That means about 1 losing run in 10 (dying in act 1) earns nothing.
+  - **A (my default).** Bosses only, as you said.
+  - **B.** Also a small "severance" for each elite beaten, so every run pays something.
+  - **C.** Also XP that levels up separately and earns passive points (§8 lists XP as open).
 
 ## Needs your eyes
 

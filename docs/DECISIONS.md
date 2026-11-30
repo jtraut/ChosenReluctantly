@@ -3246,3 +3246,13 @@ The director answered D57 = D and added two directives the same day: company sha
 - **Arena-only input smoke is accepted for UX1e.** ab140ed confirmed movement, aim, light and heavy attacks, dodge and slots 1, 2 and 4 in the arena. The run-mode `--press` stall (only the first step logs) is a tooling bug, so it joins the optional tools sitting. UX1e changed no input or run code. [Fixing the tool before closing UX1e.]
 - **The merchant stays the brightest node, even next to a more urgent pick such as a Rest at low HP.** That is the point of UX1e. A playtest has to show players missing a rest before this changes. [Dimming the merchant when another pickable node needs attention.]
 - **The hover repeats itself ("Room 9 - Merchant: always in room 9")**, and the path highlight is close to the merchant's yellow. Both are low and go to the next ux polish item. [Another ux sitting now.]
+
+## 2026-11-30 - META0 defaults (game-lead)
+The meta design proposal is `docs/META.md`. Director questions are D58-D60. These are my own defaults, all data or reversible:
+- **A new doc, `docs/META.md`, owned by game-lead**, like MAP.md and BUILD_DEPTH.md. Added to game-lead's list in CLAUDE.md. [Putting it in the GDD, which would mix proposals with decided design.]
+- **Shares per boss 10 / 20 / 40 (70 for a won run). Node costs 10 / 30 / 60, and a tree of about 600.** The arithmetic is in META.md §2: about 17 shares per loss from the BAL1-C loss split, and about 35-70 banked before an average first win. [1 / 2 / 3 and costs of 1 / 3 / 6. Same ratios, but with no room to tune, and the payout feels small.]
+- **Notables and keystones reuse the relic rule format.** No new effect code by default. [A separate passive effect system, which would duplicate the relic hooks.]
+- **Company Benefits exclude starting money and relic perks.** The MER1 money and relic bands are measured on an empty account. [A starting-money benefit, which would shift the merchant numbers.]
+- **The account lives in `user://profile.json` version 2.** `PlayerProfile.in_memory()` already keeps sims and tests away from it. [A new account file, which would need a second isolation gate.]
+- **Player level = 1 + floor(shares earned / 50).** MD0 owns how scaling uses it. [Leaving it undefined, which would block MD0.]
+- **META1 is `safe to chain`.** It records shares by class and element. Every D58 option needs that, and it tunes nothing. [Waiting on D58-D60 for all of META.]

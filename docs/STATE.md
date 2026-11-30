@@ -3,15 +3,16 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-11-30 (MER1, UX1e and TL5 closed; latest tag `playtest-2026-11-30-UX1e`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). Latest tag `playtest-2026-11-30-UX1e`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META0 (meta design proposal, game-lead, docs only) is being written in `docs/META.md`.** If it's cut off, finish the doc from its headings, then add D58-D60 to OPEN_ITEMS. TL5 closed 2026-11-30 (no tag). The repo runs.
+- **META0 is proposed (`docs/META.md`). D58-D60 are with the director (OPEN_ITEMS).** Nothing is being built. The repo runs.
 
 ## Exact next step
-1. The meta design proposal (game-lead): the passive tree and the GDD §8 account-wide layer with company shares. It goes to the director as D-items in OPEN_ITEMS before any build brief.
+1. META1 (`safe to chain`, it doesn't depend on D58-D60). game-lead writes the brief in ROADMAP from META.md §2, §6 and §7, then gameplay-dev builds it. Its key test: a populated `profile.json` on disk leaves all four hashes and the map-on golden unchanged.
+2. When D58-D60 are answered, record them in GDD §8 and §14 (the text is in META.md §9), close META0, and brief META2.
 
-**Next role:** game-lead (meta design proposal).
+**Next role:** game-lead (META1 brief), then gameplay-dev.
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -27,7 +28,7 @@ Last updated: 2026-11-30 (MER1, UX1e and TL5 closed; latest tag `playtest-2026-1
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- Nothing yet.
+- A new game-lead doc, `docs/META.md` (META0 proposal). CLAUDE.md now lists it under game-lead's docs (a process line for the CHANGELOG). README/ARCHITECTURE doc lists, if they enumerate docs/.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
@@ -46,9 +47,9 @@ Last updated: 2026-11-30 (MER1, UX1e and TL5 closed; latest tag `playtest-2026-1
 - Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D57 answered. Next free: D58. No eyes open (71 expired at MER1's close, default kept). Next eyes number: 72.
+**D-numbers:** D21-D57 answered; D58-D60 open (META0). Next free: D61. No eyes open. Next eyes number: 72.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: D58-D60 (META0); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

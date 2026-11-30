@@ -6,14 +6,14 @@
 Last updated: 2026-11-30 (MER1 closed and tagged; UX1e next). Latest tag `playtest-2026-11-30-MER1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX1e built (f5656b8 before shots, 52ed117 changes and after shots).** All 5 acceptance points are in, and 167 targeted cases pass. Remaining (52ed117): a capture of the map while the merchant is pickable (white dashed ring). ux-designer couldn't find a recipe that clears room 8 and then shows the map. I moved it to the playtester smoke check, which also checks whether the bright-yellow merchant blurs "Bright ring: you are here". The repo runs.
+- **UX1e built, qa PASS (4a00bbb), playtester smoke ab140ed (no blocker; arena input confirmed; the pickable-merchant capture is done). The docs pass (tech-writer) is running.** The repo runs.
 
 ## Exact next step
-1. qa PASS 4a00bbb (`docs/reviews/2026-11-30-ux1e-qa.md`): 167 targeted cases, all four hashes and the map-on golden unchanged, plus the new `ux1e_qa_test` (3 cases) -> 2980 in 225 expected.
-2. playtester smoke **with scripted input** (MER1's didn't exercise input), plus the pickable-merchant capture.
-3. Docs pass, then close.
+1. The tech-writer docs pass for UX1e, then close and tag `playtest-2026-11-30-UX1e`.
+2. The optional tools sitting (`safe to chain`). It covers Known issues: run-mode `--press` stalls after the first step; stale node ids in `capture_presets.json`; a new `ux1e_merchant_pickable` preset (`--run-seed=54 --run-node=30 --run-clear-after=1 --run-auto-choose=skip`, `-After 4.0`).
+3. Then the meta design pass (ROADMAP order).
 
-**Next role:** playtester (UX1e smoke).
+**Next role:** tech-writer (UX1e docs pass).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -29,7 +29,7 @@ Last updated: 2026-11-30 (MER1 closed and tagged; UX1e next). Latest tag `playte
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- UX1e (f5656b8, 52ed117, qa 4a00bbb): CHANGELOG with the old -> new strings (spend line, merchant hover, "Gold ring" -> "Bright ring"), the merchant's `#ffd23f` outline with no dimming, the greyed blocked removal price (new price mode "blocked"). Note that it reverses game-lead's MER1-C "Gold ring" call. README line ~99 quotes the old spend line; grep the README for "Gold ring". Test baseline 2980 in 225 (expected).
+- UX1e (f5656b8, 52ed117, qa 4a00bbb): CHANGELOG with the old -> new strings (spend line, merchant hover, "Gold ring" -> "Bright ring"), the merchant's `#ffd23f` outline with no dimming, the greyed blocked removal price (new price mode "blocked"). Note that it reverses game-lead's MER1-C "Gold ring" call. README line ~99 quotes the old spend line; grep the README for "Gold ring". Test baseline 2980 in 225 (expected). Playtester smoke `docs/playtests/2026-11-30-ux1e-smoke.md` (ab140ed), including the pickable-merchant recipe.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
@@ -44,6 +44,8 @@ Last updated: 2026-11-30 (MER1 closed and tagged; UX1e next). Latest tag `playte
 - TL4 qa nits (f072262, non-blocking): the watch restore tests only grep the source (a try/finally or save-and-restore of the originals would be sturdier); parallel watched runs share `user://run_save.json` and log a warning, which can make a won batch exit 1 (run watched runs one at a time); `tools/run_tests.ps1` isn't job-guarded.
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
 - `tools/capture_presets.json` has stale node ids after MER1-A: `merchant_shop` and siblings use node 33 (the acts=1 merchant is 32, with `--acts=1`), and their descriptions still say "200 gold" / "Need N more gold"; `map_mid` now lands on a relic screen (room 7 is an elite); `event_screen` uses node 8, but seed 3's events are on 21 and 30. Working recipes are in MER1-C's hand-back (a361e76..04d1f16). Fold into the optional tools sitting.
+- **Run-mode scripted input stalls (UX1e smoke ab140ed):** with `-Scenario "" --run-room=1`, only the first `--press` step logs; in the arena every step logs. The suspect is `ScriptedInput` across scene swaps. Until it's fixed, the playtester's input smoke is arena-only. Goes to the tools sitting.
+- Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D57 answered. Next free: D58. No eyes open (71 expired at MER1's close, default kept). Next eyes number: 72.

@@ -6,14 +6,15 @@
 Last updated: 2026-11-30 (MER1-C in progress). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **MER1-A, B and C are done (C: 4554002, a361e76, 04d1f16; Remaining: none). qa is next.** The repo runs.
+- **MER1-A, B and C are done; qa PASS (b9fc596, docs/reviews/2026-11-30-mer1-qa.md). Suite 2975 in 223 suites, 0 failures, plus qa's new `mer1_qa_test` (2 cases) -> 2977 in 224. All four hashes and the map-on golden are unchanged.** The repo runs.
+- One fix in progress: `data/run.json` `ui.merchant.removal_detail` "Each removal costs %d more." lacks its `$` (qa non-blocking 1). ux-designer makes it "Each removal costs $%d more." with any test that pins it.
 
 ## Exact next step
-1. qa for MER1: the full suite (in the background), the generator sweep, re-checking B's rows, the bot sim pin `run_bot_sim -Rooms 20 -Seed 3` = 3476063471 (C couldn't reproduce it without the arguments), and the MER1-C text and screenshots.
-2. Then a playtester smoke check (map, merchant, `$` text), the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`. Eyes 71 expires at that close (default: keep as built).
+1. ux-designer: the `removal_detail` `$` fix.
+2. playtester smoke check (map with the room-9 merchant, merchant, `$` text), then the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`. Eyes 71 expires at that close (default: keep as built).
 3. Optional tools sitting (`safe to chain`), as listed in ROADMAP and Known issues.
 
-**Next role:** qa (MER1 review).
+**Next role:** ux-designer (one-string fix), then playtester.
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

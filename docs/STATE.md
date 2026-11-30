@@ -6,14 +6,14 @@
 Last updated: 2026-11-30 (MER1-C in progress). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **MER1-A, B and C are done; qa PASS (b9fc596, docs/reviews/2026-11-30-mer1-qa.md). Suite 2975 in 223 suites, 0 failures, plus qa's new `mer1_qa_test` (2 cases) -> 2977 in 224. All four hashes and the map-on golden are unchanged.** The repo runs.
-- qa's non-blocking 1 is fixed (83cb772): `removal_detail` now reads "Each removal costs $%d more." The sweep found no other money amount missing its `$`. 74 merchant/MER1 test cases pass.
+- **MER1 is built and verified:** qa PASS (b9fc596), the `$` follow-up (83cb772), and the playtester smoke check (a0971a6, no blocker; launch and render only, input not exercised). **The docs pass (tech-writer) is running.** The repo runs.
 
 ## Exact next step
-1. playtester smoke check (map with the room-9 merchant, merchant, `$` text), then the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`. Eyes 71 expires at that close (default: keep as built).
-2. Optional tools sitting (`safe to chain`), as listed in ROADMAP and Known issues.
+1. tech-writer docs pass for MER1 (handoff: pending list below, commits 4692d26..a0971a6). Eyes 71 expires at this close (default kept) -> RESOLVED.
+2. game-lead closes MER1, tags `playtest-2026-11-30-MER1`, updates OPEN_ITEMS.
+3. UX1e (ROADMAP, `safe to chain`): room-9 merchant readability, from the smoke check.
 
-**Next role:** playtester (MER1 smoke check).
+**Next role:** tech-writer (MER1 docs pass).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -29,6 +29,8 @@ Last updated: 2026-11-30 (MER1-C in progress). Latest tag `playtest-2026-11-29-B
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- MER1 qa (b9fc596): README test baseline 2977 in 224 suites (2975 in 223 measured, plus qa's `mer1_qa_test`, 2 cases). The bot sim pin is `run_bot_sim.ps1 -Rooms 20 -Seed 3` = 3476063471. The merchant follow-up (83cb772): `removal_detail` "Each removal costs %d more." -> "Each removal costs $%d more.". Playtester smoke report `docs/playtests/2026-11-30-mer1-smoke.md` (a0971a6).
+- Eyes 71 (Thesis Defense's big hit) expires at MER1's close: default kept (both cards as built). -> RESOLVED.
 - MER1-B (31bb006, 7eceaee, results commits): the numbers in ROADMAP MER1-B. `tools/wave_sim.gd` prints a new `merchant arrivals (MER1-B)` line per run. The README SIM1 baselines and relic medians become the MER1-B rows.
 - MER1-A (4692d26, 610612e): MAP.md §6 now shows the `exactly` key (game-lead). README map-config notes; CHANGELOG with the sweep and visit-rate numbers and the `GOLDEN_HASH_MERCHANT_ON` re-baseline 1726783216 -> 3529191576 (ROADMAP MER1-A).
 - MER1-C (4554002..04d1f16): CHANGELOG with old -> new strings (`N gold` -> `$N`, "Need $N more", "Not enough money", event "Gain/Lose $N", act summary "$N", Liquidate Assets "every $50"). README: the `merchant_shop` and `merchant_shop_poor` preset descriptions ("200 gold", "Need N more gold"), the merchant example's node (acts=1 merchant is node 32), and the hover example "Elite: a relic, 30-40 gold". Map-legend notes if they quote the strings.

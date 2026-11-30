@@ -1697,7 +1697,7 @@ un_offer_report.ps1`.
 - **Carried into the next milestone playtest:** the hand-scripted captures of `--deck=wizard-thesis`, `--deck=wizard-ward-battlemage` and the loadout screen, 1366x768, and a run with a build-aware bot.
 
 ### Run order
-UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, while the director plays BD3b) -> TL4 and UX1c (optional, `safe to chain`, while he plays M4a) -> UX1d (director's M4b note, `safe to chain`) -> BAL1 (unblocked: the director played M4b on 2026-11-24; BD3c dropped, D56 = A) -> MER1 (room-9 merchant and money, director 2026-11-29, `safe to chain`) -> the meta design pass (now including company shares, GDD §8) (passive tree and the §8 account-wide layer; the D55 default points here) -> subclasses, Water, SIM2.
+UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, while the director plays BD3b) -> TL4 and UX1c (optional, `safe to chain`, while he plays M4a) -> UX1d (director's M4b note, `safe to chain`) -> BAL1 (unblocked: the director played M4b on 2026-11-24; BD3c dropped, D56 = A) -> MER1 (room-9 merchant and money, director 2026-11-29, `safe to chain`) -> UX1e (room-9 merchant readability, `safe to chain`) -> the meta design pass (now including company shares, GDD §8) (passive tree and the §8 account-wide layer; the D55 default points here) -> subclasses, Water, SIM2.
 
 - [x] **UX1a, combat HUD readability. Done 2026-11-20** (ux 1abef8c; qa PASS e732d2e; playtest b06a637, no blocker; docs pass d7dc951; no tag, display only). Eyes 62-64 expired at this close, defaults kept. Original header: **UX1a, combat HUD readability (ux-designer, one sitting, well under 150 calls). `safe to chain`** (it changes no feel or balance; display only).
   - **Goal:** a crowded fight reads at a glance. The evidence is the shots `rogue-s3-crowded-fight.png`, `rogue-s3-act2-miniboss.png`, `rogue-s1off-final-boss.png` and `wizard-s1off-final-boss-half-hp.png`, plus STATE Known issues "Next ux polish".
@@ -1968,6 +1968,17 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **Files likely:** `data/map.json`, `data/merchant_on.json`, `src/run/` map generator and `RouteBot`, `src/ui/GoldBadge.gd`, `src/ui/MapScreen.gd`, the merchant and reward UI, relic and event JSON text, new tests.
   - **GDD:** §4a (D57 = D, money), §8 (company shares; not built here), §9 (room-9 merchant, D42 still holds).
   - Then qa (full suite, generator sweep, the B rows), a playtester smoke check (map, merchant, `$` text), the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`.
+- [ ] **UX1e, room-9 merchant readability (game-lead, 2026-11-30, from the MER1 smoke check a0971a6, `docs/playtests/2026-11-30-mer1-smoke.md`). One ux-designer sitting, well under 100 tool calls. `safe to chain`:** it changes readability only and tunes no feel or balance number.
+  - **Goal:** a new player sees from the map alone that every act's merchant is in room 9 and can plan a route to it.
+  - **Acceptance:**
+    1. The map says it in words: the merchant hover line, the subtitle or the legend says the merchant is always in room 9 (for example "Merchant: always in room 9. Spend your money there.").
+    2. The merchant node is easy to spot while it can't be picked yet: brighter or outlined, not the dimmest node on the map. Other node types keep their look.
+    3. The legend's "Gold ring: you are here" uses a colour-neutral word (for example "Bright ring: you are here"), because "gold" now reads as money. This reverses game-lead's MER1-C call (DECISIONS 2026-11-30).
+    4. At minimum deck, the "Remove a card" tile greys out its `$50` price while it shows "No card can go."
+    5. Before and after captures at 1152x648 and 1366x768 in `docs/playtests/img/ux1e/` (map with the merchant, merchant at minimum deck). Hashes and the map-on golden are unchanged; `mer1_qa_test` still passes.
+  - **Files likely:** `data/run.json` (map and merchant text), `src/ui/MapScreen.gd`, the map node drawing, `src/run/RunMerchant.gd` or the merchant panel, map and merchant UI tests.
+  - **GDD:** §9 (room-9 merchant), §4a (money).
+  - Then qa (targeted suites plus the map and merchant UI suites), a playtester smoke check, docs pass, close.
 - [x] **BD3c, melee Wizard: the Ward Battlemage rework. DROPPED 2026-11-28 (D56 = A).** The deck stays as it plays; the spellblade design and the split sketch below move to the Battlemage subclass in Milestone 4 (GDD §4a, §6; BUILD_DEPTH W-D). Original header: **BD3c, melee Wizard: the Ward Battlemage rework (director, 2026-11-20, D54 = A; GDD §4a; BUILD_DEPTH W-D). `needs your play first`.**
   - **Why it waits:** the director plays W-D in the Milestone 3 playtest first. **He played it on 2026-11-24: "the battlemage feels fun and working synergies so far", and Battlemage is a good Wizard subclass (GDD §6). Whether this rework still runs, or the melee spellblade becomes the Battlemage subclass instead, is D56.** The brief is written after the milestone playtest review, alongside BAL1.
   - **Goal:** an aggressive, tankier "spellblade" Wizard. It has short-range single and AoE bursts, a ward that pays off when you close in, and a key relic that makes light and heavy melee.

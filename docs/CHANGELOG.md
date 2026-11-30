@@ -30,7 +30,7 @@ No new third-party assets. Commit range 4692d26..78b3eeb. Code and data: gamepla
 
 **Docs and process**
 - Eyes 71 (Thesis Defense's big hit) expired at MER1's close with the default kept: both cards as built. It moves to `docs/RESOLVED.md`.
-- README: MER1 test baseline, MER1-B SIM1 rows, `exactly` notes, `$` strings in the preset table, the merchant examples (seed 54 with `--acts=1` is node 32), and a repair of three README lines where a stray carriage return broke the `toolsun_wave_sim.ps1`, `toolsun_offer_report.ps1` paths. ARCHITECTURE: the generator's `exactly` placement.
+- README: MER1 test baseline, MER1-B SIM1 rows, `exactly` notes, `$` strings in the preset table, the merchant examples (seed 54 with `--acts=1` is node 32), and a repair of three README lines where a stray carriage return broke the `tools\run_wave_sim.ps1`, `tools\run_offer_report.ps1` paths. ARCHITECTURE: the generator's `exactly` placement.
 
 ## 2026-11-29 (BAL1, balance; D56 and D57)
 

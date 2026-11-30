@@ -3,16 +3,15 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-11-30 (MER1 and UX1e closed; latest tag `playtest-2026-11-30-UX1e`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-11-30 (MER1, UX1e and TL5 closed; latest tag `playtest-2026-11-30-UX1e`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **TL5 built (5ac0c4c), qa PASS (89b2e49, `docs/reviews/2026-11-30-tl5-qa.md`).** Scripted steps fire once each in the `-Extra` and `-Actions` forms, including after a fight-to-fight swap. The guard catches a broken id. The hashes are unchanged. **The docs pass (tech-writer) is running.** The repo runs.
+- Nothing in progress. TL5 closed 2026-11-30 (no tag). The repo runs.
 
 ## Exact next step
-1. The TL5 docs pass, then close (no tag: there's no player-visible change).
-2. The meta design proposal (game-lead): the passive tree and the GDD §8 account-wide layer with company shares, written for the director before any build.
+1. The meta design proposal (game-lead): the passive tree and the GDD §8 account-wide layer with company shares. It goes to the director as D-items in OPEN_ITEMS before any build brief.
 
-**Next role:** tech-writer (TL5 docs pass).
+**Next role:** game-lead (meta design proposal).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

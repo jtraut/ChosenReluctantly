@@ -1980,7 +1980,7 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **Files likely:** `data/run.json` (map and merchant text), `src/ui/MapScreen.gd`, the map node drawing, `src/run/RunMerchant.gd` or the merchant panel, map and merchant UI tests.
   - **GDD:** §9 (room-9 merchant), §4a (money).
   - Then qa (targeted suites plus the map and merchant UI suites), a playtester smoke check, docs pass, close.
-- [ ] **TL5, tools sitting: run-mode scripted input and capture presets (game-lead, 2026-11-30, from the MER1 and UX1e smoke checks). One gameplay-dev sitting, under 100 tool calls. `safe to chain`:** tools only; no game rule, feel or balance changes.
+- [x] **TL5, tools sitting: run-mode scripted input and capture presets (game-lead, 2026-11-30, from the MER1 and UX1e smoke checks). One gameplay-dev sitting, under 100 tool calls. `safe to chain`. CLOSED 2026-11-30: built 5ac0c4c (root cause: `capture_screenshot.ps1` split `-Extra` at every comma), qa PASS 89b2e49, docs pass cd0595f; no tag (no player-visible change).** Tools only; no game rule, feel or balance changes.
   - **Goal:** the playtester can check input in a real run, and the capture presets land on the screens their names promise after MER1-A moved the merchant.
   - **Acceptance:**
     1. **Run-mode `--press` stall.** With `-Scenario "" --run-room=1` (and with a map run), every scripted `--press` step fires and logs, as it does in the arena. Find the cause first (the suspect is `ScriptedInput` across scene swaps; UX1e smoke ab140ed, `docs/playtests/2026-11-30-ux1e-smoke.md`). Add a test that would have caught it. If the fix needs `src` changes beyond the tool's own hook, keep them minimal and say so.

@@ -252,7 +252,8 @@ func test_the_legend_draws_the_merchants_coin_like_the_map_node() -> void:
 			assert_str(String(item.get_meta(&"type"))).is_equal("merchant")
 	assert_int(icons).is_equal(2)
 	assert_int(coins).is_equal(1)
-	assert_str(String(RunConfig.ui()["map"]["spend_line"])).contains("coin")
+	# UX1e (52ed117) rewrote the spend line to name the room instead of the coin: "The merchant is always in room 9. Spend your money there."
+	assert_str(String(RunConfig.ui()["map"]["spend_line"])).contains("room 9")
 
 
 # ---- the reward subtitle and the deck-minimum step ----

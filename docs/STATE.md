@@ -6,19 +6,18 @@
 Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). Latest tag `playtest-2026-11-30-UX1e`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META1 is built:** gameplay-dev 2c7c6ea and 241a002; ux ad92b14 (stray uids), 501c6e7 (screens: `ShareText.gd`, `ui.shares` strings, `ActScreen.show_act(summary, fresh_kill)`), d66869c (16 captures in `docs/playtests/img/meta1/`). `meta1_ux_test` has 11 cases. **qa is next.** D58-D60 are with the director. The repo runs.
-- **An old failure is in `map3_ux_test`:** `test_the_legend_draws_the_merchants_coin_like_the_map_node` fails with META1's ux changes stashed too. The likely cause is UX1e's merchant outline/no-dim (52ed117), since UX1e's qa didn't run map3_ux. qa finds the cause and fixes the test or the code in META1's pass.
+- **META1 built, qa PASS (00f9f36; `docs/reviews/2026-11-30-meta1-qa.md`).** Full suite 3014 in 228 with 1 failure, the stale `map3_ux` copy test. qa fixed it (155f2f1; UX1e changed `spend_line`, not a bug). Expected 3017 in 229 with `meta1_qa_test`. Hashes unchanged. **The playtester smoke check is next.** D58-D60 are with the director. The repo runs.
 
 ## Exact next step
-1. qa for META1: the full suite in the background, isolation, the hashes, the 1366x768 shots, and the `map3_ux_test` failure.
-2. Then a playtester smoke check, the docs pass, close, and the tag `playtest-YYYY-MM-DD-META1`. Eyes 72 (the end-screen share lines) is added at close.
+1. Playtester smoke: a windowed run with a `--profile-path=` scratch profile banks shares, and the screens read well. Never the real profile.
+2. Docs pass, close, the tag `playtest-YYYY-MM-DD-META1`, and eyes 72 (the end-screen share lines and the act-screen joke; default keep).
 3. When D58-D60 are answered: GDD §8 and §14 (META.md §9), close META0, brief META2.
 
-**Next role:** qa (META1).
+**Next role:** playtester (META1 smoke).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- Suite 2975 in 223 suites measured (MER1 qa b9fc596; 20 min 4 s), plus `mer1_qa_test` (2) and `ux1e_qa_test` (3) -> 2980 in 225, plus `tl5_presets_test` (5) -> 2985 in 226 expected. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- Suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) -> 3017 in 229 expected. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -30,7 +29,7 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- META1 (2c7c6ea, 241a002): README covers `data/meta.json`, profile v2's shape, and the run save's `shares_paid` and `kills_counted`. ARCHITECTURE covers `MetaConfig`, `MetaShares`, `RunSave.patch_markers` and `PlayerProfile.can_earn`. Only an ungated launch (or a `--profile-path=` scratch file) earns shares. The ux part (501c6e7) adds the `ui.shares` strings, `src/ui/ShareText.gd` and `ActScreen.show_act(summary, fresh_kill)`. The CHANGELOG gets an entry.
+- META1 (2c7c6ea, 241a002): README covers `data/meta.json`, profile v2's shape, and the run save's `shares_paid` and `kills_counted`. ARCHITECTURE covers `MetaConfig`, `MetaShares`, `RunSave.patch_markers` and `PlayerProfile.can_earn`. Only an ungated launch (or a `--profile-path=` scratch file) earns shares. The ux part (501c6e7) adds the `ui.shares` strings, `src/ui/ShareText.gd` and `ActScreen.show_act(summary, fresh_kill)`. The CHANGELOG gets an entry. qa: `meta1_qa_test` (3 cases), the map3_ux copy fix 155f2f1, baseline 3017 in 229 (3014 in 228 measured before the fix).
 - A new game-lead doc, `docs/META.md` (META0 proposal). CLAUDE.md now lists it under game-lead's docs (a process line for the CHANGELOG). README/ARCHITECTURE doc lists, if they enumerate docs/.
 
 ## Known issues
@@ -50,6 +49,8 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
 - **The `--press` tool can't send Enter,** so a capture past the act screen and the map pick needed a local hack (META1 ux). A `<t>:enter` step in `ScriptedInput`, and a capture preset for a game over with a share line, would fix it. A later tools item.
 - After a new `class_name` file, captures need `godot --headless --path . --import --quit` first, or they hit a parse error (META1 ux).
+- `meta1_test.test_a_named_scratch_profile_earns_into_that_file_only` reads the director's real `user://profile.json` (read-only). Switch it to a scratch comparison the next time gameplay-dev touches META code (META2).
+- A run saved before META1 and resumed at a boss start has no paid marker, so it can pay once. One-time and harmless (META1 qa).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D57 answered; D58-D60 open (META0). Next free: D61. No eyes open. Next eyes number: 72.

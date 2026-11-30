@@ -323,3 +323,31 @@ func test_the_run_controller_banks_at_the_final_boss_and_exposes_the_lines() -> 
 	assert_int(controller.shares_wallet()).is_equal(40)
 	assert_int(PlayerProfile.new(PROFILE).shares_wallet).is_equal(40)
 	assert_int(PlayerProfile.new(PROFILE).runs_finished).is_equal(1)
+
+
+func test_the_act_transition_summary_reads_the_mini_boss_shares_and_the_wallet() -> void:
+	_earning()
+	RunSession.map_override = 1
+	var state: RunState = RunSession.begin_new_run(31, "rogue")
+	state.jump_to_room(9)  # the act 1 mini-boss
+	var main: Main = _spawn()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var controller: RunController = main.run_controller
+	assert_str(controller.room_type()).is_equal("mini_boss")
+	var seen: Array[Dictionary] = []
+	controller.act_started.connect(func(_act: int, summary: Dictionary) -> void: seen.append(summary))
+	controller._finish_room(0.0)
+	assert_int(int(controller.last_summary()["shares"])).is_equal(10)
+	assert_int(state.shares_this_run()).is_equal(10)
+	assert_int(PlayerProfile.new(PROFILE).shares_wallet).is_equal(10)
+	assert_int(PlayerProfile.new(PROFILE).runs_finished).is_equal(0)  # a mini-boss does not end the run
+	controller.pick_relic(state.offer[0])
+	controller.choose("skip")
+	assert_int(state.act).is_equal(2)
+	assert_int(seen.size()).is_equal(1)
+	assert_int(int(seen[0]["shares_last_boss"])).is_equal(10)
+	assert_int(int(seen[0]["shares_run_total"])).is_equal(10)
+	assert_int(int(seen[0]["shares_wallet"])).is_equal(10)
+	assert_int(int(controller.act_summary()["shares_last_boss"])).is_equal(10)
+	assert_int(controller.shares_lines().size()).is_equal(1)

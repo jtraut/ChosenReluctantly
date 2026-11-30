@@ -114,6 +114,8 @@ func _setup_run_mode() -> void:
 		if RunConfig.is_valid():
 			if not MapConfig.is_valid():  # MAP1-A: a broken data/map.json fails loudly at run start (it reports itself); the run stays straight
 				push_error("data/map.json is invalid, so the run is the straight run. " + "; ".join(MapConfig.load_problems()))
+			if not MetaConfig.is_valid():  # META1: a broken data/meta.json fails loudly at every run start, even in a launch that cannot earn (it would pay nothing)
+				push_error("data/meta.json is invalid, so no boss pays shares. " + "; ".join(MetaConfig.load_problems()))
 			run_controller = controller
 			controller.run_lost.connect(_on_run_lost)
 			controller.begin(self)

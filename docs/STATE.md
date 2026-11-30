@@ -6,13 +6,14 @@
 Last updated: 2026-11-30 (MER1 and UX1e closed; latest tag `playtest-2026-11-30-UX1e`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **TL5 (tools sitting) briefed in ROADMAP; gameplay-dev started 2026-11-30.** The repo runs.
+- **TL5 built (5ac0c4c; Remaining: qa, docs pass).** Root cause: `capture_screenshot.ps1` split every `-Extra` element at every comma, so a `--press` list lost all steps after the first. ScriptedInput was fine. Fixed with a `,(?=--)` split. `CaptureArgs` now exits 2 on a stray `<t>:<action>` arg. Presets are fixed, and the guard test also caught stale `rest_dig`, `map_room9` and `map_chest_*`. The new preset is `merchant_pickable`. There's a new `tl5_presets_test` (5 cases). 213 targeted cases pass, and the hashes are unchanged. The repo runs.
 
 ## Exact next step
-1. gameplay-dev builds TL5 (run-mode `--press` stall, capture preset ids, a `merchant_pickable` preset, a preset guard test). Then qa (including a scripted run-mode check), docs pass, close. No playtester: there's no player-visible change.
-2. Then the meta design pass (ROADMAP order). game-lead writes a design proposal for the director before any build.
+1. qa for TL5: a scripted run-mode check (the `-Extra` comma-list form and an `-Actions` run-mode form, including a step after a fight-to-fight swap), the targeted suites, and the hashes.
+2. Docs pass, then close.
+3. The meta design proposal (game-lead).
 
-**Next role:** gameplay-dev (TL5).
+**Next role:** qa (TL5).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -42,8 +43,8 @@ Last updated: 2026-11-30 (MER1 and UX1e closed; latest tag `playtest-2026-11-30-
 - Watch mode at `-Scale 4`: `_process`-driven systems (spawner, statuses, boss) still step once per rendered frame. That costs 1-2 `src` sittings, only if the numbers ever call for it (TL4).
 - TL4 qa nits (f072262, non-blocking): the watch restore tests only grep the source (a try/finally or save-and-restore of the originals would be sturdier); parallel watched runs share `user://run_save.json` and log a warning, which can make a won batch exit 1 (run watched runs one at a time); `tools/run_tests.ps1` isn't job-guarded.
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
-- `tools/capture_presets.json` has stale node ids after MER1-A: `merchant_shop` and siblings use node 33 (the acts=1 merchant is 32, with `--acts=1`), and their descriptions still say "200 gold" / "Need N more gold"; `map_mid` now lands on a relic screen (room 7 is an elite); `event_screen` uses node 8, but seed 3's events are on 21 and 30. Working recipes are in MER1-C's hand-back (a361e76..04d1f16). Fold into the optional tools sitting.
-- **Run-mode scripted input stalls (UX1e smoke ab140ed):** with `-Scenario "" --run-room=1`, only the first `--press` step logs; in the arena every step logs. The suspect is `ScriptedInput` across scene swaps. Until it's fixed, the playtester's input smoke is arena-only. Goes to the tools sitting.
+- `map_beat_skip` preset is not covered by the TL5 guard test (README calls it stale).
+- (TL5 fixes, pending close) `tools/capture_presets.json` had stale node ids after MER1-A: `merchant_shop` and siblings use node 33 (the acts=1 merchant is 32, with `--acts=1`), and their descriptions still say "200 gold" / "Need N more gold"; `map_mid` now lands on a relic screen (room 7 is an elite); `event_screen` uses node 8, but seed 3's events are on 21 and 30. Working recipes are in MER1-C's hand-back (a361e76..04d1f16). Fold into the optional tools sitting.
 - Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 

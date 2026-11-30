@@ -6,18 +6,17 @@
 Last updated: 2026-11-30 (MER1 and UX1e closed; latest tag `playtest-2026-11-30-UX1e`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **TL5 built (5ac0c4c; Remaining: qa, docs pass).** Root cause: `capture_screenshot.ps1` split every `-Extra` element at every comma, so a `--press` list lost all steps after the first. ScriptedInput was fine. Fixed with a `,(?=--)` split. `CaptureArgs` now exits 2 on a stray `<t>:<action>` arg. Presets are fixed, and the guard test also caught stale `rest_dig`, `map_room9` and `map_chest_*`. The new preset is `merchant_pickable`. There's a new `tl5_presets_test` (5 cases). 213 targeted cases pass, and the hashes are unchanged. The repo runs.
+- **TL5 built (5ac0c4c), qa PASS (89b2e49, `docs/reviews/2026-11-30-tl5-qa.md`).** Scripted steps fire once each in the `-Extra` and `-Actions` forms, including after a fight-to-fight swap. The guard catches a broken id. The hashes are unchanged. **The docs pass (tech-writer) is running.** The repo runs.
 
 ## Exact next step
-1. qa for TL5: a scripted run-mode check (the `-Extra` comma-list form and an `-Actions` run-mode form, including a step after a fight-to-fight swap), the targeted suites, and the hashes.
-2. Docs pass, then close.
-3. The meta design proposal (game-lead).
+1. The TL5 docs pass, then close (no tag: there's no player-visible change).
+2. The meta design proposal (game-lead): the passive tree and the GDD §8 account-wide layer with company shares, written for the director before any build.
 
-**Next role:** qa (TL5).
+**Next role:** tech-writer (TL5 docs pass).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- Suite 2975 in 223 suites measured (MER1 qa b9fc596; 20 min 4 s), plus `mer1_qa_test` (2) and `ux1e_qa_test` (3) -> 2980 in 225 expected. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- Suite 2975 in 223 suites measured (MER1 qa b9fc596; 20 min 4 s), plus `mer1_qa_test` (2) and `ux1e_qa_test` (3) -> 2980 in 225, plus `tl5_presets_test` (5) -> 2985 in 226 expected. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -43,8 +42,8 @@ Last updated: 2026-11-30 (MER1 and UX1e closed; latest tag `playtest-2026-11-30-
 - Watch mode at `-Scale 4`: `_process`-driven systems (spawner, statuses, boss) still step once per rendered frame. That costs 1-2 `src` sittings, only if the numbers ever call for it (TL4).
 - TL4 qa nits (f072262, non-blocking): the watch restore tests only grep the source (a try/finally or save-and-restore of the originals would be sturdier); parallel watched runs share `user://run_save.json` and log a warning, which can make a won batch exit 1 (run watched runs one at a time); `tools/run_tests.ps1` isn't job-guarded.
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
-- `map_beat_skip` preset is not covered by the TL5 guard test (README calls it stale).
-- (TL5 fixes, pending close) `tools/capture_presets.json` had stale node ids after MER1-A: `merchant_shop` and siblings use node 33 (the acts=1 merchant is 32, with `--acts=1`), and their descriptions still say "200 gold" / "Need N more gold"; `map_mid` now lands on a relic screen (room 7 is an elite); `event_screen` uses node 8, but seed 3's events are on 21 and 30. Working recipes are in MER1-C's hand-back (a361e76..04d1f16). Fold into the optional tools sitting.
+- **The TL5 preset guard only checks presets with `node_type`** (forced only for `--run-node` presets). Unchecked screen-naming presets: `map_start`, `map_mini_boss`, `map_act2`, `map_beat_skip` (README calls it stale), `mini_boss_act*`, `final_boss_act3`, `act_transition*`, `reward_screen`, `bd2_relic_*`, `sacrifice_giveup`, `curse_hud`. A later tools item.
+- **`tools/run_tests.ps1` has no single-suite option.** Two agents started the full suite by accident on 2026-11-30 (`-h`, `-Suite`). Until a `-Suite` switch exists, run one suite with `godot_console --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/unit/<x>_test.gd -c`. A later tools item.
 - Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 

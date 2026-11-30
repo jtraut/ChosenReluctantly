@@ -6,13 +6,14 @@
 Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). Latest tag `playtest-2026-11-30-UX1e`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META0 is proposed (`docs/META.md`); D58-D60 are with the director. META1 is briefed in ROADMAP, and gameplay-dev was started 2026-11-30.** The repo runs.
+- **META1's gameplay-dev part is done (2c7c6ea, 241a002; Remaining: none):** profile v2, shares banked at boss kills (paid markers patched into the run save), elites counted, `data/meta.json`, `meta1_test` (18 cases). Targeted suites pass, and the hashes are unchanged with a populated profile. **ux-designer (screen lines) is next.** D58-D60 are with the director. The repo runs.
 
 ## Exact next step
-1. gameplay-dev builds META1 (profile v2, shares banked at boss kills, gated, isolation test). Then ux-designer does the screen lines, then qa, a playtester smoke check, the docs pass, close, and the tag.
-2. When D58-D60 are answered, record them in GDD §8 and §14 (the text is in META.md §9), close META0, and brief META2.
+1. ux-designer: the META1 screen lines (act transition "+N shares", end-screen lines per boss and the wallet), with captures from `--profile-path=` scratch files. Watch out: a resume at the act-2 map still reports act 1's `shares_last_boss`, so don't show "+10" again on Continue. It also commits the stray `tl5_presets_test.gd.uid` and `ux1e_qa_test.gd.uid`.
+2. Then qa (full suite in the background, isolation), a playtester smoke check, the docs pass, close, and the tag `playtest-YYYY-MM-DD-META1`.
+3. When D58-D60 are answered: GDD §8 and §14 (META.md §9), close META0, brief META2.
 
-**Next role:** gameplay-dev (META1).
+**Next role:** ux-designer (META1 screens).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -28,6 +29,7 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- META1 (2c7c6ea, 241a002): README covers `data/meta.json`, profile v2's shape, and the run save's `shares_paid` and `kills_counted`. ARCHITECTURE covers `MetaConfig`, `MetaShares`, `RunSave.patch_markers` and `PlayerProfile.can_earn`. Only an ungated launch (or a `--profile-path=` scratch file) earns shares. The CHANGELOG gets an entry, plus the ux part when it lands.
 - A new game-lead doc, `docs/META.md` (META0 proposal). CLAUDE.md now lists it under game-lead's docs (a process line for the CHANGELOG). README/ARCHITECTURE doc lists, if they enumerate docs/.
 
 ## Known issues

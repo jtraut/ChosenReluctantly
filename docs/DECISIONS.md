@@ -3256,3 +3256,11 @@ The meta design proposal is `docs/META.md`. Director questions are D58-D60. Thes
 - **The account lives in `user://profile.json` version 2.** `PlayerProfile.in_memory()` already keeps sims and tests away from it. [A new account file, which would need a second isolation gate.]
 - **Player level = 1 + floor(shares earned / 50).** MD0 owns how scaling uses it. [Leaving it undefined, which would block MD0.]
 - **META1 is `safe to chain`.** It records shares by class and element. Every D58 option needs that, and it tunes nothing. [Waiting on D58-D60 for all of META.]
+
+## 2026-11-30 - META1 calls (gameplay-dev, accepted by game-lead)
+- **The run element is the constant `MetaShares.DEFAULT_ELEMENT = "fire"`** until runs carry an element. `MetaShares.run_element()` is the one place to change. [Adding a run element field now, which belongs with the loadout element in META2/3.]
+- **The paid marker is patched into the existing run save at the boss kill (`RunSave.patch_markers`).** A boss kill isn't a save boundary. The marker is written before the profile pays, so a crash loses shares rather than paying twice. [A new save boundary at the kill, which changes the save flow for every room.]
+- **Elite markers are `a<act>_r<room_index>`**, with `_event` added for event fights. Only elite-tier event fights count.
+- **`--profile-path=<scratch>` with debug flags earns into that scratch file.** This follows the existing `--profile-path` rule, and captures and tests need it. It can't touch the real profile. [Refusing to earn with any debug flag, which would leave the ux captures with nothing to show.]
+- **Boss keys follow the act number (`mini_boss_act<N>`).** An act with no key in the data pays 0 and logs a loud error. [A fallback amount, which would hide a data gap.]
+- **Process note:** gameplay-dev measured the hashes with a populated profile by swapping the real `user://profile.json` and then restoring it (v1, `runs_finished` 3). It came back intact, but from now on agents use `--profile-path=` scratch files or `user://tests/` and never touch the director's real profile. This goes into the next briefs.

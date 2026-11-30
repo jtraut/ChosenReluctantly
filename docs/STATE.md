@@ -9,11 +9,11 @@ Last updated: 2026-11-30 (MER1 closed and tagged; UX1e next). Latest tag `playte
 - **UX1e built (f5656b8 before shots, 52ed117 changes and after shots).** All 5 acceptance points are in, and 167 targeted cases pass. Remaining (52ed117): a capture of the map while the merchant is pickable (white dashed ring). ux-designer couldn't find a recipe that clears room 8 and then shows the map. I moved it to the playtester smoke check, which also checks whether the bright-yellow merchant blurs "Bright ring: you are here". The repo runs.
 
 ## Exact next step
-1. qa for UX1e: targeted suites, all four hashes plus the map-on golden (ux didn't run the hash commands), and the after shots at 1366x768.
+1. qa PASS 4a00bbb (`docs/reviews/2026-11-30-ux1e-qa.md`): 167 targeted cases, all four hashes and the map-on golden unchanged, plus the new `ux1e_qa_test` (3 cases) -> 2980 in 225 expected.
 2. playtester smoke **with scripted input** (MER1's didn't exercise input), plus the pickable-merchant capture.
 3. Docs pass, then close.
 
-**Next role:** qa (UX1e).
+**Next role:** playtester (UX1e smoke).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -29,7 +29,7 @@ Last updated: 2026-11-30 (MER1 closed and tagged; UX1e next). Latest tag `playte
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- Nothing yet.
+- UX1e (f5656b8, 52ed117, qa 4a00bbb): CHANGELOG with the old -> new strings (spend line, merchant hover, "Gold ring" -> "Bright ring"), the merchant's `#ffd23f` outline with no dimming, the greyed blocked removal price (new price mode "blocked"). Note that it reverses game-lead's MER1-C "Gold ring" call. README line ~99 quotes the old spend line; grep the README for "Gold ring". Test baseline 2980 in 225 (expected).
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.

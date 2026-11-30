@@ -1,16 +1,16 @@
 # Director open items
 
-Last updated: 2026-11-30 (MER1 closed and tagged; UX1e next)
-**Status:** **MER1 is done and tagged `playtest-2026-11-30-MER1`.** Every act now has exactly one merchant, always in room 9 and nowhere else. Getting there is a route choice: not every room-8 node connects to it. Money you don't spend stays with you for the rest of the run, and on screen it now reads `$120` instead of "120 gold". The bots still clear inside your difficulty limits, but with only 1 win to spare on the off-bot rows. Next is UX1e, a small readability slice: the map will say "room 9" in words, and the merchant node gets easier to spot.
+Last updated: 2026-11-30 (MER1 and UX1e closed and tagged)
+**Status:** **MER1 and UX1e are done; the latest tag is `playtest-2026-11-30-UX1e`.** Every act has exactly one merchant, always in room 9. Getting there is a route choice, and money you don't spend stays with you. Money shows as `$120`. On the map the merchant is now the brightest node with a yellow outline, the subtitle says "The merchant is always in room 9", the legend says "Bright ring: you are here", and a blocked card removal shows its price in grey. The bots still clear inside your difficulty limits, but the off-bot rows have only 1 win to spare.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
 ## How to playtest
 
-- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-11-30-MER1`, then `godot --path ../cr-play`.
-- **What to try in MER1:** plan your route to the room-9 merchant in act 1 and see whether arriving with about $220 feels like a payoff, or whether money feels pointless before then.
+- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-11-30-UX1e`, then `godot --path ../cr-play`.
+- **What to try (MER1 + UX1e):** plan your route to the room-9 merchant in act 1 and see whether arriving with about $220 feels like a payoff, or whether money feels pointless before then.
 - **Still useful when you next play:** time one full three-act run on a clock (the 15-20 minute target, GDD §9), and answer the vision check round 2 below.
-- **Latest known-good build:** `git checkout playtest-2026-11-30-MER1`, play, then `git checkout main`. The one before it is `playtest-2026-11-29-BAL1`, and before that `playtest-2026-11-23-M4b`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
+- **Latest known-good build:** `git checkout playtest-2026-11-30-UX1e`, play, then `git checkout main`. The one before it is `playtest-2026-11-30-MER1`, and before that `playtest-2026-11-29-BAL1`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
 - **Relics:** `-- --relics=pyre_insurance+heavy_sigh` starts with relics; `-- --relic-cap=1` tries the give-one-up step.
 - **Normal run:** `godot --path .` (three acts of 10 rooms on a branching map; Continue on the class pick resumes a saved run). Extras: `-- --run-seed=5`, `-- --run-room=10` (act 1 mini-boss), `-- --run-room=30` (final boss), `-- --acts=1` (the old one-act run), `-- --no-map` (straight run), `-- --class=wizard`.
 - **Preset decks:** `godot --path . -- --list-decks`, then for example `-- --deck=fire-heavy-rogue --full-deck --run-room=10`.

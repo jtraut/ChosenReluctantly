@@ -6,13 +6,13 @@
 Last updated: 2026-11-30 (MER1 and UX1e closed; latest tag `playtest-2026-11-30-UX1e`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing in progress. UX1e closed 2026-11-30 (tag `playtest-2026-11-30-UX1e`). The repo runs.
+- **TL5 (tools sitting) briefed in ROADMAP; gameplay-dev started 2026-11-30.** The repo runs.
 
 ## Exact next step
-1. Optional tools sitting (`safe to chain`, gameplay-dev): run-mode `--press` stalls after the first step; stale node ids in `tools/capture_presets.json` (and their "gold" descriptions); add a `ux1e_merchant_pickable` preset (`--run-seed=54 --run-node=30 --run-clear-after=1 --run-auto-choose=skip`, `-After 4.0`). Write its brief in ROADMAP first.
-2. Or the meta design pass (ROADMAP order: passive tree and the GDD §8 account-wide layer with company shares). It needs a game-lead design proposal for the director before any build.
+1. gameplay-dev builds TL5 (run-mode `--press` stall, capture preset ids, a `merchant_pickable` preset, a preset guard test). Then qa (including a scripted run-mode check), docs pass, close. No playtester: there's no player-visible change.
+2. Then the meta design pass (ROADMAP order). game-lead writes a design proposal for the director before any build.
 
-**Next role:** game-lead (brief the tools sitting, or start the meta design proposal).
+**Next role:** gameplay-dev (TL5).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

@@ -6,7 +6,7 @@
 Last updated: 2026-11-30 (MER1, UX1e and TL5 closed; latest tag `playtest-2026-11-30-UX1e`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing in progress. TL5 closed 2026-11-30 (no tag). The repo runs.
+- **META0 (meta design proposal, game-lead, docs only) is being written in `docs/META.md`.** If it's cut off, finish the doc from its headings, then add D58-D60 to OPEN_ITEMS. TL5 closed 2026-11-30 (no tag). The repo runs.
 
 ## Exact next step
 1. The meta design proposal (game-lead): the passive tree and the GDD §8 account-wide layer with company shares. It goes to the director as D-items in OPEN_ITEMS before any build brief.

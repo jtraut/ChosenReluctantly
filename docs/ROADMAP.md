@@ -1960,7 +1960,7 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
     - Leftover money per route and merchant visit rates.
     - The money on arrival at the merchant, per act.
     - Commit each row with its numbers in the commit body. If anything leaves its band, stop and report. Don't tune.
-  - **MER1-C, "money" in player-facing text (ux-designer).**
+  - **MER1-C, "money" in player-facing text (ux-designer). Done 2026-11-30 (4554002 before shots, a361e76 text and tests, 04d1f16 after shots; Remaining: none).** 16 before/after pairs in `docs/playtests/img/mer1/` (hud, map_merchant, merchant, merchant_poor, merchant_remove, reward, event, act_summary at both sizes). Text in `data/run.json`, `data/relics/liquidate_assets.json` and UI fallbacks. Stale text assertions were updated in 7 test suites. Wave hashes and the map-on golden are unchanged. The bot sim pin (3476063471, `-Rooms 20 -Seed 3`) is for qa to confirm.
     - Every on-screen "gold" becomes money with a `$` (for example `$120`). That covers the HUD badge, the merchant panel and prices, reward and event texts, relic and card descriptions in data, the map legend and tooltips, and the end-of-run summary.
     - Proper names stay, for example the relic "Golden Handshake". Code identifiers and data keys keep `gold`.
     - Before and after captures at 1152x648 and 1366x768 in `docs/playtests/img/mer1/`, including a map with the room-9 merchant visible.

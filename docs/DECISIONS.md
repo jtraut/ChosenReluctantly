@@ -3234,3 +3234,7 @@ The director answered D57 = D and added two directives the same day: company sha
 - **The placement is redrawn on every generator attempt**, so a rejected grid can put the merchant in another lane. [One placement per seed, which would leave fewer valid grids.]
 - **An old save keeps the acts it has already generated.** An act 1 save from before MER1 gets a room-9 merchant map when it reaches act 2 or 3, because later acts are generated on entry. I accept that: the run in progress is unchanged, and the new rule applies from the next act. [Freezing the old rules for every saved run, which needs a save version flag for a one-time case.]
 - **The map-on golden hash is re-baselined** (1726783216 -> 3529191576), because the placement draws from the rng before the weighted types, so every map-on map is redrawn. The four sim hashes are unchanged.
+
+## 2026-11-30 - MER1-C calls (game-lead)
+- **The map legend keeps "Gold ring: you are here."** There "gold" names the ring's colour, not money, and the `$` everywhere else makes money read clearly. [Rewording it now to "Yellow ring", which costs another ux sitting for a line no playtest has flagged; it's a ux polish item if a playtest does.]
+- **The Act transition summary is the run's money summary.** The Game Over screen shows no money, and MER1 adds none. [Adding money to Game Over, which is new UI the brief didn't ask for.]

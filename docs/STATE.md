@@ -6,15 +6,14 @@
 Last updated: 2026-11-30 (MER1-C in progress). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **MER1-A and MER1-B are done; MER1-C (ux-designer, `$` money text) is in progress.** No gate tripped in B. The repo runs.
-- An earlier MER1-C session stopped without committing or leaving a `Remaining:` list. It left 5 untracked before shots in `docs/playtests/img/mer1/` (2026-11-29 15:51, after MER1-A's generator) and made no text edits. `mer1-before-map_merchant-1152x648.png` shows a Rest panel, not the map, so the map before shots must be retaken. A fresh ux-designer was started 2026-11-30 to check the shots, commit them, and finish C.
+- **MER1-A, B and C are done (C: 4554002, a361e76, 04d1f16; Remaining: none). qa is next.** The repo runs.
 
 ## Exact next step
-1. MER1-C: on-screen "gold" becomes `$` money (brief in ROADMAP MER1). ux-designer.
-2. Then qa (full suite, the generator sweep, re-checking B's rows), a playtester smoke check, the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`. Eyes 71 expires at that close (default: keep as built).
+1. qa for MER1: the full suite (in the background), the generator sweep, re-checking B's rows, the bot sim pin `run_bot_sim -Rooms 20 -Seed 3` = 3476063471 (C couldn't reproduce it without the arguments), and the MER1-C text and screenshots.
+2. Then a playtester smoke check (map, merchant, `$` text), the docs pass, close, and the tag `playtest-YYYY-MM-DD-MER1`. Eyes 71 expires at that close (default: keep as built).
 3. Optional tools sitting (`safe to chain`), as listed in ROADMAP and Known issues.
 
-**Next role:** ux-designer (MER1-C).
+**Next role:** qa (MER1 review).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -32,6 +31,7 @@ Last updated: 2026-11-30 (MER1-C in progress). Latest tag `playtest-2026-11-29-B
 ## Pending for the next docs pass
 - MER1-B (31bb006, 7eceaee, results commits): the numbers in ROADMAP MER1-B. `tools/wave_sim.gd` prints a new `merchant arrivals (MER1-B)` line per run. The README SIM1 baselines and relic medians become the MER1-B rows.
 - MER1-A (4692d26, 610612e): MAP.md §6 now shows the `exactly` key (game-lead). README map-config notes; CHANGELOG with the sweep and visit-rate numbers and the `GOLDEN_HASH_MERCHANT_ON` re-baseline 1726783216 -> 3529191576 (ROADMAP MER1-A).
+- MER1-C (4554002..04d1f16): CHANGELOG with old -> new strings (`N gold` -> `$N`, "Need $N more", "Not enough money", event "Gain/Lose $N", act summary "$N", Liquidate Assets "every $50"). README: the `merchant_shop` and `merchant_shop_poor` preset descriptions ("200 gold", "Need N more gold"), the merchant example's node (acts=1 merchant is node 32), and the hover example "Elite: a relic, 30-40 gold". Map-legend notes if they quote the strings.
 - README has literal carriage-return characters in a few "Last verification" lines (near lines 436, 443 and 446), so `tools
 un_wave_sim.ps1` renders broken. tech-writer repairs it at MER1's pass.
 
@@ -47,6 +47,7 @@ un_wave_sim.ps1` renders broken. tech-writer repairs it at MER1's pass.
 - Watch mode at `-Scale 4`: `_process`-driven systems (spawner, statuses, boss) still step once per rendered frame. That costs 1-2 `src` sittings, only if the numbers ever call for it (TL4).
 - TL4 qa nits (f072262, non-blocking): the watch restore tests only grep the source (a try/finally or save-and-restore of the originals would be sturdier); parallel watched runs share `user://run_save.json` and log a warning, which can make a won batch exit 1 (run watched runs one at a time); `tools/run_tests.ps1` isn't job-guarded.
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
+- `tools/capture_presets.json` has stale node ids after MER1-A: `merchant_shop` and siblings use node 33 (the acts=1 merchant is 32, with `--acts=1`); `map_mid` now lands on a relic screen (room 7 is an elite); `event_screen` uses node 8, but seed 3's events are on 21 and 30. Working recipes are in MER1-C's hand-back (a361e76..04d1f16). Fold into the optional tools sitting.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D57 answered. Next free: D58. Eyes 71 open (BAL1 brief; expires at MER1's close). Next eyes number: 72.

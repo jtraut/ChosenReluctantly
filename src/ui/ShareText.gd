@@ -48,11 +48,20 @@ static func end_rows(lines: Array, total: int, wallet: int, enabled: bool) -> Ar
 	return rows
 
 
-## `end_rows` read from a RunController (or anything with the same four methods); [] for null.
+## The one-line "what are shares for" hint (data `ui.shares.hint`), or "" when the launch can't earn. Shown even at a wallet of 0. Temporary: spending isn't built.
+static func hint(enabled: bool) -> String:
+	return String(_texts().get("hint", "")) if enabled else ""
+
+
+## `end_rows` read from a RunController (or anything with the same four methods), plus the hint as a last value-less row; [] for null or gated.
 static func controller_rows(controller: Object) -> Array[Dictionary]:
 	if controller == null or not controller.has_method("shares_enabled"):
 		return []
-	return end_rows(controller.call("shares_lines"), int(controller.call("shares_this_run")), int(controller.call("shares_wallet")), bool(controller.call("shares_enabled")))
+	var enabled: bool = bool(controller.call("shares_enabled"))
+	var rows: Array[Dictionary] = end_rows(controller.call("shares_lines"), int(controller.call("shares_this_run")), int(controller.call("shares_wallet")), enabled)
+	if enabled and hint(true) != "":
+		rows.append({"label": hint(true), "value": ""})
+	return rows
 
 
 ## The rows as text lines for a plain label ("label: value", or the label alone when it has no value).

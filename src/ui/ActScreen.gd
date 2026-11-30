@@ -24,6 +24,8 @@ var heal_label: Label = null
 var share_label: Label = null
 var share_note_label: Label = null
 var wallet_label: Label = null
+## META1: the one-line "what shares are for" hint under the wallet; shown with the share lines.
+var share_hint_label: Label = null
 var flavor_label: Label = null
 var button: Button = null
 var hint_label: Label = null
@@ -82,7 +84,8 @@ func show_act(summary_in: Dictionary, fresh_kill: bool = false) -> void:
 	share_label.text = share_lines[0] if share_lines.size() > 0 else ""
 	share_note_label.text = share_lines[1] if share_lines.size() > 1 else ""
 	wallet_label.text = share_lines[2] if share_lines.size() > 2 else ""
-	for share_part: Label in [share_label, share_note_label, wallet_label]:
+	share_hint_label.text = ShareText.hint(enabled) if not share_lines.is_empty() else ""
+	for share_part: Label in [share_label, share_note_label, wallet_label, share_hint_label]:
 		share_part.visible = share_part.text != ""
 	flavor_label.text = String(texts.get("flavor", ""))
 	flavor_label.visible = flavor_label.text != ""
@@ -169,6 +172,8 @@ func _build() -> void:
 	column.add_child(share_label)
 	column.add_child(share_note_label)
 	column.add_child(wallet_label)
+	share_hint_label = _make_label("ShareHint")
+	column.add_child(share_hint_label)
 	column.add_child(flavor_label)
 	button = Button.new()
 	button.name = "Continue"
@@ -219,6 +224,8 @@ func _apply_style() -> void:
 	share_note_label.add_theme_color_override("font_color", text_color.darkened(0.15))
 	wallet_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * s))
 	wallet_label.add_theme_color_override("font_color", text_color)
+	share_hint_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * 0.85 * s))
+	share_hint_label.add_theme_color_override("font_color", text_color.darkened(0.15))
 	flavor_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * s))
 	flavor_label.add_theme_color_override("font_color", text_color.darkened(0.15))
 	hint_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * 0.85 * s))

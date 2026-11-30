@@ -263,7 +263,8 @@
             "act_line": "+%d shares", "act_note": "%s, terminated. Their shares go back to the company employees. You are one, technically.",
             "wallet": "Wallet: %d shares", "boss_row": "%s, terminated", "boss_value": "+%d",
             "total_label": "Shares earned this run", "wallet_label": "Wallet", "none": "No executives terminated. Their shares stay put.",
-            "unit_one": "share", "unit_many": "shares"
+            "unit_one": "share", "unit_many": "shares",
+            "hint": "Spend them at HQ. HQ is under construction."
         },
         "map": {
             "title": "Choose your path", "line": "Pick the next room. Every route ends at the boss.",

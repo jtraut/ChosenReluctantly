@@ -113,7 +113,7 @@ func run_line() -> String:
 func shares_text() -> String:
 	var controller: Node = _main.get_node_or_null("RunController") if _main != null else null
 	var lines: Array[String] = ShareText.rows_as_text(ShareText.controller_rows(controller))
-	return "" if lines.is_empty() else "\n" + "\n".join(lines)
+	return "" if lines.is_empty() else "\n\n" + "\n".join(lines)  # a blank line after "Reached room X of Y."
 
 
 ## Pixel scale for a viewport height, relative to the config's reference height.

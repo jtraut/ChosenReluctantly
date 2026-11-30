@@ -151,3 +151,49 @@ func test_a_gated_run_controller_gives_no_end_rows() -> void:
 	auto_free(controller)
 	assert_bool(controller.shares_enabled()).is_false()
 	assert_array(ShareText.controller_rows(controller)).is_empty()
+
+
+# ---- the "what shares are for" hint ----
+
+func test_the_hint_comes_from_data_and_is_hidden_when_gated() -> void:
+	var text: String = String(RunConfig.ui()["shares"]["hint"])
+	assert_str(text).is_not_empty()
+	assert_str(ShareText.hint(true)).is_equal(text)
+	assert_str(ShareText.hint(false)).is_empty()
+
+
+func test_the_hint_is_the_last_end_row_even_at_a_wallet_of_zero() -> void:
+	_earning()
+	var controller := RunController.new()
+	auto_free(controller)
+	assert_int(controller.shares_wallet()).is_equal(0)
+	var rows: Array[Dictionary] = ShareText.controller_rows(controller)
+	assert_str(String(rows[rows.size() - 1]["label"])).is_equal(ShareText.hint(true))
+	assert_str(String(rows[rows.size() - 1]["value"])).is_empty()
+
+
+func test_the_gated_end_rows_carry_no_hint() -> void:
+	var controller := RunController.new()
+	auto_free(controller)
+	assert_array(ShareText.controller_rows(controller)).is_empty()
+
+
+func test_the_act_screen_shows_the_hint_with_the_share_lines_only() -> void:
+	_earning()
+	var host := Node.new()
+	add_child(host)
+	auto_free(host)
+	var controller := RunController.new()
+	controller.name = "RunController"
+	host.add_child(controller)
+	var screen := ActScreen.new()
+	screen.name = "ActScreen"
+	host.add_child(screen)
+	await _frames(1)
+	controller.act_started.emit(2, _summary(2, 10, 10))
+	assert_str(screen.share_hint_label.text).is_equal(ShareText.hint(true))
+	assert_bool(screen.share_hint_label.visible).is_true()
+	screen.disarm()
+	screen.dismiss()
+	screen.show_act(_summary(2, 10, 10))
+	assert_bool(screen.share_hint_label.visible).is_false()

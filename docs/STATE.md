@@ -6,14 +6,14 @@
 Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). Latest tag `playtest-2026-11-30-UX1e`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META1 built, qa PASS (00f9f36; `docs/reviews/2026-11-30-meta1-qa.md`).** Full suite 3014 in 228 with 1 failure, the stale `map3_ux` copy test. qa fixed it (155f2f1; UX1e changed `spend_line`, not a bug). Expected 3017 in 229 with `meta1_qa_test`. Hashes unchanged. **The playtester smoke check is next.** D58-D60 are with the director. The repo runs.
+- **META1 built, qa PASS (00f9f36), playtester smoke 6ce7902 (no blocker).** Banking, saving, carry-over and the gate all hold. **A short ux follow-up is running:** a "what shares are for" hint under the wallet on the end and act screens (smoke, medium), plus a small gap before the share block on game over. Then the docs pass. D58-D60 are with the director. The repo runs.
 
 ## Exact next step
-1. Playtester smoke: a windowed run with a `--profile-path=` scratch profile banks shares, and the screens read well. Never the real profile.
-2. Docs pass, close, the tag `playtest-YYYY-MM-DD-META1`, and eyes 72 (the end-screen share lines and the act-screen joke; default keep).
-3. When D58-D60 are answered: GDD §8 and §14 (META.md §9), close META0, brief META2.
+1. ux follow-up (hint + gap), targeted tests, after shots.
+2. Docs pass, close, the tag `playtest-YYYY-MM-DD-META1`, and eyes 72 (the end-screen share lines and the act-screen joke; default keep; the playtester liked the joke).
+3. When D58-D60 are answered: GDD §8 and §14 (META.md §9), close META0, brief META2. META2/3 add showing what each boss pays during a run (smoke, low).
 
-**Next role:** playtester (META1 smoke).
+**Next role:** ux-designer (META1 follow-up).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -51,6 +51,7 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - After a new `class_name` file, captures need `godot --headless --path . --import --quit` first, or they hit a parse error (META1 ux).
 - `meta1_test.test_a_named_scratch_profile_earns_into_that_file_only` reads the director's real `user://profile.json` (read-only). Switch it to a scratch comparison the next time gameplay-dev touches META code (META2).
 - A run saved before META1 and resumed at a boss start has no paid marker, so it can pay once. One-time and harmless (META1 qa).
+- `capture_screenshot.ps1 -Preset X -Extra ...` replaces the preset's own extras instead of adding to them, silently (META1 smoke). A later tools item, with the `<t>:enter` step.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D57 answered; D58-D60 open (META0). Next free: D61. No eyes open. Next eyes number: 72.

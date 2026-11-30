@@ -3264,3 +3264,8 @@ The meta design proposal is `docs/META.md`. Director questions are D58-D60. Thes
 - **`--profile-path=<scratch>` with debug flags earns into that scratch file.** This follows the existing `--profile-path` rule, and captures and tests need it. It can't touch the real profile. [Refusing to earn with any debug flag, which would leave the ux captures with nothing to show.]
 - **Boss keys follow the act number (`mini_boss_act<N>`).** An act with no key in the data pays 0 and logs a loud error. [A fallback amount, which would hide a data gap.]
 - **Process note:** gameplay-dev measured the hashes with a populated profile by swapping the real `user://profile.json` and then restoring it (v1, `runs_finished` 3). It came back intact, but from now on agents use `--profile-path=` scratch files or `user://tests/` and never touch the director's real profile. This goes into the next briefs.
+
+## 2026-11-30 - META1 smoke calls (game-lead)
+- **A temporary hint explains what shares are for, now.** The smoke check (6ce7902) found that "Wallet" reads like a score, and that an act 1 death shows "Wallet: 0" with no explanation. It's one data string, removed when the HQ screen exists. [Leaving it unexplained until META3.]
+- **Showing what each boss pays during a run waits for META2/3,** when shares can be spent and the payout matters to a decision. [A map or boss-intro label now.]
+- **"Is 0 shares for an act 1 death fine?" isn't a new question.** It's D60, already open.

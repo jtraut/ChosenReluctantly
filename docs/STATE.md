@@ -3,16 +3,16 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). Latest tag `playtest-2026-11-30-UX1e`. STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-11-30 (META1 closed; latest tag `playtest-2026-11-30-META1`; D58-D60 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META1 built, qa PASS (00f9f36), playtester smoke 6ce7902 (no blocker).** Banking, saving, carry-over and the gate all hold. The ux follow-up 86a690a added the hint "Spend them at HQ. HQ is under construction." and the game-over gap; `meta1_ux_test` now has 15 cases. **The docs pass is running.** D58-D60 are with the director. The repo runs.
+- Nothing in progress. META1 closed 2026-11-30 (tag `playtest-2026-11-30-META1`). META2-6 wait on D58-D60. The repo runs.
 
 ## Exact next step
-1. Docs pass (running), then close, the tag `playtest-YYYY-MM-DD-META1`, and eyes 72 (the end-screen share lines and the act-screen joke; default keep; the playtester liked the joke).
-3. When D58-D60 are answered: GDD §8 and §14 (META.md §9), close META0, brief META2. META2/3 add showing what each boss pays during a run (smoke, low).
+1. **Waiting on the director: D58-D60.** When they're answered: GDD §8 and §14 (the text is in META.md §9), close META0, then brief META2 (tree data format, loader and validator, the Rogue tree applied at run start). META2's must-holds: notables are not relics (META.md §8); switch `meta1_test`'s real-profile read to a scratch file; agents never touch the real profile; boss payouts shown during a run are for META3.
+2. Optional, `safe to chain`, while he decides: a tools sitting (TL6) from Known issues: the `-Preset`/`-Extra` merge, a game-over-with-shares preset, a `run_tests.ps1 -Suite` switch, and the guard test for presets without `node_type`.
 
-**Next role:** tech-writer (META1 docs pass).
+**Next role:** director (D58-D60); optionally gameplay-dev for TL6.
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -28,8 +28,7 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- META1 (2c7c6ea, 241a002): README covers `data/meta.json`, profile v2's shape, and the run save's `shares_paid` and `kills_counted`. ARCHITECTURE covers `MetaConfig`, `MetaShares`, `RunSave.patch_markers` and `PlayerProfile.can_earn`. Only an ungated launch (or a `--profile-path=` scratch file) earns shares. The ux part (501c6e7) adds the `ui.shares` strings, `src/ui/ShareText.gd` and `ActScreen.show_act(summary, fresh_kill)`. The CHANGELOG gets an entry. qa: `meta1_qa_test` (3 cases), the map3_ux copy fix 155f2f1. The follow-up 86a690a adds `ui.shares.hint` and `meta1_ux_test` +4. Baseline 3021 in 229 expected (3014 in 228 measured before the fix and the follow-up).
-- A new game-lead doc, `docs/META.md` (META0 proposal). CLAUDE.md now lists it under game-lead's docs (a process line for the CHANGELOG). README/ARCHITECTURE doc lists, if they enumerate docs/.
+- Nothing yet.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
@@ -53,7 +52,7 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - `capture_screenshot.ps1 -Preset X -Extra ...` replaces the preset's own extras instead of adding to them, silently (META1 smoke). A later tools item, with the `<t>:enter` step.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D57 answered; D58-D60 open (META0). Next free: D61. No eyes open. Next eyes number: 72.
+**D-numbers:** D21-D57 answered; D58-D60 open (META0). Next free: D61. Eyes 72 open (META1 share lines; expires at the next slice's close). Next eyes number: 73.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 

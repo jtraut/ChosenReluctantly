@@ -159,7 +159,7 @@ static func requirement_reason(requires: Variant, state: RunState, ctx: Dictiona
 		var needed: int = int((requires as Dictionary)["gold_at_least"])
 		if state.gold >= needed:
 			return ""
-		return String(reasons.get("gold", "Needs %d gold (you have %d)")) % [needed, state.gold]
+		return String(reasons.get("gold", "Needs $%d (you have $%d)")) % [needed, state.gold]
 	if (requires as Dictionary).has("owns_relic"):
 		var bounds: Dictionary = (requires as Dictionary)["owns_relic"]
 		var catalog: Array = (ctx.get("relics", {}) as Dictionary).get("catalog", [])

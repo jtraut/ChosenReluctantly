@@ -105,10 +105,10 @@ func test_shop_kinds_get_the_shop_layout_and_tiles_and_the_removal_list_keeps_it
 func test_price_tags_say_price_short_sold_or_free_in_words_and_numbers() -> void:
 	var texts: Dictionary = RunConfig.ui()["merchant"]
 	var buyable: Dictionary = {"kind": "buy_relic", "price": 30, "sold": false, "enabled": true, "reason_code": ""}
-	assert_dict(RunOptionCard.shop_price_state(buyable, 200, texts)).is_equal({"text": "30 gold", "mode": "price"})
-	var short: Dictionary = {"kind": "buy_card", "price": 40, "sold": false, "enabled": false, "reason_code": "too_expensive", "reason": "Not enough gold"}
+	assert_dict(RunOptionCard.shop_price_state(buyable, 200, texts)).is_equal({"text": "$30", "mode": "price"})
+	var short: Dictionary = {"kind": "buy_card", "price": 40, "sold": false, "enabled": false, "reason_code": "too_expensive", "reason": "Not enough money"}
 	assert_str(String(RunOptionCard.shop_price_state(short, 25, texts)["mode"])).is_equal("short")
-	assert_str(RunOptionCard.shop_reason_line(short, 25, texts)).is_equal("Need 15 more gold")
+	assert_str(RunOptionCard.shop_reason_line(short, 25, texts)).is_equal("Need $15 more")
 	var sold: Dictionary = {"kind": "buy_relic", "price": 30, "sold": true, "enabled": false, "reason_code": "sold", "reason": "Sold"}
 	assert_dict(RunOptionCard.shop_price_state(sold, 200, texts)).is_equal({"text": "Sold", "mode": "sold"})
 	assert_str(RunOptionCard.shop_reason_line(sold, 200, texts)).is_empty()  # the tag says it
@@ -138,7 +138,7 @@ func test_a_swap_step_says_what_the_relic_costs_and_that_cancel_is_free() -> voi
 	var model: Dictionary = {"merchant_screen": "swap", "line": "You hold 3 relics.", "incoming": {"relic_id": "r1"},
 		"merchant": {"items": [{"kind": "relic", "id": "r1", "price": 45}]}}
 	var line: String = RunPromptScreen.merchant_line(model)
-	assert_str(line).contains("45 gold")
+	assert_str(line).contains("$45")
 	assert_str(line).contains("Cancel charges nothing")
 	assert_str(RunPromptScreen.merchant_line({"merchant_screen": "shop", "line": "x"})).is_empty()
 	assert_str(RunPromptScreen.merchant_line({"line": "Pick a card."})).is_equal("Pick a card.")
@@ -239,7 +239,7 @@ func test_a_too_expensive_item_is_greyed_with_the_gold_it_lacks_and_a_sold_one_k
 	for tile in tiles:
 		if String(tile.option.get("kind", "")) == "buy_card":
 			assert_bool(tile.disabled).is_true()  # 55 gold against 35
-			assert_str(tile.reason_label.text).is_equal("Need 20 more gold")
+			assert_str(tile.reason_label.text).is_equal("Need $20 more")
 			assert_str(String(tile.option["reason_code"])).is_equal("too_expensive")
 			found_short = true
 	assert_bool(found_short).is_true()
@@ -318,7 +318,7 @@ func test_cancelling_the_swap_charges_nothing_and_the_step_names_the_price() -> 
 	var model: Dictionary = _model(state)
 	assert_str(String(model["merchant_screen"])).is_equal("swap")
 	var screen: RunPromptScreen = await _open(Vector2(1024, 600), model)
-	assert_str(screen.line_label.text).contains("gold")
+	assert_str(screen.line_label.text).contains("$")
 	assert_str(screen.line_label.text).contains("Cancel charges nothing")
 	var cancel: Dictionary = RunChoices.apply(state, "merchant_cancel", ctx)
 	assert_bool(bool(cancel["ok"])).is_true()

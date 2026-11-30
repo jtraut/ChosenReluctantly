@@ -591,7 +591,7 @@ func test_the_run_hud_shows_gold_in_a_map_run_with_a_plus_n_and_hides_it_in_a_st
 	assert_int(hud.gold_badge.total()).is_equal(0)
 	main.run_controller.gold_changed.emit(30, 12)
 	assert_int(hud.gold_badge.total()).is_equal(30)
-	assert_str(hud.gold_badge.delta_text()).is_equal("+12")
+	assert_str(hud.gold_badge.delta_text()).is_equal("+$12")
 	assert_str(hud.gold_badge.total_text()).is_equal(String(RunConfig.ui()["map"]["gold_format"]) % 30)
 	assert_int(hud.gold_layer.layer).is_greater(9)  # above the reward panels, so "+N" is not dimmed by the screen it lands behind
 	for size: Vector2i in SIZES:
@@ -657,8 +657,8 @@ func test_the_map_screen_shows_the_gold_total_and_what_the_last_fight_paid() -> 
 	screen.show_pick(data)
 	await _frames(2)
 	assert_int(screen.gold_badge.total()).is_equal(44)
-	assert_str(screen.gold_badge.total_text()).is_equal("44 gold")
-	assert_str(screen.earned_label.text).is_equal("+16 gold")
+	assert_str(screen.gold_badge.total_text()).is_equal("$44")
+	assert_str(screen.earned_label.text).is_equal("+$16")
 	data["gold_earned"] = 0
 	screen.disarm()
 	screen.close_view()

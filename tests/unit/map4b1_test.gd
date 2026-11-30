@@ -376,7 +376,7 @@ func test_gold_at_least_greys_a_choice_with_its_reason() -> void:
 	_open(state, ctx, "fx_pay")
 	var options: Array[Dictionary] = RunChoices.options(state, ctx)
 	assert_bool(bool(options[0]["enabled"])).is_false()
-	assert_str(String(options[0]["reason"])).is_equal("Needs 40 gold (you have 10)")
+	assert_str(String(options[0]["reason"])).is_equal("Needs $40 (you have $10)")
 	assert_bool(bool(options[1]["enabled"])).is_true()
 	var refused: Dictionary = _pick(state, ctx, 0)
 	assert_bool(bool(refused["ok"])).is_false()
@@ -401,7 +401,7 @@ func test_cost_and_gain_lines_are_generated_from_the_outcomes_with_the_character
 	var state: RunState = _state()
 	_open(state, ctx, "fx_pay")
 	var options: Array[Dictionary] = RunChoices.options(state, ctx)
-	assert_array(options[0]["lines"]).is_equal(["Lose 40 gold", "Heal 8 HP"])  # 25% of 30 HP, rounded
+	assert_array(options[0]["lines"]).is_equal(["Lose $40", "Heal 8 HP"])  # 25% of 30 HP, rounded
 	assert_array(options[1]["lines"]).is_equal(["Lose 6 HP", "Gain a relic (pick 1 of 3)"])
 	assert_array(options[2]["lines"]).is_equal(["Walk away. Nothing happens."])
 	assert_str(String(options[1]["detail"])).is_equal("Lose 6 HP\nGain a relic (pick 1 of 3)")
@@ -418,7 +418,7 @@ func test_cost_and_gain_lines_are_generated_from_the_outcomes_with_the_character
 	assert_array(RunChoices.options(act3, ctx)[0]["lines"]).is_equal(["Gain a relic at the next act's odds (pick 1 of 3)"])
 	var act2: RunState = _state(2)
 	_open(act2, ctx, "fx_act2")
-	assert_array(RunChoices.options(act2, ctx)[0]["lines"]).is_equal(["Gain 30 gold", "Lose 3 max HP"])
+	assert_array(RunChoices.options(act2, ctx)[0]["lines"]).is_equal(["Gain $30", "Lose 3 max HP"])
 
 
 # --- the outcomes ----------------------------------------------------------------------------------

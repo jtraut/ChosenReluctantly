@@ -188,18 +188,18 @@
         "reward": { "title": "Room cleared", "line": "Pick a card, or reject the offer.", "skip_label": "Reject the offer", "skip_detail": "Spends one reject. Rejects left: %d of %d", "skip_disabled": "No rejects left. Pick a card.", "rejects_label": "Rejects left" },
         "rest": { "title": "Rest", "line": "Heal a little, or get rid of a card.", "heal_label": "Rest and heal", "heal_detail": "Heal %d HP (%d%% of max)", "heal_full_detail": "HP is already full", "remove_label": "Remove a card", "remove_detail": "Take one card out of your deck", "remove_none": "Every card is needed to meet the deck minimums. Add a card first.", "remove_locked": "Get another card for the %s slot first (minimum %d different)", "remove_locked_group": "Get another card for %s first", "remove_title": "Remove which card?", "remove_line": "Pick a card to remove. Greyed cards would break a deck minimum.", "remove_option": "Remove %s", "cleanse_cap": "You can't remove any more curses this run", "dig_label": "Dig", "dig_detail": "Pick 1 of 3 relics, or skip. Takes the place of the heal and the removal.", "dig_none": "Nothing left to dig up", "dig_title": "Dig", "dig_line": "Pick a relic to keep for this run, or skip. This rest is spent either way.", "copies": "x%d", "back_label": "Back" },
         "merchant": {
-            "title": "Merchant", "line": "Spend your gold, then leave. You have %d gold.",
-            "item_format": "%s - %d gold", "removal_format": "Remove a card - %d gold", "removal_name": "Remove a card", "removal_detail": "Each removal costs %d more.",
+            "title": "Merchant", "line": "Spend your money, then leave. You have $%d.",
+            "item_format": "%s - $%d", "removal_format": "Remove a card - $%d", "removal_name": "Remove a card", "removal_detail": "Each removal costs %d more.",
             "reroll_label": "Reroll the stock (free)", "reroll_name": "Reroll the stock", "reroll_detail": "Redraws what is unsold. Free rerolls left: %d",
             "leave_label": "Leave", "leave_detail": "Back to the map.", "back_label": "Back",
-            "price_format": "%d gold", "free_tag": "Free", "sold_tag": "Sold", "shop_only_tag": "Only sold here", "need_more": "Need %d more gold",
+            "price_format": "$%d", "free_tag": "Free", "sold_tag": "Sold", "shop_only_tag": "Only sold here", "need_more": "Need $%d more",
             "tile_reasons": { "none_removable": "No card can go. Add a card first.", "no_rerolls": "No free rerolls left" },
             "swap_note": "At the relic limit: you give one up first.", "discount_note": "Event discount: %d%% off relics and cards on this visit. Card removal is not discounted.", "relic_band": "%s, %s", "service_removal": "Service", "service_reroll": "Service",
             "list_hint": "Arrow keys move, Enter or click buys. Leave when you are done.", "remove_list_hint": "Arrow keys move, Enter or click removes the card. Back changes your mind.",
-            "swap_cost": "It costs %d gold. You pay only when you give one up. Cancel charges nothing.", "sold_line": "Gone. The merchant is not restocking.",
-            "remove_title": "Remove which card?", "remove_line": "Removing a card costs %d gold. Greyed cards would break a deck minimum.",
+            "swap_cost": "It costs $%d. You pay only when you give one up. Cancel charges nothing.", "sold_line": "Gone. The merchant is not restocking.",
+            "remove_title": "Remove which card?", "remove_line": "Removing a card costs $%d. Greyed cards would break a deck minimum.",
             "reasons": {
-                "sold": "Sold", "too_expensive": "Not enough gold", "not_for_sale": "Not for sale", "none_removable": "Every card is needed to meet the deck minimums. Add a card first, then come back.",
+                "sold": "Sold", "too_expensive": "Not enough money", "not_for_sale": "Not for sale", "none_removable": "Every card is needed to meet the deck minimums. Add a card first, then come back.",
                 "removal_blocked": "Removing this card would break a deck minimum", "no_rerolls": "No free rerolls left", "no_visit": "The merchant is closed",
                 "not_in_stock": "Not in stock", "unknown_relic": "This relic no longer exists", "none_giveable": "Nothing you hold can be given up",
                 "bad_giveup": "That relic can't be given up", "not_in_deck": "You don't have that card"
@@ -214,7 +214,7 @@
             "glyphs": { "cost": "-", "gain": "+", "risk": "!", "chance": "?", "neutral": "" },
             "after_fight_header": "If you win:", "mods_title": "Changed by events", "mods_discount": "Next merchant: %d%% off relics and cards",
             "lines": {
-                "lose_hp": "Lose %d HP", "lose_max_hp": "Lose %d max HP", "heal": "Heal %d HP", "gain_gold": "Gain %d gold", "lose_gold": "Lose %d gold",
+                "lose_hp": "Lose %d HP", "lose_max_hp": "Lose %d max HP", "heal": "Heal %d HP", "gain_gold": "Gain $%d", "lose_gold": "Lose $%d",
                 "gain_relic_act": "Gain a relic (pick 1 of %d)", "gain_relic_next_act": "Gain a relic at the next act's odds (pick 1 of %d)",
                 "gain_relic_tier": "Gain a tier %d relic (pick 1 of %d)", "gain_relic_plus_one": "Gain a relic one tier above the one you gave up (pick 1 of %d)",
                 "no_skip": "no skip",
@@ -229,7 +229,7 @@
                 "attack_damage_mult.light": "Light attack damage", "attack_damage_mult.heavy": "Heavy attack damage", "attack_interval.light": "Light attack interval",
                 "status_max_stacks.bleed": "Bleed max stacks", "status_max_stacks.burn": "Burn max stacks", "zone_duration_mult": "Zone duration", "armor": "Armor"
             },
-            "reasons": { "gold": "Needs %d gold (you have %d)", "relic": "Needs a tier %s relic you can give up", "unsupported": "Not available yet", "offer_empty": "No relic is left to offer",
+            "reasons": { "gold": "Needs $%d (you have $%d)", "relic": "Needs a tier %s relic you can give up", "unsupported": "Not available yet", "offer_empty": "No relic is left to offer",
                 "no_curse": "You have no curse", "cleanse_cap": "You can't remove any more curses this run", "none_removable": "No card can be removed (the deck minimums hold them all)" },
             "remove_title": "Remove which card?", "remove_line": "Pick a card to remove. Greyed cards would break a deck minimum.", "remove_curse_line": "Pick a curse to remove. A curse is a dud card that holds a slot until you remove it or swap past it.", "remove_curse_title": "Remove which curse?",
             "sacrifice_title": "Give up a relic", "sacrifice_line": "This is the price. Pick the relic you give up; it never comes back."
@@ -255,26 +255,26 @@
             "pause_given_up": "Given up this run", "pause_empty": "No relics yet. Elite rooms and the relic room offer them.", "pause_count": "%d of %d held",
             "tier_names": { "tier1": "Tier 1", "tier2": "Tier 2", "tier3": "Tier 3", "boss": "Boss" }
         },
-        "act": { "label": "Act %d of %d", "title": "Act %d", "run_room_label": "Room %d of %d", "summary": "HP %d of %d, %d gold, relics: %d", "flavor": "Another act. Same hero, same reluctance.", "button": "Continue", "hint": "Enter to continue", "heal": "+%d HP (act heal %d%%)", "low_hp_fraction": 0.5, "low_hp_tag": "Running low", "low_hp_color": "#ff6b6b" },
+        "act": { "label": "Act %d of %d", "title": "Act %d", "run_room_label": "Room %d of %d", "summary": "HP %d of %d, $%d, relics: %d", "flavor": "Another act. Same hero, same reluctance.", "button": "Continue", "hint": "Enter to continue", "heal": "+%d HP (act heal %d%%)", "low_hp_fraction": 0.5, "low_hp_tag": "Running low", "low_hp_color": "#ff6b6b" },
         "win": { "title": "Run complete", "line": "Somehow, you finished. Nobody is more surprised than you.", "button": "New run", "hint": "Enter to start over", "stat_rooms": "Rooms cleared", "stat_time": "Fight time", "stat_hp": "HP left" },
         "lose": { "run_line": "Reached room %d of %d." },
         "map": {
             "title": "Choose your path", "line": "Pick the next room. Every route ends at the boss.",
-            "gold_label": "Gold", "gold_format": "%d gold", "gold_earned": "+%d gold", "gold_earned_short": "+%d", "start_hint": "Pick the room to start in.",
+            "gold_label": "Money", "gold_format": "$%d", "gold_earned": "+$%d", "gold_earned_short": "+$%d", "start_hint": "Pick the room to start in.",
             "room_format": "Room %d  -  %s", "current_note": "You are here.", "taken_note": "You came this way.", "future_note": "Not reachable from here yet.",
             "pick_hint": "Arrow keys move, Enter or click picks the room", "view_title": "Your route", "view_line": "Where you have been, and where you could still go.",
             "view_hint": "Arrow keys look around. Esc, Enter or Back closes", "back_label": "Back", "button_label": "Map",
             "legend_chest": "Dots show a relic stage's size: 1 small, 2 medium, 3 large.", "legend_states": "Gold ring: you are here.  White ring: you can pick it.  Dim: later.",
-            "legend_title": "Key", "title_with_act": "%s  -  %s", "line_act": "Pick the next room. Every route ends at the mini-boss.", "mini_boss_title": "Face the mini-boss", "mini_boss_line": "Nothing else is left. Pick the mini-boss when you are ready. It ends the act.", "boss_title": "Face the boss", "boss_line": "Nothing else is left. Pick the boss when you are ready.", "spend_line": "Spend your gold at the merchant (the square with the coin).",
+            "legend_title": "Key", "title_with_act": "%s  -  %s", "line_act": "Pick the next room. Every route ends at the mini-boss.", "mini_boss_title": "Face the mini-boss", "mini_boss_line": "Nothing else is left. Pick the mini-boss when you are ready. It ends the act.", "boss_title": "Face the boss", "boss_line": "Nothing else is left. Pick the boss when you are ready.", "spend_line": "Spend your money at the merchant (the square with the coin).",
             "chest_names": { "small": "Small", "medium": "Medium", "large": "Large" },
             "chest_notes": { "small": " Small chest: mostly tier 1.", "medium": " Medium chest: mostly tier 2.", "large": " Large chest: the best odds of high-tier relics." },
             "hover": {
-                "combat": "Combat: pick 1 of {cards} cards, {gold} gold",
-                "elite": "Elite: a relic, {gold} gold",
+                "combat": "Combat: pick 1 of {cards} cards, ${gold}",
+                "elite": "Elite: a relic, ${gold}",
                 "relic_room": "Relic stage: pick 1 of {relics} relics.",
                 "rest": "Rest: heal {heal}% or remove a card",
-                "merchant": "Merchant: spend gold on relics, cards or a card removal",
-                "mini_boss": "Mini-boss: ends the act. A tough fight, a relic, {gold} gold",
+                "merchant": "Merchant: spend money on relics, cards or a card removal",
+                "mini_boss": "Mini-boss: ends the act. A tough fight, a relic, ${gold}",
                 "event": "Event: something happens, and you choose how to answer",
                 "boss": "Boss: the end of the run"
             }

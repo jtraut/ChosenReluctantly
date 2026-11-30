@@ -13,7 +13,7 @@ extends Button
 ##   RELIC_CELL  a compact relic for the give-one-up list: name, pool and tier, rule text
 ##   SKIP_FREE   the relic offer's Skip: no reject pips, a "Free" tag and an arrow, so it never reads as a cost
 ##   SHOP    (MAP2) a merchant tile: a band (relic: hexagon, tier, "Only sold here"; card: its slot key and slot), the name with a gold
-##           price tag, the rule or effect line, and in words why it cannot be bought ("Need 15 more gold", "Sold"). Relics keep the square
+##           price tag, the rule or effect line, and in words why it cannot be bought ("Need $15 more", "Sold"). Relics keep the square
 ##           double frame and cards the family frame, so a shop tile still tells its kind without colour.
 ## The button's own text stays empty: children draw the content (mouse ignored) and `_get_minimum_size` takes
 ## the height from them. The highlight is one state: keyboard focus, and hover moves focus here too.

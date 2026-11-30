@@ -574,7 +574,7 @@ func _refresh_hover() -> void:
 	hover_label.text = hover_text(hover_target())
 
 
-## "Room 5  -  Elite: a relic, 30-40 gold" plus a note for the current, taken or unreachable nodes. Empty when no node is aimed at.
+## "Room 5  -  Elite: a relic, $30-40" plus a note for the current, taken or unreachable nodes. Empty when no node is aimed at.
 func hover_text(node_id: int) -> String:
 	if node_id < 0:
 		return ""

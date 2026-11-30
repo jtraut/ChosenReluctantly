@@ -247,7 +247,7 @@ func test_the_discount_is_taken_by_the_next_visit_only_and_the_shop_shows_and_ch
 	var relic_id: String = String((state.merchant_visit["relics"] as Array)[0])
 	var option: Dictionary = _option(RunMerchant.options(state, ctx), "buy_relic:" + relic_id)
 	var price: int = int(option["price"])
-	assert_str(String(option["label"])).contains("%d gold" % price)
+	assert_str(String(option["label"])).contains("$%d" % price)
 	var gold_before: int = state.gold
 	var bought: Dictionary = RunMerchant.apply(state, "buy_relic:" + relic_id, ctx)
 	assert_bool(bool(bought["ok"])).is_true()
@@ -853,7 +853,7 @@ func test_every_b2_outcome_has_a_generated_line() -> void:
 	assert_array(_lines(state, ctx, [{"type": "stat_mod", "stat": "armor", "modifier_type": "additive", "value": 2}])).is_equal(["Armor +2 for this run"])
 	assert_array(_lines(state, ctx, [{"type": "stat_mod", "stat": "mystery_stat", "modifier_type": "additive", "value": 1}])).is_equal(["mystery_stat +1 for this run"])  # no name: the id shows
 	assert_array(_lines(state, ctx, [{"type": "merchant_discount", "fraction": 0.5}])).is_equal(["50% off at the next merchant, only if one is ahead on your route"])
-	assert_array(_lines(state, ctx, [{"type": "chance", "p": 0.5, "win": [{"type": "gain_gold", "amount": 40}], "lose": [{"type": "lose_hp", "fraction": 0.2}]}])).is_equal(["50%: gain 40 gold, otherwise lose 6 HP"])
+	assert_array(_lines(state, ctx, [{"type": "chance", "p": 0.5, "win": [{"type": "gain_gold", "amount": 40}], "lose": [{"type": "lose_hp", "fraction": 0.2}]}])).is_equal(["50%: gain $40, otherwise lose 6 HP"])
 	assert_array(_lines(state, ctx, [SACRIFICE_PICK])).is_equal(["Give up a tier 1-2 relic you pick"])
 	assert_array(_lines(state, ctx, [{"type": "sacrifice_relic", "select": "highest", "min_tier": 1, "max_tier": 1}])).is_equal(["Give up your highest-tier relic (tier 1 only)"])
 	assert_array(_lines(state, ctx, [{"type": "sacrifice_relic", "select": "pick"}])).is_equal(["Give up a relic you pick"])
@@ -866,7 +866,7 @@ func test_what_follows_a_fight_reads_as_only_if_you_win() -> void:
 	var state: RunState = _state(1)
 	var lines: Array[String] = _lines(state, ctx, [{"type": "lose_hp", "fraction": 0.1}, {"type": "start_fight", "tier": "elite"}, {"type": "gain_gold", "amount": 25},
 			{"type": "gain_relic", "tier": 2, "count": 3, "skip": false}])
-	assert_array(lines).is_equal(["Lose 3 HP", "Fight an elite", "If you win: Gain 25 gold", "If you win: Gain a tier 2 relic (pick 1 of 3) (no skip)"])
+	assert_array(lines).is_equal(["Lose 3 HP", "Fight an elite", "If you win: Gain $25", "If you win: Gain a tier 2 relic (pick 1 of 3) (no skip)"])
 
 
 func test_the_event_option_lists_the_new_outcome_types_for_the_bot() -> void:

@@ -227,8 +227,8 @@ func test_the_confirm_of_a_give_up_step_sits_in_the_footer_with_cancel() -> void
 func test_a_discounted_shop_price_keeps_the_old_one_to_strike_through() -> void:
 	var texts: Dictionary = RunConfig.ui()["merchant"]
 	var cut: Dictionary = RunOptionCard.shop_price_state({"kind": "buy_relic", "price": 60, "base_price": 80, "enabled": true}, 200, texts)
-	assert_str(String(cut["was_text"])).is_equal("80 gold")
-	assert_str(String(cut["text"])).is_equal("60 gold")
+	assert_str(String(cut["was_text"])).is_equal("$80")
+	assert_str(String(cut["text"])).is_equal("$60")
 	var plain: Dictionary = RunOptionCard.shop_price_state({"kind": "buy_relic", "price": 80, "base_price": 80, "enabled": true}, 200, texts)
 	assert_bool(plain.has("was_text")).is_false()
 	var no_base: Dictionary = RunOptionCard.shop_price_state({"kind": "buy_card", "price": 41, "enabled": true}, 200, texts)

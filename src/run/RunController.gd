@@ -965,7 +965,7 @@ func reachable_nodes() -> Array[int]:
 
 
 ## One node for the map screen: {id, room, column, type, type_name, wave_id, chest, chest_name, hover, gold_low, gold_high, reachable, taken, current}.
-## `hover` is the data text for the hover or focus line ("Elite: a relic, 30-40 gold"). {} for an unknown id.
+## `hover` is the data text for the hover or focus line ("Elite: a relic, $30-40"). {} for an unknown id.
 func node_info(node_id: int) -> Dictionary:
 	if _state == null or not RunNodes.active(_state):
 		return {}
@@ -1057,10 +1057,10 @@ func gold() -> int:
 	return _state.gold if _state != null else 0
 
 
-## "12 gold" from data (ui.map.gold_format).
+## "$12" from data (ui.map.gold_format).
 func gold_text() -> String:
 	var texts: Dictionary = RunConfig.ui().get("map", {})
-	return String(texts.get("gold_format", "%d")) % gold()
+	return String(texts.get("gold_format", "$%d")) % gold()
 
 
 func state() -> RunState:
@@ -1126,7 +1126,7 @@ func act_summary() -> Dictionary:
 	return {
 		"act": _state.act, "acts_total": _state.acts_total,
 		"title": String(texts.get("title", "Act %d")) % _state.act,
-		"line": String(texts.get("summary", "HP %d of %d, %d gold, %d relics")) % [roundi(_state.hp), roundi(_state.max_hp), _state.gold, _state.relics.size()],
+		"line": String(texts.get("summary", "HP %d of %d, $%d, %d relics")) % [roundi(_state.hp), roundi(_state.max_hp), _state.gold, _state.relics.size()],
 		"hp": _state.hp, "max_hp": _state.max_hp, "gold": _state.gold, "relic_count": _state.relics.size(), "relics": relics_held,
 		"run_room_number": run_room_number(), "run_room_total": run_room_total(), "rooms_done": (_state.act - 1) * _state.rooms_per_act(),
 		# D45 = B: the act-start heal. hp_before is HP on entering the act (equal to hp_after when no heal ran, e.g. start_heal 0 or a run resumed from a save).

@@ -184,7 +184,7 @@ func test_the_reasons_a_disabled_item_gives_are_codes_with_words() -> void:
 	for option: Dictionary in _options_of_kind(model, "buy_relic"):
 		assert_bool(bool(option["enabled"])).is_false()
 		assert_str(String(option["reason_code"])).is_equal("too_expensive")
-		assert_str(String(option["reason"])).is_equal("Not enough gold")
+		assert_str(String(option["reason"])).is_equal("Not enough money")
 	var refused: Dictionary = RunChoices.apply(state, String(_options_of_kind(model, "buy_relic")[0]["id"]), ctx)
 	assert_bool(bool(refused["ok"])).is_false()
 	assert_str(String(refused["reason_code"])).is_equal("too_expensive")
@@ -227,7 +227,7 @@ func test_a_removal_goes_through_the_list_charges_the_price_and_raises_the_next_
 	assert_str(state.pending).is_equal(RunState.PENDING_MERCHANT_REMOVE)
 	var model: Dictionary = RunChoices.model(state, ctx, "merchant")
 	assert_str(String(model["merchant_screen"])).is_equal("remove")
-	assert_str(String(model["line"])).is_equal("Removing a card costs 50 gold. Greyed cards would break a deck minimum.")
+	assert_str(String(model["line"])).is_equal("Removing a card costs $50. Greyed cards would break a deck minimum.")
 	var first: Dictionary = _option(model, "merchant_remove:" + removable[0])
 	assert_bool(bool(first["enabled"])).is_true()
 	assert_int(int(first["price"])).is_equal(50)

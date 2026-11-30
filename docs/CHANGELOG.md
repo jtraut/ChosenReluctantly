@@ -4,6 +4,20 @@ A plain-language history of the project for the director, grouped by date (from 
 
 ## 2026-11-30 (MER1, the room-9 merchant and "money"; D57 = D)
 
+**UX1e, room-9 merchant readability (from the MER1 smoke check)**
+
+No new third-party assets. Commit range 67893f1..c90f967. Code and data: f5656b8 (before captures), 52ed117 (changes). qa: PASS (4a00bbb, `tests/unit/ux1e_qa_test.gd`, 3 cases, `docs/reviews/2026-11-30-ux1e-qa.md`). Playtester smoke: ab140ed (`docs/playtests/2026-11-30-ux1e-smoke.md`, no blocker). Suite: 2980 cases in 225 suites expected (the docs pass did not re-run it). Sim hashes unchanged (3172486861 / 916264160 / `-Plan` 2427461800, bot sim 3476063471, map-on golden 3529191576).
+
+*Changed*
+- Map spend line (`ui.map.spend_line`, `data/run.json`): "Spend your money at the merchant (the square with the coin)." -> "The merchant is always in room 9. Spend your money there."
+- Map hover for the merchant: "Merchant: spend money on relics, cards or a card removal" -> "Merchant: always in room 9. Spend money on relics, cards or a card removal".
+- Map legend: "Gold ring: you are here." -> "Bright ring: you are here." This reverses game-lead's MER1-C call to keep "Gold ring" (DECISIONS 2026-11-30), because "gold" now reads as money.
+- `MapNodeButton`: the merchant node is no longer dimmed (it was alpha 0.5) while it cannot be picked yet. It gets a `#ffd23f` outline, from an optional `merchant_outline_color` key with a code default (not in `data/ui.json`). Other node types are unchanged.
+- `RunOptionCard.shop_price_state` has a new mode "blocked" for the reason codes `none_removable` and `removal_blocked`: the removal tile's `$50` draws grey with no coin at minimum deck.
+
+*Added*
+- Captures in `docs/playtests/img/ux1e/`: before/after at 1152x648 and 1366x768, plus the playtester's `pt-map_pickable-*`.
+
 No new third-party assets. Commit range 4692d26..78b3eeb. Code and data: gameplay-dev 4692d26, 610612e (A) and 31bb006, 7eceaee, 015f21b..84065b2 (B, measurement); ux-designer 4554002, a361e76, 04d1f16, 83cb772 (C). qa: PASS (b9fc596). Playtester smoke check: a0971a6 (`docs/playtests/2026-11-30-mer1-smoke.md`). Suite: 2977 cases in 224 suites expected (2975 in 223 measured, plus the 2 cases of qa's `mer1_qa_test`; the docs pass did not re-run it). The four sim hashes are unchanged. Plan: ROADMAP "MER1, the room-9 merchant".
 
 **Added**

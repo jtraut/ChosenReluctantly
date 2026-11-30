@@ -6,13 +6,14 @@
 Last updated: 2026-11-30 (MER1 closed and tagged; UX1e next). Latest tag `playtest-2026-11-30-MER1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing in progress. MER1 closed 2026-11-30 (tag `playtest-2026-11-30-MER1`). The repo runs.
+- **UX1e built (f5656b8 before shots, 52ed117 changes and after shots).** All 5 acceptance points are in, and 167 targeted cases pass. Remaining (52ed117): a capture of the map while the merchant is pickable (white dashed ring). ux-designer couldn't find a recipe that clears room 8 and then shows the map. I moved it to the playtester smoke check, which also checks whether the bright-yellow merchant blurs "Bright ring: you are here". The repo runs.
 
 ## Exact next step
-1. UX1e (ROADMAP, `safe to chain`): room-9 merchant readability (room 9 in words, a brighter merchant node, a colour-neutral legend word, a greyed removal price at minimum deck). ux-designer, then qa, a playtester smoke check **with scripted input** (MER1's check didn't exercise input), docs pass, close.
-2. Optional tools sitting (`safe to chain`), as listed in ROADMAP and Known issues (now including `tools/capture_presets.json`).
+1. qa for UX1e: targeted suites, all four hashes plus the map-on golden (ux didn't run the hash commands), and the after shots at 1366x768.
+2. playtester smoke **with scripted input** (MER1's didn't exercise input), plus the pickable-merchant capture.
+3. Docs pass, then close.
 
-**Next role:** ux-designer (UX1e).
+**Next role:** qa (UX1e).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

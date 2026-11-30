@@ -6,18 +6,17 @@
 Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). Latest tag `playtest-2026-11-30-UX1e`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META1 built, qa PASS (00f9f36), playtester smoke 6ce7902 (no blocker).** Banking, saving, carry-over and the gate all hold. **A short ux follow-up is running:** a "what shares are for" hint under the wallet on the end and act screens (smoke, medium), plus a small gap before the share block on game over. Then the docs pass. D58-D60 are with the director. The repo runs.
+- **META1 built, qa PASS (00f9f36), playtester smoke 6ce7902 (no blocker).** Banking, saving, carry-over and the gate all hold. The ux follow-up 86a690a added the hint "Spend them at HQ. HQ is under construction." and the game-over gap; `meta1_ux_test` now has 15 cases. **The docs pass is running.** D58-D60 are with the director. The repo runs.
 
 ## Exact next step
-1. ux follow-up (hint + gap), targeted tests, after shots.
-2. Docs pass, close, the tag `playtest-YYYY-MM-DD-META1`, and eyes 72 (the end-screen share lines and the act-screen joke; default keep; the playtester liked the joke).
+1. Docs pass (running), then close, the tag `playtest-YYYY-MM-DD-META1`, and eyes 72 (the end-screen share lines and the act-screen joke; default keep; the playtester liked the joke).
 3. When D58-D60 are answered: GDD §8 and §14 (META.md §9), close META0, brief META2. META2/3 add showing what each boss pays during a run (smoke, low).
 
-**Next role:** ux-designer (META1 follow-up).
+**Next role:** tech-writer (META1 docs pass).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- Suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) -> 3017 in 229 expected. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- Suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -29,7 +28,7 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- META1 (2c7c6ea, 241a002): README covers `data/meta.json`, profile v2's shape, and the run save's `shares_paid` and `kills_counted`. ARCHITECTURE covers `MetaConfig`, `MetaShares`, `RunSave.patch_markers` and `PlayerProfile.can_earn`. Only an ungated launch (or a `--profile-path=` scratch file) earns shares. The ux part (501c6e7) adds the `ui.shares` strings, `src/ui/ShareText.gd` and `ActScreen.show_act(summary, fresh_kill)`. The CHANGELOG gets an entry. qa: `meta1_qa_test` (3 cases), the map3_ux copy fix 155f2f1, baseline 3017 in 229 (3014 in 228 measured before the fix).
+- META1 (2c7c6ea, 241a002): README covers `data/meta.json`, profile v2's shape, and the run save's `shares_paid` and `kills_counted`. ARCHITECTURE covers `MetaConfig`, `MetaShares`, `RunSave.patch_markers` and `PlayerProfile.can_earn`. Only an ungated launch (or a `--profile-path=` scratch file) earns shares. The ux part (501c6e7) adds the `ui.shares` strings, `src/ui/ShareText.gd` and `ActScreen.show_act(summary, fresh_kill)`. The CHANGELOG gets an entry. qa: `meta1_qa_test` (3 cases), the map3_ux copy fix 155f2f1. The follow-up 86a690a adds `ui.shares.hint` and `meta1_ux_test` +4. Baseline 3021 in 229 expected (3014 in 228 measured before the fix and the follow-up).
 - A new game-lead doc, `docs/META.md` (META0 proposal). CLAUDE.md now lists it under game-lead's docs (a process line for the CHANGELOG). README/ARCHITECTURE doc lists, if they enumerate docs/.
 
 ## Known issues
@@ -47,7 +46,7 @@ Last updated: 2026-11-30 (MER1, UX1e, TL5 closed; META0 proposed, D58-D60 out). 
 - **The TL5 preset guard only checks presets with `node_type`** (forced only for `--run-node` presets). Unchecked screen-naming presets: `map_start`, `map_mini_boss`, `map_act2`, `map_beat_skip` (README calls it stale), `mini_boss_act*`, `final_boss_act3`, `act_transition*`, `reward_screen`, `bd2_relic_*`, `sacrifice_giveup`, `curse_hud`. A later tools item.
 - **`tools/run_tests.ps1` has no single-suite option.** Two agents started the full suite by accident on 2026-11-30 (`-h`, `-Suite`). Until a `-Suite` switch exists, run one suite with `godot_console --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/unit/<x>_test.gd -c`. A later tools item.
 - Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
-- **The `--press` tool can't send Enter,** so a capture past the act screen and the map pick needed a local hack (META1 ux). A `<t>:enter` step in `ScriptedInput`, and a capture preset for a game over with a share line, would fix it. A later tools item.
+- A capture preset for a game over with a share line would help. The recipe (META1 follow-up 86a690a): `--run-hp=1` with the `act_transition` flags, `-Actions "6.6:ui_accept,8.0:ui_accept"`, `-After 60`, and a `--profile-path=` scratch file. `ui_accept` steps get past the act screen and the map pick, so no Enter hack is needed. A later tools item.
 - After a new `class_name` file, captures need `godot --headless --path . --import --quit` first, or they hit a parse error (META1 ux).
 - `meta1_test.test_a_named_scratch_profile_earns_into_that_file_only` reads the director's real `user://profile.json` (read-only). Switch it to a scratch comparison the next time gameplay-dev touches META code (META2).
 - A run saved before META1 and resumed at a boss start has no paid marker, so it can pay once. One-time and harmless (META1 qa).

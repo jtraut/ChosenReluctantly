@@ -3,10 +3,11 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-11-29 (BAL1 closed; D57 answered; MER1 next). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-11-30 (MER1-C in progress). Latest tag `playtest-2026-11-29-BAL1`. STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **MER1-A and MER1-B are done; MER1-C (ux-designer, `$` money text) is next.** No gate tripped in B. The repo runs.
+- **MER1-A and MER1-B are done; MER1-C (ux-designer, `$` money text) is in progress.** No gate tripped in B. The repo runs.
+- An earlier MER1-C session stopped without committing or leaving a `Remaining:` list. It left 5 untracked before shots in `docs/playtests/img/mer1/` (2026-11-29 15:51, after MER1-A's generator) and made no text edits. `mer1-before-map_merchant-1152x648.png` shows a Rest panel, not the map, so the map before shots must be retaken. A fresh ux-designer was started 2026-11-30 to check the shots, commit them, and finish C.
 
 ## Exact next step
 1. MER1-C: on-screen "gold" becomes `$` money (brief in ROADMAP MER1). ux-designer.

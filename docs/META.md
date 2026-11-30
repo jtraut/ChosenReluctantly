@@ -67,7 +67,8 @@ A terminated executive's shares are "redistributed back to the company employees
 | Keystone (1-2 per tree) | 60 | A rule change with a cost, e.g. "Your Heavy has no cooldown meter but deals 30% less" | The relic rule format |
 
 - **Shape:** a start node, then 3-4 branches, one per archetype, with smalls leading to a notable. One keystone sits at the far end. You can only buy a node next to one you own (the Path of Exile rule).
-- **Full tree cost:** about 600 shares (30 smalls, 6 notables, 2 keystones). That's about 9 won runs, or 15-20 mixed runs. The class tree and the element tree fill in parallel.
+- **Full tree cost:** about 600 shares (30 smalls, 6 notables, 2 keystones).
+- **Under the D58 default (C) both trees and the Benefits draw from one wallet.** A full Rogue tree plus a full Fire tree costs about 1200 shares. Every Benefits rank (§5) adds 580, for about 1780 in total. At about 43 shares per run (a mix of wins and losses), that's roughly 25 wins, or about 40 mixed runs. A player who settles on one build after 10-15 runs has its core notables. All of this is data, and META6 measures it.
 - **Shares are the points (D59 = A, proposed default):** a node's cost is paid in shares directly. The alternative, B, is that shares buy passive points at a rising price. That's a second currency and a second screen, with no gain we can see.
 - **Free respec, per loadout** (director, 2026-11-02): each loadout's `passive_allocation` (already reserved, version 1) holds its picks. Respec is a button, with no cost.
 
@@ -88,6 +89,8 @@ The alternatives:
 - **B, each run's shares count in full for that run's class tree, its element tree and the account layer, all at once:** growth tracks play exactly, but there's no trade-off between paths, so "allocates" means little.
 
 The save stores the earned amount per class and per element under every option. META1 can build that before D58 is answered.
+
+**Loadouts have no element yet** (GDD §9: names are free text, and "the element is not enforced yet"). Every run today is Fire. Before META2 and META3, a loadout needs a versioned `element` field, and the run needs to record its element. Until then, META1 records the element as the run's element value, which is `fire` for every run today.
 
 ## 5. The account-wide layer ("Company Benefits")
 
@@ -113,6 +116,8 @@ The save stores the earned amount per class and per element under every option. 
   - `bosses_defeated` (counts, for later unlocks).
   - A version 1 file migrates with zero shares and keeps the old file as `.bak`, as today.
 - **Hard rule: sims, scenarios, debug launches, headless runs and tests never read or write the real account.** `PlayerProfile.in_memory()` already gates this for `runs_finished`, and shares use the same gate. Every SIM gate (MAP.md §11.4 floors, the relic bands) and all four hashes stay defined on an empty account. A test proves that a sim with a populated profile on disk gives the same hashes. A leak would silently move every baseline.
+- **What earns.** Shares are banked at the boss kill, not at run end, and only once per run and boss. A save and resume can't pay twice, and a crash doesn't lose them. Only launches allowed to write the real profile earn: the same `LoadoutSession` gate as `runs_finished`. A launch with any debug flag (`--class=`, `--deck=`, `--run-room=`, scenarios, sims) earns nothing, so `--run-room=30` can't hand out 40 for free.
+- **The raw counts are saved too:** bosses beaten per tier, and elites beaten, per class and element. If the share values or D60 change, shares can be worked out again from those counts.
 - Trees and benefits apply when a run starts. Each run reads them once into its stats, so a saved run keeps the power it started with.
 
 ## 7. The between-run screen
@@ -124,6 +129,7 @@ The game-over and victory screens add "Shares earned: N", a share line per boss,
 - **Upgrades force a harder base campaign.** §9a wants a pro to be able to win run 1 with no upgrades, and an average player to win in 3-5 tries. Today the off bot wins 61-63 of 72 runs on an empty account. Adding power means the base must get harder, and that calibration is **MD1's job** (tiers and the hard campaign), measured by META6. This doc doesn't retune anything.
 - **The sim needs an allocation policy** (META6) to measure an upgraded account: a fixed "average player after N runs" allocation per class.
 - **Notables reuse relic rules,** so a notable that copies a relic stacks with that relic. The validator rejects a notable that copies a relic's rule exactly, so a run can't get it twice.
+- **Notables are not relics.** They must not count toward the 20-relic cap, the act summary's "relics: N", any relic-count trigger, or the sim's relic medians. The `safe` median already sits on its band's lower edge, so a leak would quietly trip a gate. This is a must-hold for META2.
 
 ## 9. Proposed GDD text (applies after the director's answers)
 

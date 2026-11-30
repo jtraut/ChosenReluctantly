@@ -22,12 +22,12 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D61.
 
-The full proposal is `docs/META.md`. In short: the act 1 mini-boss pays 10 shares, the act 2 mini-boss 20 and the final boss 40, so a won run pays 70. A tree node costs 10, a build-defining one 30, and a big rule-changer 60. A full tree is about 600 shares. An average player banks about 35-70 shares before their first win. All of these numbers are data and easy to change. Tell me if any feel off.
+The full proposal is `docs/META.md`. In short: the act 1 mini-boss pays 10 shares, the act 2 mini-boss 20 and the final boss 40, so a won run pays 70. A tree node costs 10, a build-defining one 30, and a big rule-changer 60. A full tree is about 600 shares. A full class tree, a full element tree and every Company Benefit together come to about 1780, which is roughly 25 wins or about 40 mixed runs. An average player banks about 35-70 shares before their first win. All of these numbers are data and easy to change. Tell me if any feel off.
 
 - **D58. Who can spend shares where?** Your §8 line says players "grow stronger in the classes and elements they play". Your 2026-11-29 note says the player "allocates shares to different upgrade paths". These pull slightly apart.
   - **A.** One wallet, spend anywhere. Simplest, but playing only the Rogue could fill the Wizard's tree.
   - **B.** A run's shares count in full for that run's class tree, its element tree and the account layer, all at once. Growth follows play exactly, but there's no choosing between paths.
-  - **C (my default).** One wallet you split between paths. But a tree only takes as many shares as you've earned playing it: a Fire Rogue run that earns 30 lets you put up to 30 more into the Rogue tree and the Fire tree. Your Wizard tree stays empty until you play the Wizard. It keeps both of your lines.
+  - **C (my default).** One wallet you split between paths. But a tree only takes as many shares as you've earned playing it. A Fire Rogue run that earns 30 adds 30 to your wallet and raises both the Rogue and the Fire limits by 30. You choose how to split those 30 between the two trees and the account-wide layer. Your Wizard tree stays empty until you play the Wizard. It keeps both of your lines.
 - **D59. Are shares the passive points themselves?**
   - **A (my default).** Yes: a node costs shares.
   - **B.** Shares buy passive points at a rising price. That's a second currency and another screen, and I don't see what it adds.

@@ -9,7 +9,8 @@
             "--run-seed=3",
             "--run-room=1",
             "--run-clear-after=1"
-        ]
+        ],
+        "node_type": "combat"
     },
     "removal_screen": {
         "description": "The rest-room removal grid (the full deck, so removal is allowed). Run mode; seed 1 has its rest room at room 6.",
@@ -22,7 +23,8 @@
             "--run-room=6",
             "--full-deck",
             "--run-auto-choose=remove_menu"
-        ]
+        ],
+        "unchecked_reason": "Straight --no-map run: the room kind comes from the linear run plan, not the branching map, so there is no map node to resolve headless here. The rest room is room 6 of seed 1's plan."
     },
     "boss_smash": {
         "description": "The boss winding up its smash (cone) and landing it: shots 0.3 s and 0.6 s after the wind-up starts. Run mode, boss room.",
@@ -34,7 +36,8 @@
             "--acts=1",
             "--run-seed=1",
             "--run-room=10"
-        ]
+        ],
+        "node_type": "boss"
     },
     "bd3b_fire_reward": {
         "description": "BD3b-ux: a Wizard reward screen offering three Fire cards (Heat Sink, Fireball Incoming, Fine, Burn Then), to judge the Fire pool-tag chip on an offer.",
@@ -47,7 +50,8 @@
             "--run-room=1",
             "--run-clear-after=1",
             "--run-offer=fire_heat_sink+fire_fireball+fire_fine_burn_then"
-        ]
+        ],
+        "node_type": "combat"
     },
     "bd1_reward_keystone": {
         "description": "BD1: a Rogue reward screen offering Fan the Flames and Drive-By (Keystones) and Kindling (Primer).",
@@ -60,7 +64,8 @@
             "--run-room=1",
             "--run-clear-after=1",
             "--run-offer=fire_fan_the_flames+rogue_drive_by+fire_kindling"
-        ]
+        ],
+        "node_type": "combat"
     },
     "bd1_reward_keystone_wizard": {
         "description": "BD1: a Wizard reward screen offering Heat Sink and Parting Gift (Keystones) and Well, Actually (Payoff).",
@@ -73,7 +78,8 @@
             "--run-room=1",
             "--run-clear-after=1",
             "--run-offer=fire_heat_sink+wizard_parting_gift+wizard_well_actually"
-        ]
+        ],
+        "node_type": "combat"
     },
     "bd1_glow_target": {
         "description": "BD1: a lit condition. Fan the Flames in the Attack: AoE slot with Burning enemies in its area (arena scenario, fixed deck).",
@@ -104,7 +110,8 @@
             "--run-room=4",
             "--run-clear-after=1",
             "--relic-offer=pyre_insurance+smoldering_grudge+heavy_sigh"
-        ]
+        ],
+        "unchecked_reason": "Straight --no-map run: the room kind comes from the linear run plan, not the branching map, so there is no map node to resolve headless here."
     },
     "bd2_relic_room": {
         "description": "BD2: the relic room (no fight; the offer opens at once). Run mode, seed 1 has its relic room at room 9; the player already holds Spite Knuckles.",
@@ -117,7 +124,8 @@
             "--run-room=9",
             "--relics=spite_knuckles",
             "--relic-offer=lingering_embers+second_wind_unwillingly+heavy_sigh"
-        ]
+        ],
+        "unchecked_reason": "Straight --no-map run: the room kind comes from the linear run plan, not the branching map, so there is no map node to resolve headless here."
     },
     "bd2_relic_swap": {
         "description": "BD2: the give-one-up step at a relic cap of 2. The player holds Pyre Insurance and Heavy Sigh and picks Lingering Embers in the relic room (seed 1, room 9); the second screen lists the two relics that can be given up and Cancel.",
@@ -132,7 +140,8 @@
             "--relic-cap=2",
             "--relic-offer=lingering_embers+second_wind_unwillingly+smoldering_grudge",
             "--run-auto-choose=relic:lingering_embers"
-        ]
+        ],
+        "unchecked_reason": "Straight --no-map run: the room kind comes from the linear run plan, not the branching map, so there is no map node to resolve headless here."
     },
     "sacrifice_giveup": {
         "description": "3d tooling: the sacrifice relic's give-up step (Asset Stripping asks for 1 of 2 held relics; nothing picked yet). Seed 1, room 9; --run-auto-choose picks the offer's relic and stops there. Add giveup:<relic id>+giveup_confirm to the auto-choose list to go on.",
@@ -146,7 +155,8 @@
             "--relics=pyre_insurance+heavy_sigh",
             "--relic-offer=asset_stripping+lingering_embers+heavy_sigh",
             "--run-auto-choose=relic:asset_stripping"
-        ]
+        ],
+        "unchecked_reason": "Straight --no-map run: the room kind comes from the linear run plan, not the branching map, so there is no map node to resolve headless here."
     },
     "map_start": {
         "description": "MAP1-B: the map at run start. The map screen with the room-1 nodes pickable and the legend, with the branching map forced on (--map; data/map.json now ships it on, so the flag is explicit rather than needed). Run mode, seed 1.",
@@ -157,7 +167,8 @@
             "--map",
             "--acts=1",
             "--run-seed=1"
-        ]
+        ],
+        "unchecked_reason": "No node: the shot is the map screen itself at run start (no --run-room or --run-node), so there is no room to resolve."
     },
     "map_mid": {
         "description": "MAP1-B: mid-run. Seed 54 along the first route, room 7 (an elite) cleared ($ paid) and its relic offer skipped (the elite has no card offer), so the map screen is open to pick the next node with 7 nodes walked.",
@@ -269,7 +280,8 @@
         "extra": [
             "--run-seed=1",
             "--run-room=10"
-        ]
+        ],
+        "node_type": "mini_boss"
     },
     "act_transition": {
         "description": "MAP3 ux: the act transition screen. The act 1 mini-boss (room 10) is cleared at 1 s, the boss relic is taken (Burnout Syndrome, which seed 1 offers; the boss relic screen has no skip, so relic_skip would stall there) and the card offer is skipped, and the Act 2 screen opens over the new map. Run mode, seed 1.",
@@ -281,7 +293,8 @@
             "--run-room=10",
             "--run-clear-after=1",
             "--run-auto-choose=relic:burnout_syndrome+skip"
-        ]
+        ],
+        "node_type": "mini_boss"
     },
     "act_transition_hurt": {
         "description": "TL3b: the act transition screen with the player hurt: the run starts at 8 HP (--run-hp=8), so the Act 2 screen shows the act heal line. Same route as act_transition.",
@@ -294,20 +307,24 @@
             "--run-hp=8",
             "--run-clear-after=1",
             "--run-auto-choose=relic:burnout_syndrome+skip"
-        ]
+        ],
+        "node_type": "mini_boss"
     },
-    "map_beat_skip": {
-        "description": "TL3b: proves the map beat's key skip. Same run as map_mini_boss, but a key is tapped at 1.8 s (--press=1.8:any_key, just after the map arms at about 0.4 s in) and the shot is at 2.0 s, when the beat would still be showing; the fight screen should be up instead of the map.",
+    "game_over_shares": {
+        "description": "META1 ux (86a690a): the game over with its share line. The run starts at 1 HP (--run-hp=1) on the act_transition route: the mini-boss dies at 1 s, Enter at 6.6 s closes the act screen, Enter at 8.0 s takes the map pick, and the player dies in act 2 (the game over lists 'Head of Facilities, terminated'). Captured at 60 s. The profile is the scratch file user://scratch/shares.json, never the real user://profile.json; the file is left behind and earns shares across captures, delete it for a fresh wallet.",
         "class": "rogue",
         "scenario": "",
-        "after": "2.0",
-        "actions": "1.8:any_key",
+        "after": "60",
+        "actions": "6.6:ui_accept,8.0:ui_accept",
         "extra": [
             "--run-seed=1",
-            "--run-room=9",
+            "--run-room=10",
+            "--run-hp=1",
             "--run-clear-after=1",
-            "--run-auto-choose=skip"
-        ]
+            "--run-auto-choose=relic:burnout_syndrome+skip",
+            "--profile-path=user://scratch/shares.json"
+        ],
+        "node_type": "mini_boss"
     },
     "mini_boss_act2": {
         "description": "MB1: the act 2 mini-boss (room 20 of a three-act run): the Corporate Raider alone, act 2 scaling and tint. Run mode, seed 1.",
@@ -317,7 +334,8 @@
         "extra": [
             "--run-seed=1",
             "--run-room=20"
-        ]
+        ],
+        "node_type": "mini_boss"
     },
     "mini_boss_blink": {
         "description": "MB1: the Raider's Golden parachute (blink): shots at 0.1 s (landing marker just drawn), 0.45 s (marker filling), 0.9 s (it has landed and the backstab winds up). Needs a renderer.",
@@ -343,7 +361,8 @@
             "--run-room=9",
             "--run-clear-after=1",
             "--run-auto-choose=skip"
-        ]
+        ],
+        "node_type": "combat"
     },
     "map_act2": {
         "description": "MAP3 ux: act 2's map after room 12 (seed 1, card offer rejected): the column numbers read 11 to 20, the title says Act 2 of 3, two routes are open (Combat and Elite) so there is no beat, and the line says every route ends at the mini-boss. Run mode. (Room 14 is an event whose pick leads to a single-option room that skips the map.)",
@@ -355,7 +374,8 @@
             "--run-room=12",
             "--run-clear-after=1",
             "--run-auto-choose=skip"
-        ]
+        ],
+        "node_type": "combat"
     },
     "final_boss_act3": {
         "description": "MAP3-B: the final boss (room 30 of a three-act run), with act 3's enemy scaling. Run mode, seed 1.",
@@ -365,7 +385,8 @@
         "extra": [
             "--run-seed=1",
             "--run-room=30"
-        ]
+        ],
+        "node_type": "boss"
     },
     "bd2_pyre_explosion": {
         "description": "BD2: a Pyre Insurance explosion. Arena scenario, fixed deck: a Burning enemy dies at 0.6 s and its Burn bursts over the three beside it.",
@@ -419,7 +440,8 @@
             "--run-seed=3",
             "--run-room=4",
             "--run-curses=curse_property_damage+curse_reply_all_storm+curse_mandatory_training"
-        ]
+        ],
+        "node_type": "combat"
     },
     "merchant_pickable": {
         "description": "TL5: the map with the merchant pickable. Seed 54 (three acts), room-8 combat node 30 cleared at 1 s and its card offer skipped, so the map opens with Merchant (node 33) and Event both pickable and room 8 as 'you are here'. Captured at 4.0 s.",

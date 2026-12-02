@@ -1,6 +1,7 @@
 # Windowed screenshot capture of the real game (needs a renderer; headless cannot capture).
-# Usage: powershell -File tools\capture_screenshot.ps1 [-Preset reward_screen] [-After "3.0,5.0"] [-Out screenshots\shot.png] [-Scenario hp_bars] [-Resolution 1920x1080] [-TrueSize 2560x1440] [-Extra "--run-seed=7"] [-Class wizard] [-Actions "0.5:dodge"] [-AtBossAttack volley|ground_pound]
+# Usage: powershell -File tools\capture_screenshot.ps1 [-Preset reward_screen] [-After "3.0,5.0"] [-Out screenshots\shot.png] [-Scenario hp_bars] [-Resolution 1920x1080] [-TrueSize 2560x1440] [-Extra "--run-seed=7"] [-ReplaceExtra] [-PrintArgs] [-Class wizard] [-Actions "0.5:dodge"] [-AtBossAttack volley|ground_pound]
 # A normal launch is a run (RunMain): use -Scenario "" to capture it. With a scenario you get the endless arena.
+# With -Preset, -Extra ADDS to the preset's own extras (TL6); where both give the same --flag=, the explicit -Extra value wins. -ReplaceExtra drops the preset's extras (the old behaviour).
 # Resolves Godot like tools\run_tests.ps1 (GODOT_BIN, else godot_console/godot on PATH, preferring *_console.exe).
 param(
     [string]$Preset = "",    # a named capture from tools\capture_presets.json (reward_screen, removal_screen, boss_smash, bd1_*, ...); explicit parameters below override it
@@ -12,6 +13,8 @@ param(
     [string]$Class = "",     # rogue|wizard: with a scenario, play it as that class (its own deck, HP, dodge charges); passed as --class=
     [string]$Actions = "",   # scripted taps "<seconds>:<input action>[,...]", e.g. "0.5:dodge,0.9:dodge" (passed as --press=)
     [string]$AtBossAttack = "", # e.g. "volley": -After times count from the moment a boss starts winding up that attack
+    [switch]$PrintArgs,      # print the resolved game arguments, one per line, and exit 0 without launching (checks a preset or an -Extra merge)
+    [switch]$ReplaceExtra,   # with -Preset: -Extra replaces the preset's extras instead of merging into them
     [string[]]$Extra = @()   # more user args, e.g. "--run-room=10","--run-clear-after=2" (Milestone 3a run launch args)
 )
 
@@ -50,7 +53,15 @@ if ($Preset) {
     if (-not $PSBoundParameters.ContainsKey("Class") -and $entry.class) { $Class = [string]$entry.class }
     if (-not $PSBoundParameters.ContainsKey("AtBossAttack") -and $entry.at_boss_attack) { $AtBossAttack = [string]$entry.at_boss_attack }
     if (-not $PSBoundParameters.ContainsKey("Actions") -and $entry.actions) { $Actions = [string]$entry.actions }
-    if (-not $PSBoundParameters.ContainsKey("Extra") -and $entry.extra) { $Extra = @($entry.extra) }
+    if ($entry.extra -and -not ($PSBoundParameters.ContainsKey("Extra") -and $ReplaceExtra)) {
+        # TL6: merge. Both lists are split at "," before a "--" (as below); an explicit "--flag=" replaces the preset's same flag, which keeps its place.
+        $presetArgs = @($entry.extra | ForEach-Object { $_ -split ",(?=--)" } | Where-Object { $_ })
+        $explicitArgs = @($Extra | ForEach-Object { $_ -split ",(?=--)" } | Where-Object { $_ })
+        $flagOf = { param([string]$a) if ($a -match '^(--[^=]+)') { $Matches[1] } else { $a } }
+        $explicitFlags = @($explicitArgs | ForEach-Object { & $flagOf $_ })
+        $kept = @($presetArgs | Where-Object { (& $flagOf $_) -notin $explicitFlags })
+        $Extra = @($kept) + @($explicitArgs)
+    }
     if (-not $PSBoundParameters.ContainsKey("Out")) { $Out = "screenshots\$Preset.png" }
 }
 # TL3b: -AtBossAttack takes an attack id from data/bosses.json (smash, slam, volley, ...) or the attack's label as a name (ground_pound for "Ground pound",
@@ -84,6 +95,8 @@ if ($AtBossAttack) { $userArgs += "--at-boss-attack=$AtBossAttack" }
 # "-File" passes "a","b" as one comma string, so split it, but only before a "--": a "--press=0.5:dodge,1:slot_1" list keeps its commas (TL5: a plain "," split cut it to its first step).
 $userArgs += ($Extra | ForEach-Object { $_ -split ",(?=--)" } | Where-Object { $_ })
 if ($TrueSize -and -not $Scenario) { $userArgs += "--run" }  # VpCapture hosts RunMain only with --run
+
+if ($PrintArgs) { $userArgs | ForEach-Object { Write-Output $_ }; exit 0 }
 
 # TL4: join a kill-on-close job so a hard-killed wrapper takes the Godot child with it (tools/job_guard.ps1).
 $null = Add-KillOnCloseJob

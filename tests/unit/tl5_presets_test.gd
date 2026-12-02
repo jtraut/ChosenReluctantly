@@ -21,12 +21,21 @@ func _flag(extra: Array, name: String) -> String:
 	return ""
 
 
-## The map the preset's launch builds (act 1 of `--acts=N`, default data/map.json `acts`), or {} when the launch is not a map run.
+const ROOMS_PER_ACT := 10  # TL6: --run-room=N past act 1 (rooms 11-20, 21-30) lives on the act's own map
+
+## The act a preset's `--run-room=N` falls in (1 when it gives a --run-node or no room).
+func _act_of(extra: Array) -> int:
+	if _flag(extra, "run-node") != "" or _flag(extra, "run-room") == "":
+		return 1
+	return 1 + (int(_flag(extra, "run-room")) - 1) / ROOMS_PER_ACT
+
+
+## The map the preset's launch builds (the act its room is in, of `--acts=N`, default data/map.json `acts`), or {} when the launch is not a map run.
 func _map_of(extra: Array) -> Dictionary:
 	var run_seed: int = int(_flag(extra, "run-seed")) if _flag(extra, "run-seed") != "" else 1
 	var cfg: Dictionary = MapConfig.get_config()
 	var acts: int = int(_flag(extra, "acts")) if _flag(extra, "acts") != "" else MapConfig.acts(cfg)
-	var result: Dictionary = MapGenerator.build(run_seed, cfg, {}, 1, acts)
+	var result: Dictionary = MapGenerator.build(run_seed, cfg, {}, _act_of(extra), acts)
 	assert_bool(bool(result["ok"])).is_true()
 	return result["map"]
 
@@ -35,7 +44,7 @@ func _node_id(map: Dictionary, extra: Array) -> int:
 	if _flag(extra, "run-node") != "":
 		return int(_flag(extra, "run-node"))
 	var route: Array[int] = MapGraph.first_route(map)
-	return route[int(_flag(extra, "run-room")) - 1]
+	return route[(int(_flag(extra, "run-room")) - 1) % ROOMS_PER_ACT]
 
 
 func test_presets_that_name_a_node_resolve_to_that_node_type() -> void:
@@ -62,7 +71,44 @@ func test_presets_that_name_a_node_resolve_to_that_node_type() -> void:
 		if preset.has("chest"):
 			assert_str(String(entry.get("chest", ""))).override_failure_message("%s: chest size" % key).is_equal(String(preset["chest"]))
 		checked += 1
-	assert_int(checked).is_greater_equal(8)
+	assert_int(checked).is_greater_equal(20)
+
+
+## TL6: a run-mode preset (scenario "") promises a screen, so it either resolves a node_type headless (the test above) or says why it can't in
+## `unchecked_reason`. Arena presets (a scenario) name no map node and are exempt. A stale preset is removed, not excused.
+func test_every_run_mode_preset_has_a_node_type_or_an_unchecked_reason() -> void:
+	var presets: Dictionary = _presets()
+	var unchecked: int = 0
+	for key: String in presets:
+		var preset: Dictionary = presets[key]
+		if String(preset.get("scenario", "")) != "":
+			continue
+		var typed: bool = preset.has("node_type")
+		var reason: String = String(preset.get("unchecked_reason", ""))
+		assert_bool(typed or reason != "").override_failure_message("%s: a run-mode preset needs a node_type or an unchecked_reason" % key).is_true()
+		assert_bool(typed and reason != "").override_failure_message("%s: node_type and unchecked_reason together; pick one" % key).is_false()
+		if _flag(preset.get("extra", []), "run-room") != "" and not (preset.get("extra", []) as Array).has("--no-map"):
+			assert_bool(typed).override_failure_message("%s: a map-run --run-room preset must be typed, not excused" % key).is_true()
+		if not typed:
+			unchecked += 1
+	assert_int(unchecked).is_less_equal(8)
+
+
+func test_the_game_over_shares_preset_uses_a_scratch_profile() -> void:
+	var preset: Dictionary = _presets()["game_over_shares"]
+	var extra: Array = preset["extra"]
+	assert_str(_flag(extra, "profile-path")).starts_with("user://scratch/")
+	assert_str(_flag(extra, "profile-path")).is_not_equal("user://profile.json")
+	assert_str(_flag(extra, "run-hp")).is_equal("1")
+	assert_str(String(preset["actions"])).is_equal("6.6:ui_accept,8.0:ui_accept")
+	assert_str(String(preset["after"])).is_equal("60")
+	assert_bool(_presets().has("map_beat_skip")).override_failure_message("map_beat_skip was retired in TL6").is_false()
+
+
+func test_the_capture_script_merges_extra_into_a_preset() -> void:
+	var text: String = FileAccess.get_file_as_string("res://tools/capture_screenshot.ps1")
+	assert_bool(text.contains("ReplaceExtra")).is_true()
+	assert_bool(text.contains("explicit -Extra value wins")).is_true()
 
 
 func test_the_merchant_pickable_preset_exists_with_its_recipe() -> void:

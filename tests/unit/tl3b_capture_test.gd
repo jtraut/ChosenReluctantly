@@ -53,9 +53,9 @@ func test_any_key_is_a_press_step_without_hold() -> void:
 	assert_bool(CaptureArgs.parse_press_step("1.8:any_keys").is_empty()).is_true()
 
 
-func test_the_beat_skip_preset_presses_any_key() -> void:
-	var preset: Dictionary = _presets()["map_beat_skip"]
-	assert_bool(CaptureArgs.parse_press_step(String(preset["actions"])).is_empty()).is_false()
+func test_any_key_is_a_valid_press_step() -> void:
+	# TL6: the map_beat_skip preset (stale since UX1d) is gone; its step still has to parse.
+	assert_bool(CaptureArgs.parse_press_step("1.8:any_key").is_empty()).is_false()
 
 
 func test_any_key_sends_a_raw_key_event_the_map_beat_accepts() -> void:

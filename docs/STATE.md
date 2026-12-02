@@ -3,16 +3,16 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-11-30 (META1 closed; latest tag `playtest-2026-11-30-META1`; D58-D60 open). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-02 (TL6 started; latest tag `playtest-2026-11-30-META1`; D58-D60 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing in progress. META1 closed 2026-11-30 (tag `playtest-2026-11-30-META1`). META2-6 wait on D58-D60. The repo runs.
+- **TL6 (tools sitting, `safe to chain`), brief in ROADMAP, 2026-12-02.** gameplay-dev builds it next. META2-6 still wait on D58-D60. The repo runs.
 
 ## Exact next step
 1. **Waiting on the director: D58-D60.** When they're answered: GDD §8 and §14 (the text is in META.md §9), close META0, then brief META2 (tree data format, loader and validator, the Rogue tree applied at run start). META2's must-holds: notables are not relics (META.md §8); switch `meta1_test`'s real-profile read to a scratch file; agents never touch the real profile; boss payouts shown during a run are for META3.
-2. Optional, `safe to chain`, while he decides: a tools sitting (TL6) from Known issues: the `-Preset`/`-Extra` merge, a game-over-with-shares preset, a `run_tests.ps1 -Suite` switch, and the guard test for presets without `node_type`.
+2. While he decides: TL6 (ROADMAP brief). gameplay-dev -> qa -> docs pass -> close. No playtester, no tag.
 
-**Next role:** director (D58-D60); optionally gameplay-dev for TL6.
+**Next role:** gameplay-dev (TL6); director (D58-D60).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

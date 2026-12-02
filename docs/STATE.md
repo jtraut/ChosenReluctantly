@@ -6,13 +6,13 @@
 Last updated: 2026-12-02 (TL6 started; latest tag `playtest-2026-11-30-META1`; D58-D60 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **TL6 (tools sitting, `safe to chain`), brief in ROADMAP, 2026-12-02.** Built a355745 (`run_tests.ps1 -Suite`, `-h`) and 7f28284 (`-Extra` merge, `-ReplaceExtra`, `-PrintArgs`, `game_over_shares`, `map_beat_skip` removed, preset guard). Remaining: `powershell -File tools/run_tests.ps1 -?` still starts the FULL suite (seen 2026-12-02: PID 2812 ran `-a res://tests`; game-lead killed it). The hand-back said it didn't. A fresh gameplay-dev fixes that, then qa. META2-6 still wait on D58-D60. The repo runs.
+- **TL6 (tools sitting, `safe to chain`), brief in ROADMAP, 2026-12-02.** Built a355745 (`run_tests.ps1 -Suite`, `-h`) and 7f28284 (`-Extra` merge, `-ReplaceExtra`, `-PrintArgs`, `game_over_shares`, `map_beat_skip` removed, preset guard). Follow-up 9db17a3: hand-parsed args, so `-?` `-h` `/?` and unknown args exit 2 without Godot; `RUN_TESTS_DRYRUN=1` prints the command instead of running it (game-lead checked `-?`: exit 2, no Godot). qa next. META2-6 still wait on D58-D60. The repo runs.
 
 ## Exact next step
 1. **Waiting on the director: D58-D60.** When they're answered: GDD §8 and §14 (the text is in META.md §9), close META0, then brief META2 (tree data format, loader and validator, the Rogue tree applied at run start). META2's must-holds: notables are not relics (META.md §8); switch `meta1_test`'s real-profile read to a scratch file; agents never touch the real profile; boss payouts shown during a run are for META3.
-2. While he decides: TL6 `-?` fix (fresh gameplay-dev), then qa review of a355745.., docs pass, close. No playtester, no tag.
+2. While he decides: TL6 qa review of a355745..9db17a3, then docs pass, close. No playtester, no tag.
 
-**Next role:** gameplay-dev (TL6 `-?` fix), then qa; director (D58-D60).
+**Next role:** qa (TL6); director (D58-D60).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

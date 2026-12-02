@@ -2,6 +2,29 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-02 (TL6, tools sitting)
+
+No player-visible change, no tag, no new third-party assets. No `src/` or `data/` changes, so sim hashes are unchanged. Commit range e4f2764..fabf512. Code: a355745, 7f28284, 9db17a3. qa: PASS (no commit): 104 cases across 9 targeted suites, all passing; the full suite was not re-run. Suite total expected 3024 in 229 (3021 plus 3 new `tl5_presets_test` cases); not re-measured.
+
+*Added*
+- `tools/run_tests.ps1 -Suite <name>` runs one suite. It accepts `x`, `x_test`, `x_test.gd` or `unit/x_test.gd`, case-insensitive. An unknown suite name exits 2 with an error. qa ran `-Suite tl5_presets`: 8 of 8 passed, exit 0 (a355745, 7f28284, 9db17a3).
+- `RUN_TESTS_DRYRUN=1` makes `run_tests.ps1` print the Godot command line and exit 0 without running it (9db17a3).
+- `tools/capture_screenshot.ps1 -ReplaceExtra` (the old replace behaviour of `-Extra` with `-Preset`) and `-PrintArgs` (print the resolved game args and exit 0 without launching).
+- Preset `game_over_shares`: the game over with the boss share line, the run total and the wallet. It uses a scratch profile (`user://scratch/shares.json`) and never touches the real `user://profile.json`. The scratch wallet grows across captures; delete the file for a fresh one.
+- Preset guard in `tests/unit/tl5_presets_test.gd` (5 cases to 8): every run-mode preset with an empty scenario must carry either a `node_type` that resolves on the right act's map, or a non-empty `unchecked_reason`, not both and not neither. Unchecked presets are capped at 8 on purpose. Six carry one today: `map_start`, `removal_screen`, `bd2_relic_elite`, `bd2_relic_room`, `bd2_relic_swap`, `sacrifice_giveup`. The ps1 ignores `unchecked_reason`, `node_type`, `leads_to` and `chest`.
+
+*Changed*
+- `run_tests.ps1` parses its arguments by hand (no `param()` block). `-?`, `-h`, `-help`, `--help`, `/?`, unknown arguments and a bare `-Suite` print usage and exit 2 without launching Godot. A plain run with no arguments still runs everything (9db17a3).
+- `capture_screenshot.ps1 -Preset X -Extra ...` now merges into the preset's extras. When both give the same `--flag=`, the explicit value wins and is appended at the end. Before, `-Extra` replaced the preset's list.
+
+*Removed*
+- Preset `map_beat_skip` (stale since UX1d). One `tl3b_capture_test` case that read it was replaced; that suite has 13 cases.
+
+*Docs and process*
+- README: the one-suite command, the `-Extra` merge rule, the `game_over_shares` row, the preset fields, and the new test counts. The `map_beat_skip` row is gone. ARCHITECTURE: the preset schema line, the tools list and the `-Extra` gotcha are updated.
+- Correction: the first TL6 hand-back claimed `-?` was safe. A `-?` check had in fact started the full suite (PowerShell bound it to a built-in parameter); game-lead killed that run and 9db17a3 fixed the script. game-lead's DECISIONS entry in c0280bd, which accepted `-?` with exit 0, was wrong and was removed in aeb645d.
+- Fixed a stray carriage-return typo in the README's `toolsun_map_print.ps1` command.
+
 ## 2026-11-30 (MER1, the room-9 merchant and "money"; D57 = D)
 
 **META0 and META1: company shares earned and saved**

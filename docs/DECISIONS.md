@@ -3269,6 +3269,3 @@ The meta design proposal is `docs/META.md`. Director questions are D58-D60. Thes
 - **A temporary hint explains what shares are for, now.** The smoke check (6ce7902) found that "Wallet" reads like a score, and that an act 1 death shows "Wallet: 0" with no explanation. It's one data string, removed when the HQ screen exists. [Leaving it unexplained until META3.]
 - **Showing what each boss pays during a run waits for META2/3,** when shares can be spent and the payout matters to a decision. [A map or boss-intro label now.]
 - **"Is 0 shares for an act 1 death fine?" isn't a new question.** It's D60, already open.
-
-## 2026-12-02 — TL6: `run_tests.ps1 -?` exits 0 (game-lead)
-The TL6 brief asked `-h`, `-?` and unknown params to exit non-zero. PowerShell intercepts `-?` before the script body runs, so it prints nothing and exits 0. It never starts the full suite, which was the point. Accepted as is; `-h` is the documented form. Rejected: wrapping the script in a launcher just to catch `-?` (more tooling for no real gain).

@@ -23,7 +23,7 @@ No player-visible change, no tag, no new third-party assets. No `src/` or `data/
 *Docs and process*
 - README: the one-suite command, the `-Extra` merge rule, the `game_over_shares` row, the preset fields, and the new test counts. The `map_beat_skip` row is gone. ARCHITECTURE: the preset schema line, the tools list and the `-Extra` gotcha are updated.
 - Correction: the first TL6 hand-back claimed `-?` was safe. A `-?` check had in fact started the full suite (PowerShell bound it to a built-in parameter); game-lead killed that run and 9db17a3 fixed the script. game-lead's DECISIONS entry in c0280bd, which accepted `-?` with exit 0, was wrong and was removed in aeb645d.
-- Fixed a stray carriage-return typo in the README's `toolsun_map_print.ps1` command.
+- Fixed a stray carriage-return typo in the README's `run_map_print.ps1` command.
 
 ## 2026-11-30 (MER1, the room-9 merchant and "money"; D57 = D)
 

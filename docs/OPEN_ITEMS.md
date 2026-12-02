@@ -1,6 +1,6 @@
 # Director open items
 
-Last updated: 2026-11-30 (META1 closed and tagged; D58-D60 open)
+Last updated: 2026-12-02 (TL6 tools sitting closed, nothing new to play; D58-D60 open)
 **Status:** **META1 is done and tagged `playtest-2026-11-30-META1`.** Beating a boss now earns company shares (act 1 mini-boss 10, act 2 mini-boss 20, final boss 40), and they're saved between runs. The act screen and the end screens show what you earned and your wallet. Nothing spends shares yet; the screens say "Spend them at HQ. HQ is under construction." Before that (same day): MER1 (one merchant per act, always in room 9; money shows as `$`), UX1e (a clearer room-9 merchant on the map) and TL5 (tool fixes). **The passive trees wait on D58-D60 below.**
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
@@ -41,7 +41,7 @@ The full proposal is `docs/META.md`. In short: the act 1 mini-boss pays 10 share
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-- **72. The share lines, next time you finish a run** (a plain `godot --path .` launch; screenshots in `docs/playtests/img/meta1/after_*`). After the act 1 mini-boss, the act screen says: "+10 shares. Head of Facilities, terminated. Their shares go back to the company employees. You are one, technically." The end screens list each boss paid, the run total, your wallet, and "Spend them at HQ. HQ is under construction." Does the tone land, and do the lines read clearly? **Default: keep as built.** Added at META1's close; it expires at the next slice's close.
+- **72. The share lines, next time you finish a run** (a plain `godot --path .` launch; screenshots in `docs/playtests/img/meta1/after_*`). After the act 1 mini-boss, the act screen says: "+10 shares. Head of Facilities, terminated. Their shares go back to the company employees. You are one, technically." The end screens list each boss paid, the run total, your wallet, and "Spend them at HQ. HQ is under construction." Does the tone land, and do the lines read clearly? **Default: keep as built.** Added at META1's close; it expires at the close of the next slice you can play (META2). TL6 was a tools-only sitting, so it didn't count.
 
 ## Later, optional
 

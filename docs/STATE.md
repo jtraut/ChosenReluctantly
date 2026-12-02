@@ -3,20 +3,20 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-02 (TL6 started; latest tag `playtest-2026-11-30-META1`; D58-D60 open). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-02 (TL6 closed; latest tag `playtest-2026-11-30-META1`; D58-D60 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
 - **TL6 (tools sitting, `safe to chain`), brief in ROADMAP, 2026-12-02.** Built a355745 (`run_tests.ps1 -Suite`, `-h`) and 7f28284 (`-Extra` merge, `-ReplaceExtra`, `-PrintArgs`, `game_over_shares`, `map_beat_skip` removed, preset guard). Follow-up 9db17a3: hand-parsed args, so `-?` `-h` `/?` and unknown args exit 2 without Godot; `RUN_TESTS_DRYRUN=1` prints the command instead of running it (game-lead checked `-?`: exit 2, no Godot). **qa PASS 2026-12-02** (no commit; 104 cases in 9 targeted suites, guard mutation-tested, real profile hash unchanged). Docs pass next. META2-6 still wait on D58-D60. The repo runs.
 
 ## Exact next step
 1. **Waiting on the director: D58-D60.** When they're answered: GDD §8 and §14 (the text is in META.md §9), close META0, then brief META2 (tree data format, loader and validator, the Rogue tree applied at run start). META2's must-holds: notables are not relics (META.md §8); switch `meta1_test`'s real-profile read to a scratch file; agents never touch the real profile; boss payouts shown during a run are for META3.
-2. While he decides: TL6 docs pass (tech-writer), then close. No playtester, no tag.
+2. Nothing else queued that is `safe to chain` and worth the usage; wait for D58-D60. No playtester, no tag.
 
-**Next role:** tech-writer (TL6 docs pass); director (D58-D60).
+**Next role:** director (D58-D60).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- Suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- Suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -42,14 +42,11 @@ Last updated: 2026-12-02 (TL6 started; latest tag `playtest-2026-11-30-META1`; D
 - Watch mode at `-Scale 4`: `_process`-driven systems (spawner, statuses, boss) still step once per rendered frame. That costs 1-2 `src` sittings, only if the numbers ever call for it (TL4).
 - TL4 qa nits (f072262, non-blocking): the watch restore tests only grep the source (a try/finally or save-and-restore of the originals would be sturdier); parallel watched runs share `user://run_save.json` and log a warning, which can make a won batch exit 1 (run watched runs one at a time); `tools/run_tests.ps1` isn't job-guarded.
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
-- **The TL5 preset guard only checks presets with `node_type`** (forced only for `--run-node` presets). Unchecked screen-naming presets: `map_start`, `map_mini_boss`, `map_act2`, `map_beat_skip` (README calls it stale), `mini_boss_act*`, `final_boss_act3`, `act_transition*`, `reward_screen`, `bd2_relic_*`, `sacrifice_giveup`, `curse_hud`. A later tools item.
-- **`tools/run_tests.ps1` has no single-suite option.** Two agents started the full suite by accident on 2026-11-30 (`-h`, `-Suite`). Until a `-Suite` switch exists, run one suite with `godot_console --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests/unit/<x>_test.gd -c`. A later tools item.
 - Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
-- A capture preset for a game over with a share line would help. The recipe (META1 follow-up 86a690a): `--run-hp=1` with the `act_transition` flags, `-Actions "6.6:ui_accept,8.0:ui_accept"`, `-After 60`, and a `--profile-path=` scratch file. `ui_accept` steps get past the act screen and the map pick, so no Enter hack is needed. A later tools item.
 - After a new `class_name` file, captures need `godot --headless --path . --import --quit` first, or they hit a parse error (META1 ux).
 - `meta1_test.test_a_named_scratch_profile_earns_into_that_file_only` reads the director's real `user://profile.json` (read-only). Switch it to a scratch comparison the next time gameplay-dev touches META code (META2).
 - A run saved before META1 and resumed at a boss start has no paid marker, so it can pay once. One-time and harmless (META1 qa).
-- `capture_screenshot.ps1 -Preset X -Extra ...` replaces the preset's own extras instead of adding to them, silently (META1 smoke). A later tools item, with the `<t>:enter` step.
+- TL6 qa nits (non-blocking): `capture_screenshot.ps1`'s comment says an overridden `-Extra` flag "keeps its place", but it moves to the end; the preset guard caps `unchecked_reason` presets at 8 by design (raise it deliberately). `run_tests.ps1` still isn't job-guarded. The `<t>:enter` step was not added.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D57 answered; D58-D60 open (META0). Next free: D61. Eyes 72 open (META1 share lines; expires at the next slice's close). Next eyes number: 73.

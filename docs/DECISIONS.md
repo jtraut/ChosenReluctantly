@@ -3269,3 +3269,6 @@ The meta design proposal is `docs/META.md`. Director questions are D58-D60. Thes
 - **A temporary hint explains what shares are for, now.** The smoke check (6ce7902) found that "Wallet" reads like a score, and that an act 1 death shows "Wallet: 0" with no explanation. It's one data string, removed when the HQ screen exists. [Leaving it unexplained until META3.]
 - **Showing what each boss pays during a run waits for META2/3,** when shares can be spent and the payout matters to a decision. [A map or boss-intro label now.]
 - **"Is 0 shares for an act 1 death fine?" isn't a new question.** It's D60, already open.
+
+## 2026-12-02 — Eyes 72 doesn't expire at TL6's close (game-lead)
+CLAUDE.md "Eyes items expire" lets a default apply at the close of the slice after the one that added the item. TL6 was a tools-only sitting with nothing new to play, so the director had no new reason or chance to look. I count only slices with a player-visible change (a playtest tag) toward expiry; 72 now expires at META2's close. Rejected: expiring it at TL6's close, which would apply the default without the director having been given a playable step.

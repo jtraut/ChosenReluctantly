@@ -2050,7 +2050,7 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **GDD:** §8 (trees force trade-offs, shares are the points, passive choices belong to loadouts).
   - **Hand-back:** commits, suites run and their counts, the final `passive_allocation` shape, and a `Remaining:` list if you stop early.
   - Then qa (targeted suites, full suite in the background, the hashes), docs pass, close. No playtester run and no tag: nothing player-visible.
-- [ ] **META2b, the Rogue tree (game-lead brief 2026-12-02; GDD §8 "Trees force trade-offs"; META.md §3, §3a; BUILD_DEPTH §5 and §9a). One gameplay-dev sitting (under 100 tool calls). `safe to chain`** (it applies only with an allocation, and none exists outside `--passives` until META3's HQ screen).
+- [x] **META2b, the Rogue tree (game-lead brief 2026-12-02; GDD §8 "Trees force trade-offs"; META.md §3, §3a; BUILD_DEPTH §5 and §9a). One gameplay-dev sitting (under 100 tool calls). `safe to chain`. CLOSED 2026-12-02: gameplay-dev 8a3033c, fix d5edf42 (`buff` `refresh`); qa FAIL ab7be2f then PASS 9b6a6e7 (3135 in 238, 0 failures); playtest b300a72, no blocker (bot-driven); docs pass 47e9944; tag `playtest-2026-12-02-META2b`. Tuning waits on the director's play (eyes 73).** (it applies only with an allocation, and none exists outside `--passives` until META3's HQ screen).
   - **Goal:** the first real tree. A Rogue player has real choices: which archetype to push, which side of each fork, which one keystone.
   - **Shape (data, `data/trees/rogue.json`, `scope: "class"`, `owner: "rogue"`, `spend_cap_pct: 60`):**
     - **About 30 nodes:** a start node, then four branches from it, each about 6-8 nodes.

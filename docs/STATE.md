@@ -3,20 +3,20 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-02 (META2a closed; latest tag `playtest-2026-12-02-META1b`; META2b next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-02 (META2b closed; latest tag `playtest-2026-12-02-META2b`; META3 brief next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META2b (the Rogue tree), `safe to chain`.** gameplay-dev's only commit is 8a3033c: `data/trees/rogue.json` (31 nodes: 20 smalls, 8 notables and 2 keystones in one group, Open Wound Policy for Bleed and Unmetered Grievance for Grudge; full cost 560, cap 336); `tests/unit/meta2b_rogue_tree_test.gd` (14); `tools/tree_print.gd` and `tools/run_tree_print.ps1`; `docs/playtests/rogue_tree_v1.txt`. No new hook. Hashes are unchanged. Touched suites pass. Sample capped Bleed build (310 of 336): `--passives=rogue:bl1+bl2+bl3+bl_deep+bl_n_deep+bl_k+sv1+sv2+sv3+sv_hp+sv_n_hp+hr1+hr2+hr3+hr_run+gb1+gb2+gb3+gb_light+gb_n_light`. Its calls: Hit and Run has no keystone; keystone numbers are guesses for the playtest. The new `.gd` files have no `.uid` yet, so qa commits them. The repo runs.
+- **Nothing in progress.** META2b closed 2026-12-02 (docs pass 47e9944, tag `playtest-2026-12-02-META2b`). The repo runs.
 
 ## Exact next step
-1. **Playtest b300a72, no blocker** (`docs/playtests/2026-12-02-meta2b-rogue-tree.md`, bot-driven). The tree reshapes Bleed damage, but the gain is small. The heavy-spam build couldn't be judged by a bot. Tuning proposals went to eyes 73 (now expiring at META3's close). **Next: tech-writer docs pass** for META2b (range 1fb34ef..HEAD). Then game-lead closes and tags `playtest-2026-12-02-META2b`.
-2. Then brief **META3** (HQ screen: wallet, tree view, allocate and respec per loadout, loadout element field). It's ux-designer first, then gameplay-dev. It must fold in the act-screen severance per-act fix and the "+N shares" units (META1b nits).
+1. **game-lead: brief META3** (HQ screen: wallet, the class and element tree view, allocate and respec per loadout through `PassiveAllocation.check`/`can_add`, and the loadout `element` field; META.md §7). ux-designer lays out the screen first, then gameplay-dev wires it. Fold in the META1b nits: the act screen's severance should show this act's elites only, and use "+N shares" units on the end rows. Size it to sittings smaller than MAP3b's; probably META3a (data and wiring) and META3b (the screen). `safe to chain`: it adds UI and tunes nothing.
+2. Tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (eyes 73, `needs your play first`).
 
-**Next role:** tech-writer (META2b docs pass).
+**Next role:** game-lead (META3 brief).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- **Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- **Suite after META2b (qa 9b6a6e7): 3135 in 238 measured, 0 failures, 20 min 58 s.** Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -28,7 +28,7 @@ Last updated: 2026-12-02 (META2a closed; latest tag `playtest-2026-12-02-META1b`
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- README line 13: the `docs/META.md` row says "Only META1 is built". META1b and META2a are built too (tech-writer, 550294c).
+- README tests section and ARCHITECTURE "Last verification" still quote 3024/3021 cases. The confirmed figure is 3135 in 238 (qa 9b6a6e7 full run).
 - README, ARCHITECTURE and CHANGELOG have mixed CRLF/LF line endings. Normalise them when convenient.
 
 ## Known issues
@@ -51,6 +51,7 @@ Last updated: 2026-12-02 (META2a closed; latest tag `playtest-2026-12-02-META1b`
 - META1b qa nits (5336446, non-blocking): the act screen's severance line counts the whole run, so at act 3 it shows act 1's elites again as "+N" (fix: show this act's elites only, in the next ux sitting that touches the act screen, META3 at the latest; the smoke check fe156c9 agrees, and adds: say "+N shares" on the end rows too, not a bare "+3"); a resumed pre-META1b save shows severance it never paid (dev-only); with an invalid `meta.json` an elite's marker is written but pays 0.
 - **Shipped buff cards stack on a same-card re-cast within their duration** (qa 9b6a6e7, item 5). Utility buffs last 6-8 s against a 4 s cooldown: `rogue_warm_up`, `rogue_brawl_clause`, `wizard_tenure`, `fire_kindling`, `fire_hot_head`, `rogue_not_my_problem`, `neutral_deep_sigh`, `rogue_bad_influence`, `rogue_hemorrhage_clause`, `wizard_borrowed_focus`, `wizard_footwork_allegedly`, `curse_mandatory_training`. Also the relic `action_item` (unbounded across Payoff casts). It needs the same card back inside its duration (duplicates or a small slot pool), so it's rare in play. Warm Up, Brawl Clause and Tenure could reach the 0.05 s floor, like D1, and a stacked curse penalty looks accidental. A later data-only fix adds `refresh: true` to these cards; it changes card behaviour, so it's checked against the SIM rows. Not scheduled yet.
 - **The wave sim, the bot and watch mode ignore `--passives`,** so SIM can't measure trees yet. That's for META6 (playtester b300a72). The `--passives` refusal exits 2 in the game, but the run wrapper reports 1.
+- `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D60 answered. Next free: D61. Eyes 72 expired at META1b's close (default kept); eyes 73 open (the Rogue tree and its trade-offs; expires at META3's close). Next eyes number: 74.

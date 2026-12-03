@@ -1,6 +1,6 @@
 # Director open items
 
-Last updated: 2026-12-02 (META1b closed and tagged; META2a next)
+Last updated: 2026-12-02 (META2b, the Rogue tree, closing; next META3)
 **Status:** **META1b is done and tagged `playtest-2026-12-02-META1b`.** Every elite you beat in a normal run now pays a 3-share severance. The act and end screens show it, for example "Severance (1 elite): +3", and "Shares earned this run" includes it. Before that, META1 (`playtest-2026-11-30-META1`): beating a boss now earns company shares (act 1 mini-boss 10, act 2 mini-boss 20, final boss 40), and they're saved between runs. The act screen and the end screens show what you earned and your wallet. Nothing spends shares yet; the screens say "Spend them at HQ. HQ is under construction." Before that (same day): MER1 (one merchant per act, always in room 9; money shows as `$`), UX1e (a clearer room-9 merchant on the map) and TL5 (tool fixes). **Your D58-D60 answers and your trade-off note are now in GDD §8:** one wallet, shares are the node costs, and elites pay a small severance. Each tree has a spend cap, and some of its forks are choose-one. Next: META2a (the tree format, with nothing to see yet), then META2b (the Rogue tree).
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
@@ -27,12 +27,24 @@ Nothing right now. Next new number: D61.
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-- **73. How the trees force trade-offs** (your D58 note; GDD §8, `docs/META.md` §3a). I used both of your examples:
-  - each tree takes at most **60%** of its full cost (your range was 50-75%);
-  - every branch fork is a **pick one of 2-3**, and each tree's keystones are a pick one, so the paths diverge.
-  - Respec stays free and per loadout, so a second loadout can take the other side.
-  - Side effect: one loadout fills both of its trees and every Company Benefit after about 24 mixed runs (it was about 40 without the cap). If that's too fast, I'd raise node costs rather than the cap.
-  - Tell me if you want only one of the two mechanisms, or a different %. **Default: both, at 60%.** It's built in META2a and first shows in META2b's Rogue tree, so it expires at META2b's close.
+- **73. The Rogue tree and its trade-offs** (your D58 note; GDD §8; the tree as a list: `docs/playtests/rogue_tree_v1.txt`). It ships in META2b.
+  - **The trade-off rules:**
+    - Each tree takes at most **60%** of its cost (336 of 560 shares; your range was 50-75%).
+    - Each of the four branches (Hit and Run, Bleed Out, Grudge Brawler, Survival) forks into a **pick one of 2**.
+    - The two keystones are a pick one, and no legal build reaches more than 4 of the 8 notables.
+  - **No tree screen yet (META3).** Try a build from the launch flag:
+    - **Bleed:** `godot --path . -- --class=rogue --passives=rogue:bl1+bl2+bl3+bl_deep+bl_n_deep+bl_k+sv1+sv2+sv3+sv_hp+sv_n_hp+hr1+hr2+hr3+hr_run+gb1+gb2+gb3+gb_light+gb_n_light`.
+    - **Heavy spam:** `godot --path . -- --class=rogue --deck=rogue-grudge-brawler --passives=rogue:gb1+gb2+gb3+gb_heavy+gb_n_heavy+gb_k+sv1+sv2+sv3`.
+    - Debug launches earn no shares.
+  - **What the bot saw (no human feel yet):**
+    - Bleed becomes the main damage source, but total damage barely rose, so Open Wound Policy's "-35% to your hits" may be too harsh.
+    - The bot can't judge heavy spam; that one needs your hands.
+    - The first small nodes (+2% speed, -3% cooldown) don't register.
+  - **Tell me:**
+    - both mechanisms, or only one, and a different %?
+    - should keystone penalties bite hard or be a soft trade?
+    - should Hit and Run get its own keystone? (Today it's the cheap branch to dip into.)
+  - **Default: keep it all as built.** I tune keystones and small nodes after your play, not before. This expires at META3's close, when you can see the tree on screen.
 
 ## Later, optional
 

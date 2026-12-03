@@ -173,6 +173,27 @@ func test_no_passives_creates_no_manager() -> void:
 
 # ---- notables are not relics ----
 
+func test_a_notable_fires_and_its_chip_signal_never_reaches_the_hud() -> void:
+	_fresh(["dmg1", "fork_a", "notable_a"])
+	var main: Main = _spawn()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var controller: RunController = main.run_controller
+	var rules: RelicManager = controller._passive_rules
+	var fired: Array[String] = []
+	rules.effect_runner = func(trigger: Dictionary, _event: Dictionary) -> void: fired.append(String(trigger["origin"]))
+	var chip_signals: Array[String] = []
+	controller.relic_triggered.connect(func(relic_id: String, _index: int, _event_id: String) -> void: chip_signals.append(relic_id))
+	rules.handle_event({"event": "card_cast", "slot_type": "movement", "card_id": "x", "tags": [] as Array[String], "origin": ""})  # a different slot: no match
+	rules.flush()
+	assert_array(fired).is_empty()
+	rules.handle_event({"event": "card_cast", "slot_type": "utility", "card_id": "x", "tags": [] as Array[String], "origin": ""})
+	rules.flush()
+	assert_array(fired).is_equal(["relic:passive_test_tree_notable_a"])
+	assert_array(chip_signals).is_empty()
+	assert_object(controller.relic_manager()).is_null()
+
+
 func test_notables_and_keystones_are_not_relics() -> void:
 	var state: RunState = _fresh(["dmg1", "fork_a", "notable_a", "keystone_a"])
 	var main: Main = _spawn()

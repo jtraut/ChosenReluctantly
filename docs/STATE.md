@@ -6,12 +6,12 @@
 Last updated: 2026-12-02 (META2a closed; latest tag `playtest-2026-12-02-META1b`; META2b next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **Nothing in progress.** META2a closed 2026-12-02 (docs pass 550294c, no tag). The META2b brief (the Rogue tree) is in ROADMAP. The repo runs.
+- **META2b (the Rogue tree), `safe to chain`.** gameplay-dev's only commit is 8a3033c: `data/trees/rogue.json` (31 nodes: 20 smalls, 8 notables and 2 keystones in one group, Open Wound Policy for Bleed and Unmetered Grievance for Grudge; full cost 560, cap 336); `tests/unit/meta2b_rogue_tree_test.gd` (14); `tools/tree_print.gd` and `tools/run_tree_print.ps1`; `docs/playtests/rogue_tree_v1.txt`. No new hook. Hashes are unchanged. Touched suites pass. Sample capped Bleed build (310 of 336): `--passives=rogue:bl1+bl2+bl3+bl_deep+bl_n_deep+bl_k+sv1+sv2+sv3+sv_hp+sv_n_hp+hr1+hr2+hr3+hr_run+gb1+gb2+gb3+gb_light+gb_n_light`. Its calls: Hit and Run has no keystone; keystone numbers are guesses for the playtest. The new `.gd` files have no `.uid` yet, so qa commits them. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev: META2b, the Rogue tree** (brief in ROADMAP, `safe to chain`). Then qa, a playtester run with a capped Bleed allocation via `--passives`, the docs pass, close, and the tag. Eyes 73 expires at META2b's close.
+1. **qa: META2b review** (full suite in the background, a read of the listing). Then a playtester run with the Bleed build, the docs pass, close, and the tag. Eyes 73 expires at META2b's close.
 
-**Next role:** gameplay-dev (META2b).
+**Next role:** qa (META2b).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

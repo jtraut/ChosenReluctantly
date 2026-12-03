@@ -3,16 +3,16 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-02 (TL6 closed; latest tag `playtest-2026-11-30-META1`; D58-D60 open). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-02 (D58-D60 answered, META0 closed, META1b next; latest tag `playtest-2026-11-30-META1`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **TL6 (tools sitting, `safe to chain`), brief in ROADMAP, 2026-12-02.** Built a355745 (`run_tests.ps1 -Suite`, `-h`) and 7f28284 (`-Extra` merge, `-ReplaceExtra`, `-PrintArgs`, `game_over_shares`, `map_beat_skip` removed, preset guard). Follow-up 9db17a3: hand-parsed args, so `-?` `-h` `/?` and unknown args exit 2 without Godot; `RUN_TESTS_DRYRUN=1` prints the command instead of running it (game-lead checked `-?`: exit 2, no Godot). **qa PASS 2026-12-02** (no commit; 104 cases in 9 targeted suites, guard mutation-tested, real profile hash unchanged). Docs pass next. META2-6 still wait on D58-D60. The repo runs.
+- **Nothing in progress.** The director answered D58 = A, D59 = A, D60 = B on 2026-12-02 and added a trade-off rule (a spend cap per tree, choose-one splits). game-lead recorded them in GDD §8 and §14 and META.md (§2, §3, §3a, §4), closed META0, logged its own calls in DECISIONS, and briefed META1b and META2a in ROADMAP. TL6 is closed. The repo runs.
 
 ## Exact next step
-1. **Waiting on the director: D58-D60.** When they're answered: GDD §8 and §14 (the text is in META.md §9), close META0, then brief META2 (tree data format, loader and validator, the Rogue tree applied at run start). META2's must-holds: notables are not relics (META.md §8); switch `meta1_test`'s real-profile read to a scratch file; agents never touch the real profile; boss payouts shown during a run are for META3.
-2. Nothing else queued that is `safe to chain` and worth the usage; wait for D58-D60. No playtester, no tag.
+1. **META1b (elite severance), gameplay-dev,** brief in ROADMAP. Then ux-designer for the severance line, qa, a playtester smoke check, the docs pass (which also carries the pending items below), close, and the tag. Eyes 72 expires at META1b's close.
+2. Then **META2a** (tree format, caps, choice groups; `safe to chain`, no tag), then brief META2b (the Rogue tree). Eyes 73 expires at META2b's close.
 
-**Next role:** director (D58-D60).
+**Next role:** gameplay-dev (META1b).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -28,7 +28,8 @@ Last updated: 2026-12-02 (TL6 closed; latest tag `playtest-2026-11-30-META1`; D5
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- Nothing yet.
+- **RESOLVED:** D58 = A (one wallet, spend anywhere), D59 = A (shares are the node costs), D60 = B (elites also pay a severance), answered 2026-12-02 and recorded in GDD §8 and §14 and META.md. Add the director's own words with D58: "I like when build crafting requires tradeoff decisions though, so for example each passive tree only allows up to a certain amount of shares spent on it, maybe totaling to about 50-75% of the tree, or you have destinct one or the other node splits (or even 1 of several), and the paths diverge based on selections." (GDD §8 "Trees force trade-offs"; META.md §3a). The question text as asked is in commit 9072f09's `docs/OPEN_ITEMS.md`.
+- CHANGELOG: `[Director decision]` D58-D60 and the trade-off rule; META0 closed.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
@@ -44,14 +45,14 @@ Last updated: 2026-12-02 (TL6 closed; latest tag `playtest-2026-11-30-META1`; D5
 - UX1c smoke (76be1c5), minor: the ready and cooling card plates are now close in tone, so cooling reads only through dimmed text and the bar (a stronger cooling cue if players miss it); a live check of a Wizard hit right after its violet Heavy; a 7-pile bar tower under the status text near the top of the screen in a real fight; `ux1c_hit` captures can't time the 0.15 s flash (a capture hook to hold it).
 - Next ux polish: the merchant hover repeats "room 9" ("Room 9 - Merchant: always in room 9"); the path highlight is close to the merchant's yellow (UX1e smoke).
 - After a new `class_name` file, captures need `godot --headless --path . --import --quit` first, or they hit a parse error (META1 ux).
-- `meta1_test.test_a_named_scratch_profile_earns_into_that_file_only` reads the director's real `user://profile.json` (read-only). Switch it to a scratch comparison the next time gameplay-dev touches META code (META2).
+- `meta1_test.test_a_named_scratch_profile_earns_into_that_file_only` reads the director's real `user://profile.json` (read-only). The fix is in META1b's brief.
 - A run saved before META1 and resumed at a boss start has no paid marker, so it can pay once. One-time and harmless (META1 qa).
 - TL6 qa nits (non-blocking): `capture_screenshot.ps1`'s comment says an overridden `-Extra` flag "keeps its place", but it moves to the end; the preset guard caps `unchecked_reason` presets at 8 by design (raise it deliberately). `run_tests.ps1` still isn't job-guarded. The `<t>:enter` step was not added.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D57 answered; D58-D60 open (META0). Next free: D61. Eyes 72 open (META1 share lines; expires at the next slice's close). Next eyes number: 73.
+**D-numbers:** D21-D60 answered. Next free: D61. Eyes 72 open (META1 share lines; expires at META1b's close), eyes 73 open (tree trade-off defaults; expires at META2b's close). Next eyes number: 74.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D58-D60 (META0); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 72 and 73; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

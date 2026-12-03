@@ -315,11 +315,19 @@ Rather than a full strength/weakness wheel, elements apply status effects (for e
 
 - **Passive skill trees** in the style of Path of Exile: one tree per class and one per element. Players grow stronger in the classes and elements they play, and tune them to a playstyle. **[DECIDED, non-negotiable]** This is the main source of excitement between runs and anticipation for the next run.
 - **Equipment and loot** gathered between and during runs, with depth modeled loosely on Tower of Babel: Survivors of Chaos. Equipment can modify slot cooldowns and card behavior.
-- **Company shares, the between-run currency [DIRECTOR DECISION, 2026-11-29]:** between-run upgrades are bought with **company shares**, never with run money (§4a, D57 = D). The player **wins shares for each mini-boss and the final boss they take down**: a terminated executive's shares are "redistributed back to the company employees". The player **allocates** shares to different upgrade paths (for example the class and element trees and the account-wide layer below). Still [OPEN], for the meta design pass: how many shares each boss gives, what the upgrade paths cost, and whether shares are the passive points themselves or buy them.
-- **[OPEN]** whether XP also earns passive points, and how fast. (The currency is decided above: company shares.)
+- **Company shares, the between-run currency [DIRECTOR DECISION, 2026-11-29]:** between-run upgrades are bought with **company shares**, never with run money (§4a, D57 = D). The player **wins shares for each mini-boss and the final boss they take down**: a terminated executive's shares are "redistributed back to the company employees". The player **allocates** shares to different upgrade paths (for example the class and element trees and the account-wide layer below).
+- **How shares work [DIRECTOR DECISION, 2026-12-02] (D58 = A, D59 = A, D60 = B):**
+  - **One wallet, spend anywhere (D58 = A).** Every share goes into one account wallet, and any class or element tree can take it. Playing only the Rogue can still grow the Wizard tree.
+  - **Shares are the passive points (D59 = A).** A tree node costs shares directly. There is no second currency.
+  - **Bosses and elites earn shares (D60 = B).** Each mini-boss and the final boss pays shares, and each elite beaten pays a small "severance", so nearly every run pays something. No XP layer earns passive points.
+  - Values are data, and META0 proposed them (`docs/META.md`): bosses 10 / 20 / 40 [PROPOSED], an elite 3 [PROPOSED], node costs 10 / 30 / 60 [PROPOSED].
+- **Trees force trade-offs [DIRECTOR DECISION, 2026-12-02]:** "I like when build crafting requires tradeoff decisions." A build can't take everything:
+  - **A spend cap per tree:** each tree takes only part of its full cost, about 50-75% (director). Default **60%** of the tree's full cost, as data [PROPOSED].
+  - **Exclusive splits:** some forks are "one of these two", or one of several, and the paths diverge based on the pick. Default: every branch fork and the tree's keystones are choose-one groups [PROPOSED].
+  - The tree format supports both, and a tree can use either or both. Respec stays free, so a choice binds a loadout, not the account.
 - **[PROPOSED]** start each tree small (30 to 40 nodes) for the vertical slice, and design the tree format as data so it can grow.
 - **Passive choices belong to loadouts [DIRECTOR DECISION, 2026-11-02]:** passive-tree allocations are linked to loadouts (§9), so each saved loadout can carry its own passive build. Until the tree exists, a loadout only reserves an empty, versioned `passive_allocation` field.
-- **An account-wide power layer [DIRECTOR DECISION, 2026-11-12]:** besides the per-class and per-element trees, the player levels up global modifiers (for example base health, attack, speed) that carry across classes. Modes scale a little with the player level, and difficulty tiers are the main answer to an over-levelled account (§9a). The mechanism is [OPEN].
+- **An account-wide power layer [DIRECTOR DECISION, 2026-11-12]:** besides the per-class and per-element trees, the player levels up global modifiers (for example base health, attack, speed) that carry across classes. Modes scale a little with the player level, and difficulty tiers are the main answer to an over-levelled account (§9a). Mechanism [PROPOSED] (`docs/META.md` §5): "Company Benefits", global stat ranks bought with shares from the same wallet. Player level = 1 + floor(total shares earned / 50).
 - **Respec is cheap, preferably free [DIRECTOR DECISION, 2026-11-02]:** respeccing passive choices is available between runs, so a player who went deep into the tree can switch completely with no penalty. Because it is free, loadouts with their own allocations are the natural way to hold several builds.
 
 ---
@@ -469,14 +477,14 @@ The director provides top-level design direction only. Roles are defined as docu
 3. Attack split into Single and AoE for the prototype?
 4. Elementalist: all elements, or pick one extra?
 5. Do elemental reactions exist, and when?
-6. Passive point currency and pacing.
+6. ~~Passive point currency and pacing.~~ Resolved 2026-12-02 (D58 = A, D59 = A, D60 = B, §8): shares are the points, one wallet, bosses and elites pay. Pacing values are data in `docs/META.md`.
 7. Final subclass lists (2 per class and element).
 8. Subclass pick timing in a run.
 9. Game name. Front-runner: **Chosen, Reluctantly** (also fits the "choose your cards carefully" mechanic).
 10. ~~Final tone: how far to push the satire.~~ Resolved 2026-11-20 (§11): edgy and lightly offensive, with lazy, self-deprecating heroes. Open: the modernized class names (§11 "Setting").
 11. Card unlock conditions for `locked` cards (§9 Loadouts).
 12. ~~Relic sources and how many per run; whether Burn and Bleed stack.~~ Resolved 2026-11-02 (D22 = C, D25 = A, §4a). Merchant relic prices proposed in `docs/MAP.md` §4.4 (MAP0).
-13. Branching map: node types, choices per step, layout, and the reward currencies (gold, XP, between-run points) (§9). Proposed in `docs/MAP.md` (MAP0, 2026-11-03); D31-D35 answered 2026-11-04. XP and between-run points stay open with §8.
+13. Branching map: node types, choices per step, layout, and the reward currencies (gold, XP, between-run points) (§9). Proposed in `docs/MAP.md` (MAP0, 2026-11-03); D31-D35 answered 2026-11-04. Between-run points resolved 2026-12-02 (company shares, §8; no XP layer earns passive points, D60 = B).
 
 14. Game modes and difficulty (§9a): whether tiers apply to endless mode; the player-level scaling formula and the global power layer (§8); endless curses (how they arrive, how cleanses are limited); endless rewards; where unlock and account state is saved. (Tier unlocks and the no-Easy rule: answered by D51, 2026-11-12.)
 

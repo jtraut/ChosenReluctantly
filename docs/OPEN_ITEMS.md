@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-02 (TL6 tools sitting closed, nothing new to play; D58-D60 open)
-**Status:** **META1 is done and tagged `playtest-2026-11-30-META1`.** Beating a boss now earns company shares (act 1 mini-boss 10, act 2 mini-boss 20, final boss 40), and they're saved between runs. The act screen and the end screens show what you earned and your wallet. Nothing spends shares yet; the screens say "Spend them at HQ. HQ is under construction." Before that (same day): MER1 (one merchant per act, always in room 9; money shows as `$`), UX1e (a clearer room-9 merchant on the map) and TL5 (tool fixes). **The passive trees wait on D58-D60 below.**
+Last updated: 2026-12-02 (D58 = A, D59 = A, D60 = B recorded; META0 closed; META1b next)
+**Status:** **META1 is done and tagged `playtest-2026-11-30-META1`.** Beating a boss now earns company shares (act 1 mini-boss 10, act 2 mini-boss 20, final boss 40), and they're saved between runs. The act screen and the end screens show what you earned and your wallet. Nothing spends shares yet; the screens say "Spend them at HQ. HQ is under construction." Before that (same day): MER1 (one merchant per act, always in room 9; money shows as `$`), UX1e (a clearer room-9 merchant on the map) and TL5 (tool fixes). **Your D58-D60 answers and your trade-off note are now in GDD §8:** one wallet, shares are the node costs, and elites pay a small severance. Each tree has a spend cap, and some of its forks are choose-one. Next: META1b (elite severance, which you can play) and then META2a (the tree format, which has nothing to see yet).
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -21,27 +21,19 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D61.
-
-The full proposal is `docs/META.md`. In short: the act 1 mini-boss pays 10 shares, the act 2 mini-boss 20 and the final boss 40, so a won run pays 70. A tree node costs 10, a build-defining one 30, and a big rule-changer 60. A full tree is about 600 shares. A full class tree, a full element tree and every Company Benefit together come to about 1780, which is roughly 25 wins or about 40 mixed runs. An average player banks about 35-70 shares before their first win. All of these numbers are data and easy to change. Tell me if any feel off.
-
-- **D58. Who can spend shares where?** Your §8 line says players "grow stronger in the classes and elements they play". Your 2026-11-29 note says the player "allocates shares to different upgrade paths". These pull slightly apart.
-  - **A.** One wallet, spend anywhere. Simplest, but playing only the Rogue could fill the Wizard's tree.
-  - **B.** A run's shares count in full for that run's class tree, its element tree and the account layer, all at once. Growth follows play exactly, but there's no choosing between paths.
-  - **C (my default).** One wallet you split between paths. But a tree only takes as many shares as you've earned playing it. A Fire Rogue run that earns 30 adds 30 to your wallet and raises both the Rogue and the Fire limits by 30. You choose how to split those 30 between the two trees and the account-wide layer. Your Wizard tree stays empty until you play the Wizard. It keeps both of your lines.
-- **D59. Are shares the passive points themselves?**
-  - **A (my default).** Yes: a node costs shares.
-  - **B.** Shares buy passive points at a rising price. That's a second currency and another screen, and I don't see what it adds.
-- **D60. Does anything besides bosses earn shares?** You said shares come from the mini-bosses and the final boss. That means about 1 losing run in 10 (dying in act 1) earns nothing.
-  - **A (my default).** Bosses only, as you said.
-  - **B.** Also a small "severance" for each elite beaten, so every run pays something.
-  - **C.** Also XP that levels up separately and earns passive points (§8 lists XP as open).
+Nothing right now. Next new number: D61.
 
 ## Needs your eyes
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-- **72. The share lines, next time you finish a run** (a plain `godot --path .` launch; screenshots in `docs/playtests/img/meta1/after_*`). After the act 1 mini-boss, the act screen says: "+10 shares. Head of Facilities, terminated. Their shares go back to the company employees. You are one, technically." The end screens list each boss paid, the run total, your wallet, and "Spend them at HQ. HQ is under construction." Does the tone land, and do the lines read clearly? **Default: keep as built.** Added at META1's close; it expires at the close of the next slice you can play (META2). TL6 was a tools-only sitting, so it didn't count.
+- **72. The share lines, next time you finish a run** (a plain `godot --path .` launch; screenshots in `docs/playtests/img/meta1/after_*`). After the act 1 mini-boss, the act screen says: "+10 shares. Head of Facilities, terminated. Their shares go back to the company employees. You are one, technically." The end screens list each boss paid, the run total, your wallet, and "Spend them at HQ. HQ is under construction." Does the tone land, and do the lines read clearly? **Default: keep as built.** Added at META1's close. It expires at META1b's close, the next slice you can play, and covers META1b's new severance line too.
+- **73. How the trees force trade-offs** (your D58 note; GDD §8, `docs/META.md` §3a). I used both of your examples:
+  - each tree takes at most **60%** of its full cost (your range was 50-75%);
+  - every branch fork is a **pick one of 2-3**, and each tree's keystones are a pick one, so the paths diverge.
+  - Respec stays free and per loadout, so a second loadout can take the other side.
+  - Side effect: one loadout fills both of its trees and every Company Benefit after about 24 mixed runs (it was about 40 without the cap). If that's too fast, I'd raise node costs rather than the cap.
+  - Tell me if you want only one of the two mechanisms, or a different %. **Default: both, at 60%.** It's built in META2a and first shows in META2b's Rogue tree, so it expires at META2b's close.
 
 ## Later, optional
 

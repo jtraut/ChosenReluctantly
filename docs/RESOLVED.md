@@ -2,6 +2,17 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-02 (META0 close and META1b close; D58 to D60, eyes 72)
+
+D58 to D60 answered by the director; the question text as asked is in `git show 9072f09:docs/OPEN_ITEMS.md`. Eyes 72 expired: the item text is in `git show 3a81362:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| D58 (2026-12-02) | One wallet (shares spendable on any tree) or separate wallets? | A: one wallet, spend anywhere. In your words: "D58 = A; I like when build crafting requires tradeoff decisions though, so for example each passive tree only allows up to a certain amount of shares spent on it, maybe totaling to about 50-75% of the tree, or you have destinct one or the other node splits (or even 1 of several), and the paths diverge based on selections." | `docs/GDD.md` §8 ("How shares work", "Trees force trade-offs") and §14; `docs/META.md` §3a and §4 (21767d1). The cap default is 60%, [PROPOSED]. |
+| D59 (2026-12-02) | What do nodes cost? | A: shares are the node costs. | GDD §8 and §14; META.md §3 (21767d1). |
+| D60 (2026-12-02) | Do elites pay shares too? | B: elites also pay a small severance. | GDD §8 and §14; META.md §2; built in META1b (`shares_per_elite` in `data/meta.json`, 934c8f6). |
+| Eyes 72 | The META1 share lines and their tone (act screen and end screens after a run). | Expired at META1b's close (2026-12-02): default kept, as built. No director answer. The playtester's META1b smoke found the lines clear and on tone. | Unchanged; `docs/playtests/2026-12-02-meta1b-smoke.md`. |
+
 ## 2026-11-30 (MER1 close)
 
 Expired, not answered. Default kept. The original text is at `git show 78b3eeb:docs/OPEN_ITEMS.md`.

@@ -2,6 +2,27 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-02 (META0 close, META1b: elite severance)
+
+Player-visible: elites now pay shares. Commit range 9072f09..3a81362. gameplay-dev 934c8f6, ux 98b429b, qa PASS 5336446, playtester smoke fe156c9 (no blocker; `docs/playtests/2026-12-02-meta1b-smoke.md`). No new third-party assets. Sim hashes unchanged. Suite: 3034 cases in 230 suites (qa full run, 19 min 21 s), 3035 in 231 with `meta1b_qa_test`.
+
+*Added*
+- **Elite severance (META1b).** Each elite beaten in a real run banks `shares_per_elite` shares at the kill, once per run and elite. New value in `data/meta.json`: 3 (there was no severance before). The marker is written first, so a resume cannot pay twice. Elite-tier event fights pay; normal fights do not. Kills made before this change are not back-paid. Same earn gate as META1: debug launches, sims, scenarios and headless runs earn nothing; `--profile-path=` scratch files do (934c8f6).
+- New API: `PlayerProfile.bank_elite`, `MetaShares.elite_summary`, `RunController.elite_severance()` returning `{count, per_elite, total}`. `act_summary()` has no severance key; the act screen reads `elite_severance()` (934c8f6, 98b429b).
+- Screens: the act screen shows "Severance: 2 elites, +6 shares"; the game over and victory rows show "Severance (2 elites): +6". "Shares earned this run" now includes severance. Strings are in `data/run.json` `ui.shares` (98b429b).
+- `tools/ux_capture.gd` modes `act_severance` and `act_no_severance`. Run in this pass: `act_severance` saved a PNG, exit 0 (98b429b).
+- `meta1b_test` (gameplay-dev) and `meta1b_qa_test` (qa, 5336446).
+
+*Changed*
+- **[Director decision] D58 = A, D59 = A, D60 = B (2026-12-02), plus a trade-off rule.** One wallet, shares spendable on any tree (D58). Shares are the node costs (D59). Elites also pay a small severance (D60). Trees must force trade-offs: a spend cap per tree ("about 50-75% of the tree"; default 60%, [PROPOSED]) and choose-one splits at forks and keystones. Spending is still not built. Recorded in GDD §8 and §14 and `docs/META.md` §2, §3, §3a, §4 (21767d1). META0, the meta design pass, is closed.
+
+*Fixed*
+- `meta1_test` no longer reads the real `user://profile.json` (934c8f6).
+
+*Docs and process*
+- Eyes 72 (the META1 share lines and tone) expired at META1b's close; default kept (as built). Archived in `docs/RESOLVED.md`.
+- README: "Elite kills are counted, not paid" corrected; severance capture commands added.
+
 ## 2026-12-02 (TL6, tools sitting)
 
 No player-visible change, no tag, no new third-party assets. No `src/` or `data/` changes, so sim hashes are unchanged. Commit range e4f2764..fabf512. Code: a355745, 7f28284, 9db17a3. qa: PASS (no commit): 104 cases across 9 targeted suites, all passing; the full suite was not re-run. Suite total expected 3024 in 229 (3021 plus 3 new `tl5_presets_test` cases); not re-measured.

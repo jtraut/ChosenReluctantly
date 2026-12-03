@@ -26,3 +26,26 @@ static func id_problems(flag: String, ids: Array[String], max_count: int) -> Arr
 			problems.append("%s: '%s' is listed twice" % [flag, id])
 		seen[id] = true
 	return problems
+
+
+## META2a: `--passives=<tree>:<node>+<node>` (";" between trees) -> an allocation {version, trees}. Problems (empty = fine) are the shape and unknown trees and nodes; the legality rules
+## (adjacency, choice group, cap, scope) are PassiveAllocation.check's and run when the run starts.
+static func parse_passives(text: String) -> Dictionary:
+	var by_tree: Dictionary = {}
+	for part: String in text.split(";", false):
+		var pieces: PackedStringArray = part.split(":", false, 1)
+		if pieces.size() != 2:
+			return {}
+		by_tree[pieces[0].strip_edges()] = parse_ids(pieces[1])
+	return PassiveAllocation.make(by_tree)
+
+
+static func passive_problems(allocation: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	if (allocation.get("trees", {}) as Dictionary).is_empty():
+		problems.append("--passives needs <tree>:<node>+<node>, as --passives=%s:<node>+<node> (loaded trees: %s)" % ["<tree>", ", ".join(TreeDatabase.ids())])
+		return problems
+	var verdict: Dictionary = PassiveAllocation.check(allocation, -1)
+	for message: String in verdict["messages"]:
+		problems.append("--passives: " + message)
+	return problems

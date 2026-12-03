@@ -70,6 +70,8 @@ var _prepared: bool = false
 var _launch_ok: bool = true
 var _fresh_launch: bool = false
 var _relics: RelicManager = null
+## META2a: the manager running the passive snapshot's notables and keystones (null with no passives). Never a relic holder.
+var _passive_rules: RelicManager = null
 
 
 ## Called by Main._ready in run mode, after the scene is wired. Starts the current room.
@@ -104,6 +106,7 @@ func begin(main: Main) -> void:
 		player.card_slots.reveal_first(RunSession.curse_first)  # --run-curse-first (3d tooling)
 	_ctx = RunChoices.shipped_context(player.owned_pools)
 	_setup_relics(main)
+	_setup_passives(main)
 	_apply_run_mods()
 	player.player_died.connect(_on_player_died, CONNECT_ONE_SHOT)
 	var room: Dictionary = current_room()
@@ -214,6 +217,24 @@ func _setup_relics(main: Main) -> void:
 		return
 	_create_relic_manager(main)
 	_relics.load_relics(_state.relics)
+
+
+## META2a: this room's second RelicManager, for the run's passive snapshot (RunState.passives; empty = nothing is created, so a run with no passives is exactly the run it was).
+## It is not the relic manager: `_relics`, `owned_relics()` and every relic count read RunState.relics, which never holds a passive, and its trigger signal is not forwarded to the HUD.
+## It runs even with relics off (`relics.enabled` false), because a passive is not a relic. Its modifiers are applied to this room's player, as relic modifiers are (max_hp is run-level).
+func _setup_passives(main: Main) -> void:
+	if _state.passives.is_empty():
+		return
+	var catalog: Dictionary = {}
+	var ids: Array[String] = []
+	for entry: Dictionary in _state.passives:
+		catalog[String(entry["id"])] = PassiveStart.relic_of(entry)
+		ids.append(String(entry["id"]))
+	_passive_rules = RelicManager.new()
+	_passive_rules.name = "PassiveRules"
+	add_child(_passive_rules)
+	_passive_rules.configure(main.player, main, main.player.status_rng, CombatLink.events(), catalog)
+	_passive_rules.load_relics(ids)
 
 
 func _create_relic_manager(main: Main) -> void:
@@ -490,7 +511,16 @@ func _apply_event_arg(args: PackedStringArray, tree: SceneTree) -> bool:
 func _apply_relic_args(args: PackedStringArray, tree: SceneTree) -> bool:
 	var problems: Array[String] = []
 	for arg: String in args:
-		if arg.begins_with("--relics="):
+		if arg.begins_with("--passives-dir="):  # first, so --passives below checks against these trees whatever the order
+			RunSession.trees_dir = arg.substr(15)
+			TreeDatabase.load_all(RunSession.trees_dir)
+	for arg: String in args:
+		if arg.begins_with("--passives-dir="):
+			continue
+		elif arg.begins_with("--passives="):
+			RunSession.start_passives = RelicArgs.parse_passives(arg.substr(11))
+			problems.append_array(RelicArgs.passive_problems(RunSession.start_passives))
+		elif arg.begins_with("--relics="):
 			var held: Array[String] = RelicArgs.parse_ids(arg.substr(9))
 			problems.append_array(RelicArgs.id_problems("--relics", held, 0))
 			RunSession.start_relics = held

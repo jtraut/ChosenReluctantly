@@ -129,6 +129,9 @@ static func _validate_effect(tree: Dictionary, node: Dictionary, kind: String, l
 			errors.append("%s: effect has an unknown key '%s'" % [label, str(key)])
 	if kind == "small" and (effect as Dictionary).has("triggers"):
 		errors.append("%s: a small node is stat modifiers only (no 'triggers'); a trigger makes it a notable" % label)
+	for modifier: Variant in ((effect as Dictionary).get("modifiers", []) as Array) if typeof((effect as Dictionary).get("modifiers", [])) == TYPE_ARRAY else []:
+		if typeof(modifier) == TYPE_DICTIONARY and (modifier as Dictionary).has("per_run_stat"):
+			errors.append("%s: 'per_run_stat' is not supported in a passive node (its numbers are fixed at the run start)" % label)
 	# Everything else is the relic validator's job: build the node as a relic and let RelicSchema check the modifiers and triggers (so the stats, the max_hp rule and the events are the relic ones).
 	for problem: String in RelicSchema.validate(as_relic(String(tree.get("id", "tree")), node), ""):
 		if not problem.contains("'id'") and not problem.contains("'pool'") and not problem.contains("rarity") and not problem.contains("sources") and not problem.contains("flavor_text"):

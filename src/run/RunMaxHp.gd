@@ -98,4 +98,4 @@ static func pending_total(state: RunState) -> float:
 	var total: float = 0.0
 	for amount: Variant in state.relic_max_hp.values():
 		total += float(amount)
-	return total
+	return total + state.passive_max_hp  # META2a: the passive smalls' max HP, added once with the starting HP

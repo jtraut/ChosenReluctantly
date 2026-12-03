@@ -25,6 +25,11 @@ static var character_forced: bool = false
 static var forced_offer: Array[String] = []
 ## `--relics=<id>+<id>` (BD2-B, capture and sim tooling): new runs start holding these relics. Sticky for the launch like `debug_deck`.
 static var start_relics: Array[String] = []
+## `--passives=<tree>:<node>+<node>` (META2a, capture and test tooling; several trees with ";"): new runs start with these passive nodes allocated, as a loadout's allocation would, but with the
+## budget rule skipped (a debug launch has an empty wallet). Adjacency, choice groups and the cap still apply. {} = none. Sticky for the launch. A debug launch, so it earns nothing.
+static var start_passives: Dictionary = {}
+## `--passives-dir=<dir>` (META2a, tooling): load the trees from this directory instead of data/trees (the test tree lives in tests/fixtures). "" = the shipped trees.
+static var trees_dir: String = ""
 ## `--run-curses=<id>+<id>` (MAP4-D, capture tooling): new runs start with these curse cards added to the deck. Sticky for the launch.
 static var start_curses: Array[String] = []
 ## `--run-curse-first=<curse id>` (3d, tooling): every room starts with that curse revealed first in its slot (the card is added to the deck if the run does not hold it), so the
@@ -101,6 +106,8 @@ static func begin_new_run(seed_value: int = -1, character: String = "") -> RunSt
 	_apply_loadout(current, debug_start)
 	for relic_id: String in start_relics:
 		current.add_relic(relic_id)
+	if not start_passives.is_empty():
+		PassiveStart.apply(current, start_passives, -1, {"character_id": who, "element": MetaShares.run_element(current)})
 	for curse_id: String in start_curses:
 		current.deck.append(curse_id)
 	if curse_first != "" and not current.deck.has(curse_first):

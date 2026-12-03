@@ -24,4 +24,8 @@ static func apply(state: RunState, entry: Dictionary) -> Array[String]:
 	var relic_id: String = String(normal["starter_relic"])
 	if not relic_id.is_empty():
 		state.add_relic(relic_id)
+	# META2a: the passive picks. A legal allocation becomes the run's snapshot; an illegal one applies nothing and logs why (PassiveStart), and never refuses the loadout.
+	var allocation: Dictionary = normal["passive_allocation"]
+	if not PassiveAllocation.is_empty(allocation):
+		PassiveStart.apply(state, allocation, PassiveAllocation.budget_for(LoadoutSession.profile()), {"character_id": state.character_id, "element": MetaShares.run_element(state)})
 	return problems

@@ -98,6 +98,11 @@ var xp_earned: int = 0
 var shares_paid: Dictionary = {}
 ## META1: the elite kills already counted into the profile, as "a<act>_r<room_index>" (event fights add "_event"); saved for the same reason as `shares_paid`.
 var kills_counted: Array[String] = []
+## META2a: the passive nodes this run started with, as a snapshot ({id, tree, node, kind, name, rule_text, modifiers, triggers}; PassiveStart). Written once at the run start and saved, so a resumed run
+## keeps the power it started with. NOT relics: they are not in `relics`, so no relic count, cap or median includes them. Empty = no passives (the default; nothing else runs then).
+var passives: Array[Dictionary] = []
+## META2a: the max HP the passive smalls add (once, with the starting HP; RunMaxHp.pending_total). 0 with no passives.
+var passive_max_hp: float = 0.0
 ## MAP2-A: card removals bought at the merchant this run (each raises the next removal's price).
 var merchant_removals: int = 0
 ## MAP2-A: gold spent at the merchant this run (a later relic scales with it).
@@ -317,6 +322,8 @@ func to_dict() -> Dictionary:
 		"xp_earned": xp_earned,
 		"shares_paid": shares_paid.duplicate(),
 		"kills_counted": kills_counted.duplicate(),
+		"passives": passives.duplicate(true),
+		"passive_max_hp": passive_max_hp,
 		"merchant_removals": merchant_removals,
 		"gold_spent_merchant": gold_spent_merchant,
 		"merchant_visit": merchant_visit.duplicate(true),
@@ -441,6 +448,8 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.plan = _id_list(data.get("plan", []), "plan")
 	state.shares_paid = _shares_paid_of(data.get("shares_paid", {}))  # META1: a missing key (an older save) is empty
 	state.kills_counted = _id_list(data.get("kills_counted", []), "kills_counted")
+	state.passives = PassiveStart.entries_of(data.get("passives", []))  # META2a: a missing key (an older save) is none
+	state.passive_max_hp = PassiveStart.max_hp_of(state.passives)  # recomputed from the snapshot, so the number can never disagree with it
 	if state.pending == PENDING_EVENT and not _event_choice_fits(state):
 		push_error("RunState.from_dict: pending 'event' has no usable event ('%s'); no choice is open" % state.event_id)
 		state.pending = PENDING_NONE

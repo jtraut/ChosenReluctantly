@@ -3288,3 +3288,15 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **`kills_counted` is both the counted marker and the paid marker,** and `shares_this_run()` stays bosses-only, with severance read from `elite_severance()`. [A new paid-marker field, which needs a save change for no gain.]
 - **The end rows say "Severance (2 elites): +6"** (ux). The plain-text renderer joins label and value with a colon, so "Severance: 1 elite: +3" read badly. The act screen keeps "Severance: 2 elites, +6 shares".
 - **The act screen's cumulative severance line isn't fixed in META1b.** At act 3 it repeats act 1's elites as "+N" (qa nit). It's a one-sitting ux fix, so it goes into the next ux sitting that touches the act screen, META3 at the latest. [A separate ux sitting now, for a line the director hasn't seen.]
+
+## 2026-12-02 - META2a calls (gameplay-dev, accepted by game-lead; qa 84b8dd2)
+- **`node_costs` is an optional key in `data/meta.json`, falling back to 10 / 30 / 60. The start node is free and always owned.**
+- **`passive_allocation` goes to version 2, `{version: 2, trees: {tree: [nodes]}}`.** A v1 file migrates with no nodes. A v3+ file, or a v1 with extra keys, is now an entry problem; only hand-edited files could hold either. [Accepting any version, which would hide a corrupt file.]
+- **A loadout takes at most one class tree and one element tree,** matching its class and the run element.
+- **An illegal allocation drops only the passives, with a warning.** The loadout still starts. [Refusing the loadout, which would lock a player out over one stale node after a tree change.]
+- **Passives apply even when `relics.enabled` is false,** because a passive is not a relic.
+- **No `per_run_stat` in a tree node.** Passive numbers are fixed at run start.
+- **The `--passives` debug flag skips only the budget rule.** Adjacency, choice groups and the cap still apply. **`--passives-dir=` was added** so the fixture tree can be used in captures before any tree ships.
+- **The cap is floored** (`full * pct / 100`, integer division).
+- **Passives and relics don't trigger each other.** A passive's effects carry a `relic:passive_...` origin, and the existing guard stops `relic:` effects from triggering relics. That keeps the same no-chain rule relics already have. Revisit only if a designed notable needs to chain. [Allowing chains, which risks loops and stacks with no design behind them.]
+- **qa's D1 (a bad `cost` value raises an engine error before the validator rejects the tree) is fixed before META2a closes,** so the suite stays green. [Carrying a red case into META2b.]

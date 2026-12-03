@@ -42,7 +42,7 @@ func test_fixture_tree_is_valid() -> void:
 
 
 func test_shipped_trees_load_clean() -> void:
-	assert_array(TreeDatabase.load_all()).is_empty()  # none ship in META2a; this keeps holding when META2b adds the Rogue tree
+	assert_array(TreeDatabase.load_all()).is_empty()  # the shipped trees (the Rogue tree since META2b) load with no problems
 
 
 func test_loader_loads_fixture_and_reports_bad_files() -> void:

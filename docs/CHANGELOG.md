@@ -2,6 +2,26 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-02 (META2b: the Rogue tree)
+
+The first passive tree ships. Nothing changes in a normal game: with no allocation nothing applies, and the sim hashes are unchanged. There is no HQ screen yet (META3), so the tree is reachable only through the `--passives` debug flag or a saved loadout's `passive_allocation`. No new third-party assets. Commit range 1fb34ef..ec88fd4. gameplay-dev 8a3033c, d5edf42; qa FAIL ab7be2f, PASS 9b6a6e7; playtester b300a72 (no blocker; bot-driven); game-lead 641942e, 7b19b08, 114f8a6, ff5a6e1, d86f470, ec88fd4 (calls in DECISIONS "2026-12-02 - META2b calls"). qa's full run: 3135 cases in 238 suites, 0 failures.
+
+*Added*
+- **The Rogue tree** (`data/trees/rogue.json`, class tree, `spend_cap_pct` 60): 31 nodes (a start node, 20 smalls, 8 notables, 2 keystones). Full cost 560 shares, cap 336. Four branches: Hit and Run, Bleed Out, Grudge Brawler and Survival. Each is a chain of 3 smalls, a 2-way choice-group fork, then a notable behind each side. The keystones, Open Wound Policy (`bl_k`) and Unmetered Grievance (`gb_k`), share one choice group. No legal build reaches more than 4 of the 8 notables (8a3033c).
+- **`tools/run_tree_print.ps1 [-Tree rogue] [-Dir res://data/trees]`** (with `tools/tree_print.gd`): prints a tree as a list; exit 1 on a missing or invalid tree. The Rogue listing is saved as `docs/playtests/rogue_tree_v1.txt` (8a3033c).
+- **`buff` option `refresh: true`** (`EffectTemplates.gd`, d5edf42). It keeps one modifier per origin, stat and modifier type; a re-cast replaces it and restarts the duration, and a generation counter stops the old timer removing it. `validate_params` rejects a non-bool `refresh` and `refresh` with `consume_on_cast`. The default is unchanged (buffs still stack), so no shipped card or relic changed.
+- Tests: `meta2b_rogue_tree_test`, `meta2b_qa_adversarial_test`, `meta2b_qa_refresh_test` (8a3033c, ab7be2f, 9b6a6e7).
+- Playtest report `docs/playtests/2026-12-02-meta2b-rogue-tree.md` with screenshots in `docs/playtests/img/meta2b/` (b300a72).
+
+*Fixed* (qa FAIL ab7be2f, fixed in d5edf42)
+- Escalation Notice (`gb_n_heavy`) stacked without a bound, so light attacks reached the 0.05 s floor. It now uses `refresh: true`.
+- Combo Meal (`hr_n_hit`) stacked up to about +75%. It now uses `refresh: true`.
+- Open Wound Policy's text said Bleed can stack "+7" but the hard cap is 10. It now reads "Bleed can stack up to 10".
+- A stale comment on the `meta2a_tree` shipped-trees test was corrected (ab7be2f).
+
+*Docs and process*
+- README: the Rogue try-it lines for `--passives` (Bleed and heavy spam; both verified to launch headless, exit 0, not played), the `run_tree_print.ps1` command, and the `docs/META.md` row (META1, META1b, META2a and META2b are built). ARCHITECTURE: the META2a section now covers the shipped tree and `refresh`, the tools list and the `trees/` row. Nothing new for RESOLVED.md.
+
 ## 2026-12-02 (META2a: passive tree format, caps and choice groups)
 
 No player-visible change, no tree content ships, no new third-party assets. Commit range ab6ad2b..c019eae. gameplay-dev 9588f5b, 615fdb5, 8502f7f, 20938ee, D1 fix c019eae; qa PASS 84b8dd2; game-lead a83c506, 5fb5ad0 (calls in DECISIONS "2026-12-02 - META2a calls"). Sim hashes unchanged. Suite: 3078 cases in 234 suites (qa full run, 19 min 32 s, 0 failures); 3102 in 235 with `meta2a_qa_test`, all green after c019eae (not re-run in full).

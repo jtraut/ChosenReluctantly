@@ -264,6 +264,8 @@
             "wallet": "Wallet: %d shares", "boss_row": "%s, terminated", "boss_value": "+%d",
             "total_label": "Shares earned this run", "wallet_label": "Wallet", "none": "No executives terminated. Their shares stay put.",
             "unit_one": "share", "unit_many": "shares",
+            "severance_row_one": "Severance (%d elite)", "severance_row_many": "Severance (%d elites)", "severance_value": "+%d",
+            "severance_act_one": "Severance: %d elite, +%d shares", "severance_act_many": "Severance: %d elites, +%d shares",
             "hint": "Spend them at HQ. HQ is under construction."
         },
         "map": {

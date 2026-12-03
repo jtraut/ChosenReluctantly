@@ -197,3 +197,58 @@ func test_the_act_screen_shows_the_hint_with_the_share_lines_only() -> void:
 	screen.dismiss()
 	screen.show_act(_summary(2, 10, 10))
 	assert_bool(screen.share_hint_label.visible).is_false()
+
+
+# ---- META1b: the severance line ----
+
+func test_the_act_severance_line_is_dry_pluralised_and_data_driven() -> void:
+	assert_str(ShareText.severance_act_line({"count": 2, "per_elite": 3, "total": 6}, true, true)).is_equal("Severance: 2 elites, +6 shares")
+	assert_str(ShareText.severance_act_line({"count": 1, "per_elite": 3, "total": 3}, true, true)).is_equal("Severance: 1 elite, +3 shares")
+
+
+func test_the_act_severance_line_is_empty_when_no_elite_paid_gated_or_not_fresh() -> void:
+	assert_str(ShareText.severance_act_line({"count": 0, "per_elite": 3, "total": 0}, true, true)).is_empty()
+	assert_str(ShareText.severance_act_line({"count": 2, "per_elite": 3, "total": 6}, true, false)).is_empty()
+	assert_str(ShareText.severance_act_line({"count": 2, "per_elite": 3, "total": 6}, false, true)).is_empty()
+	assert_str(ShareText.severance_act_line({}, true, true)).is_empty()
+
+
+func test_end_rows_add_a_severance_row_after_the_bosses_and_the_total_includes_it() -> void:
+	var rows: Array[Dictionary] = ShareText.end_rows(LINES, 36, 80, true, {"count": 2, "per_elite": 3, "total": 6})
+	assert_int(rows.size()).is_equal(5)
+	assert_str(String(rows[2]["label"])).is_equal("Severance (2 elites)")
+	assert_str(String(rows[2]["value"])).is_equal("+6")
+	assert_str(String(rows[3]["value"])).is_equal("36")
+
+
+func test_end_rows_without_elites_are_unchanged_and_elites_alone_replace_the_none_line() -> void:
+	assert_int(ShareText.end_rows(LINES, 30, 80, true, {"count": 0, "per_elite": 3, "total": 0}).size()).is_equal(4)
+	var rows: Array[Dictionary] = ShareText.end_rows([], 3, 3, true, {"count": 1, "per_elite": 3, "total": 3})
+	assert_int(rows.size()).is_equal(3)
+	assert_str(String(rows[0]["label"])).is_equal("Severance (1 elite)")
+	assert_array(ShareText.end_rows(LINES, 36, 80, false, {"count": 2, "per_elite": 3, "total": 6})).is_empty()
+
+
+func test_the_act_screen_shows_the_severance_line_only_after_the_kill() -> void:
+	_earning()
+	var host := Node.new()
+	add_child(host)
+	auto_free(host)
+	var controller := RunController.new()
+	controller.name = "RunController"
+	host.add_child(controller)
+	var screen := ActScreen.new()
+	screen.name = "ActScreen"
+	host.add_child(screen)
+	await _frames(1)
+	var summary: Dictionary = _summary(2, 10, 16)
+	summary["severance"] = {"count": 2, "per_elite": 3, "total": 6}
+	controller.act_started.emit(2, summary)
+	assert_str(screen.severance_label.text).is_equal("Severance: 2 elites, +6 shares")
+	assert_bool(screen.severance_label.visible).is_true()
+	screen.disarm()
+	screen.dismiss()
+	screen.show_act(summary)
+	assert_bool(screen.severance_label.visible).is_false()
+	controller.act_started.emit(2, _summary(2, 10, 10))
+	assert_bool(screen.severance_label.visible).is_false()

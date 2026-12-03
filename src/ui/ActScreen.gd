@@ -24,6 +24,7 @@ var heal_label: Label = null
 var share_label: Label = null
 var share_note_label: Label = null
 var wallet_label: Label = null
+var severance_label: Label = null
 ## META1: the one-line "what shares are for" hint under the wallet; shown with the share lines.
 var share_hint_label: Label = null
 var flavor_label: Label = null
@@ -85,7 +86,10 @@ func show_act(summary_in: Dictionary, fresh_kill: bool = false) -> void:
 	share_note_label.text = share_lines[1] if share_lines.size() > 1 else ""
 	wallet_label.text = share_lines[2] if share_lines.size() > 2 else ""
 	share_hint_label.text = ShareText.hint(enabled) if not share_lines.is_empty() else ""
-	for share_part: Label in [share_label, share_note_label, wallet_label, share_hint_label]:
+	# META1b: the summary carries "severance" when act_summary() does; otherwise ask the controller (same dictionary).
+	var severance: Dictionary = summary_in.get("severance", _controller.elite_severance() if _controller != null else {})
+	severance_label.text = ShareText.severance_act_line(severance, fresh_kill, enabled)
+	for share_part: Label in [share_label, share_note_label, severance_label, wallet_label, share_hint_label]:
 		share_part.visible = share_part.text != ""
 	flavor_label.text = String(texts.get("flavor", ""))
 	flavor_label.visible = flavor_label.text != ""
@@ -168,9 +172,11 @@ func _build() -> void:
 	column.add_child(heal_label)
 	share_label = _make_label("Shares")
 	share_note_label = _make_label("ShareNote")
+	severance_label = _make_label("Severance")
 	wallet_label = _make_label("Wallet")
 	column.add_child(share_label)
 	column.add_child(share_note_label)
+	column.add_child(severance_label)
 	column.add_child(wallet_label)
 	share_hint_label = _make_label("ShareHint")
 	column.add_child(share_hint_label)
@@ -222,6 +228,8 @@ func _apply_style() -> void:
 	share_label.add_theme_color_override("font_color", Color.html(String(cfg["prompt_title_color"])))
 	share_note_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * 0.9 * s))
 	share_note_label.add_theme_color_override("font_color", text_color.darkened(0.15))
+	severance_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * s))
+	severance_label.add_theme_color_override("font_color", text_color)
 	wallet_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * s))
 	wallet_label.add_theme_color_override("font_color", text_color)
 	share_hint_label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_subtitle_font_size"]) * 0.85 * s))

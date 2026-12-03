@@ -199,6 +199,25 @@ func _ready() -> void:
 			if mode == "loadout_editor_legal" or mode == "loadout_editor_blocked":
 				editor.card_row(editor.draft.deck[3]).grab_focus()
 			await _wait(0.4)
+		"act_severance", "act_no_severance":
+			# META1b ux: the Act 2 screen right after the act 1 mini-boss paid, with 2 elites paid (act_severance) or none (act_no_severance, the pre-META1b look).
+			# Fabricated summary; a scratch profile makes the launch able to earn so the share lines show. Never the real user://profile.json.
+			LoadoutSession.persist_override = true
+			LoadoutSession.profile_path = "user://scratch/ux_capture_profile.json"
+			var sev_host := Node.new()
+			sub.add_child(sev_host)
+			var sev_controller := RunController.new()
+			sev_controller.name = "RunController"
+			sev_host.add_child(sev_controller)
+			var sev_summary: Dictionary = {"act": 2, "acts_total": 3, "title": "Act 2", "gold": 120, "relic_count": 3, "hp": 23.0, "max_hp": 30.0, "hp_before": 23.0, "healed": 0.0,
+				"heal_fraction": 0.0, "shares_last_boss": 10, "shares_wallet": 16}
+			sev_summary["line"] = String(RunConfig.ui()["act"]["summary"]) % [23, 30, 120, 3]
+			sev_summary["severance"] = {"count": 2, "per_elite": 3, "total": 6} if mode == "act_severance" else {"count": 0, "per_elite": 3, "total": 0}
+			var sev_screen := ActScreen.new()
+			sev_host.add_child(sev_screen)
+			await _wait(0.2)
+			sev_screen.show_act(sev_summary, true)
+			await _wait(0.7)
 		"act_heal", "act_low", "act_resumed":
 			# BD3a ux: the Act 2 screen with fabricated summaries (the numbers of RunController.act_summary), over the arena: a heal that leaves
 			# HP healthy (act_heal), a heal that leaves it low (act_low: red, "Low HP"), and a resumed act (healed 0: no heal line).

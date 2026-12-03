@@ -3,21 +3,32 @@ extends RefCounted
 ## Rule checks for one loadout (3d, GDD sections 4 and 9). Pure over plain data: every function takes the character id and reads the shipped
 ## databases, and the unique-card rules go through DeckRules/DeckCheck only (change E), so the editor shows the checker's own counts and messages.
 ##
-## An entry is {name: String, deck: Array[String], plan: Array[String], starter_relic: String ("" = none), passive_allocation: {version: 1}}.
+## An entry is {name: String, deck: Array[String], plan: Array[String], starter_relic: String ("" = none), passive_allocation: {version: 2, trees: {tree id: [node id]}}}
+## (META2a: PassiveAllocation. A version 1 entry, {version: 1}, is the reserved empty field and migrates to no nodes).
 
-const PASSIVE_VERSION := 1
+const PASSIVE_VERSION := PassiveAllocation.VERSION
 const ENTRY_KEYS: Array[String] = ["name", "deck", "plan", "starter_relic", "passive_allocation"]
 
 
 ## A fresh, normalised entry. `starter_relic` "" means none.
-static func make_entry(entry_name: String, deck: Array, plan: Array = [], starter_relic: String = "") -> Dictionary:
+static func make_entry(entry_name: String, deck: Array, plan: Array = [], starter_relic: String = "", passive_allocation: Dictionary = {}) -> Dictionary:
 	var deck_ids: Array[String] = []
 	for id: Variant in deck:
 		deck_ids.append(String(id))
 	var plan_ids: Array[String] = []
 	for id: Variant in plan:
 		plan_ids.append(String(id))
-	return {"name": entry_name, "deck": deck_ids, "plan": plan_ids, "starter_relic": starter_relic, "passive_allocation": {"version": PASSIVE_VERSION}}
+	return {"name": entry_name, "deck": deck_ids, "plan": plan_ids, "starter_relic": starter_relic,
+		"passive_allocation": _passive_of(passive_allocation)}
+
+
+## The allocation as stored: empty -> none, a readable one -> its version-2 form, anything else is kept as given so `entry_problems` can name it.
+static func _passive_of(passive_allocation: Dictionary) -> Dictionary:
+	if passive_allocation.is_empty():
+		return PassiveAllocation.empty()
+	if PassiveAllocation.shape_problems(passive_allocation).is_empty():
+		return PassiveAllocation.normalised(passive_allocation)
+	return passive_allocation.duplicate(true)
 
 
 ## The unique-card check of a deck, from the deck rules (live counts "Movement 4/3" and the shortfall messages).
@@ -128,16 +139,10 @@ static func entry_problems(character_id: String, entry: Variant) -> Array[String
 	else:
 		problems.append_array(plan_problems(character_id, data["plan"]))
 	problems.append_array(relic_problems(character_id, data["starter_relic"]))
-	var passive: Variant = data["passive_allocation"]
-	if typeof(passive) != TYPE_DICTIONARY or not UserJson.is_whole((passive as Dictionary).get("version")) or int((passive as Dictionary)["version"]) < 1:
-		problems.append("passive_allocation must be an object with a whole-number version")
+	problems.append_array(PassiveAllocation.shape_problems(data["passive_allocation"]))
 	return problems
 
 
 ## A clean copy of a valid entry (floats from JSON turned into ints, ids into strings). Call only when entry_problems is empty.
 static func normalised(entry: Dictionary) -> Dictionary:
-	var passive: Dictionary = (entry["passive_allocation"] as Dictionary).duplicate(true)
-	passive["version"] = int(passive["version"])
-	var result: Dictionary = make_entry(String(entry["name"]).strip_edges(), entry["deck"], entry["plan"], String(entry["starter_relic"]))
-	result["passive_allocation"] = passive
-	return result
+	return make_entry(String(entry["name"]).strip_edges(), entry["deck"], entry["plan"], String(entry["starter_relic"]), entry["passive_allocation"])

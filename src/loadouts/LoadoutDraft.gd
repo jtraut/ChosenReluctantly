@@ -22,6 +22,8 @@ var deck: Array[String] = []
 var plan: Array[String] = []
 ## A starter relic id, or "" for none.
 var starter_relic: String = ""
+## META2a: the passive picks ({version, trees}); the editor keeps them as they were saved until META3's HQ screen edits them. {} = none.
+var passive_allocation: Dictionary = {}
 
 
 ## A new, empty draft for a class, to be saved in `slot`.
@@ -46,6 +48,7 @@ static func from_entry(for_character: String, for_slot: int, entry: Dictionary) 
 	draft.deck.assign(entry.get("deck", []))
 	draft.plan.assign(entry.get("plan", []))
 	draft.starter_relic = String(entry.get("starter_relic", ""))
+	draft.passive_allocation = (entry.get("passive_allocation", {}) as Dictionary).duplicate(true) if typeof(entry.get("passive_allocation")) == TYPE_DICTIONARY else {}
 	return draft
 
 
@@ -114,7 +117,7 @@ func size_text() -> String:
 
 ## The entry as it would be saved.
 func entry() -> Dictionary:
-	return LoadoutCheck.make_entry(loadout_name.strip_edges(), deck, plan, starter_relic)
+	return LoadoutCheck.make_entry(loadout_name.strip_edges(), deck, plan, starter_relic, passive_allocation)
 
 
 ## Every reason this draft can't be saved yet; empty means it can.

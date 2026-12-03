@@ -135,7 +135,7 @@ func test_a_saved_loadout_round_trips_with_name_deck_plan_relic_and_last_used() 
 	assert_array(loaded["deck"]).is_equal(CharacterDatabase.starting_deck("rogue"))
 	assert_array(loaded["plan"]).is_equal(plan)
 	assert_str(String(loaded["starter_relic"])).is_equal("chasing_paper")
-	assert_int(int((loaded["passive_allocation"] as Dictionary)["version"])).is_equal(1)
+	assert_int(int((loaded["passive_allocation"] as Dictionary)["version"])).is_equal(2)
 	assert_array(again.free_indices("rogue")).is_equal([0, 1, 3, 4])
 
 

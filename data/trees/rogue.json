@@ -19,7 +19,7 @@
 			"effect": { "modifiers": [ { "stat": "slot_cooldown.movement", "modifier_type": "multiplicative", "value": -0.05 } ] } },
 		{ "id": "hr_n_hit", "kind": "notable", "name": "Combo Meal", "links": ["hr_hit"], "rule_text": "When a dash ends, you deal 25% more damage for 2 s.",
 			"effect": { "triggers": [ { "event": "dash_ended", "filter": {}, "at": "player", "internal_cooldown": 0.5,
-				"effects": [ { "template": "buff", "params": { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.25, "duration": 2.0 } } ] } ] } },
+				"effects": [ { "template": "buff", "params": { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.25, "duration": 2.0, "refresh": true } } ] } ] } },
 		{ "id": "hr_n_run", "kind": "notable", "name": "Landing Fee", "links": ["hr_run"], "rule_text": "Ending a dash shoves nearby enemies and deals 4 physical damage in 2.5 m.",
 			"effect": { "triggers": [ { "event": "dash_ended", "filter": {}, "at": "event_position", "internal_cooldown": 0.5,
 				"effects": [ { "template": "aoe", "params": { "damage": 4, "damage_type": "physical", "radius": 2.5, "knockback_strength": 4.0 } } ] } ] } },
@@ -42,7 +42,7 @@
 			"effect": { "modifiers": [ { "stat": "status_tick_rate.bleed", "modifier_type": "multiplicative", "value": 0.3 } ],
 				"triggers": [ { "event": "enemy_killed", "filter": { "target_has_status": "bleed" }, "at": "player", "internal_cooldown": 0.0,
 					"effects": [ { "template": "heal", "params": { "amount": 1 } } ] } ] } },
-		{ "id": "bl_k", "kind": "keystone", "name": "Open Wound Policy", "links": ["bl_n_deep"], "choice_group": "keystones", "rule_text": "Bleed stacks 7 higher and deals 25% more. Light and heavy attacks deal 35% less.",
+		{ "id": "bl_k", "kind": "keystone", "name": "Open Wound Policy", "links": ["bl_n_deep"], "choice_group": "keystones", "rule_text": "Bleed can stack up to 10 and deals 25% more. Light and heavy attacks deal 35% less.",
 			"effect": { "modifiers": [
 				{ "stat": "status_max_stacks.bleed", "modifier_type": "additive", "value": 7 },
 				{ "stat": "status_damage_mult.bleed", "modifier_type": "multiplicative", "value": 0.25 },
@@ -64,7 +64,7 @@
 				"effects": [ { "template": "apply_status", "params": { "status_id": "stun", "duration": 0.6 } } ] } ] } },
 		{ "id": "gb_n_heavy", "kind": "notable", "name": "Escalation Notice", "links": ["gb_heavy", "gb_k"], "rule_text": "A heavy hit makes your light attacks 25% faster for 3 s.",
 			"effect": { "triggers": [ { "event": "hit_landed", "filter": { "origin": "heavy", "target_team": "enemy" }, "at": "player", "internal_cooldown": 0.5,
-				"effects": [ { "template": "buff", "params": { "stat": "attack_interval.light", "modifier_type": "multiplicative", "value": -0.25, "duration": 3.0 } } ] } ] } },
+				"effects": [ { "template": "buff", "params": { "stat": "attack_interval.light", "modifier_type": "multiplicative", "value": -0.25, "duration": 3.0, "refresh": true } } ] } ] } },
 		{ "id": "gb_k", "kind": "keystone", "name": "Unmetered Grievance", "links": ["gb_n_heavy"], "choice_group": "keystones", "rule_text": "Your heavy attack has almost no cooldown, but deals 30% less.",
 			"effect": { "modifiers": [
 				{ "stat": "attack_cooldown.heavy", "modifier_type": "multiplicative", "value": -0.9 },

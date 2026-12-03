@@ -63,7 +63,7 @@ bl_n_fast    notable   30  Rush Order
 
 bl_k         keystone  60  Open Wound Policy  [group: keystones]
     links: bl_n_deep
-    rule:  Bleed stacks 7 higher and deals 25% more. Light and heavy attacks deal 35% less.
+    rule:  Bleed can stack up to 10 and deals 25% more. Light and heavy attacks deal 35% less.
 
 gb1          small     10  Petty Grievance
     links: start, gb2

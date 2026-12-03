@@ -204,6 +204,11 @@ static func _validate_buff(params: Dictionary, errors: Array[String]) -> void:
 		_validate_buff_triggers(params, errors)
 	if params.has("charges") and not params.has("consume_on_cast"):
 		errors.append("'charges' needs 'consume_on_cast'")
+	if params.has("refresh"):
+		if typeof(params["refresh"]) != TYPE_BOOL:
+			errors.append("'refresh' must be true or false")
+		elif bool(params["refresh"]) and params.has("consume_on_cast"):
+			errors.append("'refresh' cannot be combined with 'consume_on_cast'")
 	if params.has("consume_on_cast"):
 		var consume: Variant = params["consume_on_cast"]
 		if typeof(consume) != TYPE_STRING or not (SlotTypeDatabase.has(String(consume)) or CardTags.is_known_tag(String(consume))):
@@ -764,6 +769,9 @@ static func _execute_detonate_status(params: Dictionary, context: EffectContext)
 ## Counter for unique buff modifier ids (not the clock, so seeded sim runs repeat).
 static var _buff_serial: int = 0
 
+## Latest expiry generation per refreshing buff ("<stat_modifiers instance>:<id>"), so an older timer cannot remove a refreshed buff.
+static var _refresh_generation: Dictionary = {}
+
 
 static func _execute_buff(params: Dictionary, context: EffectContext) -> void:
 	if not ("stat_modifiers" in context.caster):
@@ -787,6 +795,19 @@ static func _execute_buff(params: Dictionary, context: EffectContext) -> void:
 	if params.has("consume_on_cast"):
 		# Primed: StatModifiers ages it (the card controller advances it) and uses it up by matching casts.
 		stat_modifiers.add_primed_modifier(stat, modifier_id, modifier_type, value, String(params["consume_on_cast"]), int(params.get("charges", 1)), duration)
+		return
+	if bool(params.get("refresh", false)):
+		# Refreshing buff: one modifier per (source, stat); a re-cast replaces it and restarts the duration instead of stacking.
+		var refresh_id := "buff_refresh_%s_%s_%s" % [context.origin, stat, modifier_type]
+		var key := "%d:%s:%s" % [stat_modifiers.get_instance_id(), stat, refresh_id]
+		var generation: int = int(_refresh_generation.get(key, 0)) + 1
+		_refresh_generation[key] = generation
+		stat_modifiers.add_modifier(stat, refresh_id, modifier_type, value)
+		if context.caster.is_inside_tree():
+			context.caster.get_tree().create_timer(duration, false).timeout.connect(func() -> void:
+				if int(_refresh_generation.get(key, 0)) == generation:
+					_refresh_generation.erase(key)
+					stat_modifiers.remove_modifier(stat, refresh_id))
 		return
 	stat_modifiers.add_modifier(stat, modifier_id, modifier_type, value)
 	if context.caster.is_inside_tree():

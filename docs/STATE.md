@@ -6,13 +6,13 @@
 Last updated: 2026-12-02 (D58-D60 answered, META0 closed, META1b next; latest tag `playtest-2026-11-30-META1`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META1b (elite severance), `safe to chain`, brief in ROADMAP.** gameplay-dev done in 934c8f6: `shares_per_elite: 3`, `PlayerProfile.bank_elite`, `MetaShares.elite_summary`, `RunController.elite_severance()` and `act_summary()["severance"]` (`{count, per_elite, total}`), and the `meta1_test` real-profile read fixed. Suites run: meta1b 5, meta1 18, meta1_qa 3, meta1_ux 15, ux1b 21, map1_qa 26, all with 0 failures. Hashes unchanged. Its calls (DECISIONS at close): `kills_counted` is both the counted and the paid marker; a run saved before META1b and resumed counts old elites in `count` (rare, dev-only); `shares_this_run()` stays bosses-only. The repo runs.
+- **META1b (elite severance), `safe to chain`, brief in ROADMAP.** gameplay-dev done in 934c8f6: `shares_per_elite: 3`, `PlayerProfile.bank_elite`, `MetaShares.elite_summary`, `RunController.elite_severance()` and `act_summary()["severance"]` (`{count, per_elite, total}`), and the `meta1_test` real-profile read fixed. Suites run: meta1b 5, meta1 18, meta1_qa 3, meta1_ux 15, ux1b 21, map1_qa 26, all with 0 failures. Hashes unchanged. Its calls (DECISIONS at close): `kills_counted` is both the counted and the paid marker; a run saved before META1b and resumed counts old elites in `count` (rare, dev-only); `shares_this_run()` stays bosses-only. ux done in 98b429b: the act screen says "Severance: 2 elites, +6 shares", and the end rows say "Severance (2 elites): +6". The run total now includes severance. Strings are in `data/run.json` `ui.shares`. `meta1_ux_test` passes 20 of 20. Captures are in `docs/playtests/img/meta1b/`. The act-screen captures use a made-up summary, because a real run can't reach that screen with an elite paid. The victory screen wasn't captured. ux reports that `act_summary()` has no `severance` key, even though gameplay-dev's hand-back said it did; ActScreen falls back to `elite_severance()`. The repo runs.
 
 ## Exact next step
-1. **ux-designer: the META1b severance line** (act-transition screen and end screens, via `ShareText.end_rows`). Captures go in `docs/playtests/img/meta1b/` with a scratch profile. Then qa (full suite in the background), a playtester smoke check, the docs pass, close, and the tag. Eyes 72 expires at META1b's close.
+1. **qa: the META1b review** (full suite in the background; also check the `act_summary` severance key). Then a playtester smoke check, the docs pass, close, and the tag. Eyes 72 expires at META1b's close.
 2. Then **META2a**, then brief META2b. Eyes 73 expires at META2b's close.
 
-**Next role:** ux-designer (META1b).
+**Next role:** qa (META1b).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

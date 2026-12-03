@@ -240,7 +240,11 @@ static func node_cost(node: Dictionary) -> int:
 	if String(node.get("kind", "")) == START_KIND:
 		return 0
 	if node.has("cost"):
-		return int(node["cost"])
+		var raw: Variant = node["cost"]
+		# A non-numeric cost is reported by the validator; count it as 0 here instead of crashing.
+		if typeof(raw) == TYPE_INT or typeof(raw) == TYPE_FLOAT:
+			return int(raw)
+		return 0
 	return MetaConfig.node_cost(String(node.get("kind", "")))
 
 

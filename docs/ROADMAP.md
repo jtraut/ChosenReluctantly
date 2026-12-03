@@ -2033,7 +2033,7 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **Files likely:** `data/meta.json` and its validator, `src/loadouts/MetaShares.gd`, `src/loadouts/PlayerProfile.gd`, the elite-kill point in the run controller, the act and end screens, `tests/unit/meta1_test.gd` and a new test.
   - **GDD:** §8 (how shares work, D60 = B).
   - Then qa (targeted suites and the full suite in the background), a playtester smoke check (the severance line shows, and a windowed run with a scratch profile banks it), the docs pass, close, and the tag `playtest-YYYY-MM-DD-META1b`. Eyes 72 expires at this close (the first playable slice after META1), and it covers the new line too.
-- [ ] **META2a, the passive tree format, with caps and choice groups (game-lead brief 2026-12-02; META.md §3, §3a, §4, §8). One gameplay-dev sitting (under 120 tool calls). `safe to chain`** (an empty allocation changes nothing; no UI yet).
+- [x] **META2a, the passive tree format, with caps and choice groups (game-lead brief 2026-12-02; META.md §3, §3a, §4, §8). One gameplay-dev sitting (under 120 tool calls). `safe to chain`. CLOSED 2026-12-02: gameplay-dev 9588f5b, 615fdb5, 8502f7f, 20938ee, D1 fix c019eae; qa PASS 84b8dd2 (3078 in 234, 0 failures; +24 qa cases); docs pass 550294c; no tag (nothing player-visible).** (an empty allocation changes nothing; no UI yet).
   - **Goal:** a tree is data, an allocation is checked against the director's trade-off rules, and an allocated loadout's passives apply at run start.
   - **Acceptance:**
     1. **Tree format** (`data/trees/<id>.json`, one per class and element): nodes with `id`, `kind` (`start`, `small`, `notable`, `keystone`), `cost`, `links` (adjacent ids), an optional `choice_group`, and an effect. Smalls use `StatModifiers` entries on existing stats. Notables and keystones use the relic rule format (BUILD_DEPTH §4.2). The tree has `spend_cap_pct`. Costs default 10 / 30 / 60 (data).
@@ -2050,7 +2050,40 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **GDD:** §8 (trees force trade-offs, shares are the points, passive choices belong to loadouts).
   - **Hand-back:** commits, suites run and their counts, the final `passive_allocation` shape, and a `Remaining:` list if you stop early.
   - Then qa (targeted suites, full suite in the background, the hashes), docs pass, close. No playtester run and no tag: nothing player-visible.
-- [ ] **META2b, the Rogue tree (brief when META2a closes).** About 30 nodes of data in the META2a format: a start node, 3-4 branches for the Rogue archetypes in BUILD_DEPTH §5 with forks as choice groups, one keystone group, and a 60% cap. New relic-rule hooks only if a notable needs one.
+- [ ] **META2b, the Rogue tree (game-lead brief 2026-12-02; GDD §8 "Trees force trade-offs"; META.md §3, §3a; BUILD_DEPTH §5 and §9a). One gameplay-dev sitting (under 100 tool calls). `safe to chain`** (it applies only with an allocation, and none exists outside `--passives` until META3's HQ screen).
+  - **Goal:** the first real tree. A Rogue player has real choices: which archetype to push, which side of each fork, which one keystone.
+  - **Shape (data, `data/trees/rogue.json`, `scope: "class"`, `owner: "rogue"`, `spend_cap_pct: 60`):**
+    - **About 30 nodes:** a start node, then four branches from it, each about 6-8 nodes.
+      1. **Hit and Run** (BUILD_DEPTH R-B): Movement and Attack: Single.
+      2. **Bleed Out** (R-C): Bleed.
+      3. **Grudge Brawler** (R-D): light and heavy attacks.
+      4. **Survival:** max HP, armor and Recovery cooldown, the generic branch any build dips into.
+    - Kindling (R-A) is Fire's, so it belongs in the Fire tree (META4), not here. The director wants physical Rogue builds that aren't trapped in Fire (BUILD_DEPTH §9a).
+    - Each branch: 2-3 smalls, then a **fork that is a `choice_group` of 2** (two different takes on the archetype, for example Bleed "deeper stacks" against "faster ticks"), then a notable on each side.
+    - **Two keystones in one `choice_group`** at the far ends of two different branches, so a build takes at most one.
+    - Costs from `node_costs` (10 / 30 / 60). Full cost about 600, so the cap is about 360.
+  - **Effects:**
+    - **Smalls** use existing stats only (`damage_mult`, `max_hp`, `move_speed`, `armor`, `slot_cooldown.<slot>`, and `status_max_stacks.bleed` or the status damage stats where they exist).
+    - **Notables and keystones** use the relic rule format with existing trigger events. Add a new hook only if a notable can't be built otherwise; keep it to at most one, and say why.
+    - **Small sizes:** about +4% damage, +1-2 max HP, -3% slot cooldown, +2% move speed.
+    - **Notables and keystones are worth about one tier 1-2 relic.** A keystone is a rule change with a real cost, for example "your Heavy has no cooldown meter but deals 30% less".
+    - Names and rule text use the game's dry office tone. The story role is dormant, so these are placeholders.
+  - **Acceptance:**
+    1. The tree loads and passes the META2a validator. No node copies a relic's rule.
+    2. **The trade-off holds, checked with `PassiveAllocation.check` in a test:**
+       - a sensible capped build for each of the four branches is legal;
+       - owning both keystones is rejected by `choice_group`;
+       - owning both sides of any fork is rejected;
+       - a build that tries to take the whole tree is rejected by `cap`;
+       - no allocation within the cap reaches every notable.
+    3. Each notable and keystone fires in a headless run via `--passives=rogue:...`. A test per kind is enough, not one per node.
+    4. **Must hold:** with no allocation, the four hashes and the map-on golden are unchanged, and the SIM rows don't move (sims run on an empty account).
+    5. **Readable:** `tools/` or a test prints the tree as a list (id, kind, cost, links, group, rule text), so qa and the director can read it without a UI. Commit that listing as `docs/playtests/rogue_tree_v1.txt`.
+  - **Must hold for every agent:** never touch the real `user://profile.json`. Use `-Suite`; qa runs the full suite.
+  - **Out of scope:** the HQ screen (META3), Wizard and Fire trees (META4), balance measurement of an upgraded account (META6).
+  - **Files likely:** `data/trees/rogue.json`, perhaps one relic-rule hook in the relic trigger code, new tests.
+  - **Hand-back:** commits, the node list summary (branches, forks, keystones, full cost, cap), any new hook and why, suites and counts, hashes, judgment calls, and a `Remaining:` list if you stop early.
+  - Then qa (targeted suites, full suite in the background, the hashes, a read of the tree listing for overlaps and anything that breaks the run), a playtester run with a capped Bleed allocation via `--passives` (does it feel like a build?), the docs pass, close, and the tag `playtest-YYYY-MM-DD-META2b`.
 - [x] **TL5, tools sitting: run-mode scripted input and capture presets (game-lead, 2026-11-30, from the MER1 and UX1e smoke checks). One gameplay-dev sitting, under 100 tool calls. `safe to chain`. CLOSED 2026-11-30: built 5ac0c4c (root cause: `capture_screenshot.ps1` split `-Extra` at every comma), qa PASS 89b2e49, docs pass cd0595f; no tag (no player-visible change).** Tools only; no game rule, feel or balance changes.
   - **Goal:** the playtester can check input in a real run, and the capture presets land on the screens their names promise after MER1-A moved the merchant.
   - **Acceptance:**

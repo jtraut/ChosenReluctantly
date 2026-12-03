@@ -3,19 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-02 (META1b closed; latest tag `playtest-2026-12-02-META1b`; META2a next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-02 (META2a closed; latest tag `playtest-2026-12-02-META1b`; META2b next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META2a (tree format, caps, choice groups), `safe to chain`, brief in ROADMAP.** gameplay-dev finished all 8 items: 9588f5b (format, loader, validator, `node_costs` in meta.json), 615fdb5 (`passive_allocation` v2 `{version: 2, trees: {tree: [nodes]}}`, migrated from v1, `PassiveAllocation.check`/`can_add`/`budget_for`), 8502f7f (applied at run start through a `RunState.passives` snapshot and a separate `PassiveRules` RelicManager, not relics; `--passives=` and `--passives-dir=` flags), 20938ee (test: a notable fires and stays off the relic HUD). The test tree is `tests/fixtures/trees_valid/test_tree.json`. No tree content ships. Hashes are unchanged. Touched suites pass: new meta2a_tree 18, meta2a_allocation 12, meta2a_apply 13, plus 16 existing suites. Allocation is stricter now: v3+ and a v1 with extra keys are entry problems. Calls are in the hand-back (DECISIONS at close). **qa PASS 84b8dd2** (with the `.uid` files): 3078 in 234 suites, 0 failures, 19 min 32 s; with `meta2a_qa_test` (24) the count is 3102 in 235, and 1 case stays red until D1 is fixed. Hashes are unchanged. The repo runs.
+- **Nothing in progress.** META2a closed 2026-12-02 (docs pass 550294c, no tag). The META2b brief (the Rogue tree) is in ROADMAP. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev: fix qa's D1** (`PassiveTree.node_cost`/`full_cost` at `src/loadouts/PassiveTree.gd:243` call `int()` on a bad `cost` with no type guard, so `meta2a_qa_test.test_bad_cost_values_are_reported_not_crashed_on` is red on purpose). A tiny sitting. Then the docs pass and close. No playtester run, no tag. Then brief META2b (the Rogue tree). Eyes 73 expires at META2b's close.
+1. **gameplay-dev: META2b, the Rogue tree** (brief in ROADMAP, `safe to chain`). Then qa, a playtester run with a capped Bleed allocation via `--passives`, the docs pass, close, and the tag. Eyes 73 expires at META2b's close.
 
-**Next role:** gameplay-dev (META2a D1 fix).
+**Next role:** gameplay-dev (META2b).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- **Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- **Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -27,7 +27,8 @@ Last updated: 2026-12-02 (META1b closed; latest tag `playtest-2026-12-02-META1b`
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- Nothing yet.
+- README line 13: the `docs/META.md` row says "Only META1 is built". META1b and META2a are built too (tech-writer, 550294c).
+- README, ARCHITECTURE and CHANGELOG have mixed CRLF/LF line endings. Normalise them when convenient.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.

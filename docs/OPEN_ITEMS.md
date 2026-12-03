@@ -1,17 +1,17 @@
 # Director open items
 
-Last updated: 2026-12-02 (D58 = A, D59 = A, D60 = B recorded; META0 closed; META1b next)
-**Status:** **META1 is done and tagged `playtest-2026-11-30-META1`.** Beating a boss now earns company shares (act 1 mini-boss 10, act 2 mini-boss 20, final boss 40), and they're saved between runs. The act screen and the end screens show what you earned and your wallet. Nothing spends shares yet; the screens say "Spend them at HQ. HQ is under construction." Before that (same day): MER1 (one merchant per act, always in room 9; money shows as `$`), UX1e (a clearer room-9 merchant on the map) and TL5 (tool fixes). **Your D58-D60 answers and your trade-off note are now in GDD §8:** one wallet, shares are the node costs, and elites pay a small severance. Each tree has a spend cap, and some of its forks are choose-one. Next: META1b (elite severance, which you can play) and then META2a (the tree format, which has nothing to see yet).
+Last updated: 2026-12-02 (META1b closed and tagged; META2a next)
+**Status:** **META1b is done and tagged `playtest-2026-12-02-META1b`.** Every elite you beat in a normal run now pays a 3-share severance. The act and end screens show it, for example "Severance (1 elite): +3", and "Shares earned this run" includes it. Before that, META1 (`playtest-2026-11-30-META1`): beating a boss now earns company shares (act 1 mini-boss 10, act 2 mini-boss 20, final boss 40), and they're saved between runs. The act screen and the end screens show what you earned and your wallet. Nothing spends shares yet; the screens say "Spend them at HQ. HQ is under construction." Before that (same day): MER1 (one merchant per act, always in room 9; money shows as `$`), UX1e (a clearer room-9 merchant on the map) and TL5 (tool fixes). **Your D58-D60 answers and your trade-off note are now in GDD §8:** one wallet, shares are the node costs, and elites pay a small severance. Each tree has a spend cap, and some of its forks are choose-one. Next: META2a (the tree format, with nothing to see yet), then META2b (the Rogue tree).
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
 ## How to playtest
 
-- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-11-30-META1`, then `godot --path ../cr-play`.
+- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-12-02-META1b`, then `godot --path ../cr-play`.
 - **What to try (MER1 + UX1e):** plan your route to the room-9 merchant in act 1 and see whether arriving with about $220 feels like a payoff, or whether money feels pointless before then.
 - **Shares (META1):** only a normal launch (`godot --path .` with no extra flags) earns company shares. A launch with `--class=`, `--deck=`, `--run-room=` or another debug flag earns nothing and leaves your saved profile alone.
 - **Still useful when you next play:** time one full three-act run on a clock (the 15-20 minute target, GDD §9), and answer the vision check round 2 below.
-- **Latest known-good build:** `git checkout playtest-2026-11-30-META1`, play, then `git checkout main`. The one before it is `playtest-2026-11-30-UX1e`, then `playtest-2026-11-30-MER1`, then `playtest-2026-11-29-BAL1`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
+- **Latest known-good build:** `git checkout playtest-2026-12-02-META1b`, play, then `git checkout main`. The one before it is `playtest-2026-11-30-META1`, then `playtest-2026-11-30-UX1e`, then `playtest-2026-11-30-MER1`, then `playtest-2026-11-29-BAL1`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
 - **Relics:** `-- --relics=pyre_insurance+heavy_sigh` starts with relics; `-- --relic-cap=1` tries the give-one-up step.
 - **Normal run:** `godot --path .` (three acts of 10 rooms on a branching map; Continue on the class pick resumes a saved run). Extras: `-- --run-seed=5`, `-- --run-room=10` (act 1 mini-boss), `-- --run-room=30` (final boss), `-- --acts=1` (the old one-act run), `-- --no-map` (straight run), `-- --class=wizard`.
 - **Preset decks:** `godot --path . -- --list-decks`, then for example `-- --deck=fire-heavy-rogue --full-deck --run-room=10`.
@@ -27,7 +27,6 @@ Nothing right now. Next new number: D61.
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-- **72. The share lines, next time you finish a run** (a plain `godot --path .` launch; screenshots in `docs/playtests/img/meta1/after_*`). After the act 1 mini-boss, the act screen says: "+10 shares. Head of Facilities, terminated. Their shares go back to the company employees. You are one, technically." The end screens list each boss paid, the run total, your wallet, and "Spend them at HQ. HQ is under construction." Does the tone land, and do the lines read clearly? **Default: keep as built.** Added at META1's close. It expires at META1b's close, the next slice you can play, and covers META1b's new severance line too.
 - **73. How the trees force trade-offs** (your D58 note; GDD §8, `docs/META.md` §3a). I used both of your examples:
   - each tree takes at most **60%** of its full cost (your range was 50-75%);
   - every branch fork is a **pick one of 2-3**, and each tree's keystones are a pick one, so the paths diverge.

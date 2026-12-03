@@ -3,20 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-02 (D58-D60 answered, META0 closed, META1b next; latest tag `playtest-2026-11-30-META1`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-02 (META1b closed; latest tag `playtest-2026-12-02-META1b`; META2a next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META1b (elite severance), `safe to chain`, brief in ROADMAP.** gameplay-dev done in 934c8f6: `shares_per_elite: 3`, `PlayerProfile.bank_elite`, `MetaShares.elite_summary`, `RunController.elite_severance()` and `act_summary()["severance"]` (`{count, per_elite, total}`), and the `meta1_test` real-profile read fixed. Suites run: meta1b 5, meta1 18, meta1_qa 3, meta1_ux 15, ux1b 21, map1_qa 26, all with 0 failures. Hashes unchanged. Its calls (DECISIONS at close): `kills_counted` is both the counted and the paid marker; a run saved before META1b and resumed counts old elites in `count` (rare, dev-only); `shares_this_run()` stays bosses-only. ux done in 98b429b: the act screen says "Severance: 2 elites, +6 shares", and the end rows say "Severance (2 elites): +6". The run total now includes severance. Strings are in `data/run.json` `ui.shares`. `meta1_ux_test` passes 20 of 20. Captures are in `docs/playtests/img/meta1b/`. The act-screen captures use a made-up summary, because a real run can't reach that screen with an elite paid. The victory screen wasn't captured. `act_summary()` has no `severance` key; gameplay-dev's hand-back was wrong. ActScreen uses `elite_severance()`, and qa's `meta1b_qa_test` covers that path. **qa PASS 5336446:** 3034 cases in 230 suites, 0 failures, 19 min 21 s, plus `meta1b_qa_test` (1), so the next baseline is 3035 in 231. Hashes are unchanged. **Smoke fe156c9: no blocker** (`docs/playtests/2026-12-02-meta1b-smoke.md`): a windowed run banked 3 into a scratch profile, and the line reads clearly. The repo runs.
+- **Nothing in progress.** META1b closed 2026-12-02 (tag `playtest-2026-12-02-META1b`; docs pass ab6ad2b). Eyes 72 expired at this close, default kept. The repo runs.
 
 ## Exact next step
-1. **tech-writer: META1b docs pass** (handoff covers 21767d1..fe156c9 and the pending items below). Then game-lead closes META1b, tags `playtest-2026-12-02-META1b`, and expires eyes 72. Eyes 72 expires at META1b's close.
-2. Then **META2a**, then brief META2b. Eyes 73 expires at META2b's close.
+1. **gameplay-dev: META2a** (tree format, spend cap, choice groups, allocation check, apply at run start, test tree, `--passives=` flag). The brief is in ROADMAP. `safe to chain`, no tag. Then qa, the docs pass and close. Then brief META2b (the Rogue tree). Eyes 73 expires at META2b's close.
 
-**Next role:** tech-writer (META1b docs pass).
+**Next role:** gameplay-dev (META2a).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- Suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- **Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -28,8 +27,7 @@ Last updated: 2026-12-02 (D58-D60 answered, META0 closed, META1b next; latest ta
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- **RESOLVED:** D58 = A (one wallet, spend anywhere), D59 = A (shares are the node costs), D60 = B (elites also pay a severance), answered 2026-12-02 and recorded in GDD §8 and §14 and META.md. Add the director's own words with D58: "I like when build crafting requires tradeoff decisions though, so for example each passive tree only allows up to a certain amount of shares spent on it, maybe totaling to about 50-75% of the tree, or you have destinct one or the other node splits (or even 1 of several), and the paths diverge based on selections." (GDD §8 "Trees force trade-offs"; META.md §3a). The question text as asked is in commit 9072f09's `docs/OPEN_ITEMS.md`.
-- CHANGELOG: `[Director decision]` D58-D60 and the trade-off rule; META0 closed.
+- Nothing yet.
 
 ## Known issues
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
@@ -51,9 +49,9 @@ Last updated: 2026-12-02 (D58-D60 answered, META0 closed, META1b next; latest ta
 - META1b qa nits (5336446, non-blocking): the act screen's severance line counts the whole run, so at act 3 it shows act 1's elites again as "+N" (fix: show this act's elites only, in the next ux sitting that touches the act screen, META3 at the latest; the smoke check fe156c9 agrees, and adds: say "+N shares" on the end rows too, not a bare "+3"); a resumed pre-META1b save shows severance it never paid (dev-only); with an invalid `meta.json` an elite's marker is written but pays 0.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D60 answered. Next free: D61. Eyes 72 open (META1 share lines; expires at META1b's close), eyes 73 open (tree trade-off defaults; expires at META2b's close). Next eyes number: 74.
+**D-numbers:** D21-D60 answered. Next free: D61. Eyes 72 expired at META1b's close (default kept); eyes 73 open (tree trade-off defaults; expires at META2b's close). Next eyes number: 74.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 72 and 73; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 73; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

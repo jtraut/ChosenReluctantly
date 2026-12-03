@@ -2018,7 +2018,7 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **Files likely:** `tools/capture_screenshot.ps1`, `tools/capture_presets.json`, `tools/run_tests.ps1`, `tests/unit/tl5_presets_test.gd` or a new test.
   - **Hand-back:** commits, the suites run and their counts, which presets got a type and which an `unchecked_reason`, any preset removed, new commands for the README, and a `Remaining:` list if you stop early.
   - Then qa (targeted suites, a `-Suite` check, a `game_over_shares` capture against a scratch profile, the hashes), docs pass, close. No playtester run and no tag: no player-visible change.
-- [ ] **META1b, elite severance (game-lead brief 2026-12-02; D60 = B; META.md §2). gameplay-dev sitting (under 80 tool calls), then ux-designer for the screen line. `safe to chain`** (between-run currency only; nothing in a run changes, and nothing spends shares yet).
+- [x] **META1b, elite severance (game-lead brief 2026-12-02; D60 = B; META.md §2). gameplay-dev sitting (under 80 tool calls), then ux-designer for the screen line. `safe to chain`. CLOSED 2026-12-02: gameplay-dev 934c8f6; ux 98b429b; qa PASS 5336446 (3034 in 230, 0 failures); smoke fe156c9, no blocker; docs pass ab6ad2b; tag `playtest-2026-12-02-META1b`. Eyes 72 expired at this close, default kept.** (between-run currency only; nothing in a run changes, and nothing spends shares yet).
   - **Goal:** each elite beaten in a real run banks a small severance in shares, and the player sees it.
   - **Acceptance (gameplay-dev):**
     1. **Data:** `data/meta.json` gains `shares_per_elite: 3`, validated like `shares_per_boss`. Values come only from data.

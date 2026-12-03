@@ -33,7 +33,7 @@ Reply with the number and a word or two. **Each item has a default. If it's stil
     - Each of the four branches (Hit and Run, Bleed Out, Grudge Brawler, Survival) forks into a **pick one of 2**.
     - The two keystones are a pick one, and no legal build reaches more than 4 of the 8 notables.
   - **No tree screen yet (META3).** Try a build from the launch flag:
-    - **Bleed:** `godot --path . -- --class=rogue --passives=rogue:bl1+bl2+bl3+bl_deep+bl_n_deep+bl_k+sv1+sv2+sv3+sv_hp+sv_n_hp+hr1+hr2+hr3+hr_run+gb1+gb2+gb3+gb_light+gb_n_light`.
+    - **Bleed:** `godot --path . -- --class=rogue --deck=rogue-bleed-out --passives=rogue:bl1+bl2+bl3+bl_deep+bl_n_deep+bl_k+sv1+sv2+sv3+sv_hp+sv_n_hp+hr1+hr2+hr3+hr_run+gb1+gb2+gb3+gb_light+gb_n_light`.
     - **Heavy spam:** `godot --path . -- --class=rogue --deck=rogue-grudge-brawler --passives=rogue:gb1+gb2+gb3+gb_heavy+gb_n_heavy+gb_k+sv1+sv2+sv3`.
     - Debug launches earn no shares.
   - **What the bot saw (no human feel yet):**

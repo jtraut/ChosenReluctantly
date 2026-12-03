@@ -1,0 +1,29 @@
+{
+	"id": "test_tree",
+	"name": "Test Tree",
+	"scope": "class",
+	"owner": "rogue",
+	"spend_cap_pct": 60,
+	"nodes": [
+		{ "id": "start", "kind": "start", "name": "Entry Level", "links": ["dmg1", "hp1", "spd1"] },
+		{ "id": "dmg1", "kind": "small", "name": "Sharper Pencils", "links": ["start", "fork_a", "fork_b"], "rule_text": "+4% damage.",
+			"effect": { "modifiers": [ { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.04 } ] } },
+		{ "id": "fork_a", "kind": "small", "name": "Heavy Lifting", "links": ["dmg1", "notable_a"], "choice_group": "fork", "rule_text": "-5% Attack cooldowns.",
+			"effect": { "modifiers": [ { "stat": "slot_cooldown.attack_single", "modifier_type": "multiplicative", "value": -0.05 } ] } },
+		{ "id": "fork_b", "kind": "small", "name": "Light Touch", "links": ["dmg1", "notable_b"], "choice_group": "fork", "rule_text": "+2% move speed.",
+			"effect": { "modifiers": [ { "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.02 } ] } },
+		{ "id": "notable_a", "kind": "notable", "name": "Overkill Memo", "links": ["fork_a", "keystone_a"], "rule_text": "A heavy hit on a Burning enemy explodes: 5 fire in a 2 m radius.",
+			"effect": { "triggers": [ { "event": "hit_landed", "filter": { "origin": "heavy", "target_team": "enemy", "target_has_status": "burn" }, "at": "event_position", "internal_cooldown": 0.5,
+				"effects": [ { "template": "aoe", "params": { "damage": 5, "damage_type": "fire", "radius": 2.0 } } ] } ] } },
+		{ "id": "notable_b", "kind": "notable", "name": "Quiet Quitting", "links": ["fork_b", "keystone_b"], "rule_text": "+10% damage.",
+			"effect": { "modifiers": [ { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.1 } ] } },
+		{ "id": "keystone_a", "kind": "keystone", "name": "Glass Ceiling", "links": ["notable_a"], "choice_group": "keystones", "rule_text": "+20% damage, and no other keystone.",
+			"effect": { "modifiers": [ { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.2 } ] } },
+		{ "id": "keystone_b", "kind": "keystone", "name": "Hard Stop", "links": ["notable_b"], "choice_group": "keystones", "rule_text": "-20% all attack cooldowns.",
+			"effect": { "modifiers": [ { "stat": "slot_cooldown.attack_single", "modifier_type": "multiplicative", "value": -0.2 } ] } },
+		{ "id": "hp1", "kind": "small", "name": "Health Plan", "links": ["start"], "rule_text": "+4 max HP.",
+			"effect": { "modifiers": [ { "stat": "max_hp", "modifier_type": "additive", "value": 4 } ] } },
+		{ "id": "spd1", "kind": "small", "name": "Brisk Walk", "links": ["start"], "rule_text": "+3% move speed.",
+			"effect": { "modifiers": [ { "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.03 } ] } }
+	]
+}

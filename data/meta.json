@@ -1,5 +1,6 @@
 {
 	"shares_per_elite": 3,
+	"node_costs": { "small": 10, "notable": 30, "keystone": 60 },
 	"shares_per_boss": {
 		"mini_boss_act1": 10,
 		"mini_boss_act2": 20,

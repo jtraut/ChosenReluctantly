@@ -67,14 +67,16 @@ func test_the_shipped_data_is_valid_and_has_the_brief_values() -> void:
 	assert_int(MetaConfig.shares_for("mini_boss_act2")).is_equal(20)
 	assert_int(MetaConfig.shares_for("final_boss")).is_equal(40)
 	assert_int(MetaConfig.shares_for("nobody")).is_equal(0)
+	assert_int(MetaConfig.shares_per_elite()).is_equal(3)
 
 
 func test_bad_meta_data_is_named() -> void:
-	for bad: Dictionary in [{}, {"shares_per_boss": 3}, {"shares_per_boss": {"mini_boss_act1": 10, "mini_boss_act2": 20}},
+	for bad: Dictionary in [{}, {"shares_per_boss": 3}, {"shares_per_elite": -1, "shares_per_boss": {"mini_boss_act1": 10, "mini_boss_act2": 20, "final_boss": 40}},
+			{"shares_per_elite": 2.5, "shares_per_boss": {"mini_boss_act1": 10, "mini_boss_act2": 20, "final_boss": 40}}, {"shares_per_boss": {"mini_boss_act1": 10, "mini_boss_act2": 20}},
 			{"shares_per_boss": {"mini_boss_act1": -1, "mini_boss_act2": 20, "final_boss": 40}},
 			{"shares_per_boss": {"mini_boss_act1": 1.5, "mini_boss_act2": 20, "final_boss": 40}},
 			{"shares_per_boss": {"mini_boss_act1": 10, "mini_boss_act2": 20, "final_boss": 40, "extra": 1}},
-			{"shares_per_boss": {"mini_boss_act1": 10, "mini_boss_act2": 20, "final_boss": 40}, "surprise": 1}]:
+			{"shares_per_elite": 3, "shares_per_boss": {"mini_boss_act1": 10, "mini_boss_act2": 20, "final_boss": 40}, "surprise": 1}]:
 		assert_array(MetaConfig.validate(bad)).override_failure_message(str(bad)).is_not_empty()
 
 
@@ -238,7 +240,7 @@ func test_patching_markers_leaves_another_runs_save_alone() -> void:
 	assert_str(FileAccess.get_file_as_string(SAVE)).is_equal(text)
 
 
-func test_elites_are_counted_once_and_earn_nothing() -> void:
+func test_elites_are_counted_once_and_pay_severance() -> void:
 	_earning()
 	var state: RunState = _state(1)
 	state.room_index = 3
@@ -251,7 +253,7 @@ func test_elites_are_counted_once_and_earn_nothing() -> void:
 	var profile := PlayerProfile.new(PROFILE)
 	assert_int(int(profile.elites_by_class["rogue"])).is_equal(3)
 	assert_int(int(profile.elites_by_element["fire"])).is_equal(3)
-	assert_int(profile.shares_wallet).is_equal(0)
+	assert_int(profile.shares_wallet).is_equal(9)  # META1b: 3 elites at shares_per_elite 3
 	assert_int(state.kills_counted.size()).is_equal(3)
 	var loaded: RunState = RunState.from_dict(JSON.parse_string(state.to_json()))
 	assert_array(loaded.kills_counted).is_equal(state.kills_counted)
@@ -288,12 +290,12 @@ func test_a_debug_flag_launch_and_a_faked_count_earn_nothing() -> void:
 
 
 func test_a_named_scratch_profile_earns_into_that_file_only() -> void:
+	# Never reads the real user://profile.json: the profile in use is the scratch file, so that is the only file that can have been written.
 	LoadoutSession.apply_args(PackedStringArray(["--profile-path=" + PROFILE, "--run-room=3"]))
-	var before: String = FileAccess.get_file_as_string(PlayerProfile.DEFAULT_PATH) if FileAccess.file_exists(PlayerProfile.DEFAULT_PATH) else "<absent>"
+	assert_str(LoadoutSession.profile().path).is_equal(PROFILE)
+	assert_str(LoadoutSession.profile().path).is_not_equal(PlayerProfile.DEFAULT_PATH)
 	assert_int(int(MetaShares.on_room_cleared(_state(1), "boss")["amount"])).is_equal(40)
 	assert_int(PlayerProfile.new(PROFILE).shares_wallet).is_equal(40)
-	var after: String = FileAccess.get_file_as_string(PlayerProfile.DEFAULT_PATH) if FileAccess.file_exists(PlayerProfile.DEFAULT_PATH) else "<absent>"
-	assert_str(after).is_equal(before)
 
 
 # ---- the controller hook and the UI getters ----

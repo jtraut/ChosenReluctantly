@@ -1148,6 +1148,12 @@ func shares_lines() -> Array[Dictionary]:
 	return MetaShares.lines(_state)
 
 
+## META1b: this run's elite severance: {count: elites paid, per_elite, total: shares}. count is 0 when none paid or the launch cannot earn. `shares_this_run()` is
+## bosses only; the run's grand total is `shares_this_run() + elite_severance()["total"]`.
+func elite_severance() -> Dictionary:
+	return MetaShares.elite_summary(_state)
+
+
 ## META1: the total of `shares_lines()`.
 func shares_this_run() -> int:
 	return _state.shares_this_run() if _state != null else 0

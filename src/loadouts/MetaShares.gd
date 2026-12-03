@@ -4,7 +4,8 @@ extends RefCounted
 ## `LoadoutSession.profile()`; the rules, in one place:
 ##   - Shares are paid at the kill, once per run and boss. The run's `shares_paid` is the marker, and it is also patched into the run save at once
 ##     (`RunSave.patch_markers`), so quitting at the reward screen and continuing cannot pay the same boss twice.
-##   - Elites are counted the same way (`kills_counted`) and earn nothing yet.
+##   - Elites pay a severance (`shares_per_elite`, META1b) the same way: `kills_counted` is both the counted marker and the paid marker, written first.
+##     Kills counted before META1b are not back-paid.
 ##   - Only a profile that `can_earn()` (a real file or a named scratch file, never a gated launch or a faked count) pays or counts. Otherwise nothing changes.
 ##   - The amounts come from data/meta.json (`MetaConfig.shares_for`).
 
@@ -66,9 +67,11 @@ static func _count_elite(state: RunState, marker: String) -> void:
 	var profile: PlayerProfile = LoadoutSession.profile()
 	if not profile.can_earn():
 		return
-	state.kills_counted.append(marker)
+	if not MetaConfig.is_valid():
+		push_error("MetaShares: no severance (data/meta.json shares_per_elite invalid); the elite is counted but pays 0")
+	state.kills_counted.append(marker)  # the marker first, as for a boss
 	RunSave.patch_markers(state)
-	profile.count_elite(state.character_id, run_element(state))
+	profile.bank_elite(MetaConfig.shares_per_elite(), state.character_id, run_element(state))
 
 
 ## What the screens read for a run: [{boss_key, amount}] for every boss that paid this run, in boss order (empty when none paid or the launch cannot earn).
@@ -80,3 +83,12 @@ static func lines(state: RunState) -> Array[Dictionary]:
 		if state.shares_paid.has(key):
 			out.append({"boss_key": key, "amount": int(state.shares_paid[key])})
 	return out
+
+
+## META1b: what the screens read for this run's severance: {count, per_elite, total}. `count` is the elites paid this run (the run's counted markers, which are
+## only written by a launch that can earn, so it is 0 otherwise); `total` is count * the data value. A run resumed from a save made before META1b counts its
+## old kills too, which were not paid (a rare dev-time case).
+static func elite_summary(state: RunState) -> Dictionary:
+	var count: int = state.kills_counted.size() if state != null else 0
+	var per: int = MetaConfig.shares_per_elite()
+	return {"count": count, "per_elite": per, "total": count * per}

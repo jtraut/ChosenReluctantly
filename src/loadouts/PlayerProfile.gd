@@ -29,7 +29,7 @@ var shares_by_class: Dictionary = {}
 var shares_by_element: Dictionary = {}
 ## Boss kills banked per boss key (every key of MetaConfig.BOSS_KEYS is always present).
 var bosses_defeated: Dictionary = {}
-## Elite kills counted (they earn nothing yet, D60): by class and by element.
+## Elite kills counted (META1b: each also paid its severance): by class and by element.
 var elites_by_class: Dictionary = {}
 var elites_by_element: Dictionary = {}
 ## Reserved for Company Benefits (META5): always empty for now.
@@ -222,6 +222,21 @@ func bank_boss(boss_key: String, amount: int, class_id: String, element: String)
 func count_elite(class_id: String, element: String) -> bool:
 	if not can_earn():
 		return false
+	elites_by_class[class_id] = int(elites_by_class.get(class_id, 0)) + 1
+	elites_by_element[element] = int(elites_by_element.get(element, 0)) + 1
+	write()
+	return true
+
+
+## META1b: counts an elite kill and banks its severance (`amount` shares, same tallies as a boss) in one write. False (nothing changed) when this profile cannot earn.
+func bank_elite(amount: int, class_id: String, element: String) -> bool:
+	if not can_earn():
+		return false
+	var paid: int = maxi(amount, 0)
+	shares_wallet += paid
+	shares_total += paid
+	shares_by_class[class_id] = int(shares_by_class.get(class_id, 0)) + paid
+	shares_by_element[element] = int(shares_by_element.get(element, 0)) + paid
 	elites_by_class[class_id] = int(elites_by_class.get(class_id, 0)) + 1
 	elites_by_element[element] = int(elites_by_element.get(element, 0)) + 1
 	write()

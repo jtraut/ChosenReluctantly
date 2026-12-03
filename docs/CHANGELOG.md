@@ -2,6 +2,28 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-02 (META2a: passive tree format, caps and choice groups)
+
+No player-visible change, no tree content ships, no new third-party assets. Commit range ab6ad2b..c019eae. gameplay-dev 9588f5b, 615fdb5, 8502f7f, 20938ee, D1 fix c019eae; qa PASS 84b8dd2; game-lead a83c506, 5fb5ad0 (calls in DECISIONS "2026-12-02 - META2a calls"). Sim hashes unchanged. Suite: 3078 cases in 234 suites (qa full run, 19 min 32 s, 0 failures); 3102 in 235 with `meta2a_qa_test`, all green after c019eae (not re-run in full).
+
+*Added*
+- **Passive tree format and validator (META2a).** A tree is one file, `data/trees/<id>.json`: `{id, name, scope: class|element, owner, spend_cap_pct 50..75, nodes[]}`, with start / small / notable / keystone nodes, links, optional `cost` and `choice_group`, and relic-format effects. The validator checks two-way links, one start node with everything reachable, a cap below the full cost, choice groups of 2 or more, no triggers on a small, no node that copies a relic's rule, and no `per_run_stat`. These enforce the trade-off rule (GDD section 8, META.md 3a). New: `PassiveTree`, `TreeDatabase` (9588f5b). No tree ships; a missing `data/trees/` means no trees.
+- **Node costs.** Optional `data/meta.json` `node_costs`: small 10, notable 30, keystone 60 (new; no costs existed). The start node is free (9588f5b).
+- **Loadout allocation v2 and the legality check.** `PassiveAllocation.check` returns `{ok, problems, messages, spend, caps, total}` for the rules `unknown_tree`, `unknown_node`, `duplicate`, `scope`, `adjacency`, `choice_group`, `cap` and `budget`; also `can_add` and `budget_for(profile)` (wallet minus Benefits) (615fdb5).
+- **Passives at run start.** `PassiveStart.apply`, called from `LoadoutStart.apply`, writes a `RunState.passives` and `RunState.passive_max_hp` snapshot that is saved with the run. Notables and keystones run in a separate `PassiveRules` RelicManager under RunController: not relics, not on the relic HUD, nothing created with no allocation. An illegal allocation applies no passives and logs a warning (8502f7f, 20938ee).
+- **Debug flags** `--passives=<tree>:<node>+<node>` (`;` between trees; skips only the budget rule; a bad allocation exits 2 naming the rule) and `--passives-dir=<dir>` (trees from another directory, for example `res://tests/fixtures/trees_valid`). Both are debug flags and earn nothing (8502f7f).
+- Tests: `meta2a_tree_test`, `meta2a_allocation_test`, `meta2a_apply_test`, `meta2a_qa_test` (qa, 84b8dd2), the fixture tree `tests/fixtures/trees_valid/test_tree.json`.
+
+*Changed*
+- **`passive_allocation` goes from v1 to v2:** `{version: 2, trees: {<tree>: [node ids]}}`. A v1 entry migrates to empty; v3 or later, or a v1 with extra keys, is now a loadout entry problem (615fdb5).
+
+*Fixed*
+- `PassiveTree.node_cost` counted a non-numeric `cost` by raising an engine error; it now counts 0, and the validator still reports it (D1, c019eae).
+- Missing suite `.uid` files committed (84b8dd2).
+
+*Docs and process*
+- README: the `--passives` and `--passives-dir` flags and `node_costs`. ARCHITECTURE: new section "Passive trees and allocation (META2a)". Nothing new for RESOLVED.md.
+
 ## 2026-12-02 (META0 close, META1b: elite severance)
 
 Player-visible: elites now pay shares. Commit range 9072f09..3a81362. gameplay-dev 934c8f6, ux 98b429b, qa PASS 5336446, playtester smoke fe156c9 (no blocker; `docs/playtests/2026-12-02-meta1b-smoke.md`). No new third-party assets. Sim hashes unchanged. Suite: 3034 cases in 230 suites (qa full run, 19 min 21 s), 3035 in 231 with `meta1b_qa_test`.

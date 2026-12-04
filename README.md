@@ -159,6 +159,7 @@ Notes:
 
 ### HQ screen (META3)
 - **What it is:** where you spend company shares on a loadout's trees. Open it from the start screen ("HQ: <loadout>", run 2 onward) or from the game-over and victory screens ("HQ: spend your shares"; leaving HQ from an end screen goes on to the next run). It shows the wallet and what is left to spend; each tree (class, then element) is a tab with a spend-against-cap bar. Click a node to buy it; click an owned node to refund it (only if nothing else depends on it). Respec tree and Respec all are free, with no confirm. Every change saves at once. Esc goes back. Space does nothing (it is the Movement card key). The Wizard class tree and the Fire element tree say "no tree yet" until META4; only `data/trees/rogue.json` ships.
+- **META3c polish:** small nodes show a stat label; an explainer line states the per-tree cap in words; a "Your build" panel sums owned nodes (penalties first, never folded); one wallet line; arrow and controller focus follow the tree layout. Words and limits are in `data/run.json` `ui.hq`. At run start the log prints `Passives applied: <tree> <n> nodes (<spend> shares)` per tree.
 - **When it applies:** passives bought in HQ apply to the next run started from that loadout. A preset-deck run has none. A launch that earns nothing (any debug flag, sim, scenario, headless) opens no HQ button on the end screens.
 - **Words:** `data/run.json` `ui.hq`. Rules: `src/loadouts/HqModel.gd`; layout and looks: `src/ui/HqView.gd`. Code map: `docs/ARCHITECTURE.md` "The HQ screen (META3)".
 - **Try it (scratch files, never the real ones; the script launch was not run to the end here, its `-NoLaunch` output was):**
@@ -168,7 +169,7 @@ Notes:
   powershell -File tools\seed_hq_scratch.ps1 -NoLaunch       # only seed and print the args (verified: exit 0)
   ```
   To open HQ straight away, add `--open-hq=1` to the printed args (`godot --path . -- <args> --open-hq=1`).
-- **Pass Windows paths** (`C:\...`) to `--profile-path=` and `--loadouts-path=`, not bash `/c/...` paths: a bad path fails quietly (playtester finding).
+- **Pass Windows paths** (`C:\...`) to `--profile-path=` and `--loadouts-path=`, not bash `/c/...` paths. A named path whose folder does not exist now logs a warning that names the path (`LoadoutSession.path_warning`, META3c; verified with `--profile-path=/c/nonexistent_dir/p.json`).
 - **Capture** (needs a renderer; verified for `hq_rogue`: PNG saved, exit 0): `powershell -File tools\capture_screenshot.ps1 -Preset hq_rogue -Resolution 1152x648 -Out <png>`. Presets: `hq_rogue`, `hq_rogue_bleed`, `hq_wizard`, `hq_rogue_start` (the start screen with its HQ button), `hq_game_over` (not run in this pass). A preset can carry `seed_profile` and `seed_loadouts`: the script copies them fresh to `screenshots\scratch\<preset>\`, so a capture never touches the real profile. Don't combine `hq_game_over` with `--runs-finished`.
 - **Tests:** `powershell -File tools\run_tests.ps1 -Suite meta3a`, `meta3b` or `meta3_qa` (verified: `meta3a` 28 cases, `meta3b` and `meta3_qa` exit 0).
 - **Data:** a loadout entry has an optional `element` (default: the class's `element_pool`; `loadouts.json` stays version 1); the run save has an optional `element` (format stays 2); a tree node has an optional `ui_pos: [x, y]`.

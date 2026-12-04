@@ -2,6 +2,29 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-03 (META3c: HQ polish)
+
+The HQ screen now explains itself: stat labels on small nodes, a plain-words cap line, a "Your build" summary, one wallet line, and focus that follows the layout. No balance changes. No new third-party assets. The sim hashes are unchanged (3172486861 / 916264160 / 2427461800 / 3476063471; golden 3529191576). Commit range 303b46d..fa7c494. gameplay-dev eb98ed5; ux beb820b, D1 fixes bcff89c and 50b15a6; qa 302462c (`docs/reviews/2026-12-03-meta3c-qa.md`; full run 3223 cases, 0 failures, 20 min 40 s, counted before `meta3c_qa`); playtester fa7c494 (no blocker, `docs/playtests/2026-12-03-meta3c.md`). Calls are in DECISIONS "META3c calls".
+
+*Added*
+- **Stat labels:** small nodes always show a short stat label ("+4% dmg", "+2 HP"). Words come from `data/run.json` `ui.hq` (`stats`, `stat_words`) (beb820b).
+- **Explainer line:** "Shares buy passives for this loadout. Each tree takes at most 336 of its 560 shares (60%): the cap. Respec is free." It drops the cap part when the scope has no tree.
+- **"Your build" summary panel:** sums the owned nodes' modifiers the way a run stacks them. Penalties (bad for the player) come first and are never folded; a lower-is-better stat counts an increase as a penalty (bcff89c, 50b15a6). Gains follow by size; gains beyond `summary_limit` (8) fold into "and N more stats". Notable and keystone names are listed underneath.
+- **New `data/run.json` `ui.hq` keys:** `stats`, `stat_words`, `summary_limit` and `lower_is_better` (prefixes `slot_cooldown.`, `attack_cooldown.`, `attack_interval.`).
+- **Passives log line:** at run start, `Passives applied: <tree> <n> nodes (<spend> shares)` is printed per tree (`PassiveStart.applied_lines`). Nothing prints for an empty allocation (eb98ed5).
+- **Missing-folder warning:** `LoadoutSession.path_warning` warns and names the path when a named `--profile-path=` or `--loadouts-path=` has a folder that does not exist (a bash `/c/...` path, for example). Verified: a headless launch with `--profile-path=/c/nonexistent_dir/p.json` printed the warning and exited 0.
+- Tests: `meta3c` (4), `meta3c_ux` (18), `meta3c_qa` (5).
+
+*Changed*
+- **One wallet line** replaces the two: "400 shares in the wallet: 310 used on this loadout, 90 left to spend."
+- **Empty trees** are dimmed: "no tree yet. Coming later. Your shares keep."
+- **Focus and controller:** arrow-key and controller focus in the tree follows the layout (`HqView.neighbours`).
+- **Start screen:** the HQ button is bigger and outlined. Focus returns to the loadout row that opened HQ.
+- **Capture tool:** `tools/ux_capture.gd` modes `act_severance` and `act_no_severance` also set a scratch loadouts path (`user://scratch/ux_capture_loadouts.json`).
+
+*Docs and process*
+- README: the "bad path fails quietly" note now describes the warning. ARCHITECTURE: the HQ section covers the summary, `neighbours` and the log line. RESOLVED: eyes 74 (expired, defaults kept: the cap explained in words, Wizard "no tree yet" tabs until META4, a short build summary panel).
+
 ## 2026-12-03 (META3: the HQ screen)
 
 You can now spend company shares. A new HQ screen buys and refunds nodes on a loadout's class and element trees. Nothing changes in a run that has no allocation, and the sim hashes are unchanged (3172486861 / 916264160 / 2427461800 / 3476063471; golden 3529191576). No balance changes. No new third-party assets. Commit range dbc780e..840c086. gameplay-dev (3a) aac7782, 6b49f49; ux (3b) 10b20a0, d07c925, fd529a2, f34618f, a3e68c8; qa PASS 31d5fee (`docs/reviews/2026-12-03-meta3-qa.md`; full run 3199 cases in 240 suites, 0 failures, about 20 min 30 s); D1 fix 6b3bf20; playtester 684011c (no blocker, `docs/playtests/2026-12-03-meta3.md`). Calls are in DECISIONS "META3 brief calls", "META3a calls" and "META3b calls".

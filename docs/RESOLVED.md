@@ -2,6 +2,14 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-03 (META3c close; eyes 74)
+
+Expired, not answered. Defaults kept and built. The item text is in `git show fa7c494:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| Eyes 74 | The HQ screen. | Expired at META3c's close (2026-12-03): defaults kept and built: the cap is explained in words; the Wizard keeps its "no tree yet / Coming later" tabs until META4; a short build summary panel. No director answer. | Built in META3c (eb98ed5, beb820b, bcff89c, 50b15a6); see CHANGELOG 2026-12-03 (META3c). |
+
 ## 2026-12-03 (META3 close; eyes 73)
 
 Expired, not answered. Default kept. The item text is in `git show 840c086:docs/OPEN_ITEMS.md`.

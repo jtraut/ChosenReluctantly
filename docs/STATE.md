@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META4 qa PASS 37832cf; smoke next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META4 qa PASS, smoke no blocker; rename fix and docs pass next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META4, the Wizard and Fire trees plus HQ buy feedback** (brief in ROADMAP, 2026-12-04). Three sittings: 4a (gameplay-dev, Wizard tree), 4b (fresh gameplay-dev, Fire tree), 4c (ux, buy flash and S3 notes). 4a (ba0c101), 4b (2e28586) and 4c (ffdba71, 7d7726c) built; qa FAIL 869cb64 (D1); fixed d52ac0f; qa PASS 37832cf; playtester smoke next. Was: (1) gameplay-dev adds `"target": "self"` to `th_n_stack`'s `apply_status` in data/trees/wizard.json, renames the tree nodes Hot Desking (`cb_n_dur`) and Office Hours (`wd2`), extends the name-clash test to cards; (2) re-run meta4_qa, meta4a_wizard_tree, meta4b_fire_tree, meta4c_ux, tl5_presets; (3) qa flips to PASS. The repo runs.
+- **META4, the Wizard and Fire trees plus HQ buy feedback** (brief in ROADMAP, 2026-12-04). Three sittings: 4a (gameplay-dev, Wizard tree), 4b (fresh gameplay-dev, Fire tree), 4c (ux, buy flash and S3 notes). 4a (ba0c101), 4b (2e28586) and 4c (ffdba71, 7d7726c) built; qa FAIL 869cb64 (D1); fixed d52ac0f; qa PASS 37832cf; smoke 00228a0 no blocker; a micro rename fix (duplicate "Standing Desk") then the docs pass. Was: (1) gameplay-dev adds `"target": "self"` to `th_n_stack`'s `apply_status` in data/trees/wizard.json, renames the tree nodes Hot Desking (`cb_n_dur`) and Office Hours (`wd2`), extends the name-clash test to cards; (2) re-run meta4_qa, meta4a_wizard_tree, meta4b_fire_tree, meta4c_ux, tl5_presets; (3) qa flips to PASS. The repo runs.
 
 ## Exact next step
 1. **ux-designer: META4c** (brief items 1-7, including renaming the Fire notable "Hot Streak").
 2. Then ux-designer for META4c, then qa, playtester smoke, docs pass, close, tag `playtest-YYYY-MM-DD-META4`.
 3. Rogue tree tuning waits on the director's play (`needs your play first`). META5 (Company Benefits) comes after META4.
 
-**Next role:** playtester (META4 smoke).
+**Next role:** gameplay-dev (rename), then tech-writer.
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -34,7 +34,9 @@ Last updated: 2026-12-04 (META4 qa PASS 37832cf; smoke next). STATE holds only w
 ## Known issues
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.
 - The Bleed notables and keystones in a real windowed run were not seen live (META3 and META3c smoke proved max HP and the log line only).
-- **Next HQ ux polish (META3c smoke fa7c494, S3):** no feedback on a buy beyond the tick (add a flash); the Wizard side panel still says "click to buy" with nothing to buy; "and N more stats" can't be opened; penalties and gains share a colour; the explainer doesn't say how shares are earned; the full 31-node focus walk and a controller are untested.
+- **Next HQ ux polish (META4 smoke 00228a0, S3):** keystone hexagons show no cost, and Fire's second keystone label sits between two hexagons; after a buy the side panel shows the entry node, not the bought one; the pulse timing (0.35 s / 0.5 s) was only seen as a frozen frame; the full focus walk and a controller are untested. META3c's S3 notes were done in META4c.
+- **Charge and Burn stacks weren't visible in the META4 smoke's scripted Wizard fight** (S2), so the tree's build feel is unjudged; check the stack labels on a live fight, and add a capture or log of status stacks for the playtester (tooling gap, with a `--passives=` capture preset).
+- **Tree tuning flags for the director's first tree play (META4 qa N1, N2):** Charge has no `hard_cap` (21 stacks with the tree, 26 with Reading List; a full Thesis Defense is about 267); Spontaneous Combustion plus a Burn tick relic reaches about 50-60 Burn DPS per enemy at 10 stacks for -10% direct damage.
 - `capture_screenshot.ps1 -Extra` with several space-separated flags passes them as one argument (META3c smoke N4); pass them comma-separated or as separate quoted strings.
 - `data/run.json` has two `lower_is_better` lists, `ui.hq` (with `attack_cooldown.`) and `ui.event` (without). Unify them next time either is touched.
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.

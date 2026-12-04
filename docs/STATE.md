@@ -6,18 +6,18 @@
 Last updated: 2026-12-03 (META3 closed; latest tag `playtest-2026-12-03-META3`; META3c next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **Nothing in progress.** META3 closed 2026-12-03 (docs pass d9ae1f1, tag `playtest-2026-12-03-META3`). META3c: gameplay-dev eb98ed5 and ux beb820b built; qa next. The repo runs.
+- **Nothing in progress.** META3 closed 2026-12-03 (docs pass d9ae1f1, tag `playtest-2026-12-03-META3`). META3c: gameplay-dev eb98ed5 and ux beb820b built; qa PASS 302462c with D1 (the build summary hides keystone penalties) to fix before the playtest. The repo runs.
 
 ## Exact next step
-1. **qa: META3c** (eb98ed5, beb820b). Then playtester smoke, docs pass, close, tag. Eyes 74 expires at META3c's close.
+1. **ux-designer: META3c D1** (summary shows penalties first and never hides them). Then playtester smoke, playtester smoke, docs pass, close, tag. Eyes 74 expires at META3c's close.
 2. After META3c: META4 (Wizard and Fire trees) or META5 (Company Benefits); both are after META3 in META.md §10. game-lead picks at META3c's close.
 3. Rogue tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (`needs your play first`; eyes 73 expired with the default kept).
 
-**Next role:** qa (META3c).
+**Next role:** ux-designer (META3c D1).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- **Suite after META3 (qa 31d5fee): 3199 in 240, 0 failures, about 20 min 30 s; 3204 in 241 with `meta3_qa_test` (the skip removed in 6b3bf20).** Suite after META2b (qa 9b6a6e7): 3135 in 238 measured, 0 failures, 20 min 58 s.** Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- **Suite after META3c (qa 302462c): 3223, 0 failures, 20 min 40 s; 3228 with `meta3c_qa_test`.** Suite after META3 (qa 31d5fee): 3199 in 240, 0 failures, about 20 min 30 s; 3204 in 241 with `meta3_qa_test` (the skip removed in 6b3bf20).** Suite after META2b (qa 9b6a6e7): 3135 in 238 measured, 0 failures, 20 min 58 s.** Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.

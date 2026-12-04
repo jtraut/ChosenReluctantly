@@ -3326,3 +3326,6 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The screen shows plain words from `ui.hq.*`, never the model's raw messages,** which quote node ids.
 - **Leaving HQ from an end screen goes on to the next run** (the start screen). "Just played" is `--loadout=` or `LoadoutStore.last_used`; the run doesn't record its slot.
 - **A `screen` preset key ("hq", "start") replaces `unchecked_reason`** for HQ presets; the TL5 guard accepts it. **A new `--open-hq=<n>` launch flag** opens HQ for captures.
+
+## 2026-12-03 - META3c calls (game-lead)
+- **The HQ "Your build" summary never hides a penalty.** Negative stat lines come first, then the rest by size; only positive lines fold into "and N more". qa 302462c D1: the 8-line limit hid a keystone's -31% light and heavy damage. A trade-off the player can't see isn't a trade-off (GDD §8). [Raising the limit only, which still hides penalties on bigger builds.]

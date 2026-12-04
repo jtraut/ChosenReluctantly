@@ -2130,6 +2130,7 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
     1. A run-start log line when passives apply: "Passives applied: <tree> <n> nodes (<spend> shares)", or the existing warning when they're dropped. Testers can then confirm passives without a side effect.
     2. A named `--profile-path=` or `--loadouts-path=` whose parent folder doesn't exist, or that can't be read, logs a clear warning naming the path (the playtester's bash-path trap). It still falls back as today.
     3. qa N3: `tools/ux_capture.gd` act modes also set a scratch loadouts path.
+  - **gameplay-dev part built 2026-12-03** (eb98ed5; `meta3c` 4 cases, meta3a/meta2a_apply/meta3_qa green; hashes unchanged). Log line `Passives applied: <tree> <n> nodes (<spend> shares)`; `LoadoutSession.path_warning` on a missing parent folder; `ux_capture.gd` act modes use a scratch loadouts path.
   - **ux-designer:**
     1. **F1:** one short line on the screen that says what shares buy and what the cap means (eyes 74 default: say it in words). Small nodes show a short stat label (for example "+4% dmg") next to or under the cost, if it fits at 1152x648; otherwise on focus only, and say which.
     2. **F5, a build summary panel:** what this loadout's picks add up to (stat totals and the notable or keystone names), updated on each buy, refund or respec.

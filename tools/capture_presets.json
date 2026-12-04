@@ -507,5 +507,23 @@
         "seed_profile": "tests/fixtures/hq/profile_400.json",
         "seed_loadouts": "tests/fixtures/hq/loadouts.json",
         "screen": "hq"
+    },
+    "hq_game_over": {
+        "description": "META3b: the game-over screen with its HQ button (beside Try again) for the seeded Bleed Out loadout. Same route as game_over_shares (1 HP, dies in act 2) but on scratch copies of tests/fixtures/hq (never the real files). No --runs-finished: a faked profile can't earn, and the button hides. Captured at 60 s.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "60",
+        "actions": "6.6:ui_accept,8.0:ui_accept",
+        "extra": [
+            "--run-seed=1",
+            "--run-room=10",
+            "--run-hp=1",
+            "--run-clear-after=1",
+            "--run-auto-choose=relic:burnout_syndrome+skip",
+            "--loadout=1"
+        ],
+        "node_type": "mini_boss",
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts.json"
     }
 }

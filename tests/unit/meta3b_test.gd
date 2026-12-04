@@ -287,6 +287,45 @@ func test_the_open_hq_flag_is_one_based_and_ignores_nonsense() -> void:
 
 # ---- the end-screen entry ----
 
+## A Main stand-in for the end screens: the signal and the two methods GameOverScreen.bind needs, counting restarts.
+class FakeMain extends Node:
+	signal game_over_ready()
+	var over: bool = false
+	var restarts: int = 0
+
+	func is_game_over() -> bool:
+		return over
+
+	func restart_arena() -> void:
+		restarts += 1
+
+
+class FakeRunController extends Node:
+	func shares_enabled() -> bool:
+		return true
+
+	func character_id() -> String:
+		return "rogue"
+
+	func room_number() -> int:
+		return 11
+
+	func room_total() -> int:
+		return 30
+
+	func shares_lines() -> Array:
+		return []
+
+	func shares_this_run() -> int:
+		return 0
+
+	func shares_wallet() -> int:
+		return 400
+
+	func elite_severance() -> Dictionary:
+		return {"count": 0, "per_elite": 3, "total": 0}
+
+
 class FakeController extends RefCounted:
 	var earns: bool = true
 	var klass: String = "rogue"
@@ -325,6 +364,51 @@ func test_the_game_over_screen_has_an_hq_button_only_when_there_is_a_loadout_to_
 	assert_object(screen.hq_button).is_not_null()
 	assert_bool(screen.hq_button.visible).is_false()  # no run controller: the arena
 	assert_str(screen.hq_button.text).is_equal(String(RunConfig.ui()["hq"]["end_button"]))
+
+
+func test_leaving_hq_from_game_over_goes_on_to_the_next_run() -> void:
+	_session()
+	LoadoutSession.store().set_last_used("rogue", 0)
+	var fake := FakeMain.new()
+	var controller := FakeRunController.new()
+	controller.name = "RunController"
+	fake.add_child(controller)
+	add_child(fake)
+	auto_free(fake)
+	var screen: GameOverScreen = (load("res://scenes/ui/GameOverScreen.tscn") as PackedScene).instantiate()
+	screen.bind(fake)
+	fake.add_child(screen)
+	await _frames(1)
+	fake.over = true
+	screen.show_screen()
+	assert_bool(screen.hq_button.visible).is_true()
+	screen.disarm()
+	screen._on_hq_pressed()
+	await _frames(2)
+	assert_int(fake.restarts).is_equal(0)  # HQ is open: nothing restarts yet
+	var hq: HqScreen = screen._hq
+	assert_object(hq).is_not_null()
+	hq.close()
+	assert_int(fake.restarts).is_equal(1)  # leaving HQ goes on, as Try again does (the start screen opens on the new run)
+
+
+func test_the_victory_screen_has_an_hq_button_only_with_an_hq_slot() -> void:
+	var win: RunPromptScreen = (load("res://scenes/ui/RunPromptScreen.tscn") as PackedScene).instantiate()
+	win.kind = "win"
+	add_child(win)
+	auto_free(win)
+	await _frames(1)
+	assert_object(win.hq_button).is_not_null()
+	win.show_content({"title": "Won", "button": "New run"})
+	assert_bool(win.hq_button.visible).is_false()
+	win.show_content({"title": "Won", "button": "New run", "hq_slot": 0})
+	assert_bool(win.hq_button.visible).is_true()
+	assert_bool(win._dimmables().has(win.hq_button)).is_true()
+	var cleared: RunPromptScreen = (load("res://scenes/ui/RunPromptScreen.tscn") as PackedScene).instantiate()
+	add_child(cleared)
+	auto_free(cleared)
+	await _frames(1)
+	assert_object(cleared.hq_button).is_null()
 
 
 func test_a_shares_hint_no_longer_says_hq_is_under_construction() -> void:

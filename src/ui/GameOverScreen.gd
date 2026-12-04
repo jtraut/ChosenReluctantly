@@ -169,7 +169,7 @@ func _set_font(control: Control, base_size: int, s: float) -> void:
 	control.add_theme_font_size_override("font_size", roundi(float(base_size) * s))
 
 
-## META3b: HQ for the loadout just played. Back returns here, and Try again then leads on to the start screen.
+## META3b: HQ for the loadout just played. Leaving HQ goes on to the next run, which opens the start screen (the same path as Try again).
 func _on_hq_pressed() -> void:
 	if not is_armed() or _hq != null or _hq_slot == LoadoutArgs.NO_SLOT:
 		return
@@ -184,7 +184,9 @@ func _on_hq_pressed() -> void:
 func _on_hq_closed() -> void:
 	_hq = null
 	root.visible = true
-	hq_button.grab_focus()
+	retry_requested.emit()
+	if _main != null and _main.has_method("restart_arena"):
+		_main.call("restart_arena")
 
 
 func _on_try_again_pressed() -> void:

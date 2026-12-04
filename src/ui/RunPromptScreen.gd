@@ -304,7 +304,7 @@ func show_content(content: Dictionary) -> void:
 	var delay: float = float(UiConfig.run_ui().get("prompt_option_arm_delay", 0.4))
 	_fit_panel()
 	if refresh:
-		for dimmable: Control in [options_box, footer_box, button]:
+		for dimmable: Control in _dimmables():
 			dimmable.modulate.a = 1.0
 	else:
 		_armed_at_msec = Time.get_ticks_msec() + roundi(delay * 1000.0)
@@ -432,19 +432,27 @@ func _restore_focus() -> void:
 
 ## The cards (or the Continue / New run button) look a little dim until the arm delay has passed, so a press that
 ## does nothing is not a mystery.
+## The controls that dim while the arm delay runs (and the victory screen's HQ button, once it exists).
+func _dimmables() -> Array[Control]:
+	var out: Array[Control] = [options_box, footer_box, button]
+	if hq_button != null:
+		out.append(hq_button)
+	return out
+
+
 func _dim_until_armed(delay: float) -> void:
 	_arm_generation += 1
 	var generation: int = _arm_generation
 	var dimmed: float = 0.55
-	for dimmable: Control in [options_box, footer_box, button]:
+	for dimmable: Control in _dimmables():
 		dimmable.modulate.a = dimmed
 	if delay <= 0.0:
-		for dimmable: Control in [options_box, footer_box, button]:
+		for dimmable: Control in _dimmables():
 			dimmable.modulate.a = 1.0
 		return
 	await get_tree().create_timer(delay, true, false, true).timeout
 	if generation == _arm_generation:
-		for dimmable: Control in [options_box, footer_box, button]:
+		for dimmable: Control in _dimmables():
 			dimmable.modulate.a = 1.0
 
 
@@ -1174,7 +1182,7 @@ func _font(control: Control, key: String, s: float, cfg: Dictionary) -> void:
 	control.add_theme_font_size_override("font_size", roundi(float(cfg[key]) * s))
 
 
-## META3b: HQ for the loadout just played. Back returns to this summary, and "New run" then leads on to the start screen.
+## META3b: HQ for the loadout just played. Leaving HQ goes on to the next run (the start screen), the same path as "New run".
 func _on_hq_pressed() -> void:
 	if not visible or not options_armed() or _hq != null or _hq_slot < 0 or _controller == null:
 		return
@@ -1188,7 +1196,9 @@ func _on_hq_pressed() -> void:
 func _on_hq_closed() -> void:
 	_hq = null
 	root.visible = true
-	hq_button.grab_focus()
+	visible = false
+	confirmed.emit()
+	(get_parent() as Main).restart_arena()
 
 
 func _on_pressed() -> void:

@@ -483,7 +483,10 @@ func _stale_notice(inner: float) -> Control:
 func _footer() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(12.0 * _s))
-	var legend := _label(String(_texts.get("legend", "")), _px("option_small_font_size", 0.9), _color("option_flavor_color"))
+	var legend_text: String = String(_texts.get("legend", ""))
+	if from_end:
+		legend_text += "  " + String(_texts.get("from_end", ""))
+	var legend := _label(legend_text, _px("option_small_font_size", 0.9), _color("option_flavor_color"))
 	legend.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	legend.custom_minimum_size.x = 100.0
@@ -718,7 +721,7 @@ class NodeButton extends Button:
 			var tone: Color = Color.WHITE if fill == HqView.FILL_RING else (Color.html("#a89ca4") if fill == HqView.FILL_DIM else Color.html("#6b5a66"))
 			var caption: String = str(cost) if cost > 0 else ""
 			if named:
-				caption = ("%d  %s" % [cost, node_name]) if cost > 0 else node_name
+				caption = ("%d  %s" % [cost, node_name]) if cost > 0 and node_kind != "keystone" else node_name  # the keystone's cost is in the side panel: its name is wide
 			var above: bool = node_kind == "keystone"  # a keystone's caption goes over it, clear of the notable's caption before it
 			var baseline: float = c.y - _radius - 6.0 * _s if above else c.y + _radius + 14.0 * _s
 			draw_string(font, Vector2(-50.0 * _s, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x + 100.0 * _s, px, tone)

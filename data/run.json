@@ -181,6 +181,18 @@
         },
         "hq": {
             "title": "HQ", "subtitle": "%s, loadout %d: %s", "wallet": "Wallet: %d shares", "budget": "To spend: %d shares", "spent": "Spent: %d",
+            "wallet_line": "%d shares in the wallet: %d used on this loadout, %d left to spend.",
+            "explainer": "Shares buy passives for this loadout. Each tree takes at most %d of its %d shares (%d%%): the cap. Respec is free.",
+            "explainer_none": "Shares buy passives for this loadout. Respec is free.",
+            "tab_none_note": "Coming later. Your shares keep.",
+            "summary_title": "Your build", "summary_empty": "Nothing bought yet. Every pick adds up here.", "summary_notables": "Notables: %s", "summary_keystones": "Keystone: %s", "summary_more": "and %d more stats",
+            "stat_words": { "movement": "movement", "attack_single": "single attack", "attack_aoe": "AoE attack", "recovery": "recovery", "light": "light", "heavy": "heavy", "bleed": "Bleed" },
+            "stats": {
+                "max_hp": ["max HP", "HP"], "armor": ["armor", "armor"], "move_speed": ["move speed", "speed"], "damage_mult": ["damage", "dmg"],
+                "slot_cooldown.": ["%s cooldown", "%s CD"], "attack_cooldown.": ["%s attack cooldown", "%s CD"], "attack_interval.": ["%s attack delay", "%s delay"],
+                "attack_damage_mult.": ["%s attack damage", "%s dmg"], "card_damage_mult_vs_status.": ["card damage vs %s", "vs %s"], "status_damage_mult.": ["%s damage", "%s dmg"],
+                "status_max_stacks.": ["%s max stacks", "%s stacks"], "status_tick_rate.": ["%s tick rate", "%s tick"]
+            },
             "bar_label": "%s  -  %d of %d shares", "bar_label_full": "%s  -  %d of %d shares (cap)", "tab_none": "%s  -  no tree yet",
             "respec_tree": "Respec tree", "respec_all": "Respec all", "back": "Back", "hq_button": "HQ: %s", "hq_button_preset": "HQ (the preset deck has no passives)",
             "hq_button_none": "HQ (save a loadout first)", "end_button": "HQ: spend your shares", "respec_tree_done": "Respec: HR has approved your reorganisation. %d shares returned.", "respec_all_done": "Respec: HR has approved a full reorganisation. %d shares returned.",

@@ -39,8 +39,8 @@ var _respec_tree: Button = null
 var _respec_all: Button = null
 var _reset_button: Button = null
 var _back_button: Button = null
-var _wallet_label: Label = null
-var _budget_label: Label = null
+var _budget_label: Label = null  # the one wallet readout (F6)
+var _summary_label: Label = null
 
 
 ## Opens HQ for a saved loadout over `host` (a node); null when the slot holds no usable loadout. Uses the session's profile and store, so a scratch launch only touches scratch files.
@@ -277,10 +277,12 @@ func _rebuild() -> void:
 	left.add_theme_constant_override("separation", roundi(6.0 * _s))
 	body.add_child(left)
 	left.add_child(_tabs())
+	left.add_child(_explainer())
 	left.add_child(_tree_area())
 	body.add_child(_side_panel())
 	page.add_child(_footer())
 	_inspect(_focus_id)
+	_wire_edges()
 
 
 func _label(text: String, px: int, color: Color, wrap_width: float = 0.0) -> Label:
@@ -348,15 +350,10 @@ func _header() -> Control:
 	subtitle.size_flags_vertical = Control.SIZE_SHRINK_END
 	subtitle.clip_text = true
 	row.add_child(subtitle)
-	var money := VBoxContainer.new()
-	money.add_theme_constant_override("separation", 0)
-	_budget_label = _label(String(_texts.get("budget", "%d")) % int(_state["left"]), _px("option_title_font_size"), _color("option_accent_color"))
+	_budget_label = _label(HqView.wallet_line(_state, _texts), _px("option_body_font_size"), _color("option_accent_color"))
 	_budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	money.add_child(_budget_label)
-	_wallet_label = _label(String(_texts.get("wallet", "%d")) % int(_state["wallet"]), _px("option_small_font_size"), _color("prompt_text_color"))
-	_wallet_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	money.add_child(_wallet_label)
-	row.add_child(money)
+	_budget_label.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(_budget_label)
 	return row
 
 
@@ -370,6 +367,7 @@ func _tabs() -> Control:
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		box.add_theme_constant_override("separation", roundi(2.0 * _s))
 		var chosen: bool = index == _tab
+		var later: bool = not bool(tree["has_tree"])
 		var tab := Button.new()
 		tab.text = HqView.bar_label(tree, _texts)
 		tab.focus_mode = Control.FOCUS_ALL
@@ -381,7 +379,17 @@ func _tabs() -> Control:
 			tab.add_theme_stylebox_override(slot_name, normal)
 		tab.add_theme_stylebox_override("focus", focus)
 		tab.pressed.connect(select_tab.bind(index))
+		if later:
+			tab.modulate = Color(1.0, 1.0, 1.0, 0.55)  # dimmed: not built yet, not broken
 		box.add_child(tab)
+		if later:
+			var note := _label(String(_texts.get("tab_none_note", "")), _px("option_small_font_size", 0.95), _color("option_flavor_color"))
+			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			note.custom_minimum_size.y = 9.0 * _s
+			box.add_child(note)
+			row.add_child(box)
+			_tab_buttons.append(tab)
+			continue
 		var bar := SpendBar.new()
 		bar.fraction = HqView.bar_fraction(tree)
 		bar.shown = bool(tree["has_tree"])
@@ -394,6 +402,41 @@ func _tabs() -> Control:
 		row.add_child(box)
 		_tab_buttons.append(tab)
 	return row
+
+
+## F1: one line under the tabs saying what shares buy and what the cap means for the shown tree.
+func _explainer() -> Control:
+	var line := _label(HqView.explainer(current_tree(), _texts), _px("option_small_font_size"), _color("prompt_text_color"), 100.0)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return line
+
+
+## The tree JSON for each tab, paired with the model's state for it (what the summary and the node labels read; the model's state carries rule text, not modifiers).
+func _tree_pairs() -> Array:
+	var pairs: Array = []
+	for tree: Variant in (_state.get("trees", []) as Array):
+		if bool((tree as Dictionary).get("has_tree", false)):
+			pairs.append({"state": tree, "data": TreeDatabase.get_tree(String((tree as Dictionary)["tree_id"]))})
+	return pairs
+
+
+## The summary panel's lines (pure over the state; tests read it).
+func summary_lines() -> Array[String]:
+	var made: Dictionary = HqView.build_summary(_tree_pairs(), _texts)
+	var lines: Array[String] = []
+	var stats: Array = made["stats"]
+	var limit: int = 8
+	for index: int in mini(stats.size(), limit):
+		lines.append(String(stats[index]))
+	if stats.size() > limit:
+		lines.append(String(_texts.get("summary_more", "%d")) % (stats.size() - limit))
+	if not (made["notables"] as Array).is_empty():
+		lines.append(String(_texts.get("summary_notables", "%s")) % ", ".join(PackedStringArray(made["notables"])))
+	if not (made["keystones"] as Array).is_empty():
+		lines.append(String(_texts.get("summary_keystones", "%s")) % ", ".join(PackedStringArray(made["keystones"])))
+	if lines.is_empty():
+		lines.append(String(_texts.get("summary_empty", "")))
+	return lines
 
 
 func _tree_area() -> Control:
@@ -419,7 +462,13 @@ func _tree_area() -> Control:
 	_tree_view = TreeView.new()
 	_tree_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tree_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tree_view.setup(tree, HqView.lost_ids(tree["nodes"]), _cfg, _s)
+	var labels: Dictionary = {}
+	var data_nodes: Dictionary = PassiveTree.nodes_by_id(TreeDatabase.get_tree(String(tree["tree_id"])))
+	for node: Variant in (tree["nodes"] as Array):
+		var id: String = String((node as Dictionary)["id"])
+		if String((node as Dictionary)["kind"]) == "small" and data_nodes.has(id):
+			labels[id] = HqView.short_label(data_nodes[id], _texts)
+	_tree_view.setup(tree, HqView.lost_ids(tree["nodes"]), _cfg, _s, labels)
 	_tree_view.node_inspected.connect(_on_node_focus)
 	_tree_view.node_pressed.connect(press_node)
 	holder.add_child(_tree_view)
@@ -447,6 +496,7 @@ func _side_panel() -> Control:
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(gap)
+	column.add_child(_summary_box(inner))
 	if bool(_state["stale"]):
 		column.add_child(_stale_notice(inner))
 	_message_label = _label(_message, _px("option_small_font_size"), _color("option_flavor_color"), inner)
@@ -463,6 +513,19 @@ func _side_panel() -> Control:
 	_respec_all.pressed.connect(respec_all)
 	column.add_child(_respec_all)
 	return panel
+
+
+## F5: what this loadout's picks add up to, over both trees. Rebuilt with the screen after every buy, refund and respec.
+func _summary_box(inner: float) -> Control:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", _box(Color.html("#1a1218"), _color("option_card_border_color"), 1.5, 6.0, 7.0))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", roundi(3.0 * _s))
+	box.add_child(column)
+	column.add_child(_label(String(_texts.get("summary_title", "")), _px("option_body_font_size"), _color("option_accent_color"), inner - 14.0 * _s))
+	_summary_label = _label("\n".join(PackedStringArray(summary_lines())), _px("option_small_font_size"), _color("prompt_text_color"), inner - 14.0 * _s)
+	column.add_child(_summary_label)
+	return box
 
 
 func _stale_notice(inner: float) -> Control:
@@ -527,6 +590,19 @@ func _inspect(node_id: String) -> void:
 	_detail_status.text = HqView.status_line(node, tree, int(_state.get("left", 0)), lost, _texts)
 
 
+## F7: the tree's focus follows its layout; at its edges Up goes to the tab, Right to the side panel, and the tab's Down comes back to the start node.
+func _wire_edges() -> void:
+	if _tree_view == null or _tab >= _tab_buttons.size():
+		return
+	var side: Control = _respec_tree if _respec_tree != null and not _respec_tree.disabled else (_respec_all if _respec_all != null and not _respec_all.disabled else _back_button)
+	_tree_view.set_edges({"up": _tab_buttons[_tab], "right": side})
+	var start_id: String = PassiveTree.start_id({"nodes": current_tree()["nodes"]})
+	if _node_buttons.has(start_id):
+		_tab_buttons[_tab].focus_neighbor_bottom = _tab_buttons[_tab].get_path_to(_node_buttons[start_id] as Control)
+	for button: Button in _tab_buttons:
+		button.focus_neighbor_top = button.get_path_to(button)
+
+
 func _focus_first() -> void:
 	if _root == null:
 		return
@@ -578,7 +654,13 @@ class TreeView extends Control:
 	var _fractions: Dictionary = {}
 	var _centres: Dictionary = {}
 
-	func setup(tree: Dictionary, lost: Dictionary, cfg: Dictionary, s: float) -> void:
+	var _labels: Dictionary = {}
+	var _edges: Dictionary = {}
+	## {id: {left, right, up, down}} the ids focus moves to (HqView.neighbours of the placed nodes), "" = the edge.
+	var reach: Dictionary = {}
+
+	func setup(tree: Dictionary, lost: Dictionary, cfg: Dictionary, s: float, labels: Dictionary = {}) -> void:
+		_labels = labels
 		_tree = tree
 		_lost = lost
 		_cfg = cfg
@@ -587,7 +669,7 @@ class TreeView extends Control:
 		for node: Variant in (tree["nodes"] as Array):
 			var entry: Dictionary = node
 			var button := NodeButton.new()
-			button.setup(entry, HqView.look(entry, lost.has(String(entry["id"]))), cfg, s)
+			button.setup(entry, HqView.look(entry, lost.has(String(entry["id"]))), cfg, s, String(labels.get(String(entry["id"]), "")))
 			var id: String = String(entry["id"])
 			button.focus_entered.connect(func() -> void: node_inspected.emit(id))
 			button.pressed.connect(func() -> void: node_pressed.emit(id))
@@ -605,8 +687,9 @@ class TreeView extends Control:
 
 	func _place() -> void:
 		var pad := Vector2(40.0, 34.0) * _s
+		var pad_bottom: float = 52.0 * _s  # room for a small node's two caption lines under the last lane
 		var pad_right: float = 84.0 * _s  # a keystone's name is drawn centred under it, past the last column
-		var area := Rect2(pad, (size - pad - Vector2(pad_right, pad.y)).max(Vector2.ONE))
+		var area := Rect2(pad, (size - pad - Vector2(pad_right, pad_bottom)).max(Vector2.ONE))
 		_centres.clear()
 		for id: Variant in _fractions:
 			var frac: Vector2 = _fractions[id]
@@ -614,7 +697,37 @@ class TreeView extends Control:
 			_centres[String(id)] = centre
 			var button: NodeButton = buttons[String(id)]
 			button.position = centre - button.size * 0.5
+		_wire()
 		queue_redraw()
+
+	## What Up and Right do at the tree's own edge: {"up": Control, "right": Control}.
+	func set_edges(edges: Dictionary) -> void:
+		_edges = edges
+		_wire()
+
+	func _wire() -> void:
+		if not is_inside_tree() or _centres.is_empty():
+			return
+		var links: Dictionary = {}
+		for node: Variant in (_tree["nodes"] as Array):
+			links[String((node as Dictionary)["id"])] = (node as Dictionary)["links"]
+		reach = HqView.neighbours(_centres, links)
+		for id: Variant in reach:
+			var button: NodeButton = buttons[String(id)]
+			var ways: Dictionary = reach[id]
+			var sides: Dictionary = {"left": "focus_neighbor_left", "right": "focus_neighbor_right", "up": "focus_neighbor_top", "down": "focus_neighbor_bottom"}
+			for way: String in sides:
+				var target: Control = buttons[String(ways[way])] if String(ways[way]) != "" else null
+				if target == null and _edges.has(way) and _edges[way] != null and ((way == "up" and _is_top(String(id), ways)) or (way == "right" and _is_right(String(id), ways))):
+					target = _edges[way]
+				button.set(sides[way], button.get_path_to(target if target != null else button))
+
+	## Up leaves the tree only from a node with nothing above it, Right only from one with nothing to its right.
+	func _is_top(_id: String, ways: Dictionary) -> bool:
+		return String(ways["up"]) == ""
+
+	func _is_right(_id: String, ways: Dictionary) -> bool:
+		return String(ways["right"]) == ""
 
 	func _draw() -> void:
 		var drawn: Dictionary = {}
@@ -652,8 +765,10 @@ class NodeButton extends Button:
 	var _cfg: Dictionary = {}
 	var _s: float = 1.0
 	var _radius: float = 11.0
+	var stat_label: String = ""  # a small node's short stat ("+4% dmg"), drawn under its cost
 
-	func setup(node: Dictionary, shown: Dictionary, cfg: Dictionary, s: float) -> void:
+	func setup(node: Dictionary, shown: Dictionary, cfg: Dictionary, s: float, label: String = "") -> void:
+		stat_label = label
 		node_id = String(node["id"])
 		node_kind = String(node["kind"])
 		node_name = String(node["name"])
@@ -725,6 +840,14 @@ class NodeButton extends Button:
 			var above: bool = node_kind == "keystone"  # a keystone's caption goes over it, clear of the notable's caption before it
 			var baseline: float = c.y - _radius - 6.0 * _s if above else c.y + _radius + 14.0 * _s
 			draw_string(font, Vector2(-50.0 * _s, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x + 100.0 * _s, px, tone)
+		if stat_label != "":
+			var font2: Font = ThemeDB.fallback_font
+			var px2: int = roundi(12.0 * _s)
+			var line: float = c.y + _radius + (28.0 if cost > 0 else 14.0) * _s
+			var tone2: Color = Color.WHITE if fill == HqView.FILL_RING else (Color.html("#c9bcc6") if fill == HqView.FILL_SOLID else Color.html("#8d8089"))
+			var wide: float = font2.get_string_size(stat_label, HORIZONTAL_ALIGNMENT_LEFT, -1, px2).x
+			draw_rect(Rect2(c.x - wide * 0.5 - 2.0 * _s, line - float(px2) + 1.0 * _s, wide + 4.0 * _s, float(px2) + 3.0 * _s), Color(0.102, 0.071, 0.094, 0.9))  # a plate, so a link running behind never cuts the words
+			draw_string(font2, Vector2(-50.0 * _s, line), stat_label, HORIZONTAL_ALIGNMENT_CENTER, size.x + 100.0 * _s, px2, tone2)
 
 	func _draw_glyph(glyph: String, c: Vector2, g: float, colour: Color) -> void:
 		var w: float = maxf(2.2 * _s, g * 0.28)

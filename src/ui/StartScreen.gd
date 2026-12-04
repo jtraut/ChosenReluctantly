@@ -250,6 +250,7 @@ func open_hq(for_slot: int = LoadoutArgs.NO_SLOT) -> bool:
 	_hq = HqScreen.open_for(self, _controller.character_id(), target)
 	if _hq == null:
 		return false
+	_hq_slot = target
 	_hq.closed.connect(_on_hq_closed)
 	_root.visible = false  # the arrow keys must not reach the rows underneath
 	return true
@@ -260,10 +261,7 @@ func _on_hq_closed() -> void:
 	_root.visible = true
 	_choices = LoadoutChoices.start_choices(_controller.character_id())
 	_rebuild()
-	if _hq_button != null and not _hq_button.disabled:
-		_hq_button.grab_focus()
-	else:
-		_focus_last_used()
+	_focus_slot_row(_hq_slot)  # back on the row that opened HQ, not on the HQ button (so Enter starts that run, as it did before)
 
 
 func hq_button() -> Button:
@@ -397,12 +395,12 @@ func _add_hq_button(column: VBoxContainer, cfg: Dictionary, width: float) -> voi
 	button.text = hq_button_text(_choices, _hq_slot, hq_texts)
 	button.disabled = _hq_slot == LoadoutArgs.NO_SLOT
 	button.focus_mode = Control.FOCUS_ALL
-	button.add_theme_font_size_override("font_size", roundi(float(cfg["option_body_font_size"]) * _scale))
-	button.custom_minimum_size = Vector2(width - 4.0 * _scale, 36.0 * _scale)
+	button.add_theme_font_size_override("font_size", roundi(float(cfg["option_title_font_size"]) * _scale))
+	button.custom_minimum_size = Vector2(width - 4.0 * _scale, 46.0 * _scale)  # as tall as a loadout row: it is the way into the between-run loop, not a footnote
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color.html(String(cfg["option_card_color"]))
-	normal.border_color = Color.html(String(cfg["option_card_border_color"]))
-	normal.set_border_width_all(maxi(roundi(1.5 * _scale), 1))
+	normal.bg_color = Color.html(String(cfg["option_card_hover_color"]))
+	normal.border_color = Color.html(String(cfg["option_accent_color"]))  # the accent outline marks it as a button apart from the rows
+	normal.set_border_width_all(maxi(roundi(3.0 * _scale), 2))
 	normal.set_corner_radius_all(roundi(6.0 * _scale))
 	var focus: StyleBoxFlat = normal.duplicate() as StyleBoxFlat
 	focus.bg_color = Color.html(String(cfg["option_card_hover_color"]))
@@ -492,6 +490,15 @@ func choice_slots() -> Array[int]:
 		if button.has_meta("slot"):
 			out.append(int(button.get_meta("slot")))
 	return out
+
+
+## Focus the row of a loadout slot; the last used row when that slot has no row any more.
+func _focus_slot_row(slot: int) -> void:
+	for button in _buttons:
+		if button.has_meta("slot") and int(button.get_meta("slot")) == slot:
+			button.grab_focus()
+			return
+	_focus_last_used()
 
 
 func _focus_last_used() -> void:

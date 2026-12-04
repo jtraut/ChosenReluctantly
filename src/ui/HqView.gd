@@ -255,3 +255,130 @@ static func picks_cost(tree: Dictionary) -> int:
 		if String((node as Dictionary)["state"]) == "owned":
 			total += int((node as Dictionary)["cost"])
 	return total
+
+
+# ---- META3c: words for what the picks add up to, the one-line explainer, the wallet line, and focus by layout ----
+
+## The one wallet line (F6): the wallet, what this loadout used, and what is left, in one sentence.
+static func wallet_line(state: Dictionary, texts: Dictionary) -> String:
+	return String(texts.get("wallet_line", "%d / %d / %d")) % [int(state.get("wallet", 0)), int(state.get("spent", 0)), int(state.get("left", 0))]
+
+
+## The one-line explainer (F1): what shares buy, and what the cap of this tree means in shares and percent. A scope with no tree gets the line without a cap.
+static func explainer(tree: Dictionary, texts: Dictionary) -> String:
+	if not bool(tree.get("has_tree", false)) or int(tree.get("full_cost", 0)) <= 0:
+		return String(texts.get("explainer_none", ""))
+	var pct: int = roundi(100.0 * float(int(tree["cap"])) / float(int(tree["full_cost"])))
+	return String(texts.get("explainer", "")) % [int(tree["cap"]), int(tree["full_cost"]), pct]
+
+
+## A modifier's words: `stat` ("slot_cooldown.movement") to its name, long or short (data ui.hq.stats, exact key first, then the prefix up to and including the dot; the
+## part after the dot is a word from ui.hq.stat_words). An unknown stat shows its raw id, which is honest if ugly.
+static func stat_name(stat: String, texts: Dictionary, short: bool) -> String:
+	var table: Dictionary = texts.get("stats", {})
+	var index: int = 1 if short else 0
+	if table.has(stat):
+		return String((table[stat] as Array)[index])
+	var dot: int = stat.find(".")
+	if dot > 0 and table.has(stat.substr(0, dot + 1)):
+		var tail: String = stat.substr(dot + 1)
+		var words: Dictionary = texts.get("stat_words", {})
+		return String((table[stat.substr(0, dot + 1)] as Array)[index]) % String(words.get(tail, tail.replace("_", " ")))
+	return stat
+
+
+## "+4%" or "-3%" for a multiplicative value (a fraction), "+2" for an additive one. One decimal only when it is not whole.
+static func value_text(value: float, mod_type: String) -> String:
+	var shown: float = value * 100.0 if mod_type == "multiplicative" else value
+	var rounded: float = snappedf(shown, 0.1)
+	var body: String = "%d" % absi(roundi(rounded)) if is_equal_approx(rounded, roundf(rounded)) else "%.1f" % absf(rounded)
+	return ("-" if rounded < 0.0 else "+") + body + ("%" if mod_type == "multiplicative" else "")
+
+
+## The modifiers of a tree-data node ([] when it has none).
+static func node_modifiers(data_node: Dictionary) -> Array:
+	return ((data_node.get("effect", {}) as Dictionary).get("modifiers", []) as Array)
+
+
+## A small node's short label under its dot ("+4% dmg"), "" when its effect is triggers only (a notable shows its name instead). Several modifiers: the first two joined.
+static func short_label(data_node: Dictionary, texts: Dictionary) -> String:
+	var parts: Array[String] = []
+	for mod: Variant in node_modifiers(data_node):
+		var entry: Dictionary = mod
+		parts.append("%s %s" % [value_text(float(entry["value"]), String(entry["modifier_type"])), stat_name(String(entry["stat"]), texts, true)])
+		if parts.size() == 2:
+			break
+	return ", ".join(PackedStringArray(parts))
+
+
+## What the owned picks add up to, honestly from their effect modifiers (the same ones a run applies, stacked the way StatModifiers stacks them: additive values sum, and
+## multiplicative fractions sum). `trees` is a list of {state: the model's tree_state, data: the tree's JSON}. Returns
+## {stats: Array[String] (one "+4% damage" line per stat, in the order first met), notables: Array[String], keystones: Array[String]}. The free start node adds nothing.
+static func build_summary(trees: Array, texts: Dictionary) -> Dictionary:
+	var order: Array[String] = []
+	var totals: Dictionary = {}
+	var notables: Array[String] = []
+	var keystones: Array[String] = []
+	for pair: Variant in trees:
+		var data_by_id: Dictionary = {}
+		for data_node: Variant in ((pair as Dictionary).get("data", {}) as Dictionary).get("nodes", []):
+			data_by_id[String((data_node as Dictionary)["id"])] = data_node
+		for node: Variant in (((pair as Dictionary)["state"] as Dictionary).get("nodes", []) as Array):
+			var entry: Dictionary = node
+			if String(entry["state"]) != "owned" or String(entry["kind"]) == PassiveTree.START_KIND:
+				continue
+			if String(entry["kind"]) == "notable":
+				notables.append(String(entry["name"]))
+			elif String(entry["kind"]) == "keystone":
+				keystones.append(String(entry["name"]))
+			for mod: Variant in node_modifiers(data_by_id.get(String(entry["id"]), {})):
+				var key: String = "%s|%s" % [String((mod as Dictionary)["stat"]), String((mod as Dictionary)["modifier_type"])]
+				if not totals.has(key):
+					totals[key] = 0.0
+					order.append(key)
+				totals[key] = float(totals[key]) + float((mod as Dictionary)["value"])
+	var stats: Array[String] = []
+	for key: String in order:
+		var parts: PackedStringArray = key.split("|")
+		if absf(float(totals[key])) < 0.00001:
+			continue
+		stats.append("%s %s" % [value_text(float(totals[key]), parts[1]), stat_name(parts[0], texts, false)])
+	return {"stats": stats, "notables": notables, "keystones": keystones}
+
+
+## Focus by layout (F7): for each node, the node that Left, Right, Up and Down reach, from the drawn positions. `centres` is {id: Vector2} in the drawn area's pixels, `links` is
+## {id: Array of linked ids}. A direction with no node that way maps to "" (the screen then keeps the focus where it is or hands it to a neighbouring control).
+## Rule: Left and Right look only at nodes strictly that side (a linked node, or an unlinked one on the same row), a linked node beats an unlinked one, then the smallest
+## sideways gap, then the nearest. Up and Down look at nodes strictly above or below the same way, the same column first (the other lane). No wrap and no jumps: the same inputs always give the same answer.
+static func neighbours(centres: Dictionary, links: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var ids: Array = centres.keys()
+	ids.sort()
+	for id: Variant in ids:
+		var here: Vector2 = centres[id]
+		var best: Dictionary = {"left": "", "right": "", "up": "", "down": ""}
+		var best_cost: Dictionary = {"left": INF, "right": INF, "up": INF, "down": INF}
+		for other: Variant in ids:
+			if other == id:
+				continue
+			var d: Vector2 = (centres[other] as Vector2) - here
+			var linked: bool = (links.get(id, []) as Array).has(other) or (links.get(other, []) as Array).has(id)
+			var bonus: float = 0.25 if linked else 1.0
+			var tries: Array[Array] = []
+			var sideways: bool = linked or absf(d.y) <= absf(d.x) * 0.2  # an unlinked node only counts on the same row (a narrow cone), so Right never hops to another lane
+			var vertical: bool = linked or absf(d.x) <= absf(d.y) * 0.2  # and Up or Down on the same column
+			if d.x > 1.0 and sideways:
+				tries.append(["right", (absf(d.y) * 4.0 + d.x) * bonus])
+			if d.x < -1.0 and sideways:
+				tries.append(["left", (absf(d.y) * 4.0 - d.x) * bonus])
+			if d.y > 1.0 and vertical:
+				tries.append(["down", (absf(d.x) * 4.0 + d.y) * bonus])
+			if d.y < -1.0 and vertical:
+				tries.append(["up", (absf(d.x) * 4.0 - d.y) * bonus])
+			for attempt: Array in tries:
+				var way: String = attempt[0]
+				if float(attempt[1]) < float(best_cost[way]) - 0.0001:
+					best_cost[way] = attempt[1]
+					best[way] = String(other)
+		out[String(id)] = best
+	return out

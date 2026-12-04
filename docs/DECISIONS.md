@@ -3329,3 +3329,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 
 ## 2026-12-03 - META3c calls (game-lead)
 - **The HQ "Your build" summary never hides a penalty.** Penalties (lines that are bad for the player, so a lower-is-better stat such as a cooldown counts its increase as the penalty) come first, then the rest by size; only gains fold into "and N more". Corrected the same day after bcff89c sorted by sign, which put cooldown cuts in the penalty block and folded "+30% Bleed damage". qa 302462c D1: the 8-line limit hid a keystone's -31% light and heavy damage. A trade-off the player can't see isn't a trade-off (GDD §8). [Raising the limit only, which still hides penalties on bigger builds.]
+
+## 2026-12-04 - META4 brief calls (game-lead)
+- **META4 is one slice in three sittings** (4a Wizard tree, 4b Fire tree, 4c ux), with one qa, one smoke, one docs pass and one tag after 4c, as META3 did. META2b fit one tree in one sitting; two trees and a ux part don't fit one, and three review cycles would cost more. [Two slices, META4 and a separate ux polish slice.]
+- **The HQ buy feedback and the META3c S3 notes ride in META4c,** not a later slice: the smoke check needs both classes' HQ with real trees anyway (META.md §10 listed META4 as gameplay-dev only). [A separate ux sitting after META4.]
+- **The Wizard tree has no melee or attack-replacement node.** The spellblade belongs to the Battlemage subclass (D56 = A), and META.md §1 keeps subclass passives out of the trees. Its Ward branch uses the shipped ward and armor kit. [A "Hands-On Approach" keystone.]
+- **Controlled Burn (W-A) goes in the Fire tree,** like Kindling (R-A): both are Fire archetypes, and the Fire tree serves both classes. Branches: Kindling, Controlled Burn, Open Flame, and an optional Fire Safety branch. [Controlled Burn as a Wizard branch, which would leave a Rogue's Fire tree thin.]

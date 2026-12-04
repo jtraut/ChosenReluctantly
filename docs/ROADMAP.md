@@ -1697,7 +1697,7 @@ un_offer_report.ps1`.
 - **Carried into the next milestone playtest:** the hand-scripted captures of `--deck=wizard-thesis`, `--deck=wizard-ward-battlemage` and the loadout screen, 1366x768, and a run with a build-aware bot.
 
 ### Run order
-UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, while the director plays BD3b) -> TL4 and UX1c (optional, `safe to chain`, while he plays M4a) -> UX1d (director's M4b note, `safe to chain`) -> BAL1 (unblocked: the director played M4b on 2026-11-24; BD3c dropped, D56 = A) -> MER1 (room-9 merchant and money, director 2026-11-29, `safe to chain`) -> UX1e (room-9 merchant readability, `safe to chain`) -> TL5 (run-mode scripted input and capture presets, `safe to chain`) -> META0, the meta design pass (`docs/META.md`, proposed 2026-11-30; D58-D60 to the director) -> META1 (`safe to chain`) -> TL6 (tools) -> META1b (elite severance, `safe to chain`) -> META2a (tree format, caps, choice groups, `safe to chain`) -> META2b (Rogue tree data) -> META3 (HQ screen) -> META3c (HQ polish) -> META4-6 -> subclasses, Water, SIM2.
+UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, while the director plays BD3b) -> TL4 and UX1c (optional, `safe to chain`, while he plays M4a) -> UX1d (director's M4b note, `safe to chain`) -> BAL1 (unblocked: the director played M4b on 2026-11-24; BD3c dropped, D56 = A) -> MER1 (room-9 merchant and money, director 2026-11-29, `safe to chain`) -> UX1e (room-9 merchant readability, `safe to chain`) -> TL5 (run-mode scripted input and capture presets, `safe to chain`) -> META0, the meta design pass (`docs/META.md`, proposed 2026-11-30; D58-D60 to the director) -> META1 (`safe to chain`) -> TL6 (tools) -> META1b (elite severance, `safe to chain`) -> META2a (tree format, caps, choice groups, `safe to chain`) -> META2b (Rogue tree data) -> META3 (HQ screen) -> META3c (HQ polish) -> META4 (Wizard and Fire trees, HQ buy feedback) -> META5-6 -> subclasses, Water, SIM2.
 
 - [x] **UX1a, combat HUD readability. Done 2026-11-20** (ux 1abef8c; qa PASS e732d2e; playtest b06a637, no blocker; docs pass d7dc951; no tag, display only). Eyes 62-64 expired at this close, defaults kept. Original header: **UX1a, combat HUD readability (ux-designer, one sitting, well under 150 calls). `safe to chain`** (it changes no feel or balance; display only).
   - **Goal:** a crowded fight reads at a glance. The evidence is the shots `rogue-s3-crowded-fight.png`, `rogue-s3-act2-miniboss.png`, `rogue-s1off-final-boss.png` and `wizard-s1off-final-boss-half-hp.png`, plus STATE Known issues "Next ux polish".
@@ -2145,6 +2145,47 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **Must hold:** never touch the real `user://profile.json` or `user://loadouts.json`; the hashes and golden unchanged; touched suites with `-Suite`; qa runs the full suite.
   - **Out of scope:** tree numbers (waits on the director's play), Benefits (META5), the game-over overlap at 1152x648 (older, qa N1; take it only if it's a few lines), the Wizard and Fire trees (META4).
   - Then qa (targeted suites, full suite in the background, the hashes), a playtester smoke check of HQ, the docs pass, close, and the tag `playtest-YYYY-MM-DD-META3c`.
+- [ ] **META4, the Wizard and Fire trees, plus HQ buy feedback (game-lead brief 2026-12-04; META.md §3, §3a, §10; GDD §8 "Trees force trade-offs"; BUILD_DEPTH §5, §14). One slice in three sittings: META4a (gameplay-dev, the Wizard tree, under 80 tool calls), META4b (a fresh gameplay-dev, the Fire tree, under 80), then META4c (ux-designer, under 60). One qa review, one smoke check, one docs pass, one close and one tag (`playtest-YYYY-MM-DD-META4`) after 4c. `safe to chain`:** new trees apply only with an allocation, so nothing the director has played changes. Tree numbers get tuned after his play, like the Rogue's.
+  - **Goal:** a Wizard loadout's HQ has two real trees (Wizard and Fire), and a Rogue loadout gets the Fire tree next to its Rogue tree. Each tree has real choices: which archetype, which side of each fork, which one keystone.
+  - **Already wired (checked 2026-12-04):** `PassiveStart.apply` and `HqModel` read the loadout's class tree and element tree (`scope: "element"`, context `{character_id, element}`). `--passives=<tree>:<node>+<node>;<tree>:...` takes any loaded tree id. So both trees are data plus tests, unless a notable needs a hook.
+  - **Shape (both trees match the Rogue's):** about 31 nodes; full cost about 560 (`node_costs` 10 / 30 / 60); `spend_cap_pct: 60`. A start node, then 3-4 branches of 2-3 smalls, then a **fork that is a `choice_group` of 2**, then a notable on each side. **Two keystones in one `choice_group`** at the far ends of two different branches.
+  - **META4a, `data/trees/wizard.json`** (`scope: "class"`, `owner: "wizard"`). Branches:
+    1. **Thesis** (W-B): Charge and Attack: Single.
+    2. **Departure Lounge** (W-C): Movement (blink), and area hits right after a blink.
+    3. **Ward** (W-D as shipped): armor, the Utility slot, standing your ground. **No melee and no light/heavy attack replacement:** the spellblade is the Battlemage subclass (D56 = A, GDD §6), and a subclass passive isn't a tree node (META.md §1).
+    4. **Tenure** (survival): max HP, armor, Recovery cooldown, the generic branch any build dips into.
+    - Controlled Burn (W-A) is Fire's, so it goes in the Fire tree, as Kindling did.
+  - **META4b, `data/trees/fire.json`** (`scope: "element"`, `owner: "fire"`). **Both classes use it** (every run is Fire, and Fire cards are in both pools), so no node leans on one class's attacks or cards. Branches:
+    1. **Kindling** (R-A): Burn stacks, Burn ticks, damage to Burning enemies.
+    2. **Controlled Burn** (W-A): Zones (duration, area hits while a Zone is up).
+    3. **Open Flame** (generic Fire): fire hit damage, Attack: AoE cooldown.
+    4. Optional: a small **Fire Safety** branch (max HP, armor) if 3 branches come out short of about 31 nodes.
+  - **Effects:**
+    - **Smalls** use stats that exist today. In data now: `damage_mult`, `max_hp`, `move_speed`, `armor`, `slot_cooldown.<slot>`, `attack_interval.light`, `attack_cooldown.heavy`, `attack_damage_mult.<light|heavy>`, `status_max_stacks.<bleed|burn|charge>`, `status_tick_rate.<id>`, `status_damage_mult.<id>`, `card_damage_mult_vs_status.<id>`, `zone_duration_mult`, `zone_status_chance`, `slot_cooldown_skip.<slot>`. Sizes as the Rogue's: about +4% damage, +1-2 max HP, -3% slot cooldown, +2% move speed.
+    - **Notables and keystones** use the relic rule format with existing trigger events, worth about one tier 1-2 relic. A keystone is a rule change with a real, visible cost.
+    - **No exact copy of a relic rule** (the validator rejects it). The likely collisions: Kindling Jar (Burn stacks to 3), Burnout Syndrome (Burn ticks x2, stacks to 5), Smoldering Grudge (+25% card damage to Burning), Lingering Embers and Open Plan Office (Zone duration), Reading List (Charge stacks to 15).
+    - **Buff triggers use `refresh: true`**, as Combo Meal does (Known issues: buffs stack on re-cast).
+    - **A new hook only if a notable can't be built otherwise:** at most one per tree. Say why in the hand-back.
+    - **New lower-is-better stats** (anything where a smaller number is good) go in `data/run.json` `ui.hq.lower_is_better`, or the HQ summary misfiles the penalty. If you touch that file, unify it with `ui.event`'s list (Known issues).
+    - Names and rule text in the game's dry office tone; placeholders until story is active.
+  - **META4a and 4b acceptance (each sitting for its own tree):**
+    1. The tree loads and passes the META2a validator.
+    2. **The trade-off holds,** checked with `PassiveAllocation.check` in a test: a sensible capped build per branch is legal; both keystones are rejected by `choice_group`; both sides of any fork are rejected; the whole tree is rejected by `cap`; no allocation within the cap reaches every notable.
+    3. Each notable and keystone fires in a headless run via `--passives=`. A test per kind is enough. **4b also:** one Fire node applies in a Rogue run and in a Wizard run.
+    4. **Must hold:** with no allocation, the four hashes (3172486861 / 916264160 / 2427461800 / 3476063471) and the map-on golden 3529191576 are unchanged; the SIM rows don't move.
+    5. A listing committed as `docs/playtests/wizard_tree_v1.txt` (4a) and `docs/playtests/fire_tree_v1.txt` (4b), from the tool that made `rogue_tree_v1.txt`.
+  - **META4c, ux (after 4b; from STATE Known issues, META3c smoke S3):**
+    1. **Buy feedback:** a short flash or pulse on the bought node and the wallet, and on a refund (CLAUDE.md "Game feel"). Respect any reduced-motion setting if one exists.
+    2. The Wizard and Fire tabs show their real trees; check that the "click to buy" side-panel text and the "Coming later" state now appear only where they're true.
+    3. "and N more stats" can be opened (or the full list scrolls).
+    4. Penalties and gains have different colours, plus a non-colour cue (a sign or a marker).
+    5. The explainer says how shares are earned (bosses 10 / 20 / 40, elites 3, read from data).
+    6. Captures at 1152x648 and 1366x768: HQ for a Rogue loadout (Rogue and Fire tabs) and a Wizard loadout (Wizard and Fire tabs), and the flash mid-frame if a capture hook can hold it.
+  - **Must hold for every agent:** never touch the real `user://profile.json` or `user://loadouts.json`. Use `-Suite`; qa runs the full suite.
+  - **Out of scope:** Rogue tree tuning (`needs your play first`), Company Benefits and player level (META5), measuring an upgraded account (META6), the Battlemage subclass, the Water tree (comes with Water), and the buff-stacking `refresh` fix for shipped cards.
+  - **Files likely:** `data/trees/wizard.json`, `data/trees/fire.json`, maybe one relic-trigger hook, `data/run.json` (`lower_is_better`), the HQ screen scripts, new tests.
+  - **Hand-back (each sitting):** commits, the node list summary (branches, forks, keystones, full cost, cap), any hook and why, suites and counts, hashes, judgment calls, director-facing questions, and a `Remaining:` list if you stop early.
+  - Then qa (targeted suites, the full suite in the background, the hashes, a read of both listings for overlaps with relics and with each other, and for anything that breaks a run), a playtester smoke check (HQ for both classes; a real windowed Wizard run with a capped Thesis + Kindling allocation: does it feel like a build?), the docs pass, close, and the tag.
 - [x] **TL5, tools sitting: run-mode scripted input and capture presets (game-lead, 2026-11-30, from the MER1 and UX1e smoke checks). One gameplay-dev sitting, under 100 tool calls. `safe to chain`. CLOSED 2026-11-30: built 5ac0c4c (root cause: `capture_screenshot.ps1` split `-Extra` at every comma), qa PASS 89b2e49, docs pass cd0595f; no tag (no player-visible change).** Tools only; no game rule, feel or balance changes.
   - **Goal:** the playtester can check input in a real run, and the capture presets land on the screens their names promise after MER1-A moved the merchant.
   - **Acceptance:**

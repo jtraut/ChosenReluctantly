@@ -248,6 +248,8 @@ func _rebuild() -> void:
 	_s = GameOverScreen.ui_scale(get_viewport().get_visible_rect().size.y, float(_cfg["reference_height"]))
 	_tab_buttons.clear()
 	_node_buttons.clear()
+	_reset_button = null
+	_tree_view = null
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

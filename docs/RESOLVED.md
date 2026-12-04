@@ -2,6 +2,14 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-03 (META3 close; eyes 73)
+
+Expired, not answered. Default kept. The item text is in `git show 840c086:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| Eyes 73 | The Rogue tree and its trade-offs (your D58 note; GDD section 8; the tree as a list: `docs/playtests/rogue_tree_v1.txt`). | Expired at META3's close (2026-12-03): default kept, the tree as built (`data/trees/rogue.json`). No director answer. Tree tuning still waits on your play. | Unchanged; the tree is in `data/trees/rogue.json`. |
+
 ## 2026-12-02 (META0 close and META1b close; D58 to D60, eyes 72)
 
 D58 to D60 answered by the director; the question text as asked is in `git show 9072f09:docs/OPEN_ITEMS.md`. Eyes 72 expired: the item text is in `git show 3a81362:docs/OPEN_ITEMS.md`.

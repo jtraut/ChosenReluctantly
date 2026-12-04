@@ -2,6 +2,35 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-03 (META3: the HQ screen)
+
+You can now spend company shares. A new HQ screen buys and refunds nodes on a loadout's class and element trees. Nothing changes in a run that has no allocation, and the sim hashes are unchanged (3172486861 / 916264160 / 2427461800 / 3476063471; golden 3529191576). No balance changes. No new third-party assets. Commit range dbc780e..840c086. gameplay-dev (3a) aac7782, 6b49f49; ux (3b) 10b20a0, d07c925, fd529a2, f34618f, a3e68c8; qa PASS 31d5fee (`docs/reviews/2026-12-03-meta3-qa.md`; full run 3199 cases in 240 suites, 0 failures, about 20 min 30 s); D1 fix 6b3bf20; playtester 684011c (no blocker, `docs/playtests/2026-12-03-meta3.md`). Calls are in DECISIONS "META3 brief calls", "META3a calls" and "META3b calls".
+
+*Added*
+- **The HQ screen** (`src/ui/HqScreen.gd`, `src/ui/HqView.gd`; d07c925, f34618f). It shows the wallet and the budget left, and one tab per tree (class, then element), each with a spend-against-cap bar. Node shapes show the kind (start, small, notable, keystone). A tick, plus, padlock or cross shows the state, so state never rests on colour alone. Nodes lost to a fork are greyed, not hidden. Hover or focus reads the node, and a blocked node says why in plain words. Click buys; click an owned node to refund it, allowed only when no other pick depends on it. Respec tree and Respec all are free, with no confirm. A stale allocation (a tree changed, or the wallet fell) shows a notice and a reset button. The Wizard class tree and the Fire element tree show "no tree yet" until META4. Every change saves at once. Space never buys or refunds (it is the Movement card key).
+- **Where HQ opens from:** the start screen ("HQ: <loadout>"), and the game-over and victory screens ("HQ: spend your shares", beside Try again on game over, under New run on victory). Leaving HQ from an end screen goes on to the next run (a3e68c8).
+- **HQ model** (`src/loadouts/HqModel.gd`; aac7782): a pure model over `PassiveAllocation` with `for_slot`, `state()`, `buy`, `refund`, `respec_tree`, `respec_all`, `reset_stale` and a save sink. The screen holds no rules.
+- **Loadout `element` key** (optional; absent means the class's `element_pool`). `LoadoutCheck` gained `allowed_elements`, `element_of`, `element_problems` and `OPTIONAL_KEYS`. `loadouts.json` stays version 1 (aac7782).
+- **Run save `element` key** (optional; the run save format stays 2). `MetaShares.run_element` reads it, so tallies by element follow the loadout's element instead of always "fire" (aac7782).
+- **Tree node `ui_pos: [x, y]`** (optional layout hint; `PassiveTree` accepts it). `HqView.layout` lays a tree out from its graph when no hints are given (aac7782, d07c925).
+- **Launch flag `--open-hq=<n>`**: opens HQ for loadout n (1-based) at the start screen. It is a debug launch, so it earns nothing; it is in `RunSave.DEBUG_FLAG_PREFIXES` (6b3bf20).
+- **Tools:** `tools\seed_hq_scratch.ps1 [-Class rogue|wizard] [-Dir] [-NoLaunch]` copies 400 shares plus Bleed Out and Mages Anonymous loadouts into `screenshots\scratch\hq\`, prints the launch args and launches; it never touches real files (6b49f49). Capture presets `hq_rogue`, `hq_rogue_bleed`, `hq_wizard`, `hq_rogue_start` and `hq_game_over` in `tools/capture_presets.json`. A preset can carry `seed_profile` and `seed_loadouts`, which `capture_screenshot.ps1` copies fresh to `screenshots\scratch\<preset>\`, and a `screen` key ("hq" or "start") checked by the TL5 guard. `tools\run_tests.ps1 -Suite meta3a|meta3b|meta3_qa`.
+- Tests: `meta3a_test`, `meta3b_test`, `meta3_qa_test` (aac7782, fd529a2, 31d5fee).
+
+*Changed* (display only)
+- **The end-screen share rows say "+N shares"** (the boss and severance rows). Before, they showed a bare "+N" (10b20a0).
+- **The act screen's severance line counts this act's elites only.** Before, it counted the whole run's. New: `MetaShares.elite_summary_for_act`, `RunController.elite_severance_for_act` and `elite_severance_last_act` (10b20a0).
+- **`ui.shares.hint`** (`data/run.json`) now reads "Spend them at HQ, between runs." It shows on the act screen; the end screens show the HQ button instead (10b20a0).
+- **Passives bought in HQ apply to the next run started from that loadout.** The playtester confirmed max HP live.
+
+*Fixed*
+- qa D1 (non-blocking): `--open-hq` was not a debug flag, so a launch with it could earn and save. It is now in `RunSave.DEBUG_FLAG_PREFIXES`, its skipped test is back on, and the flag is in `threed_c`'s `NEW_FLAGS` (6b3bf20).
+
+*Docs and process*
+- README: the HQ section, the `--open-hq` row, the new commands and the test counts. ARCHITECTURE: a new "The HQ screen (META3)" section, the loadout and tree schemas, and the tools list. RESOLVED: eyes 73.
+- Testers: pass Windows paths (`C:\...`), not bash `/c/...` paths, to `--profile-path=` and `--loadouts-path=`. A bad path fails quietly (playtester finding; not re-tested here).
+- A note on line endings: git stores these four docs as LF; the working copies of `README.md`, `ARCHITECTURE.md` and `CHANGELOG.md` showed a mixed state. Nothing to fix in the repo, so no separate normalising commit.
+
 ## 2026-12-02 (META2b: the Rogue tree)
 
 The first passive tree ships. Nothing changes in a normal game: with no allocation nothing applies, and the sim hashes are unchanged. There is no HQ screen yet (META3), so the tree is reachable only through the `--passives` debug flag or a saved loadout's `passive_allocation`. No new third-party assets. Commit range 1fb34ef..ec88fd4. gameplay-dev 8a3033c, d5edf42; qa FAIL ab7be2f, PASS 9b6a6e7; playtester b300a72 (no blocker; bot-driven); game-lead 641942e, 7b19b08, 114f8a6, ff5a6e1, d86f470, ec88fd4 (calls in DECISIONS "2026-12-02 - META2b calls"). qa's full run: 3135 cases in 238 suites, 0 failures.

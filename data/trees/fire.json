@@ -39,7 +39,7 @@
 			"effect": { "modifiers": [ { "stat": "zone_duration_mult", "modifier_type": "multiplicative", "value": 0.1 } ] } },
 		{ "id": "cb_hit", "kind": "small", "name": "Hot Work Permit", "links": ["cb3", "cb_n_hit"], "choice_group": "fork_burn", "rule_text": "Cards deal 5% more damage to Burning enemies.",
 			"effect": { "modifiers": [ { "stat": "card_damage_mult_vs_status.burn", "modifier_type": "multiplicative", "value": 0.05 } ] } },
-		{ "id": "cb_n_dur", "kind": "notable", "name": "Standing Desk", "links": ["cb_dur", "cb_k"], "rule_text": "Placing a Zone gives you 10% more damage for 5 s.",
+		{ "id": "cb_n_dur", "kind": "notable", "name": "Working Lunch", "links": ["cb_dur", "cb_k"], "rule_text": "Placing a Zone gives you 10% more damage for 5 s.",
 			"effect": { "triggers": [ { "event": "zone_started", "filter": {}, "at": "player", "internal_cooldown": 0.5,
 				"effects": [ { "template": "buff", "params": { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.1, "duration": 5.0, "refresh": true } } ] } ] } },
 		{ "id": "cb_n_hit", "kind": "notable", "name": "Flashover", "links": ["cb_hit"], "rule_text": "An Attack: AoE card cast while a Zone of yours is up also scorches foes in 3 m for 5.",

@@ -57,7 +57,7 @@ cb_hit       small     10  Hot Work Permit  [group: fork_burn]
     links: cb3, cb_n_hit
     rule:  Cards deal 5% more damage to Burning enemies.
 
-cb_n_dur     notable   30  Standing Desk
+cb_n_dur     notable   30  Working Lunch
     links: cb_dur, cb_k
     rule:  Placing a Zone gives you 10% more damage for 5 s.
 

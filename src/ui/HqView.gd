@@ -311,6 +311,20 @@ static func short_label(data_node: Dictionary, texts: Dictionary) -> String:
 	return ", ".join(PackedStringArray(parts))
 
 
+## True when a lower value of `stat` is better for the player (data ui.hq.lower_is_better: exact ids or prefixes ending in a dot, like cooldowns and attack delays).
+static func is_lower_better(stat: String, texts: Dictionary) -> bool:
+	for entry: Variant in (texts.get("lower_is_better", []) as Array):
+		var id: String = String(entry)
+		if stat == id or (id.ends_with(".") and stat.begins_with(id)):
+			return true
+	return false
+
+
+## True when a total of `value` on `stat` is bad for the player: negative on a higher-is-better stat, positive on a lower-is-better one.
+static func is_penalty(stat: String, value: float, texts: Dictionary) -> bool:
+	return value > 0.0 if is_lower_better(stat, texts) else value < 0.0
+
+
 ## What the owned picks add up to, honestly from their effect modifiers (the same ones a run applies, stacked the way StatModifiers stacks them: additive values sum, and
 ## multiplicative fractions sum). `trees` is a list of {state: the model's tree_state, data: the tree's JSON}. Returns
 ## {stats: Array[String] (one "+4% damage" line per stat, in the order first met), notables: Array[String], keystones: Array[String]}. The free start node adds nothing.
@@ -337,17 +351,17 @@ static func build_summary(trees: Array, texts: Dictionary) -> Dictionary:
 					totals[key] = 0.0
 					order.append(key)
 				totals[key] = float(totals[key]) + float((mod as Dictionary)["value"])
-	# Penalties first, then by size (largest first); ties keep tree order. The screen only folds positive lines (never hides a penalty).
+	# Penalties (bad for the player, not just negative) first, then by size (largest first); ties keep tree order. The screen only folds positive lines (never hides a penalty).
 	var entries: Array[Dictionary] = []
 	for key: String in order:
 		var parts: PackedStringArray = key.split("|")
 		var total: float = float(totals[key])
 		if absf(total) < 0.00001:
 			continue
-		entries.append({"text": "%s %s" % [value_text(total, parts[1]), stat_name(parts[0], texts, false)], "value": total, "index": entries.size()})
+		entries.append({"text": "%s %s" % [value_text(total, parts[1]), stat_name(parts[0], texts, false)], "value": total, "bad": is_penalty(parts[0], total, texts), "index": entries.size()})
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var a_neg: bool = float(a["value"]) < 0.0
-		var b_neg: bool = float(b["value"]) < 0.0
+		var a_neg: bool = bool(a["bad"])
+		var b_neg: bool = bool(b["bad"])
 		if a_neg != b_neg:
 			return a_neg
 		var a_abs: float = absf(float(a["value"]))
@@ -359,7 +373,7 @@ static func build_summary(trees: Array, texts: Dictionary) -> Dictionary:
 	var negatives: int = 0
 	for entry: Dictionary in entries:
 		stats.append(String(entry["text"]))
-		if float(entry["value"]) < 0.0:
+		if bool(entry["bad"]):
 			negatives += 1
 	return {"stats": stats, "negatives": negatives, "notables": notables, "keystones": keystones}
 

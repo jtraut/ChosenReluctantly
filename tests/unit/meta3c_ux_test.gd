@@ -132,26 +132,49 @@ func _fixture_picks() -> Array[String]:
 	return picks
 
 
-func test_the_capped_bleed_summary_shows_both_keystone_penalties_first_and_folds_only_positives() -> void:
+func _is_bad_line(line: String) -> bool:
+	# a penalty line: "-N% ..." on a higher-is-better stat, or "+N% ... cooldown/delay" on a lower-is-better one
+	var cut: bool = line.contains("cooldown") or line.contains("delay")
+	return line.begins_with("+") if cut else line.begins_with("-")
+
+
+func test_the_capped_bleed_summary_shows_both_keystone_penalties_first_and_folds_only_gains() -> void:
 	_session(_fixture_picks())
 	var screen: HqScreen = await _screen()
 	var lines: Array[String] = screen.summary_lines()
-	assert_str(lines[0]).starts_with("-")
-	assert_array(lines).contains(["-31% light attack damage", "-31% heavy attack damage"])
-	var more: String = String(_texts()["summary_more"]) % 6
-	assert_array(lines).contains([more])
-	# the penalties sit before the fold line, and no folded line is a penalty
-	assert_int(lines.find(more)).is_greater(lines.find("-31% heavy attack damage"))
+	assert_array(lines.slice(0, 2)).contains_exactly_in_any_order(["-31% light attack damage", "-31% heavy attack damage"])
+	# the cooldown and delay cuts are gains, so they are not in the penalty block
+	for line: String in lines.slice(0, 2):
+		assert_bool(line.contains("cooldown") or line.contains("delay")).is_false()
 	var made: Dictionary = HqView.build_summary(screen._tree_pairs(), _texts())
+	assert_int(int(made["negatives"])).is_equal(2)
+	# the largest gain is visible, not folded
+	assert_str(lines[2]).is_equal(String((made["stats"] as Array)[2]))
+	assert_array(lines).contains(["+30% Bleed damage"])
+	var more: String = String(_texts()["summary_more"]) % ((made["stats"] as Array).size() - int(_texts()["summary_limit"]))
+	assert_array(lines).contains([more])
+	assert_int(lines.find(more)).is_greater(lines.find("+30% Bleed damage"))
 	for folded: String in (made["stats"] as Array).slice(int(_texts()["summary_limit"])):
-		assert_bool(folded.begins_with("-")).is_false()
+		assert_bool(_is_bad_line(folded)).is_false()
+
+
+func test_a_positive_cooldown_or_delay_is_a_penalty_and_a_cut_is_a_gain() -> void:
+	var texts: Dictionary = _texts()
+	assert_bool(HqView.is_penalty("slot_cooldown.movement", 0.05, texts)).is_true()
+	assert_bool(HqView.is_penalty("slot_cooldown.movement", -0.03, texts)).is_false()
+	assert_bool(HqView.is_penalty("attack_interval.light", 0.07, texts)).is_true()
+	assert_bool(HqView.is_penalty("attack_interval.light", -0.07, texts)).is_false()
+	assert_bool(HqView.is_penalty("damage_mult", -0.1, texts)).is_true()
+	assert_bool(HqView.is_penalty("damage_mult", 0.1, texts)).is_false()
+	assert_bool(HqView.is_penalty("status_tick_rate.bleed", 0.1, texts)).is_false()
 
 
 func test_more_penalties_than_the_limit_are_all_shown() -> void:
 	_session(_fixture_picks())
 	var screen: HqScreen = await _screen()
-	var negatives: int = int(HqView.build_summary(screen._tree_pairs(), _texts())["negatives"])
-	assert_int(negatives).is_greater_equal(3)
+	var made: Dictionary = HqView.build_summary(screen._tree_pairs(), _texts())
+	var negatives: int = int(made["negatives"])
+	assert_int(negatives).is_greater_equal(2)
 	screen._texts["summary_limit"] = 1  # fewer than the penalties
 	var lines: Array[String] = screen.summary_lines()
 	var shown: int = 0
@@ -159,7 +182,7 @@ func test_more_penalties_than_the_limit_are_all_shown() -> void:
 		if line.begins_with("-"):
 			shown += 1
 	assert_int(shown).is_equal(negatives)
-	assert_bool(lines.has(String(_texts()["summary_more"]) % (14 - negatives))).is_true()
+	assert_bool(lines.has(String(_texts()["summary_more"]) % ((made["stats"] as Array).size() - negatives))).is_true()
 
 
 # ---- the explainer, the labels and the wallet line ----

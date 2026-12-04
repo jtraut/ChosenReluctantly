@@ -186,6 +186,7 @@
             "explainer_none": "Shares buy passives for this loadout. Respec is free.",
             "tab_none_note": "Coming later. Your shares keep.",
             "summary_title": "Your build", "summary_empty": "Nothing bought yet. Every pick adds up here.", "summary_notables": "Notables: %s", "summary_keystones": "Keystone: %s", "summary_more": "and %d more stats", "summary_limit": 8,
+            "lower_is_better": ["slot_cooldown.", "attack_cooldown.", "attack_interval."],
             "stat_words": { "movement": "movement", "attack_single": "single attack", "attack_aoe": "AoE attack", "recovery": "recovery", "light": "light", "heavy": "heavy", "bleed": "Bleed" },
             "stats": {
                 "max_hp": ["max HP", "HP"], "armor": ["armor", "armor"], "move_speed": ["move speed", "speed"], "damage_mult": ["damage", "dmg"],

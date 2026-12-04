@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const RUN_MAIN_PATH := "res://scenes/main/RunMain.tscn"
 const PROFILE := "user://tests/threed_c_profile.json"
 const LOADOUTS := "user://tests/threed_c_loadouts.json"
-const NEW_FLAGS: Array[String] = ["--runs-finished", "--profile-path", "--loadouts-path", "--loadout"]
+const NEW_FLAGS: Array[String] = ["--runs-finished", "--profile-path", "--loadouts-path", "--loadout", "--open-hq"]
 
 
 func before_test() -> void:

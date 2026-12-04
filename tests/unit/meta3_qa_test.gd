@@ -146,7 +146,7 @@ func test_a_hand_edited_allocation_with_both_keystones_shows_the_notice_and_rese
 
 ## D1 regression (qa 2026-12-03): `--open-hq=` opens HQ for the REAL loadouts when it is the only flag, so a hand-launched `--open-hq=1` could buy into
 ## (and a run from it could earn shares into) the real user:// files. Every other flag that picks a screen or a file is a debug flag. Fails until the prefix is added.
-func test_open_hq_alone_is_a_debug_launch_so_it_cannot_touch_the_real_files(do_skip: bool = true, skip_reason: String = "D1 open (docs/reviews/2026-12-03-meta3-qa.md): remove do_skip when --open-hq is added to RunSave.DEBUG_FLAG_PREFIXES") -> void:
+func test_open_hq_alone_is_a_debug_launch_so_it_cannot_touch_the_real_files() -> void:
 	assert_bool(RunSave.args_suppress(PackedStringArray(["--open-hq=1"]))).override_failure_message("--open-hq= is not in RunSave.DEBUG_FLAG_PREFIXES").is_true()
 
 

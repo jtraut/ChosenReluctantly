@@ -3365,3 +3365,8 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **`shares_per_level` (50) is data** in `data/meta.json`. Player level reads shares ever earned, so spending never lowers it.
 - **A refund is always allowed** (it only raises loadout budgets). **A refused buy names the loadout with the largest shortfall.**
 - **`--benefits=` replaces the profile's ranks** rather than merging with them, so a debug launch is fully defined by its flags. [Merge.]
+
+## 2026-12-04 - META5b calls (ux 0f2ac60, accepted by game-lead)
+- **Benefits get their own HQ tab** after the two tree tabs, with "Respec benefits" there and "Respec all" (trees) hidden on it. [A Benefits strip on every tab.]
+- **A blocked Benefit buy button stays enabled** and explains why when pressed, like a blocked tree node; only a maxed benefit disables it.
+- **"Your build" scrolls inside the side panel** so the page fits 648p with Benefit lines. Penalties stay first, so none are hidden. [Shorter summary limit.]

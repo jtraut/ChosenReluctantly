@@ -242,19 +242,21 @@ func test_respec_tree_and_respec_all_are_free_and_complete() -> void:
 
 # ---- no tree yet ----
 
-func test_wizard_and_fire_have_no_tree_yet_and_it_is_not_an_error() -> void:
-	var state: Dictionary = _model({}, 400, "wizard", "fire").state()
+func test_wizard_and_fire_ship_trees_and_a_scope_with_none_is_not_an_error() -> void:
+	var state: Dictionary = _model({}, 400, "wizard", "water").state()  # META4: Wizard and Fire ship; Water has no tree yet
 	var class_tree: Dictionary = state["trees"][0]
 	var element_tree: Dictionary = state["trees"][1]
-	assert_bool(bool(class_tree["has_tree"])).is_true()  # META4a: the Wizard tree ships; the Fire tree comes in META4b
+	assert_bool(bool(class_tree["has_tree"])).is_true()
 	assert_bool(bool(element_tree["has_tree"])).is_false()
 	assert_str(String(class_tree["scope"])).is_equal("class")
 	assert_str(String(class_tree["owner"])).is_equal("wizard")
-	assert_str(String(element_tree["owner"])).is_equal("fire")
+	assert_str(String(element_tree["owner"])).is_equal("water")
 	assert_array(element_tree["nodes"]).is_empty()
 	assert_bool(bool(state["legal"])).is_true()
 	var rogue_state: Dictionary = _model().state()
-	assert_bool(bool(rogue_state["trees"][1]["has_tree"])).is_false()  # Rogue has no Fire tree either
+	assert_bool(bool(rogue_state["trees"][1]["has_tree"])).is_true()  # META4b: Rogue and Wizard share the Fire tree
+	assert_str(String(rogue_state["trees"][1]["tree_id"])).is_equal("fire")
+	assert_bool(bool(_model({}, 400, "wizard", "fire").state()["trees"][1]["has_tree"])).is_true()
 	assert_str(String(_model({}, 400, "wizard").buy("rogue", "bl1")["rule"])).is_equal("scope")
 	assert_str(String(_model().buy("", "x")["rule"])).is_equal("no_tree")
 

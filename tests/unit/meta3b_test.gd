@@ -238,7 +238,7 @@ func test_the_bar_shows_spend_against_the_cap_and_a_missing_tree_says_so() -> vo
 	assert_float(HqView.bar_fraction(tree)).is_equal_approx(310.0 / 336.0, 0.001)
 	assert_str(HqView.bar_label(tree, texts)).contains("310 of 336")
 	assert_bool(bool(state["legal"])).is_true()
-	var none: Dictionary = state["trees"][1]
+	var none: Dictionary = HqModel.new("rogue", "water", {}, 400).state()["trees"][1]  # META4b: Fire ships, Water has no tree yet
 	assert_bool(bool(none["has_tree"])).is_false()
 	assert_str(HqView.bar_label(none, texts)).contains("no tree yet")
 	assert_float(HqView.bar_fraction(none)).is_equal(0.0)
@@ -524,7 +524,7 @@ func test_a_stale_allocation_shows_its_notice_and_the_reset_button_clears_it() -
 	assert_bool(bool(screen.press_node("bl1")["ok"])).is_true()
 
 
-func test_a_loadout_without_a_tree_shows_the_dry_panel_and_nothing_to_press() -> void:
+func test_a_wizard_loadouts_fire_tab_shows_the_real_fire_tree() -> void:
 	var profile := PlayerProfile.new(PROFILE_PATH)
 	profile.shares_wallet = 400
 	profile.write()
@@ -542,11 +542,11 @@ func test_a_loadout_without_a_tree_shows_the_dry_panel_and_nothing_to_press() ->
 	var screen: HqScreen = HqScreen.open_for(holder, "wizard", 0)
 	await _frames(3)
 	assert_bool(bool(screen.current_tree()["has_tree"])).is_true()  # META4a: the Wizard class tree now ships
-	screen.select_tab(1)  # the Fire tree is still to come (META4b)
-	assert_bool(bool(screen.current_tree()["has_tree"])).is_false()
-	assert_dict(screen.node_buttons()).is_empty()
-	assert_dict(screen.press_node("bl1")).is_empty()
-	assert_bool(screen._respec_tree.disabled).is_true()
+	screen.select_tab(1)  # META4b: the Fire tree ships too, so there is no tree-less tab for a Wizard or a Rogue loadout
+	assert_bool(bool(screen.current_tree()["has_tree"])).is_true()
+	assert_str(String(screen.current_tree()["tree_id"])).is_equal("fire")
+	assert_bool(screen.node_buttons().has("kn1")).is_true()
+	assert_dict(screen.press_node("bl1")).is_empty()  # a Rogue node id means nothing on the Fire tab
 
 
 func test_the_tabs_switch_between_the_class_and_the_element_tree() -> void:

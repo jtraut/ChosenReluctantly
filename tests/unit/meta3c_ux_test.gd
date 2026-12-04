@@ -193,7 +193,7 @@ func test_the_explainer_names_the_cap_in_shares_and_percent_and_has_no_cap_for_n
 	assert_str(line).contains(str(int(tree["cap"])))
 	assert_str(line).contains(str(int(tree["full_cost"])))
 	assert_str(line).contains("%d%%" % roundi(100.0 * float(int(tree["cap"])) / float(int(tree["full_cost"]))))
-	var none: Dictionary = (_rogue_state([])["trees"] as Array)[1]
+	var none: Dictionary = (HqModel.new("rogue", "water", {}, 400).state()["trees"] as Array)[1]  # META4b: Fire ships; Water has no tree yet
 	assert_str(HqView.explainer(none, _texts())).is_equal(String(_texts()["explainer_none"]))
 
 
@@ -237,6 +237,8 @@ func test_small_nodes_draw_their_labels_at_1152_by_648_and_the_notables_do_not()
 
 func test_a_scope_with_no_tree_is_a_dimmed_tab_with_a_coming_later_note() -> void:
 	_session()
+	TreeDatabase.load_all()
+	TreeDatabase._trees.erase("fire")  # META4b: Fire ships, so hide it to get a tree-less scope (Water has none yet)
 	var screen: HqScreen = await _screen()
 	assert_float(screen._tab_buttons[1].modulate.a).is_less(1.0)
 	assert_float(screen._tab_buttons[0].modulate.a).is_equal(1.0)

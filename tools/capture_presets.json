@@ -456,5 +456,17 @@
             "--run-clear-after=1",
             "--run-auto-choose=skip"
         ]
+    },
+    "hq_rogue": {
+        "description": "META3: the HQ screen for a Rogue loadout (Bleed Out, slot 1) with a scratch profile holding 400 shares. Seeds screenshots/scratch/hq_rogue/ from tests/fixtures/hq (never the real profile or loadouts). Run mode.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts.json",
+        "unchecked_reason": "META3b adds the HQ entry point. Until then this opens the run-2 start screen with the seeded loadouts and 400 shares; it names no map node."
     }
 }

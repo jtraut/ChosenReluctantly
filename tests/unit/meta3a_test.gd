@@ -376,3 +376,28 @@ func test_elite_severance_counts_one_act_only() -> void:
 	assert_int(int(MetaShares.elite_summary_for_act(state, 2)["count"])).is_equal(1)
 	assert_int(int(MetaShares.elite_summary_for_act(state, 3)["count"])).is_equal(0)
 	assert_int(int(MetaShares.elite_summary(state)["count"])).is_equal(3)  # the run total is unchanged
+
+
+# ---- the seeded scratch fixtures ----
+
+func test_the_hq_fixtures_load_clean_with_400_shares() -> void:
+	var profile := PlayerProfile.new("res://tests/fixtures/hq/profile_400.json")
+	assert_str(profile.problem).is_empty()
+	assert_int(profile.shares_wallet).is_equal(400)
+	var store := LoadoutStore.new("res://tests/fixtures/hq/loadouts.json")
+	assert_array(store.flagged()).is_empty()
+	assert_array(store.usable_indices("rogue")).contains_exactly([0])
+	assert_array(store.usable_indices("wizard")).contains_exactly([0])
+	var rogue: HqModel = HqModel.for_slot("rogue", 0, profile, store)
+	assert_int(int(rogue.state()["budget"])).is_equal(400)
+	assert_bool(bool(rogue.state()["trees"][0]["has_tree"])).is_true()
+	var wizard: HqModel = HqModel.for_slot("wizard", 0, profile, store)
+	assert_bool(bool(wizard.state()["trees"][0]["has_tree"])).is_false()
+
+
+func test_the_hq_rogue_preset_seeds_scratch_files_from_the_fixtures() -> void:
+	var presets: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tools/capture_presets.json"))
+	var preset: Dictionary = (presets as Dictionary)["hq_rogue"]
+	for key: String in ["seed_profile", "seed_loadouts"]:
+		assert_bool(FileAccess.file_exists("res://" + String(preset[key]))).override_failure_message(key).is_true()
+	assert_str(String(preset.get("unchecked_reason", ""))).is_not_empty()

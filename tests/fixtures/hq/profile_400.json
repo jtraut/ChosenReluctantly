@@ -1,0 +1,28 @@
+{
+    "version": 2,
+    "runs_finished": 3,
+    "shares_wallet": 400,
+    "shares_earned": {
+        "total": 400,
+        "by_class": {
+            "rogue": 400
+        },
+        "by_element": {
+            "fire": 400
+        }
+    },
+    "bosses_defeated": {
+        "mini_boss_act1": 1,
+        "mini_boss_act2": 1,
+        "final_boss": 1
+    },
+    "elites_defeated": {
+        "by_class": {
+            "rogue": 0
+        },
+        "by_element": {
+            "fire": 0
+        }
+    },
+    "benefit_ranks": {}
+}

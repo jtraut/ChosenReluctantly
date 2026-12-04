@@ -63,6 +63,20 @@ if ($Preset) {
         $Extra = @($kept) + @($explicitArgs)
     }
     if (-not $PSBoundParameters.ContainsKey("Out")) { $Out = "screenshots\$Preset.png" }
+    # META3a: a preset may seed a scratch profile and/or loadouts file from a fixture ("seed_profile", "seed_loadouts": repo-relative paths). Fresh copies go to
+    # screenshots\scratch\<preset>\ (git-ignored, never the real user:// files) and are named with --profile-path= / --loadouts-path= unless -Extra already names them.
+    if ($entry.seed_profile -or $entry.seed_loadouts) {
+        $scratchDir = Join-Path $root "screenshots\scratch\$Preset"
+        New-Item -ItemType Directory -Force -Path $scratchDir | Out-Null
+        $given = @($Extra | ForEach-Object { $_ -split ",(?=--)" })
+        foreach ($seed in @(@("seed_profile", "profile.json", "--profile-path="), @("seed_loadouts", "loadouts.json", "--loadouts-path="))) {
+            $source = $entry.($seed[0])
+            if (-not $source -or ($given | Where-Object { $_ -like ($seed[2] + "*") })) { continue }
+            $target = Join-Path $scratchDir $seed[1]
+            Copy-Item -Force (Join-Path $root ([string]$source)) $target
+            $Extra = @($Extra) + @($seed[2] + $target)
+        }
+    }
 }
 # TL3b: -AtBossAttack takes an attack id from data/bosses.json (smash, slam, volley, ...) or the attack's label as a name (ground_pound for "Ground pound",
 # which is the slam). A bad name exits 2 and lists the valid ones, instead of the game refusing the launch after the window opens.

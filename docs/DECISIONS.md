@@ -3335,3 +3335,8 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The HQ buy feedback and the META3c S3 notes ride in META4c,** not a later slice: the smoke check needs both classes' HQ with real trees anyway (META.md §10 listed META4 as gameplay-dev only). [A separate ux sitting after META4.]
 - **The Wizard tree has no melee or attack-replacement node.** The spellblade belongs to the Battlemage subclass (D56 = A), and META.md §1 keeps subclass passives out of the trees. Its Ward branch uses the shipped ward and armor kit. [A "Hands-On Approach" keystone.]
 - **Controlled Burn (W-A) goes in the Fire tree,** like Kindling (R-A): both are Fire archetypes, and the Fire tree serves both classes. Branches: Kindling, Controlled Burn, Open Flame, and an optional Fire Safety branch. [Controlled Burn as a Wizard branch, which would leave a Rogue's Fire tree thin.]
+
+## 2026-12-04 - META4a calls (gameplay-dev ba0c101, accepted by game-lead)
+- **The Wizard keystones sit on Thesis (Publish or Perish) and Ward (Immovable Object):** a spike build against an armor build, and the Ward keystone's cost is mobility. [Keystones on Departure Lounge or Tenure.]
+- **Tree notables may share a relic's idea without copying its exact rule** (the validator checks exact copies only).
+- **Publish or Perish's +8 Charge stacks is uncapped by any status `hard_cap`** (19 with `th1`). A starting value in data, tuned after the director plays.

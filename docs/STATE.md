@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META5 closed; latest tag `playtest-2026-12-04-META5`; META6 brief next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META6 briefed; META6a next; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **Nothing in progress.** META5 closed 2026-12-04 (docs pass b0f332b, tag `playtest-2026-12-04-META5`). The repo runs.
+- **META6, measuring an upgraded account** (brief in ROADMAP, 2026-12-04). Two sittings: 6a (gameplay-dev, sim plumbing, account presets, small fixes), 6b (qa, the rows). Nothing built yet. The repo runs.
 
 ## Exact next step
-1. **game-lead: brief META6** (META.md §8, §10: a sim allocation policy, a fixed "average player after N runs" tree and Benefits allocation per class; upgraded-account SIM rows; input to MD1). `safe to chain`: it measures and tunes nothing. It also needs the wave sim, the bot and watch mode to honour `--passives` and `--benefits` (Known issues).
-2. Fold into META6's gameplay-dev part, or a small sitting: the `RunSession.begin_new_run` profile cache, and committing the nine untracked `.uid` files. Fold into the next ux sitting: META5 qa N2-N4, N7 and the smoke S3 notes.
+1. **gameplay-dev: META6a** (brief items 1-4).
+2. Then qa META6b (the rows), the docs pass, close (no tag). The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
 3. Tuning the three trees and the Benefit ranks waits on the director's play (`needs your play first`).
 
-**Next role:** game-lead (META6 brief).
+**Next role:** gameplay-dev (META6a).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

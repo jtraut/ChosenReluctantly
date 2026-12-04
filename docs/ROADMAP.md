@@ -2234,6 +2234,30 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **Smoke 2026-12-04, no blocker** (63c1701; `docs/playtests/2026-12-04-meta5.md`). Benefits tab, wallet split, level line and blocked row render at 1152x648; `--benefits=health_plan:3+performance_bonus:2` gives +6 max HP in a windowed run. S3: the level's purpose isn't stated and its bar reads as an empty outline; qa N4 and N7 confirmed; HQ still reads as a clean shop more than the excitement GDD §8 wants (opinion from stills). Pulse timing still unseen live. Next: docs pass.
   - **Hand-back (each sitting):** commits, what each item became, suites and counts, hashes, judgment calls, director-facing questions, and a `Remaining:` list if you stop early.
   - Then qa (targeted suites, the full suite in the background, the hashes, the isolation test), a playtester smoke check (buy ranks on a scratch profile, check a real run gets them, try the blocked buy), the docs pass, close, and the tag.
+- [ ] **META6, measuring an upgraded account (game-lead brief 2026-12-04; META.md §2, §3, §8, §10; GDD §9a; MAP.md §11.4). Two sittings: META6a (gameplay-dev, plumbing and account presets, under 80 tool calls), then META6b (qa, the measurement, under 100, sims in the background). One docs pass, one close. No smoke check and no tag: nothing the player sees changes. `safe to chain`:** it measures and tunes nothing.
+  - **Goal:** SIM can run a three-act campaign as an account with trees and Benefits bought, so MD1 (the harder base campaign, GDD §9a) has numbers to tune against. Today the wave sim, the bot and watch mode ignore `--passives` (STATE Known issues), so every SIM row is an empty account.
+  - **META6a, gameplay-dev:**
+    1. **Sims honour an account.** `tools/run_wave_sim.ps1` gets `-Passives "<tree>:<node>+...;<tree>:..."`, `-Benefits "<id>:<rank>+..."` and `-Account <preset>`; `tools/run_bot_sim.ps1` gets the same if it's cheap. They pass through to the same `--passives=` / `--benefits=` handling a debug launch uses, applied at each run's start. `-Account` and `-Passives`/`-Benefits` together is refused.
+    2. **Account presets as data** (`data/sim_accounts.json`, validated at load like the trees): per class, named after META.md §2's share estimates:
+       - `early`: about 150 shares (an average player around their first win);
+       - `mid`: about 500 (about 10 mixed runs);
+       - `max`: both trees at their 60% cap plus every Benefit rank (about 1250).
+       Each preset is a legal allocation by `PassiveAllocation.check` against its own share total, and a test proves it. **Picks follow an "average player" rule, not the best build:** the Survival/Tenure branch, generic smalls (damage, max HP, cooldowns), the nearest notables, Benefits bought cheapest-first, and a keystone only in `max`. The bot drafts its deck as it does today, so the allocation can't assume an archetype. The hand-back lists each preset's nodes and ranks.
+    3. **Isolation holds:** an account preset never touches a profile. With no account, all four hashes (3172486861 / 916264160 / 2427461800 / 3476063471) and the map-on golden 3529191576 are unchanged. A short sim with `-Account max` prints the "Passives applied" and "Benefits applied" lines once per run, and its result differs from the empty account's.
+    4. **Small fixes folded in** (STATE Known issues):
+       - the `--passives` refusal exits 2 in the game but the run wrapper reports 1; make the wrapper pass the code through;
+       - `RunSession.begin_new_run` caches `LoadoutSession.profile()` (META5 qa D1): stop caching a profile it only reads, or add a shared test reset, and say which;
+       - commit the nine untracked `.uid` files for the META3-META4 test suites.
+    - Targeted suites with `-Suite`; qa runs the full suite in 6b.
+  - **META6b, qa:**
+    1. Full suite (6a's changes), and all five hashes with no account.
+    2. **Rows, 36 runs each (seeds 1/13/25, `-Run -Route first`), off and human presets, both classes:** `early` and `max`, so 8 rows; add `mid` if time allows. Compare with the empty-account SIM1 rows at the same seeds (re-run those 4 rows in the same sitting, so code drift can't fake a gap). Report wins, loss rooms by act, the boss-room times, and the relic medians (the medians must not move: notables and Benefits aren't relics).
+    3. **Input for MD1 (informational, no gate):** a short table of win rate against account preset, set against GDD §9a's target (a pro can win run 1 on an empty account; an average player wins in about 3-5 tries). State how much harder the base campaign would need to be for the human preset on an `early` account to sit near the §9a target. Don't tune anything.
+    4. Write `docs/reviews/YYYY-MM-DD-meta6-qa.md`.
+  - **Must hold for every agent:** never touch the real `user://profile.json` or `user://loadouts.json`.
+  - **Out of scope:** any tuning (MD1, after the director's play), difficulty tiers (MD0/MD1), a build-aware allocation (a later SIM2 profile), watch-mode support for accounts unless it falls out for free.
+  - **Files likely:** `tools/run_wave_sim.ps1`, `tools/wave_sim.gd`, `tools/run_bot_sim.ps1`, `tools/bot_sim.gd`, `data/sim_accounts.json`, a loader and validator, `src/run/RunSession.gd`, new tests.
+  - **Hand-back:** commits, the preset listing, suites and counts, hashes, judgment calls, director-facing questions, and a `Remaining:` list if you stop early.
 - [x] **TL5, tools sitting: run-mode scripted input and capture presets (game-lead, 2026-11-30, from the MER1 and UX1e smoke checks). One gameplay-dev sitting, under 100 tool calls. `safe to chain`. CLOSED 2026-11-30: built 5ac0c4c (root cause: `capture_screenshot.ps1` split `-Extra` at every comma), qa PASS 89b2e49, docs pass cd0595f; no tag (no player-visible change).** Tools only; no game rule, feel or balance changes.
   - **Goal:** the playtester can check input in a real run, and the capture presets land on the screens their names promise after MER1-A moved the merchant.
   - **Acceptance:**

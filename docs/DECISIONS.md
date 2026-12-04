@@ -3370,3 +3370,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Benefits get their own HQ tab** after the two tree tabs, with "Respec benefits" there and "Respec all" (trees) hidden on it. [A Benefits strip on every tab.]
 - **A blocked Benefit buy button stays enabled** and explains why when pressed, like a blocked tree node; only a maxed benefit disables it.
 - **"Your build" scrolls inside the side panel** so the page fits 648p with Benefit lines. Penalties stay first, so none are hidden. [Shorter summary limit.]
+
+## 2026-12-04 - META6 brief calls (game-lead)
+- **Account presets follow an "average player" rule** (generic smalls, the Survival/Tenure branch, nearest notables, Benefits cheapest-first, a keystone only in `max`), not the strongest build. The bot drafts at random, and MD1 should tune against a typical account, not an optimised one. [A per-archetype best build.]
+- **Three presets, `early` / `mid` / `max` (~150 / ~500 / ~1250 shares),** from META.md §2's estimates. [Presets by run count, which would need a shares-per-run model the sim doesn't have.]
+- **36-run rows, not 72,** with the empty-account rows re-run alongside: the rows are informational input to MD1, not a gate, and 72-run rows for 8-12 presets cost hours of sim time. [72 runs a row.]
+- **No smoke check and no tag:** META6 changes nothing the player sees.

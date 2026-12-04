@@ -358,6 +358,7 @@ func _rebuild() -> void:
 	var subtitle := _label(String(texts.get("subtitle", "%s")) % String(_choices["character_name"]), roundi(float(cfg["prompt_subtitle_font_size"]) * s), Color.html(String(cfg["prompt_text_color"])), width)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(subtitle)
+	column.add_child(_level_row(cfg, s, width))
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
@@ -385,6 +386,25 @@ func _rebuild() -> void:
 	column.add_child(hint)
 	_rows_box.minimum_size_changed.connect(_fit_scroll)
 	_fit_scroll.call_deferred()
+
+
+## META5b: the player level with a progress bar to the next one, under the subtitle. Display only; it reads the session's (gated) profile.
+func _level_row(cfg: Dictionary, s: float, width: float) -> Control:
+	var info: Dictionary = Benefits.level_info(LoadoutSession.profile())
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", roundi(3.0 * s))
+	var line := _label(HqView.level_line(info, RunConfig.ui().get("hq", {})), roundi(float(cfg["option_small_font_size"]) * s), Color.html(String(cfg["option_accent_color"])), width)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(line)
+	var bar := HqScreen.SpendBar.new()
+	bar.fraction = HqView.level_fraction(info)
+	bar.fill_color = Color.html(String(cfg["option_accent_color"]))
+	bar.back_color = Color.html(String(cfg["option_disabled_color"]))
+	bar.edge_color = Color.html(String(cfg["option_card_border_color"]))
+	bar.custom_minimum_size = Vector2(width * 0.5, 7.0 * s)
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(bar)
+	return column
 
 
 ## META3b: the HQ button under the list. It opens the loadout that last had the focus; with no saved loadout it is disabled and says why.

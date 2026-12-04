@@ -264,6 +264,81 @@ static func wallet_line(state: Dictionary, texts: Dictionary) -> String:
 	return String(texts.get("wallet_line", "%d / %d / %d")) % [int(state.get("wallet", 0)), int(state.get("spent", 0)), int(state.get("left", 0))]
 
 
+## META5b: the wallet as one or two lines (F6). Nothing held by Benefits: one sentence. Otherwise two: earned and held, then this loadout's used and left. Held is wallet minus
+## the model's budget (PassiveAllocation.budget_for), so it is the same number the budget uses.
+static func wallet_lines(state: Dictionary, texts: Dictionary) -> Array[String]:
+	var wallet: int = int(state.get("wallet", 0))
+	var held: int = maxi(wallet - int(state.get("budget", wallet)), 0)
+	var used: int = int(state.get("spent", 0))
+	var left: int = int(state.get("left", 0))
+	var lines: Array[String] = []
+	if held <= 0:
+		lines.append(String(texts.get("wallet_line_plain", "%d / %d / %d")) % [wallet, used, left])
+		return lines
+	lines.append(String(texts.get("wallet_line_held", "%d / %d")) % [wallet, held])
+	lines.append(String(texts.get("wallet_line_split", "%d / %d")) % [used, left])
+	return lines
+
+
+## META5b: "Level 3: 38 shares to level 4" from Benefits.level_info.
+static func level_line(info: Dictionary, texts: Dictionary) -> String:
+	return String(texts.get("level_line", "%d %d %d")) % [int(info.get("level", 1)), int(info.get("to_next", 0)), int(info.get("level", 1)) + 1]
+
+
+## Progress to the next level, 0 to 1.
+static func level_fraction(info: Dictionary) -> float:
+	var per: int = maxi(int(info.get("per_level", 1)), 1)
+	return clampf(float(int(info.get("into_level", 0))) / float(per), 0.0, 1.0)
+
+
+## What a Benefit row says under its name: {text, kind} with kind "next" (buyable), "maxed", "loadout" (a buy would strip a saved loadout) or "wallet" (not enough left).
+## `left` is what the wallet has left after the owned ranks (Benefits.budget_split).
+static func benefit_status(row: Dictionary, left: int, texts: Dictionary) -> Dictionary:
+	if int(row["rank"]) >= int(row["max_rank"]):
+		return {"text": String(texts.get("benefit_maxed", "")), "kind": "maxed"}
+	if bool(row["can_buy"]):
+		return {"text": String(texts.get("benefit_next", "%d")) % int(row["next_cost"]), "kind": "next"}
+	if String(row.get("blocked_loadout", "")) != "":
+		return {"text": String(texts.get("benefit_blocked_loadout", "%d %s")) % [int(row["shortfall"]), String(row["blocked_loadout"])], "kind": "loadout"}
+	return {"text": String(texts.get("benefit_blocked_wallet", "%d %d")) % [int(row["next_cost"]), left], "kind": "wallet"}
+
+
+## The words for one owned Benefit's effect at its rank, from its snapshot entry: "+4 max HP". Modifiers with one value and type that cover every slot cooldown fold to one clause.
+static func benefit_effect(entry: Dictionary, texts: Dictionary) -> String:
+	var mods: Array = entry.get("modifiers", [])
+	var parts: Array[String] = []
+	var cooldowns: Array = []
+	for mod: Variant in mods:
+		if String((mod as Dictionary)["stat"]).begins_with("slot_cooldown."):
+			cooldowns.append(mod)
+	var folded: bool = cooldowns.size() == Benefits.SLOT_TYPES.size()
+	if folded:
+		for mod: Variant in cooldowns:
+			folded = folded and is_equal_approx(float((mod as Dictionary)["value"]), float((cooldowns[0] as Dictionary)["value"]))
+	var wrote_cooldowns: bool = false
+	for mod: Variant in mods:
+		var m: Dictionary = mod
+		var stat: String = String(m["stat"])
+		if folded and stat.begins_with("slot_cooldown."):
+			if not wrote_cooldowns:
+				parts.append("%s %s" % [value_text(float(m["value"]), String(m["modifier_type"])), String(texts.get("benefit_all_cooldowns", "cooldowns"))])
+				wrote_cooldowns = true
+			continue
+		parts.append("%s %s" % [value_text(float(m["value"]), String(m["modifier_type"]), is_percent_stat(stat, texts)), stat_name(stat, texts, false)])
+	return ", ".join(PackedStringArray(parts))
+
+
+## "Your build" lines for the owned Benefits (kept apart from tree passives): [{text, bad}] in file order, "" ranks skipped. `ranks` is {benefit id: rank}.
+static func benefit_lines(ranks: Dictionary, texts: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in Benefits.snapshot(ranks):
+		var bad: bool = false
+		for mod: Variant in (entry["modifiers"] as Array):
+			bad = bad or is_penalty(String((mod as Dictionary)["stat"]), float((mod as Dictionary)["value"]), texts)
+		out.append({"text": String(texts.get("benefit_summary_line", "%s %d %s")) % [String(entry["name"]), int(entry["rank"]), benefit_effect(entry, texts)], "bad": bad})
+	return out
+
+
 ## The one-line explainer (F1): what shares buy, and what the cap of this tree means in shares and percent. A scope with no tree gets the line without a cap.
 static func explainer(tree: Dictionary, texts: Dictionary) -> String:
 	if not bool(tree.get("has_tree", false)) or int(tree.get("full_cost", 0)) <= 0:

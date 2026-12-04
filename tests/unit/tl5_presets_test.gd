@@ -107,7 +107,7 @@ func test_menu_screen_presets_seed_scratch_files_and_hq_ones_open_hq() -> void:
 		assert_bool(preset.has("seed_profile") and preset.has("seed_loadouts")).override_failure_message("%s: needs scratch seeds" % key).is_true()
 		assert_str(_flag(preset["extra"], "runs-finished")).override_failure_message("%s: the start screen needs --runs-finished=1" % key).is_equal("1")
 		assert_str(_flag(preset["extra"], "open-hq")).override_failure_message("%s: --open-hq" % key).is_equal("1" if String(preset["screen"]) == "hq" else "")
-	assert_int(seen).is_equal(8)  # META4c added hq_rogue_fire, hq_wizard_fire, hq_rogue_flash and hq_rogue_bleed_open (qa updated the pinned count from 4)
+	assert_int(seen).is_equal(12)  # META5b added hq_benefits_none, hq_benefits_ranks, hq_benefits_blocked and hq_rogue_ranks (8 -> 12); META4c added hq_rogue_fire, hq_wizard_fire, hq_rogue_flash and hq_rogue_bleed_open (qa updated the pinned count from 4)
 
 
 func test_the_game_over_shares_preset_uses_a_scratch_profile() -> void:

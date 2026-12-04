@@ -12,6 +12,8 @@ extends CanvasLayer
 signal closed()
 
 const LAYER: int = 14
+## The tab after the two trees: Company Benefits (account-wide ranks).
+const BENEFITS_TAB: int = 2
 
 var character_id: String = ""
 var slot: int = 0
@@ -19,6 +21,9 @@ var slot: int = 0
 var from_end: bool = false
 
 var model: HqModel = null
+## Tests inject these; null means the session's (gated) profile and store.
+var profile: PlayerProfile = null
+var store: LoadoutStore = null
 var _texts: Dictionary = {}
 var _cfg: Dictionary = {}
 var _s: float = 1.0
@@ -43,6 +48,10 @@ var _budget_label: Label = null  # the one wallet readout (F6)
 var _summary_open: bool = false  # the build summary shows every stat (scrolls) instead of folding the small gains
 var _more_button: Button = null
 var _flash: Dictionary = {}  # {id, kind: "buy"|"refund"}: what the next rebuild pulses (the node, the wallet)
+var _benefit_tab: Button = null
+var _benefit_pips: Dictionary = {}  # benefit id -> BenefitPips
+var _benefit_buttons: Dictionary = {}  # benefit id -> {"buy": Button, "refund": Button}
+var _focus_part: String = "buy"
 var _hold_flash: bool = false  # captures only (--hq-flash=): freeze the pulse mid-frame
 
 ## There is no reduced-motion setting yet. When one exists it sets this; the pulse then does not move (a still ring and a still wallet tint, shown briefly).
@@ -108,23 +117,28 @@ func _ready() -> void:
 	_texts = RunConfig.ui().get("hq", {})
 	_cfg = UiConfig.run_ui()
 	if model == null:
-		model = HqModel.for_slot(character_id, slot, LoadoutSession.profile(), LoadoutSession.store())
+		model = HqModel.for_slot(character_id, slot, _profile(), _store())
 	var state: Dictionary = model.state() if model != null else {}
 	var trees: Array = state.get("trees", [])
 	_tab = 0 if trees.is_empty() or bool((trees[0] as Dictionary)["has_tree"]) or not bool((trees[1] as Dictionary)["has_tree"]) else 1
 	var tab_flag: String = launch_flag(OS.get_cmdline_user_args(), "--hq-tab=")
-	if tab_flag.is_valid_int() and int(tab_flag) >= 1 and trees.size() >= int(tab_flag):
-		_tab = int(tab_flag) - 1
+	if tab_flag.is_valid_int() and int(tab_flag) >= 1 and trees.size() + 1 >= int(tab_flag):
+		_tab = int(tab_flag) - 1  # trees.size() + 1 (3) is Company Benefits
 	get_viewport().size_changed.connect(_rebuild)
 	_rebuild()
-	_focus_first.call_deferred()
+	_refocus.call_deferred()
 	if launch_flag(OS.get_cmdline_user_args(), "--hq-summary=") == "open":
 		_summary_open = true
 		_rebuild()
 	var flash_flag: String = launch_flag(OS.get_cmdline_user_args(), "--hq-flash=")
 	if flash_flag != "":
 		_hold_flash = true
-		press_node(flash_flag)
+		if Benefits.has(flash_flag):  # captures: a Benefit id buys that rank on the scratch profile, on the Benefits tab
+			_tab = BENEFITS_TAB
+			_rebuild()
+			buy_benefit(flash_flag)
+		else:
+			press_node(flash_flag)
 
 
 ## Captures and play: the value of a launch flag like `--hq-tab=2` (1-based tab) or `--hq-summary=open` (the folded stats open) or `--hq-flash=<node id>` (buy that node and freeze the pulse mid-frame). "" when absent.
@@ -150,7 +164,7 @@ func selected_tab() -> int:
 
 
 func select_tab(index: int) -> void:
-	_tab = clampi(index, 0, 1)
+	_tab = clampi(index, 0, BENEFITS_TAB)
 	_message = ""
 	_focus_id = ""
 	_rebuild()
@@ -238,6 +252,14 @@ func reset_stale() -> Dictionary:
 	return result
 
 
+func _profile() -> PlayerProfile:
+	return profile if profile != null else LoadoutSession.profile()
+
+
+func _store() -> LoadoutStore:
+	return store if store != null else LoadoutSession.store()
+
+
 func close() -> void:
 	closed.emit()
 	queue_free()
@@ -280,6 +302,9 @@ func _rebuild() -> void:
 	_s = GameOverScreen.ui_scale(get_viewport().get_visible_rect().size.y, float(_cfg["reference_height"]))
 	_tab_buttons.clear()
 	_node_buttons.clear()
+	_benefit_pips.clear()
+	_benefit_buttons.clear()
+	_benefit_tab = null
 	_reset_button = null
 	_more_button = null
 	_tree_view = null
@@ -330,6 +355,9 @@ func _play_flash() -> void:
 	var node_button: NodeButton = _node_buttons.get(String(flash["id"])) as NodeButton
 	if node_button != null:
 		node_button.start_flash(refund, tone, motion_reduced, _hold_flash)
+	var pips: BenefitPips = _benefit_pips.get(String(flash["id"])) as BenefitPips
+	if pips != null:
+		pips.start_flash(refund, tone, motion_reduced, _hold_flash)
 	if _budget_label == null:
 		return
 	var base: Color = _color("option_accent_color")
@@ -402,15 +430,36 @@ func _header() -> Control:
 	row.add_child(title)
 	var who: String = String(_texts.get("subtitle", "%s, loadout %d: %s")) % [CharacterDatabase.display_name(character_id), slot + 1, String(entry.get("name", ""))]
 	var subtitle := _label(who, _px("prompt_subtitle_font_size"), _color("prompt_text_color"))
-	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	subtitle.size_flags_vertical = Control.SIZE_SHRINK_END
-	subtitle.clip_text = true
 	row.add_child(subtitle)
-	_budget_label = _label(HqView.wallet_line(_state, _texts), _px("option_body_font_size"), _color("option_accent_color"))
+	row.add_child(_level_block())
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	_budget_label = _label("
+".join(PackedStringArray(HqView.wallet_lines(_state, _texts))), _px("option_body_font_size"), _color("option_accent_color"))
 	_budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_budget_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_child(_budget_label)
 	return row
+
+
+## META5b: the player level and the progress bar to the next one (a display number; the bar also shows the numbers in words, so it is not colour alone).
+func _level_block() -> Control:
+	var info: Dictionary = Benefits.level_info(_profile())
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", roundi(2.0 * _s))
+	column.size_flags_vertical = Control.SIZE_SHRINK_END
+	column.add_child(_label(HqView.level_line(info, _texts), _px("option_small_font_size"), _color("prompt_text_color")))
+	var bar := SpendBar.new()
+	bar.fraction = HqView.level_fraction(info)
+	bar.fill_color = _color("option_accent_color")
+	bar.back_color = _color("option_disabled_color")
+	bar.edge_color = _color("option_card_border_color")
+	bar.custom_minimum_size = Vector2(0.0, 7.0 * _s)
+	column.add_child(bar)
+	column.custom_minimum_size.x = 190.0 * _s
+	return column
 
 
 func _tabs() -> Control:
@@ -457,12 +506,34 @@ func _tabs() -> Control:
 		box.add_child(bar)
 		row.add_child(box)
 		_tab_buttons.append(tab)
+	row.add_child(_benefits_tab_button())
 	return row
+
+
+func _benefits_tab_button() -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", roundi(2.0 * _s))
+	var chosen: bool = _tab == BENEFITS_TAB
+	_benefit_tab = Button.new()
+	_benefit_tab.text = String(_texts.get("benefits_tab", "Company Benefits"))
+	_benefit_tab.focus_mode = Control.FOCUS_ALL
+	_benefit_tab.add_theme_font_size_override("font_size", _px("option_body_font_size"))
+	_benefit_tab.custom_minimum_size = Vector2(150.0 * _s, 32.0 * _s)
+	var normal: StyleBoxFlat = _box(_color("option_card_hover_color") if chosen else _color("option_card_color"), _color("option_focus_color") if chosen else _color("option_card_border_color"), 3.0 if chosen else 1.5, 6.0, 5.0)
+	var focus: StyleBoxFlat = _box(_color("option_card_hover_color"), Color.WHITE, 4.0, 6.0, 5.0)
+	for slot_name: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		_benefit_tab.add_theme_stylebox_override(slot_name, normal)
+	_benefit_tab.add_theme_stylebox_override("focus", focus)
+	_benefit_tab.pressed.connect(select_tab.bind(BENEFITS_TAB))
+	box.add_child(_benefit_tab)
+	return box
 
 
 ## F1: one line under the tabs saying what shares buy and what the cap means for the shown tree.
 func _explainer() -> Control:
 	var words: String = HqView.explainer(current_tree(), _texts)
+	if _tab == BENEFITS_TAB:
+		words = String(_texts.get("benefits_explainer", ""))
 	var earn: String = HqView.earn_line(_texts)
 	var line := _label(words + ("  " + earn if earn != "" else ""), _px("option_small_font_size"), _color("prompt_text_color"), 100.0)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -507,6 +578,8 @@ func toggle_summary() -> void:
 
 
 func _tree_area() -> Control:
+	if _tab == BENEFITS_TAB:
+		return _benefits_area()
 	var tree: Dictionary = current_tree()
 	var holder := PanelContainer.new()
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -560,17 +633,32 @@ func _side_panel() -> Control:
 	column.add_child(_detail_rule)
 	_detail_status = _label("", _px("option_body_font_size"), _color("option_warn_color"), inner)
 	column.add_child(_detail_status)
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(gap)
-	column.add_child(_summary_box(inner))
+	# META5b: "Your build" scrolls inside the panel, so many picks plus Benefit lines can never push the page taller than the screen.
+	var build_scroll := ScrollContainer.new()
+	build_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	build_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	build_scroll.follow_focus = true
+	build_scroll.custom_minimum_size.y = 60.0 * _s
+	var build_box: Control = _summary_box(inner - 8.0 * _s)
+	build_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	build_box.size_flags_vertical = Control.SIZE_SHRINK_END
+	build_scroll.add_child(build_box)
+	column.add_child(build_scroll)
+	var benefit_box: Control = _benefits_summary(inner)
+	if benefit_box != null:
+		column.add_child(benefit_box)
 	if bool(_state["stale"]):
 		column.add_child(_stale_notice(inner))
 	_message_label = _label(_message, _px("option_small_font_size"), _color("option_flavor_color"), inner)
 	column.add_child(_message_label)
-	_respec_tree = _styled_button(String(_texts.get("respec_tree", "Respec tree")), true)
-	_respec_tree.disabled = not (bool(current_tree().get("has_tree", false)) and HqView.has_picks(current_tree()))
-	_respec_tree.pressed.connect(respec_tree)
+	var on_benefits: bool = _tab == BENEFITS_TAB
+	_respec_tree = _styled_button(String(_texts.get("benefit_respec", "Respec benefits")) if on_benefits else String(_texts.get("respec_tree", "Respec tree")), true)
+	if on_benefits:
+		_respec_tree.disabled = not Benefits.has_any(_profile().benefit_ranks)
+		_respec_tree.pressed.connect(respec_benefits)
+	else:
+		_respec_tree.disabled = not (bool(current_tree().get("has_tree", false)) and HqView.has_picks(current_tree()))
+		_respec_tree.pressed.connect(respec_tree)
 	column.add_child(_respec_tree)
 	_respec_all = _styled_button(String(_texts.get("respec_all", "Respec all")), true)
 	var any_picks: bool = false
@@ -578,6 +666,7 @@ func _side_panel() -> Control:
 		any_picks = any_picks or HqView.has_picks(tree)
 	_respec_all.disabled = not any_picks
 	_respec_all.pressed.connect(respec_all)
+	_respec_all.visible = not on_benefits  # on the Benefits tab "Respec all" would read as covering them too: the one button there is the Benefits respec
 	column.add_child(_respec_all)
 	return panel
 
@@ -640,6 +729,23 @@ func _summary_box(inner: float) -> Control:
 	return box
 
 
+## META5b: "Company Benefits (every loadout)": the owned ranks and what they add, apart from the tree picks above. Pinned under the scrolling build box so it is never below the fold. Null when none owned.
+func _benefits_summary(inner: float) -> Control:
+	var owned: Array[Dictionary] = HqView.benefit_lines(_profile().benefit_ranks, _texts)
+	if owned.is_empty():
+		return null
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", _box(Color.html("#1a1218"), _color("option_card_border_color"), 1.5, 6.0, 7.0))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", roundi(3.0 * _s))
+	box.add_child(column)
+	column.add_child(_label(String(_texts.get("benefits_title", "")), _px("option_small_font_size"), _color("option_accent_color"), inner - 14.0 * _s))
+	for entry: Dictionary in owned:
+		var tone: Color = Color.html(String(_texts.get("penalty_color", "#ff8f7d"))) if bool(entry["bad"]) else Color.html(String(_texts.get("gain_color", "#a6e59a")))
+		column.add_child(_label(String(entry["text"]), _px("option_small_font_size"), tone, inner - 14.0 * _s))
+	return box
+
+
 func _stale_notice(inner: float) -> Control:
 	var notice := PanelContainer.new()
 	notice.add_theme_stylebox_override("panel", _box(_color("option_disabled_color"), _color("option_warn_color"), 2.0, 6.0, 8.0))
@@ -672,6 +778,225 @@ func _footer() -> Control:
 	return row
 
 
+# ---- META5b: Company Benefits ----
+
+func _benefit_row(id: String) -> Dictionary:
+	for row: Dictionary in Benefits.rows(_profile(), _store()):
+		if String(row["id"]) == id:
+			return row
+	return {}
+
+
+## The ids of the Benefits in file order, with the rows the panel and the tests read.
+func benefit_rows() -> Array[Dictionary]:
+	return Benefits.rows(_profile(), _store())
+
+
+func benefit_buttons() -> Dictionary:
+	return _benefit_buttons
+
+
+func _reload_model() -> void:
+	var fresh: HqModel = HqModel.for_slot(character_id, slot, _profile(), _store())
+	if fresh != null:
+		model = fresh
+
+
+func _benefit_finish(id: String, part: String) -> void:
+	_focus_id = id
+	_focus_part = part
+	_reload_model()
+	_rebuild()
+	_refocus()
+
+
+## A press on a Benefit's Buy button. Returns Benefits.buy's verdict.
+func buy_benefit(id: String) -> Dictionary:
+	var before: Dictionary = _benefit_row(id)
+	if before.is_empty():
+		return {}
+	var result: Dictionary = Benefits.buy(_profile(), _store(), id)
+	if bool(result["ok"]):
+		_flash = {"id": id, "kind": "buy"}
+		_message = String(_texts.get("benefit_bought", "%s %d %d")) % [String(before["name"]), int(before["rank"]) + 1, int(before["next_cost"])]
+		if not bool(result.get("written", true)) and not _profile().read_only:  # a read-only profile (a faked or in-memory launch) never writes, by design
+			_message = String(_texts.get("benefit_save_failed", ""))
+	else:
+		_message = String(_texts.get("benefit_refused", "%s")) % String(result["message"])
+	_benefit_finish(id, "buy")
+	return result
+
+
+func refund_benefit(id: String) -> Dictionary:
+	var before: Dictionary = _benefit_row(id)
+	if before.is_empty():
+		return {}
+	var back: int = Benefits.next_cost(id, int(before["rank"]) - 1) if int(before["rank"]) > 0 else 0
+	var result: Dictionary = Benefits.refund(_profile(), id)
+	if bool(result["ok"]):
+		_flash = {"id": id, "kind": "refund"}
+		_message = String(_texts.get("benefit_refunded", "%s %d %d")) % [String(before["name"]), int(before["rank"]), back]
+	else:
+		_message = String(_texts.get("benefit_refused", "%s")) % String(result["message"])
+	_benefit_finish(id, "refund")
+	return result
+
+
+func respec_benefits() -> Dictionary:
+	var back: int = Benefits.held(_profile().benefit_ranks)
+	if back <= 0:
+		_message = String(_texts.get("benefit_nothing_to_respec", ""))
+		_rebuild()
+		return {}
+	var result: Dictionary = Benefits.respec_all(_profile())
+	_flash = {"id": "", "kind": "refund"}
+	_message = String(_texts.get("benefit_respec_done", "%d")) % back
+	_benefit_finish("", "buy")
+	return result
+
+
+## The Company Benefits tab: one row per Benefit with rank pips (filled = owned), "Rank n of m", Buy and Refund, the rule, and a status line (the next price, or why a buy is blocked).
+func _benefits_area() -> Control:
+	var holder := PanelContainer.new()
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.add_theme_stylebox_override("panel", _box(Color.html("#1a1218"), _color("option_card_border_color"), 1.5, 6.0, 6.0))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	holder.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", roundi(8.0 * _s))
+	scroll.add_child(list)
+	var left: int = int(Benefits.budget_split(_profile())["left"])
+	for row: Dictionary in Benefits.rows(_profile(), _store()):
+		list.add_child(_benefit_row_box(row, left))
+	return holder
+
+
+func _benefit_row_box(row: Dictionary, left: int) -> Control:
+	var id: String = String(row["id"])
+	var status: Dictionary = HqView.benefit_status(row, left, _texts)
+	var blocked: bool = String(status["kind"]) == "loadout"
+	var box := PanelContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_stylebox_override("panel", _box(_color("option_card_color"), _color("option_warn_color") if blocked else _color("option_card_border_color"), 2.0 if blocked else 1.5, 6.0, 6.0))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", roundi(3.0 * _s))
+	box.add_child(column)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", roundi(10.0 * _s))
+	column.add_child(top)
+	var name_label: Label = _label(String(row["name"]), _px("option_title_font_size"), Color.WHITE)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(name_label)
+	var pips := BenefitPips.new()
+	pips.setup(int(row["rank"]), int(row["max_rank"]), _s, _color("option_accent_color"), _color("option_card_border_color"))
+	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(pips)
+	_benefit_pips[id] = pips
+	var rank_label: Label = _label(String(_texts.get("benefit_rank", "%d %d")) % [int(row["rank"]), int(row["max_rank"])], _px("option_small_font_size"), _color("prompt_text_color"))
+	rank_label.custom_minimum_size.x = 80.0 * _s
+	top.add_child(rank_label)
+	var buy: Button = _styled_button(String(_texts.get("benefit_buy", "Buy")))
+	buy.custom_minimum_size.x = 76.0 * _s
+	buy.disabled = int(row["rank"]) >= int(row["max_rank"])
+	buy.pressed.connect(buy_benefit.bind(id))
+	buy.focus_entered.connect(func() -> void:
+		_focus_part = "buy"
+		_on_node_focus(id))
+	top.add_child(buy)
+	var refund: Button = _styled_button(String(_texts.get("benefit_refund", "Refund")))
+	refund.custom_minimum_size.x = 84.0 * _s
+	refund.disabled = int(row["rank"]) <= 0
+	refund.pressed.connect(refund_benefit.bind(id))
+	refund.focus_entered.connect(func() -> void:
+		_focus_part = "refund"
+		_on_node_focus(id))
+	top.add_child(refund)
+	_benefit_buttons[id] = {"buy": buy, "refund": refund}
+	var detail := HBoxContainer.new()
+	detail.add_theme_constant_override("separation", roundi(10.0 * _s))
+	column.add_child(detail)
+	var rule: Label = _label(String(row["rule_text"]), _px("option_small_font_size"), _color("prompt_text_color"))
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.add_child(rule)
+	var mark: String = String(_texts.get("benefit_blocked_marker", "!")) + " " if blocked else ""
+	var tone: Color = _color("option_warn_color") if blocked else _color("option_flavor_color")
+	detail.add_child(_label(mark + String(status["text"]), _px("option_small_font_size"), tone))
+	return box
+
+
+func _inspect_benefit(id: String) -> void:
+	var row: Dictionary = _benefit_row(id) if id != "" else {}
+	if row.is_empty():
+		_detail_name.text = ""
+		_detail_meta.text = ""
+		_detail_rule.text = String(_texts.get("benefit_hint", ""))
+		_detail_rule.visible = true
+		_detail_status.text = ""
+		return
+	_detail_name.text = String(row["name"])
+	_detail_meta.text = String(_texts.get("benefit_detail_meta", "%d %d")) % [int(row["rank"]), int(row["max_rank"])]
+	_detail_rule.text = String(row["rule_text"])
+	_detail_rule.visible = true
+	_detail_status.text = String(HqView.benefit_status(row, int(Benefits.budget_split(_profile())["left"]), _texts)["text"])
+
+
+## Rank pips: one circle per rank, filled when owned and an outline when not (a shape difference, not only colour). A buy rings the pip just filled; a refund rings the pip just emptied.
+class BenefitPips extends Control:
+	var rank: int = 0
+	var total: int = 0
+	var _s: float = 1.0
+	var _fill: Color = Color.WHITE
+	var _edge: Color = Color.GRAY
+	var flash: float = 0.0:
+		set(value):
+			flash = value
+			queue_redraw()
+	var flash_refund: bool = false
+	var flash_still: bool = false
+	var flash_color: Color = Color.WHITE
+
+	func setup(for_rank: int, for_total: int, s: float, fill: Color, edge: Color) -> void:
+		rank = for_rank
+		total = for_total
+		_s = s
+		_fill = fill
+		_edge = edge
+		custom_minimum_size = Vector2(float(total) * 22.0 * s + 6.0 * s, 24.0 * s)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func start_flash(refund: bool, tone: Color, still: bool, hold: bool) -> void:
+		flash_refund = refund
+		flash_color = tone
+		flash_still = still
+		if hold:
+			flash = 0.6
+			return
+		flash = 1.0
+		var tween: Tween = create_tween()
+		if still:
+			tween.tween_interval(0.25)
+			tween.tween_property(self, "flash", 0.0, 0.01)
+		else:
+			tween.tween_property(self, "flash", 0.0, 0.35).set_ease(Tween.EASE_OUT)
+
+	func _draw() -> void:
+		var r: float = 7.0 * _s
+		for i in range(total):
+			var c := Vector2(3.0 * _s + (float(i) + 0.5) * 22.0 * _s, size.y * 0.5)
+			if i < rank:
+				draw_circle(c, r, _fill)
+			else:
+				draw_arc(c, r - 1.0 * _s, 0.0, TAU, 20, _edge, 2.0 * _s, true)
+			var ringed: int = rank if flash_refund else rank - 1  # the pip just emptied sits at index `rank`; the one just filled at `rank - 1`
+			if flash > 0.0 and i == ringed:
+				var grow: float = 6.0 * _s if flash_still else ((flash if flash_refund else 1.0 - flash) * 9.0 * _s + 2.0 * _s)
+				draw_arc(c, r + grow, 0.0, TAU, 24, Color(flash_color.r, flash_color.g, flash_color.b, 0.9 if flash_still else flash), 3.0 * _s, true)
+
+
 # ---- inspecting and focus ----
 
 func _on_node_focus(node_id: String) -> void:
@@ -682,6 +1007,9 @@ func _on_node_focus(node_id: String) -> void:
 ## Fills the side panel for a node id ("" = the idle hint).
 func _inspect(node_id: String) -> void:
 	if _detail_name == null:
+		return
+	if _tab == BENEFITS_TAB:
+		_inspect_benefit(node_id)
 		return
 	var tree: Dictionary = current_tree()
 	var node: Dictionary = _node_of(tree, node_id) if node_id != "" else {}
@@ -718,6 +1046,14 @@ func _wire_edges() -> void:
 func _focus_first() -> void:
 	if _root == null:
 		return
+	if _tab == BENEFITS_TAB:
+		var first: Button = _benefit_tab
+		for id: Variant in _benefit_buttons:
+			first = (_benefit_buttons[id] as Dictionary)["buy"] as Button
+			break
+		if first != null:
+			first.grab_focus()
+		return
 	if _tree_view != null and not _node_buttons.is_empty():
 		var tree: Dictionary = current_tree()
 		var wanted: String = PassiveTree.start_id({"nodes": tree["nodes"]}) if _node_buttons.has(PassiveTree.start_id({"nodes": tree["nodes"]})) else String(_node_buttons.keys()[0])
@@ -728,6 +1064,18 @@ func _focus_first() -> void:
 
 ## After a rebuild: the same node again, else the first node, else the tab.
 func _refocus() -> void:
+	if _tab == BENEFITS_TAB:
+		var pair: Dictionary = _benefit_buttons.get(_focus_id, {})
+		var wanted_button: Button = pair.get(_focus_part) as Button if not pair.is_empty() else null
+		if wanted_button == null or wanted_button.disabled:
+			wanted_button = pair.get("buy") as Button if not pair.is_empty() else null
+		if wanted_button == null or wanted_button.disabled:
+			wanted_button = pair.get("refund") as Button if not pair.is_empty() else null
+		if wanted_button != null and not wanted_button.disabled:
+			wanted_button.grab_focus()
+		else:
+			_focus_first()
+		return
 	if _focus_id != "" and _node_buttons.has(_focus_id):
 		(_node_buttons[_focus_id] as Button).grab_focus()
 	else:
@@ -800,7 +1148,7 @@ class TreeView extends Control:
 	func _place() -> void:
 		var pad := Vector2(40.0, 34.0) * _s
 		var pad_bottom: float = 52.0 * _s  # room for a small node's two caption lines under the last lane
-		var pad_right: float = 84.0 * _s  # a keystone's name is drawn centred under it, past the last column
+		var pad_right: float = 195.0 * _s  # a keystone's name and cost are drawn to the right of it, past the last column
 		var area := Rect2(pad, (size - pad - Vector2(pad_right, pad_bottom)).max(Vector2.ONE))
 		_centres.clear()
 		for id: Variant in _fractions:
@@ -979,11 +1327,16 @@ class NodeButton extends Button:
 			var px: int = roundi(12.0 * _s)
 			var tone: Color = Color.WHITE if fill == HqView.FILL_RING else (Color.html("#a89ca4") if fill == HqView.FILL_DIM else Color.html("#6b5a66"))
 			var caption: String = str(cost) if cost > 0 else ""
-			if named:
-				caption = ("%d  %s" % [cost, node_name]) if cost > 0 and node_kind != "keystone" else node_name  # the keystone's cost is in the side panel: its name is wide
-			var above: bool = node_kind == "keystone"  # a keystone's caption goes over it, clear of the notable's caption before it
-			var baseline: float = c.y - _radius - 6.0 * _s if above else c.y + _radius + 14.0 * _s
-			draw_string(font, Vector2(-50.0 * _s, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x + 100.0 * _s, px, tone)
+			if node_kind == "keystone":
+				# META5b: a keystone's name and cost sit to the RIGHT of its own hexagon (two keystones stand close in a column, so a caption above or below ran into the next one).
+				var left_x: float = c.x + _radius + 7.0 * _s
+				draw_string(font, Vector2(left_x, c.y - 1.0 * _s), node_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, px, tone)
+				if cost > 0:
+					draw_string(font, Vector2(left_x, c.y + 13.0 * _s), str(cost), HORIZONTAL_ALIGNMENT_LEFT, -1.0, px, tone)
+			else:
+				if named:
+					caption = ("%d  %s" % [cost, node_name]) if cost > 0 else node_name
+				draw_string(font, Vector2(-50.0 * _s, c.y + _radius + 14.0 * _s), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x + 100.0 * _s, px, tone)
 		if stat_label != "":
 			var font2: Font = ThemeDB.fallback_font
 			var px2: int = roundi(12.0 * _s)

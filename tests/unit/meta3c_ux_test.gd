@@ -222,7 +222,7 @@ func test_the_wallet_is_one_line_with_the_wallet_what_is_used_and_what_is_left()
 	assert_str(line).contains("400").contains("20").contains("380")
 	_session(picks)
 	var screen: HqScreen = await _screen()
-	assert_str(screen._budget_label.text).is_equal(line)
+	assert_str(screen._budget_label.text).is_equal("\n".join(PackedStringArray(HqView.wallet_lines(state, _texts()))))  # META5b: the wallet readout is wallet_lines (one line, or two when Benefits hold shares)
 
 
 func test_small_nodes_draw_their_labels_at_1152_by_648_and_the_notables_do_not() -> void:

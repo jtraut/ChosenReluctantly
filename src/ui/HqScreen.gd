@@ -719,7 +719,9 @@ class NodeButton extends Button:
 			var caption: String = str(cost) if cost > 0 else ""
 			if named:
 				caption = ("%d  %s" % [cost, node_name]) if cost > 0 else node_name
-			draw_string(font, Vector2(-50.0 * _s, c.y + _radius + 14.0 * _s), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x + 100.0 * _s, px, tone)
+			var above: bool = node_kind == "keystone"  # a keystone's caption goes over it, clear of the notable's caption before it
+			var baseline: float = c.y - _radius - 6.0 * _s if above else c.y + _radius + 14.0 * _s
+			draw_string(font, Vector2(-50.0 * _s, baseline), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x + 100.0 * _s, px, tone)
 
 	func _draw_glyph(glyph: String, c: Vector2, g: float, colour: Color) -> void:
 		var w: float = maxf(2.2 * _s, g * 0.28)

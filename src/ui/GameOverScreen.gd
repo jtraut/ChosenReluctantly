@@ -30,8 +30,16 @@ func _ready() -> void:
 	_apply_config()
 	try_again.pressed.connect(_on_try_again_pressed)
 	hq_button = HqScreen.end_button(22, Vector2(300.0, 44.0))
-	try_again.get_parent().add_child(hq_button)
-	try_again.get_parent().move_child(hq_button, try_again.get_index() + 1)
+	# Beside Try again, not under it: the column is already tall at 648p and the hint under it must stay clear of the card hand.
+	var column: Node = try_again.get_parent()
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(row)
+	column.move_child(row, try_again.get_index())
+	try_again.reparent(row)
+	hq_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(hq_button)
 	hq_button.pressed.connect(_on_hq_pressed)
 	get_viewport().size_changed.connect(_apply_config)
 	if _main == null:
@@ -153,7 +161,8 @@ func _apply_config() -> void:
 	title_label.add_theme_color_override("font_color", Color.html(cfg["title_color"]))
 	line_label.add_theme_color_override("font_color", Color.html(cfg["line_color"]))
 	hint_label.add_theme_color_override("font_color", Color.html(cfg["line_color"]))
-	(try_again.get_parent() as Control).add_theme_constant_override("separation", roundi(24.0 * s))
+	(try_again.get_parent() as Control).add_theme_constant_override("separation", roundi(24.0 * s))  # the row of buttons
+	(try_again.get_parent().get_parent() as Control).add_theme_constant_override("separation", roundi(24.0 * s))  # the column
 
 
 func _set_font(control: Control, base_size: int, s: float) -> void:

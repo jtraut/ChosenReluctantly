@@ -493,6 +493,22 @@ func test_escape_goes_back_and_space_never_buys() -> void:
 	assert_bool(closed[0]).is_true()
 
 
+func test_arrow_keys_and_a_controller_can_walk_the_tree_from_the_start_node() -> void:
+	_session()
+	var screen: HqScreen = await _screen()
+	var walked: Dictionary = {}
+	var here: Control = screen.node_buttons()["start"]
+	for step in 7:
+		var next: Control = here.find_valid_focus_neighbor(SIDE_RIGHT)
+		if next == null or not (next is HqScreen.NodeButton):
+			break
+		walked[(next as HqScreen.NodeButton).node_id] = true
+		here = next
+	assert_bool(walked.size() >= 4).override_failure_message("Right from the start reached %s" % [walked.keys()]).is_true()
+	assert_object((screen.node_buttons()["start"] as Control).find_valid_focus_neighbor(SIDE_TOP)).is_not_null()  # Up reaches the tabs
+	assert_object((screen.node_buttons()["start"] as Control).find_valid_focus_neighbor(SIDE_BOTTOM)).is_not_null()  # Down reaches the buttons
+
+
 func test_open_for_an_empty_slot_returns_nothing() -> void:
 	_session()
 	var host := Node.new()

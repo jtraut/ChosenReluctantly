@@ -3346,3 +3346,10 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Open Flame uses the generic `damage_mult`:** no fire-only damage stat exists, and adding one is a hook the tree doesn't need yet. [A new `damage_type_mult.fire` stat.]
 - **A fourth branch, Fire Safety (max HP, armor, Movement cooldown),** brings the tree to 31 nodes like the others.
 - **The notable "Hot Streak" is renamed in META4c** (game-lead): the relic `hot_streak` has that name. [Keeping both, which makes "which Hot Streak fired" ambiguous.]
+
+## 2026-12-04 - META4c calls (ux ffdba71, 7d7726c; accepted by game-lead)
+- **HQ summary limit 8 -> 6** so Respec and Back stay on screen at 1152x648; the rest opens with "Show all N more stats". [A smaller font.]
+- **`HqScreen.motion_reduced` is a code hook with no setting:** the game has no reduced-motion option yet. [Adding a settings toggle now.]
+- **"Burn Rate" replaces the Fire notable name "Hot Streak"** (placeholder until story is active).
+- **The ux's three proposed eyes items are not raised** (game-lead): the pulse's readability goes to the playtester smoke check; the reduced-motion setting and the name are defaults that don't need the director (names change in the naming pass).
+- **New data list `ui.hq.percent_stats`** shows additive fractions as percents.

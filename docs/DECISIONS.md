@@ -3359,3 +3359,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The "Ergonomic chair" benefit gets another name:** a relic has that name. The name-clash test covers benefits. [Keep the META.md name.]
 - **A `--benefits=` debug flag mirrors `--passives=`** so tests and the playtester can apply ranks without touching a profile.
 - **META5 is one slice in two sittings** (5a gameplay-dev, 5b ux, which also takes the META4 smoke S3 notes), as META3 and META4 were.
+
+## 2026-12-04 - META5a calls (gameplay-dev daa8dad, accepted by game-lead)
+- **"Lumbar support" replaces "Ergonomic chair"** for the cooldown benefit (relic name clash).
+- **`shares_per_level` (50) is data** in `data/meta.json`. Player level reads shares ever earned, so spending never lowers it.
+- **A refund is always allowed** (it only raises loadout budgets). **A refused buy names the loadout with the largest shortfall.**
+- **`--benefits=` replaces the profile's ranks** rather than merging with them, so a debug launch is fully defined by its flags. [Merge.]

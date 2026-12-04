@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META5 briefed; META5a next; latest tag `playtest-2026-12-04-META4`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META5a built daa8dad; META5b next; latest tag `playtest-2026-12-04-META4`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META5, Company Benefits and player level** (brief in ROADMAP, 2026-12-04). Two sittings: 5a (gameplay-dev), 5b (ux, with the META4 smoke S3 notes). Nothing built yet. The repo runs.
+- **META5, Company Benefits and player level** (brief in ROADMAP, 2026-12-04). Two sittings: 5a (gameplay-dev) built daa8dad; 5b (ux, with the META4 smoke S3 notes) next. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev: META5a** (brief items 1-7, acceptance, "Expose for ux").
-2. Then ux-designer META5b, qa, playtester smoke, docs pass, close, tag `playtest-YYYY-MM-DD-META5`.
+1. **ux-designer: META5b** (brief items 1-6, on the `Benefits` API from daa8dad).
+2. Then qa, playtester smoke, docs pass, close, tag `playtest-YYYY-MM-DD-META5`.
 3. Tree tuning (Rogue, Wizard, Fire) waits on the director's play (`needs your play first`); the qa N1/N2 flags are under Known issues. META6 (sim allocation policy) comes after META5.
 
-**Next role:** gameplay-dev (META5a).
+**Next role:** ux-designer (META5b).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

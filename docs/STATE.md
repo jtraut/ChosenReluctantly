@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META6 briefed; META6a next; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META6a built c05756a; META6b qa next; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META6, measuring an upgraded account** (brief in ROADMAP, 2026-12-04). Two sittings: 6a (gameplay-dev, sim plumbing, account presets, small fixes), 6b (qa, the rows). Nothing built yet. The repo runs.
+- **META6, measuring an upgraded account** (brief in ROADMAP, 2026-12-04). Two sittings: 6a built c05756a; 6b (qa, the rows; long background sims) next. If qa stops early, its `Remaining:` list lands here. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev: META6a** (brief items 1-4).
-2. Then qa META6b (the rows), the docs pass, close (no tag). The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
+1. **qa: META6b** (brief items 1-4; presets `early` / `max` per class, 36 runs a row).
+2. Then the docs pass, close (no tag). The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
 3. Tuning the three trees and the Benefit ranks waits on the director's play (`needs your play first`).
 
-**Next role:** gameplay-dev (META6a).
+**Next role:** qa (META6b).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -36,8 +36,7 @@ Last updated: 2026-12-04 (META6 briefed; META6a next; latest tag `playtest-2026-
 - The Bleed notables and keystones in a real windowed run were not seen live (META3 and META3c smoke proved max HP and the log line only).
 - **Next HQ ux polish (after META5b):** pulse timing (0.35 s / 0.5 s) seen only as frozen frames; no live keyboard or controller walk of HQ (trees or Benefits); "Your build" scrolls in the side panel, so on a big build the notables and the "Show all" button sit below the fold (penalties stay first). META4 smoke's keystone labels and side-panel focus were fixed in META5b.
 - **META5 smoke S3 (63c1701):** HQ doesn't say what player level is for (default: a dry line saying difficulty modes will use it), and the level bar reads as an empty outline; no visible "Benefits applied" note at run start; HQ reads as a clean shop more than GDD §8's "main source of excitement" (the milestone playtest judges this). Unexplained: the Wizard's starting hand differed between two runs with the same flags (check whether a run seed was fixed before calling it a determinism bug).
-- **META5 qa nits (3345ad4, non-blocking):** N2 an over-budget loadout (only reachable by a hand-edited profile or a later cost increase) shows "0 left" in HQ and the run drops its passives with only a console warning; flag it in HQ. N3 the HQ legend's padlock/plus wording doesn't match the Benefit rows. N4 "Show all N more stats" half hidden at 1152x648 until scrolled. N6 nine untracked `.uid` files for META3/META4 suites (a dev commits them). N7 "Your build: Nothing bought yet" shows above a Benefits block that lists ranks. N1 the isolation test can't separate the headless gate from the debug-flag gate (needs a windowed `--scenario` check).
-- **`RunSession.begin_new_run` caches `LoadoutSession.profile()`** (META5a), so a suite that starts a run without `LoadoutSession.reset()` can break a later suite that needs a scratch profile (META5 qa D1, fixed in tests). A source fix (don't cache a profile it only reads, or a shared test reset) goes to the next gameplay-dev sitting.
+- **META5 qa nits (3345ad4, non-blocking):** N2 an over-budget loadout (only reachable by a hand-edited profile or a later cost increase) shows "0 left" in HQ and the run drops its passives with only a console warning; flag it in HQ. N3 the HQ legend's padlock/plus wording doesn't match the Benefit rows. N4 "Show all N more stats" half hidden at 1152x648 until scrolled. N7 "Your build: Nothing bought yet" shows above a Benefits block that lists ranks. N1 the isolation test can't separate the headless gate from the debug-flag gate (needs a windowed `--scenario` check).
 - **Charge and Burn stacks weren't visible in the META4 smoke's scripted Wizard fight** (S2), so the tree's build feel is unjudged; check the stack labels on a live fight, and add a capture or log of status stacks for the playtester (tooling gap, with a `--passives=` capture preset).
 - **Tree tuning flags for the director's first tree play (META4 qa N1, N2):** Charge has no `hard_cap` (21 stacks with the tree, 26 with Reading List; a full Thesis Defense is about 267); Spontaneous Combustion plus a Burn tick relic reaches about 50-60 Burn DPS per enemy at 10 stacks for -10% direct damage.
 - `capture_screenshot.ps1 -Extra` with several flags: from a bash-launched call, separate quoted strings are silently dropped (META5 smoke); pass one comma-joined string. A warning when an extra is dropped would help. Also missing: a frame-sequence capture (pulse timing), a `--benefits=` run preset, and a cooldown/damage readout in run captures.
@@ -60,7 +59,7 @@ Last updated: 2026-12-04 (META6 briefed; META6a next; latest tag `playtest-2026-
 - TL6 qa nits (non-blocking): `capture_screenshot.ps1`'s comment says an overridden `-Extra` flag "keeps its place", but it moves to the end; the preset guard caps `unchecked_reason` presets at 8 by design (raise it deliberately). `run_tests.ps1` still isn't job-guarded. The `<t>:enter` step was not added.
 - META1b qa nits (5336446, non-blocking): the act screen's severance line counts the whole run, so at act 3 it shows act 1's elites again as "+N" (fix: show this act's elites only, in the next ux sitting that touches the act screen, META3 at the latest; the smoke check fe156c9 agrees, and adds: say "+N shares" on the end rows too, not a bare "+3"); a resumed pre-META1b save shows severance it never paid (dev-only); with an invalid `meta.json` an elite's marker is written but pays 0.
 - **Shipped buff cards stack on a same-card re-cast within their duration** (qa 9b6a6e7, item 5). Utility buffs last 6-8 s against a 4 s cooldown: `rogue_warm_up`, `rogue_brawl_clause`, `wizard_tenure`, `fire_kindling`, `fire_hot_head`, `rogue_not_my_problem`, `neutral_deep_sigh`, `rogue_bad_influence`, `rogue_hemorrhage_clause`, `wizard_borrowed_focus`, `wizard_footwork_allegedly`, `curse_mandatory_training`. Also the relic `action_item` (unbounded across Payoff casts). It needs the same card back inside its duration (duplicates or a small slot pool), so it's rare in play. Warm Up, Brawl Clause and Tenure could reach the 0.05 s floor, like D1, and a stacked curse penalty looks accidental. A later data-only fix adds `refresh: true` to these cards; it changes card behaviour, so it's checked against the SIM rows. Not scheduled yet.
-- **The wave sim, the bot and watch mode ignore `--passives`,** so SIM can't measure trees yet. That's for META6 (playtester b300a72). The `--passives` refusal exits 2 in the game, but the run wrapper reports 1.
+- **The bot sim (`run_bot_sim.ps1`, a stub without RunSession) and watch mode don't take an account;** the wave sim does since META6a (`-Account`, `-Passives`, `-Benefits`). `-Account` with `-Run -Shots` is untried.
 - `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 

@@ -83,7 +83,7 @@ func test_every_run_mode_preset_has_a_node_type_or_an_unchecked_reason() -> void
 		var preset: Dictionary = presets[key]
 		if String(preset.get("scenario", "")) != "":
 			continue
-		var typed: bool = preset.has("node_type")
+		var typed: bool = preset.has("node_type") or preset.has("screen")  # META3b: "screen" names a menu screen ("hq" or "start"), checked by the HQ preset test below
 		var reason: String = String(preset.get("unchecked_reason", ""))
 		assert_bool(typed or reason != "").override_failure_message("%s: a run-mode preset needs a node_type or an unchecked_reason" % key).is_true()
 		assert_bool(typed and reason != "").override_failure_message("%s: node_type and unchecked_reason together; pick one" % key).is_false()
@@ -92,6 +92,22 @@ func test_every_run_mode_preset_has_a_node_type_or_an_unchecked_reason() -> void
 		if not typed:
 			unchecked += 1
 	assert_int(unchecked).is_less_equal(8)
+
+
+## META3b: a preset with `screen` is a menu screen over the run-2 start screen: it seeds scratch files, names no map node, and the "hq" ones carry the --open-hq flag.
+func test_menu_screen_presets_seed_scratch_files_and_hq_ones_open_hq() -> void:
+	var seen: int = 0
+	for key: String in _presets():
+		var preset: Dictionary = _presets()[key]
+		if not preset.has("screen"):
+			continue
+		seen += 1
+		assert_bool(["hq", "start"].has(String(preset["screen"]))).override_failure_message("%s: screen must be hq or start" % key).is_true()
+		assert_bool(preset.has("node_type") or _flag(preset["extra"], "run-node") != "").override_failure_message("%s: a menu screen names no node" % key).is_false()
+		assert_bool(preset.has("seed_profile") and preset.has("seed_loadouts")).override_failure_message("%s: needs scratch seeds" % key).is_true()
+		assert_str(_flag(preset["extra"], "runs-finished")).override_failure_message("%s: the start screen needs --runs-finished=1" % key).is_equal("1")
+		assert_str(_flag(preset["extra"], "open-hq")).override_failure_message("%s: --open-hq" % key).is_equal("1" if String(preset["screen"]) == "hq" else "")
+	assert_int(seen).is_equal(4)
 
 
 func test_the_game_over_shares_preset_uses_a_scratch_profile() -> void:

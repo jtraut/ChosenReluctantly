@@ -458,7 +458,20 @@
         ]
     },
     "hq_rogue": {
-        "description": "META3: the HQ screen for a Rogue loadout (Bleed Out, slot 1) with a scratch profile holding 400 shares. Seeds screenshots/scratch/hq_rogue/ from tests/fixtures/hq (never the real profile or loadouts). Run mode.",
+        "description": "META3b: the HQ screen for a Rogue loadout (Bleed Out, slot 1, no picks) with a scratch profile holding 400 shares. --open-hq=1 opens HQ over the run-2 start screen; drop it (-Extra with --open-hq=0 is refused, use -ReplaceExtra) to capture the start screen with its HQ button. Seeds screenshots/scratch/hq_rogue/ from tests/fixtures/hq (never the real profile or loadouts). Run mode.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts.json",
+        "screen": "hq"
+    },
+    "hq_rogue_start": {
+        "description": "META3b: the run-2 start screen with its HQ button, over the seeded Rogue loadout (Bleed Out) and 400 shares. Scratch files only.",
         "class": "rogue",
         "scenario": "",
         "after": "3.0",
@@ -467,6 +480,32 @@
         ],
         "seed_profile": "tests/fixtures/hq/profile_400.json",
         "seed_loadouts": "tests/fixtures/hq/loadouts.json",
-        "unchecked_reason": "META3b adds the HQ entry point. Until then this opens the run-2 start screen with the seeded loadouts and 400 shares; it names no map node."
+        "screen": "start"
+    },
+    "hq_rogue_bleed": {
+        "description": "META3b: HQ for the seeded capped Bleed build (310 of a 336 cap): a lost fork per branch, the lost Unmetered Grievance keystone, the notable at the cap. Scratch files only.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts_bleed.json",
+        "screen": "hq"
+    },
+    "hq_wizard": {
+        "description": "META3b: HQ for the seeded Wizard loadout (Mages Anonymous): both trees say 'no tree yet'. Scratch files only.",
+        "class": "wizard",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts.json",
+        "screen": "hq"
     }
 }

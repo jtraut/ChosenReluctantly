@@ -1,0 +1,100 @@
+{
+    "version": 1,
+    "classes": {
+        "rogue": {
+            "last_used": 0,
+            "slots": [
+                {
+                    "name": "Bleed Out",
+                    "deck": [
+                        "rogue_quick_slash",
+                        "rogue_overhand_whatever",
+                        "fire_ember_whatever",
+                        "fire_fine_burn_then",
+                        "rogue_everyone_calm_down",
+                        "neutral_shrug_bomb",
+                        "fire_hot_head",
+                        "neutral_deep_sigh",
+                        "rogue_not_my_problem",
+                        "fire_blaze_and_bail",
+                        "rogue_ugh_fine_moving",
+                        "neutral_backward_leap",
+                        "neutral_healing_potion",
+                        "rogue_nap_time",
+                        "neutral_regeneration"
+                    ],
+                    "plan": [],
+                    "starter_relic": "",
+                    "passive_allocation": {
+                        "version": 2,
+                        "trees": {
+                            "rogue": [
+                                "bl1",
+                                "bl2",
+                                "bl3",
+                                "bl_deep",
+                                "bl_n_deep",
+                                "bl_k",
+                                "sv1",
+                                "sv2",
+                                "sv3",
+                                "sv_hp",
+                                "sv_n_hp",
+                                "hr1",
+                                "hr2",
+                                "hr3",
+                                "hr_hit",
+                                "hr_n_hit",
+                                "gb1",
+                                "gb2",
+                                "gb3",
+                                "gb_light"
+                            ]
+                        }
+                    },
+                    "element": "fire"
+                },
+                null,
+                null,
+                null,
+                null
+            ]
+        },
+        "wizard": {
+            "last_used": 0,
+            "slots": [
+                {
+                    "name": "Mages Anonymous",
+                    "deck": [
+                        "wizard_bolt_volley",
+                        "wizard_overqualified_bolt",
+                        "fire_flaming_nonsense",
+                        "wizard_arcane_nova",
+                        "fire_fireball",
+                        "fire_fine_burn_then",
+                        "fire_hot_head",
+                        "neutral_deep_sigh",
+                        "wizard_borrowed_focus",
+                        "wizard_sideways_blink",
+                        "wizard_tactical_hover",
+                        "neutral_backward_leap",
+                        "neutral_healing_potion",
+                        "neutral_leech",
+                        "neutral_regeneration"
+                    ],
+                    "plan": [],
+                    "starter_relic": "",
+                    "passive_allocation": {
+                        "version": 2,
+                        "trees": {}
+                    },
+                    "element": "fire"
+                },
+                null,
+                null,
+                null,
+                null
+            ]
+        }
+    }
+}

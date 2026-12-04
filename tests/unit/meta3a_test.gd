@@ -400,4 +400,4 @@ func test_the_hq_rogue_preset_seeds_scratch_files_from_the_fixtures() -> void:
 	var preset: Dictionary = (presets as Dictionary)["hq_rogue"]
 	for key: String in ["seed_profile", "seed_loadouts"]:
 		assert_bool(FileAccess.file_exists("res://" + String(preset[key]))).override_failure_message(key).is_true()
-	assert_str(String(preset.get("unchecked_reason", ""))).is_not_empty()
+	assert_str(String(preset.get("screen", ""))).is_equal("hq")  # META3b: HQ has an entry point now, so the preset lands on it

@@ -58,6 +58,10 @@ var _auto_chosen: int = 0
 ## the player is still mashing the card keys (Space is Movement) and LMB. Length: data/ui.json run_ui.prompt_option_arm_delay.
 var _armed_at_msec: int = 0
 var _fit_scale: float = 1.0
+## META3b: the HQ button of the victory screen (kind "win" only), the loadout it opens, and its screen while it is open.
+var hq_button: Button = null
+var _hq_slot: int = LoadoutArgs.NO_SLOT
+var _hq: HqScreen = null
 
 
 func _ready() -> void:
@@ -70,6 +74,11 @@ func _ready() -> void:
 	panel.minimum_size_changed.connect(_fit_panel)
 	($Root/Center as Container).sort_children.connect(_apply_fit_scale)  # the cards settle a pass after they are added
 	button.pressed.connect(_on_pressed)
+	if kind == "win":
+		hq_button = HqScreen.end_button(22, Vector2(260.0, 48.0))  # META3b: HQ for the loadout just played, under "New run"
+		button.get_parent().add_child(hq_button)
+		button.get_parent().move_child(hq_button, button.get_index() + 1)
+		hq_button.pressed.connect(_on_hq_pressed)
 	GamePause.paused_changed.connect(_on_pause_changed)
 	_controller = get_parent().get_node_or_null("RunController") as RunController
 	if _controller == null:
@@ -253,14 +262,16 @@ func _locked_relic_rows(model: Dictionary) -> Array:
 func _show_win() -> void:
 	var text: Dictionary = RunConfig.ui()["win"]
 	var state: RunState = _controller.state()
+	_hq_slot = HqScreen.end_slot(_controller)
 	var history: Array = state.history if state != null else []
 	var tiers: Dictionary = RunConfig.get_config().get("tiers", {})
 	show_content({
 		"title": String(text["title"]),
 		"subtitle": "",
 		"line": String(text["line"]),
-		"rows": RunPromptRows.win_rows(history, _controller.run_room_total(), _controller.last_summary(), text) + ShareText.controller_rows(_controller),
+		"rows": RunPromptRows.win_rows(history, _controller.run_room_total(), _controller.last_summary(), text) + ShareText.controller_rows(_controller, false),
 		"button": String(text["button"]),
+		"hq_slot": _hq_slot,
 		"hint": String(text.get("hint", "")),
 		"icon_shape": RunIcons.shape_for("boss"),
 		"icon_color": RunIcons.color_for("boss", UiConfig.run_ui(), tiers),
@@ -449,6 +460,8 @@ func _fill(content: Dictionary) -> void:
 	_fill_options(content.get("options", []), content)
 	_fill_incoming_plate(content.get("relic", {}))
 	button.visible = _options.is_empty()
+	if hq_button != null:
+		hq_button.visible = int(content.get("hq_slot", LoadoutArgs.NO_SLOT)) >= 0
 	var shop: bool = String(content.get("screen", "")) == "shop"
 	var cfg_now := UiConfig.run_ui()
 	var scale_now: float = _scale(cfg_now)
@@ -1159,6 +1172,23 @@ func fit_factor() -> float:
 
 func _font(control: Control, key: String, s: float, cfg: Dictionary) -> void:
 	control.add_theme_font_size_override("font_size", roundi(float(cfg[key]) * s))
+
+
+## META3b: HQ for the loadout just played. Back returns to this summary, and "New run" then leads on to the start screen.
+func _on_hq_pressed() -> void:
+	if not visible or not options_armed() or _hq != null or _hq_slot < 0 or _controller == null:
+		return
+	_hq = HqScreen.open_for(self, _controller.character_id(), _hq_slot, true)
+	if _hq == null:
+		return
+	root.visible = false
+	_hq.closed.connect(_on_hq_closed)
+
+
+func _on_hq_closed() -> void:
+	_hq = null
+	root.visible = true
+	hq_button.grab_focus()
 
 
 func _on_pressed() -> void:

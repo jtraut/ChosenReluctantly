@@ -26,6 +26,10 @@ var _paused_here: bool = false
 var _confirming: bool = false
 var _hidden_hud: CanvasLayer = null
 var _editor: LoadoutEditorScreen = null
+var _hq: HqScreen = null
+var _hq_button: Button = null
+## META3b: the loadout the HQ button opens: the last loadout row that had the focus (the preset row keeps the previous one), else the last used, else the first usable.
+var _hq_slot: int = LoadoutArgs.NO_SLOT
 var _root: Control = null
 var _center: CenterContainer = null
 var _panel: PanelContainer = null
@@ -88,6 +92,39 @@ static func notes_for(choices: Dictionary) -> Array[String]:
 	return out
 
 
+## META3b: which loadout the HQ button opens (pure). `focused` is the last loadout slot the focus was on (NO_SLOT when none); a slot that is no longer usable is ignored, then
+## the last used loadout, then the first usable one. LoadoutArgs.NO_SLOT when there is no saved loadout (the preset has no passives).
+static func hq_target(choices: Dictionary, focused: int) -> int:
+	var usable: Array[int] = []
+	for loadout: Dictionary in (choices.get("loadouts", []) as Array):
+		usable.append(int(loadout["slot"]))
+	if focused >= 0 and usable.has(focused):
+		return focused
+	var last: int = int(choices.get("last_used", LoadoutStore.PRESET))
+	if last >= 0 and usable.has(last):
+		return last
+	return usable[0] if not usable.is_empty() else LoadoutArgs.NO_SLOT
+
+
+## META3b: the HQ button's words for a target slot (pure): "HQ: Bleed Out", or why there is nothing to open.
+static func hq_button_text(choices: Dictionary, target: int, texts: Dictionary) -> String:
+	if target == LoadoutArgs.NO_SLOT:
+		return String(texts.get("hq_button_none", "HQ"))
+	for loadout: Dictionary in (choices.get("loadouts", []) as Array):
+		if int(loadout["slot"]) == target:
+			return String(texts.get("hq_button", "HQ: %s")) % String(loadout["name"])
+	return String(texts.get("hq_button_none", "HQ"))
+
+
+## META3b: a launch flag for captures and play, `--open-hq=<n>` (1-based): the start screen opens HQ for that loadout at once. NO_SLOT when absent or not a number.
+static func open_hq_flag(args: PackedStringArray) -> int:
+	for arg: String in args:
+		if arg.begins_with("--open-hq="):
+			var text: String = arg.substr(10)
+			return int(text) - 1 if text.is_valid_int() and int(text) >= 1 else LoadoutArgs.NO_SLOT
+	return LoadoutArgs.NO_SLOT
+
+
 func _ready() -> void:
 	visible = false
 	layer = 10
@@ -115,6 +152,10 @@ func _open_when_wired() -> void:
 		return
 	if should_open(_controller.state()):
 		open()
+		var flagged: int = open_hq_flag(OS.get_cmdline_user_args())
+		if flagged != LoadoutArgs.NO_SLOT:
+			disarm()  # a launch flag is deliberate, so it skips the arm delay
+			open_hq(flagged)
 
 
 func _on_pick_confirmed(_character_id: String) -> void:
@@ -197,6 +238,36 @@ func open_editor() -> void:
 	_editor.closed.connect(_on_editor_closed)
 	_root.visible = false  # the arrow keys must not reach the rows underneath while the editor is up
 	add_child(_editor)
+
+
+## META3b: opens HQ over this screen for a loadout slot (default: the HQ button's target). When it closes the list is rebuilt. False when there is nothing to open.
+func open_hq(for_slot: int = LoadoutArgs.NO_SLOT) -> bool:
+	if _hq != null or _editor != null or _controller == null or not options_armed():
+		return false
+	var target: int = for_slot if for_slot != LoadoutArgs.NO_SLOT else hq_target(_choices, _hq_slot)
+	if target == LoadoutArgs.NO_SLOT:
+		return false
+	_hq = HqScreen.open_for(self, _controller.character_id(), target)
+	if _hq == null:
+		return false
+	_hq.closed.connect(_on_hq_closed)
+	_root.visible = false  # the arrow keys must not reach the rows underneath
+	return true
+
+
+func _on_hq_closed() -> void:
+	_hq = null
+	_root.visible = true
+	_choices = LoadoutChoices.start_choices(_controller.character_id())
+	_rebuild()
+	if _hq_button != null and not _hq_button.disabled:
+		_hq_button.grab_focus()
+	else:
+		_focus_last_used()
+
+
+func hq_button() -> Button:
+	return _hq_button
 
 
 func _on_editor_closed() -> void:
@@ -310,11 +381,56 @@ func _rebuild() -> void:
 	if not problems.is_empty():
 		var message := _label("\n".join(PackedStringArray(problems)), roundi(float(cfg["option_small_font_size"]) * s), Color.html(String(cfg["option_warn_color"])), width)
 		column.add_child(message)
+	_add_hq_button(column, cfg, width)
 	var hint := _label(String(texts.get("hint", "")), roundi(float(cfg["prompt_hint_font_size"]) * s), Color.html(String(cfg["option_flavor_color"])), width)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
 	_rows_box.minimum_size_changed.connect(_fit_scroll)
 	_fit_scroll.call_deferred()
+
+
+## META3b: the HQ button under the list. It opens the loadout that last had the focus; with no saved loadout it is disabled and says why.
+func _add_hq_button(column: VBoxContainer, cfg: Dictionary, width: float) -> void:
+	var hq_texts: Dictionary = RunConfig.ui().get("hq", {})
+	_hq_slot = hq_target(_choices, _hq_slot)
+	var button := Button.new()
+	button.text = hq_button_text(_choices, _hq_slot, hq_texts)
+	button.disabled = _hq_slot == LoadoutArgs.NO_SLOT
+	button.focus_mode = Control.FOCUS_ALL
+	button.add_theme_font_size_override("font_size", roundi(float(cfg["option_body_font_size"]) * _scale))
+	button.custom_minimum_size = Vector2(width - 4.0 * _scale, 36.0 * _scale)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color.html(String(cfg["option_card_color"]))
+	normal.border_color = Color.html(String(cfg["option_card_border_color"]))
+	normal.set_border_width_all(maxi(roundi(1.5 * _scale), 1))
+	normal.set_corner_radius_all(roundi(6.0 * _scale))
+	var focus: StyleBoxFlat = normal.duplicate() as StyleBoxFlat
+	focus.bg_color = Color.html(String(cfg["option_card_hover_color"]))
+	focus.border_color = Color.html(String(cfg["option_focus_color"]))
+	focus.set_border_width_all(maxi(roundi(float(cfg["option_focus_width"]) * _scale), 2))
+	var off: StyleBoxFlat = normal.duplicate() as StyleBoxFlat
+	off.bg_color = Color.html(String(cfg["option_disabled_color"]))
+	off.border_color = Color.html(String(cfg["option_disabled_color"]))
+	for style_name: String in ["normal", "pressed"]:
+		button.add_theme_stylebox_override(style_name, normal)
+	for style_name: String in ["hover", "focus", "hover_pressed"]:
+		button.add_theme_stylebox_override(style_name, focus)
+	button.add_theme_stylebox_override("disabled", off)
+	button.add_theme_color_override("font_disabled_color", Color.html(String(cfg["option_disabled_text_color"])))
+	button.pressed.connect(func() -> void: open_hq())
+	button.mouse_entered.connect(func() -> void:
+		if not button.disabled and not button.has_focus():
+			button.grab_focus())
+	column.add_child(button)
+	_hq_button = button
+
+
+func _on_row_focused(slot: int) -> void:
+	if slot < 0:
+		return
+	_hq_slot = slot
+	if _hq_button != null:
+		_hq_button.text = hq_button_text(_choices, _hq_slot, RunConfig.ui().get("hq", {}))
 
 
 ## The list takes the height it needs, up to 66% of the screen; past that it scrolls (the focused row is followed).
@@ -332,6 +448,7 @@ func _add_row_button(row: Dictionary, cfg: Dictionary, texts: Dictionary, width:
 	if int(row["slot"]) != LoadoutArgs.NO_SLOT:
 		button.set_meta("slot", int(row["slot"]))
 		button.pressed.connect(choose.bind(int(row["slot"])))
+		button.focus_entered.connect(_on_row_focused.bind(int(row["slot"])))
 	else:
 		button.pressed.connect(open_editor)
 	_rows_box.add_child(button)

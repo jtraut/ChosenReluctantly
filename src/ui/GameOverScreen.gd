@@ -19,12 +19,20 @@ var _main: Node = null
 ## Movement card) and the card keys. Same delay as RunPromptScreen: data/ui.json run_ui.prompt_option_arm_delay.
 var _armed_at_msec: int = 0
 var _arm_generation: int = 0
+## META3b: the HQ button under Try again (the loadout just played), and its screen while it is open.
+var hq_button: Button = null
+var _hq_slot: int = LoadoutArgs.NO_SLOT
+var _hq: HqScreen = null
 
 
 func _ready() -> void:
 	visible = false
 	_apply_config()
 	try_again.pressed.connect(_on_try_again_pressed)
+	hq_button = HqScreen.end_button(22, Vector2(300.0, 44.0))
+	try_again.get_parent().add_child(hq_button)
+	try_again.get_parent().move_child(hq_button, try_again.get_index() + 1)
+	hq_button.pressed.connect(_on_hq_pressed)
 	get_viewport().size_changed.connect(_apply_config)
 	if _main == null:
 		# Main owns this screen, so its parent is the Main to bind to (works in a SubViewport and while a scene
@@ -55,6 +63,8 @@ func show_screen() -> void:
 	if not is_node_ready():
 		return
 	line_label.text = String(UiConfig.game_over()["line"]) + run_line() + shares_text()
+	_hq_slot = HqScreen.end_slot(_main.get_node_or_null("RunController") if _main != null else null)
+	hq_button.visible = _hq_slot != LoadoutArgs.NO_SLOT
 	visible = true
 	var delay: float = float(UiConfig.run_ui().get("prompt_option_arm_delay", 0.4))
 	_armed_at_msec = Time.get_ticks_msec() + roundi(delay * 1000.0)
@@ -71,6 +81,7 @@ func is_armed() -> bool:
 func disarm() -> void:
 	_armed_at_msec = 0
 	try_again.modulate.a = 1.0
+	hq_button.modulate.a = 1.0
 
 
 ## Space never confirms here: it is a card key (Movement) and a mashed Space must not restart the run. A focused Button
@@ -87,11 +98,13 @@ func _dim_until_armed(delay: float) -> void:
 	_arm_generation += 1
 	var generation: int = _arm_generation
 	try_again.modulate.a = 1.0 if delay <= 0.0 else 0.55
+	hq_button.modulate.a = try_again.modulate.a
 	if delay <= 0.0:
 		return
 	await get_tree().create_timer(delay, true, false, true).timeout
 	if generation == _arm_generation:
 		try_again.modulate.a = 1.0
+		hq_button.modulate.a = 1.0
 
 
 ## In a run: a newline and "Reached room X of Y." (text from data/run.json ui.lose.run_line). Empty in the endless arena.
@@ -112,7 +125,7 @@ func run_line() -> String:
 ## nothing paid. Empty in the arena and when this launch can't earn.
 func shares_text() -> String:
 	var controller: Node = _main.get_node_or_null("RunController") if _main != null else null
-	var lines: Array[String] = ShareText.rows_as_text(ShareText.controller_rows(controller))
+	var lines: Array[String] = ShareText.rows_as_text(ShareText.controller_rows(controller, false))
 	return "" if lines.is_empty() else "\n\n" + "\n".join(lines)  # a blank line after "Reached room X of Y."
 
 
@@ -145,6 +158,24 @@ func _apply_config() -> void:
 
 func _set_font(control: Control, base_size: int, s: float) -> void:
 	control.add_theme_font_size_override("font_size", roundi(float(base_size) * s))
+
+
+## META3b: HQ for the loadout just played. Back returns here, and Try again then leads on to the start screen.
+func _on_hq_pressed() -> void:
+	if not is_armed() or _hq != null or _hq_slot == LoadoutArgs.NO_SLOT:
+		return
+	var controller: Node = _main.get_node_or_null("RunController") if _main != null else null
+	_hq = HqScreen.open_for(self, String(controller.call("character_id")), _hq_slot, true) if controller != null else null
+	if _hq == null:
+		return
+	root.visible = false
+	_hq.closed.connect(_on_hq_closed)
+
+
+func _on_hq_closed() -> void:
+	_hq = null
+	root.visible = true
+	hq_button.grab_focus()
 
 
 func _on_try_again_pressed() -> void:

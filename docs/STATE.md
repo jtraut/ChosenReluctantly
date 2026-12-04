@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META4 D1 fixed d52ac0f; qa re-review next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META4 qa PASS 37832cf; smoke next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META4, the Wizard and Fire trees plus HQ buy feedback** (brief in ROADMAP, 2026-12-04). Three sittings: 4a (gameplay-dev, Wizard tree), 4b (fresh gameplay-dev, Fire tree), 4c (ux, buy flash and S3 notes). 4a (ba0c101), 4b (2e28586) and 4c (ffdba71, 7d7726c) built; qa FAIL 869cb64 (D1); fixed d52ac0f; qa re-review next. Was: (1) gameplay-dev adds `"target": "self"` to `th_n_stack`'s `apply_status` in data/trees/wizard.json, renames the tree nodes Hot Desking (`cb_n_dur`) and Office Hours (`wd2`), extends the name-clash test to cards; (2) re-run meta4_qa, meta4a_wizard_tree, meta4b_fire_tree, meta4c_ux, tl5_presets; (3) qa flips to PASS. The repo runs.
+- **META4, the Wizard and Fire trees plus HQ buy feedback** (brief in ROADMAP, 2026-12-04). Three sittings: 4a (gameplay-dev, Wizard tree), 4b (fresh gameplay-dev, Fire tree), 4c (ux, buy flash and S3 notes). 4a (ba0c101), 4b (2e28586) and 4c (ffdba71, 7d7726c) built; qa FAIL 869cb64 (D1); fixed d52ac0f; qa PASS 37832cf; playtester smoke next. Was: (1) gameplay-dev adds `"target": "self"` to `th_n_stack`'s `apply_status` in data/trees/wizard.json, renames the tree nodes Hot Desking (`cb_n_dur`) and Office Hours (`wd2`), extends the name-clash test to cards; (2) re-run meta4_qa, meta4a_wizard_tree, meta4b_fire_tree, meta4c_ux, tl5_presets; (3) qa flips to PASS. The repo runs.
 
 ## Exact next step
 1. **ux-designer: META4c** (brief items 1-7, including renaming the Fire notable "Hot Streak").
 2. Then ux-designer for META4c, then qa, playtester smoke, docs pass, close, tag `playtest-YYYY-MM-DD-META4`.
 3. Rogue tree tuning waits on the director's play (`needs your play first`). META5 (Company Benefits) comes after META4.
 
-**Next role:** qa (META4 re-review).
+**Next role:** playtester (META4 smoke).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

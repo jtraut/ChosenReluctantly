@@ -3314,3 +3314,8 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **A node can be refunded only if the allocation without it still passes `check`.** Otherwise it reads "other picks depend on it". It reuses the existing rules. [Cascade refund of everything that loses its path, which silently removes picks.]
 - **Each HQ change saves at once, and respec has no confirm step.** Respec is free (GDD §8), so a misclick costs one click. [Save on leaving HQ; a confirm dialog.]
 - **Tree nodes get an optional `ui_pos` layout hint**, so ux can place nodes by hand if the automatic layout reads badly. Layout is presentation data, so it lives with the tree. [A separate layout file per tree.]
+
+## 2026-12-03 - META3a calls (gameplay-dev aac7782, 6b49f49; accepted by game-lead)
+- **`loadouts.json` stays version 1 and the run save stays format 2.** `element` is an optional key with the class's element as the default, so old files load unchanged. [A version bump with a `.bak`, touching many tests that pin version 1.]
+- **A tree that already breaks a rule shows every unowned node as blocked (`stale`), and buying is refused** until it's reset. Refunds still work where the rest passes `check`.
+- **Scratch seeding for captures lives in the capture script** (`seed_profile` / `seed_loadouts` preset keys and `tools/seed_hq_scratch.ps1`), not a game flag. [A debug flag that seeds a wallet.]

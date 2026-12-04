@@ -6,14 +6,14 @@
 Last updated: 2026-12-03 (META3 briefed; latest tag `playtest-2026-12-02-META2b`; META3a next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META3 briefed 2026-12-03** (ROADMAP "META3, the HQ screen"). One slice, two sittings: META3a (gameplay-dev: loadout element, run element, HQ model, refund rule, `ui_pos`, seeded scratch profile, per-act elites), then META3b (ux: the HQ screen, entry points, META1b act-screen nits). Not started. The repo runs.
+- **META3 briefed 2026-12-03** (ROADMAP "META3, the HQ screen"). One slice, two sittings: META3a (gameplay-dev: loadout element, run element, HQ model, refund rule, `ui_pos`, seeded scratch profile, per-act elites), then META3b (ux: the HQ screen, entry points, META1b act-screen nits). **3a built** (aac7782, 6b49f49; HqModel, seeded scratch via `tools/seed_hq_scratch.ps1`). 3b not started. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev: META3a** from the ROADMAP brief.
-2. Then ux-designer META3b, then qa, playtester, docs pass, close, tag. Eyes 73 expires at META3's close.
+1. **ux-designer: META3b** from the ROADMAP brief, on `HqModel` (API in gameplay-dev's hand-back, summarised in the class header).
+2. Then then qa, playtester, docs pass, close, tag. Eyes 73 expires at META3's close.
 3. Tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (eyes 73, `needs your play first`).
 
-**Next role:** gameplay-dev (META3a).
+**Next role:** ux-designer (META3b).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -29,6 +29,7 @@ Last updated: 2026-12-03 (META3 briefed; latest tag `playtest-2026-12-02-META2b`
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- META3a: README commands `tools\capture_screenshot.ps1 -Preset hq_rogue`, `tools\seed_hq_scratch.ps1 [-Class rogue|wizard] [-NoLaunch]`, preset keys `seed_profile`/`seed_loadouts`, `run_tests.ps1 -Suite meta3a`; ARCHITECTURE `HqModel`; CHANGELOG loadout `element`, run-save `element`, tree `ui_pos`.
 - README tests section and ARCHITECTURE "Last verification" still quote 3024/3021 cases. The confirmed figure is 3135 in 238 (qa 9b6a6e7 full run).
 - README, ARCHITECTURE and CHANGELOG have mixed CRLF/LF line endings. Normalise them when convenient.
 

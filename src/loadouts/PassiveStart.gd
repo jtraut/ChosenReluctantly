@@ -30,7 +30,29 @@ static func apply(state: RunState, allocation: Dictionary, budget: int, context:
 	var table: Dictionary = trees if not trees.is_empty() else TreeDatabase.all_trees()
 	state.passives = entries_for(allocation, table)
 	state.passive_max_hp = max_hp_of(state.passives)
+	for line: String in applied_lines(state.passives, table):
+		print(line)
 	return none
+
+
+## The run-start log lines, one per tree: "Passives applied: <tree> <n> nodes (<spend> shares)". Empty for no passives, so quiet runs stay quiet.
+static func applied_lines(entries: Array[Dictionary], trees: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	var counts: Dictionary = {}
+	var owned: Dictionary = {}
+	for entry: Dictionary in entries:
+		var tree_id: String = String(entry["tree"])
+		counts[tree_id] = int(counts.get(tree_id, 0)) + 1
+		if not owned.has(tree_id):
+			owned[tree_id] = []
+		(owned[tree_id] as Array).append(String(entry["node"]))
+	var tree_ids: Array = counts.keys()
+	tree_ids.sort()
+	for key: Variant in tree_ids:
+		var tree_id: String = String(key)
+		var spend: int = PassiveAllocation.spend_of(trees[tree_id], owned[tree_id]) if trees.has(tree_id) else 0
+		lines.append("Passives applied: %s %d nodes (%d shares)" % [tree_id, int(counts[tree_id]), spend])
+	return lines
 
 
 ## The snapshot entries of a legal allocation, in a fixed order (tree ids sorted, nodes in the tree's own order).

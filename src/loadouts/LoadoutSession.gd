@@ -53,7 +53,20 @@ static func apply_args(args: PackedStringArray) -> Array[String]:
 		profile_path = String(resolved["profile_path"])
 	if loadouts_path_named:
 		loadouts_path = String(resolved["loadouts_path"])
+	for problem: String in [path_warning("--profile-path", String(resolved["profile_path"])), path_warning("--loadouts-path", String(resolved["loadouts_path"]))]:
+		if not problem.is_empty():
+			push_warning(problem)
 	return errors
+
+
+## "" when `path` is empty or its parent folder exists, else a warning naming the path. (On Windows a bash "/c/..." path is not a Windows path, so its folder is missing.)
+static func path_warning(flag: String, path: String) -> String:
+	if path.is_empty():
+		return ""
+	var folder: String = ProjectSettings.globalize_path(path).get_base_dir()
+	if DirAccess.dir_exists_absolute(folder):
+		return ""
+	return "%s=%s: its folder '%s' does not exist, so the file cannot be written (a bash /c/... path is not a Windows path; use C:/... or user://). Falling back as before." % [flag, path, folder]
 
 
 ## True when the default files may be read and written (a real windowed game with no debug flag), or a test forced it on.

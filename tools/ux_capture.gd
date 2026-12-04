@@ -204,6 +204,7 @@ func _ready() -> void:
 			# Fabricated summary; a scratch profile makes the launch able to earn so the share lines show. Never the real user://profile.json.
 			LoadoutSession.persist_override = true
 			LoadoutSession.profile_path = "user://scratch/ux_capture_profile.json"
+			LoadoutSession.loadouts_path = "user://scratch/ux_capture_loadouts.json"
 			var sev_host := Node.new()
 			sub.add_child(sev_host)
 			var sev_controller := RunController.new()

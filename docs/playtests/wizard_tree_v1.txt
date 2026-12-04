@@ -69,7 +69,7 @@ wd1          small     10  Sensible Shoes
     links: start, wd2
     rule:  +3 armor.
 
-wd2          small     10  Office Hours
+wd2          small     10  Flexible Lunch
     links: wd1, wd3
     rule:  Utility cooldown -3%.
 

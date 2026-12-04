@@ -19,7 +19,7 @@
 			"effect": { "modifiers": [ { "stat": "slot_cooldown.attack_single", "modifier_type": "multiplicative", "value": -0.05 } ] } },
 		{ "id": "th_n_stack", "kind": "notable", "name": "Marginal Notes", "links": ["th_stack"], "rule_text": "Every 3rd Attack: Single card you cast gives you 1 Charge.",
 			"effect": { "triggers": [ { "event": "card_cast", "filter": { "slot_type": "attack_single", "every_nth": 3 }, "at": "player", "internal_cooldown": 0.0,
-				"effects": [ { "template": "apply_status", "params": { "status_id": "charge", "duration": 4.0 } } ] } ] } },
+				"effects": [ { "template": "apply_status", "params": { "status_id": "charge", "duration": 4.0, "target": "self" } } ] } ] } },
 		{ "id": "th_n_fast", "kind": "notable", "name": "Rapid Revisions", "links": ["th_fast", "th_k"], "rule_text": "Casting an Attack: Single card gives you 10% more damage for 3 s.",
 			"effect": { "triggers": [ { "event": "card_cast", "filter": { "slot_type": "attack_single" }, "at": "player", "internal_cooldown": 0.5,
 				"effects": [ { "template": "buff", "params": { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.1, "duration": 3.0, "refresh": true } } ] } ] } },
@@ -48,7 +48,7 @@
 
 		{ "id": "wd1", "kind": "small", "name": "Sensible Shoes", "links": ["start", "wd2"], "rule_text": "+3 armor.",
 			"effect": { "modifiers": [ { "stat": "armor", "modifier_type": "additive", "value": 3 } ] } },
-		{ "id": "wd2", "kind": "small", "name": "Office Hours", "links": ["wd1", "wd3"], "rule_text": "Utility cooldown -3%.",
+		{ "id": "wd2", "kind": "small", "name": "Flexible Lunch", "links": ["wd1", "wd3"], "rule_text": "Utility cooldown -3%.",
 			"effect": { "modifiers": [ { "stat": "slot_cooldown.utility", "modifier_type": "multiplicative", "value": -0.03 } ] } },
 		{ "id": "wd3", "kind": "small", "name": "Ergonomic Posture", "links": ["wd2", "wd_armor", "wd_util"], "rule_text": "+2 max HP.",
 			"effect": { "modifiers": [ { "stat": "max_hp", "modifier_type": "additive", "value": 2 } ] } },

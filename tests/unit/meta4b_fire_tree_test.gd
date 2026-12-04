@@ -325,7 +325,7 @@ func test_every_notable_fires_on_its_event_and_not_on_a_wrong_one() -> void:
 
 func test_notable_effects_land_for_real() -> void:
 	var main: Main = _spawn_main()
-	# Hot Desking: placing a Zone puts +10% damage on the player; a second one refreshes instead of stacking.
+	# Standing Desk (was Hot Desking): placing a Zone puts +10% damage on the player; a second one refreshes instead of stacking.
 	var desk: RelicManager = _manager(main, "cb_n_dur")
 	var before: float = main.player.stat_modifiers.apply("damage_mult", 1.0)
 	var zone: Dictionary = {"event": "zone_started", "shape": "circle", "position": Vector3.ZERO, "origin": ""}

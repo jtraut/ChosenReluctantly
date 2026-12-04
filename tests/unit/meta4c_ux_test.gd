@@ -244,6 +244,17 @@ func test_no_tree_node_shares_a_name_with_a_relic() -> void:
 	assert_str(String(PassiveTree.nodes_by_id(TreeDatabase.get_tree("fire"))["of_n_dmg"]["name"])).is_equal("Burn Rate")
 
 
+func test_no_tree_node_of_any_kind_shares_a_name_with_a_card() -> void:
+	var card_names: Dictionary = {}
+	for card: Variant in CardDatabase.all_cards():
+		card_names[String((card as Dictionary).get("name", "")).to_lower()] = String((card as Dictionary).get("id", ""))
+	assert_bool(card_names.is_empty()).is_false()
+	for tree_id: String in ["rogue", "wizard", "fire"]:
+		for node: Variant in (TreeDatabase.get_tree(tree_id)["nodes"] as Array):
+			var name: String = String((node as Dictionary)["name"]).to_lower()
+			assert_bool(card_names.has(name)).override_failure_message("%s/%s shares the card name %s" % [tree_id, (node as Dictionary)["id"], name]).is_false()
+
+
 func test_every_modifier_stat_in_the_three_trees_has_a_label_and_a_chance_reads_as_a_percent() -> void:
 	for tree_id: String in ["rogue", "wizard", "fire"]:
 		for node: Variant in (TreeDatabase.get_tree(tree_id)["nodes"] as Array):

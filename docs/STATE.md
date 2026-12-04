@@ -3,21 +3,21 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-03 (META3 closed; latest tag `playtest-2026-12-03-META3`; META3c next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-03 (META3c closed; latest tag `playtest-2026-12-03-META3c`; META4 brief next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **Nothing in progress.** META3 closed 2026-12-03 (docs pass d9ae1f1, tag `playtest-2026-12-03-META3`). META3c: gameplay-dev eb98ed5 and ux beb820b built; qa PASS 302462c D1 fixed bcff89c + 50b15a6. The repo runs.
+- **Nothing in progress.** META3c closed 2026-12-03 (docs pass 6ea6932, tag `playtest-2026-12-03-META3c`). The repo runs.
 
 ## Exact next step
-1. **playtester: META3c smoke** (HQ screen). Then playtester smoke, docs pass, close, tag. Eyes 74 expires at META3c's close.
-2. After META3c: META4 (Wizard and Fire trees) or META5 (Company Benefits); both are after META3 in META.md §10. game-lead picks at META3c's close.
-3. Rogue tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (`needs your play first`; eyes 73 expired with the default kept).
+1. **game-lead: brief META4** (the Wizard class tree and the Fire element tree, data, in the META2b format; new relic-rule hooks only if a notable needs one; META.md §10). `safe to chain`: new trees tune nothing the director has played. Kindling (R-A) belongs in the Fire tree (META2b brief). META4 also fills the Wizard's empty HQ (META3c smoke).
+2. Fold the next HQ ux polish into META4's ux part or a small sitting after it: a buy feedback flash (CLAUDE.md "Game feel"), and the S3 notes under Known issues.
+3. Rogue tree tuning waits on the director's play (`needs your play first`). META5 (Company Benefits) comes after META4.
 
-**Next role:** playtester (META3c smoke).
+**Next role:** game-lead (META4 brief).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
-- **Suite after META3c (qa 302462c): 3223, 0 failures, 20 min 40 s; 3228 with `meta3c_qa_test`.** Suite after META3 (qa 31d5fee): 3199 in 240, 0 failures, about 20 min 30 s; 3204 in 241 with `meta3_qa_test` (the skip removed in 6b3bf20).** Suite after META2b (qa 9b6a6e7): 3135 in 238 measured, 0 failures, 20 min 58 s.** Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
+- **Suite after META3c (qa 302462c): 3223, 0 failures, 20 min 40 s; about 3231 with `meta3c_qa_test` and the D1 tests, not re-measured.** Suite after META3 (qa 31d5fee): 3199 in 240, 0 failures, about 20 min 30 s; 3204 in 241 with `meta3_qa_test` (the skip removed in 6b3bf20).** Suite after META2b (qa 9b6a6e7): 3135 in 238 measured, 0 failures, 20 min 58 s.** Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
 - **SIM1 after BAL1-C** (72 runs): human Rogue 41 (ceiling 42), Wizard 35 (ceiling 40); off Rogue 65 (floor 62, margin 3), Wizard 67 (floor 60). Relic medians are unchanged (`relic` 14.0, `safe` 5.0). The boss-room rows are unchanged by C: W-D 112%, Kindling 92.5% / 68.3% human and 97% / 71.8% off. Run length rose under 3% (elite rooms +8-13%). Loss rooms after C: human Rogue 31 (act 1/2/3: 3 / 16 / 12; 17 in elites); human Wizard 37 (7 / 20 / 10; it was 3 in act 1 at A1, because the +5% damage reaches act 1).
 - Formulated at 72 runs (BAL1-A2 923b625; seeds 1/13/25/37/49/61): human Rogue 45, Wizard 44; off 72, 68. The old 36-run rows (seeds 1/13/25) reproduce 22 / 25 / 36 / 34.
@@ -29,12 +29,14 @@ Last updated: 2026-12-03 (META3 closed; latest tag `playtest-2026-12-03-META3`; 
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- META3c gameplay-dev (eb98ed5): the `Passives applied:` run-start line and the bad-path warning (README testing notes; replaces the "fails quietly" warning); `ux_capture.gd` act modes use `user://scratch/ux_capture_loadouts.json`.
-- META3c ux (beb820b): HQ stat labels on small nodes, cap explainer, "Your build" panel, single wallet line, dimmed "Coming later" tab, layout-following focus, bigger start-screen HQ button with focus return; words in `run.json` `ui.hq` (`stats`, `stat_words`); `meta3c_ux_test.gd`. D1 (bcff89c, 50b15a6): the build summary lists penalties first and never folds them; `ui.hq.summary_limit` and `ui.hq.lower_is_better` in `run.json`.
+- Nothing yet. (tech-writer note: `docs/ARCHITECTURE.md` is 449 lines, over its ~400 target; trim in a later pass.)
 
 ## Known issues
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.
-- The Bleed notables and keystones in a real windowed run were not seen live (META3 playtest proved max HP only).
+- The Bleed notables and keystones in a real windowed run were not seen live (META3 and META3c smoke proved max HP and the log line only).
+- **Next HQ ux polish (META3c smoke fa7c494, S3):** no feedback on a buy beyond the tick (add a flash); the Wizard side panel still says "click to buy" with nothing to buy; "and N more stats" can't be opened; penalties and gains share a colour; the explainer doesn't say how shares are earned; the full 31-node focus walk and a controller are untested.
+- `capture_screenshot.ps1 -Extra` with several space-separated flags passes them as one argument (META3c smoke N4); pass them comma-separated or as separate quoted strings.
+- `data/run.json` has two `lower_is_better` lists, `ui.hq` (with `attack_cooldown.`) and `ui.event` (without). Unify them next time either is touched.
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
 - Next ux polish: a "now +N" readout for Performance Review (HP1).
 - In `docs/playtests/img/ux1b/crowd-1152x648_0.png` an enemy overlaps the top edge of the bottom-right card strip (camera framing or card layering). Not fixed in UX1b; a later ux polish item.
@@ -57,9 +59,9 @@ Last updated: 2026-12-03 (META3 closed; latest tag `playtest-2026-12-03-META3`; 
 - `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D60 answered. Next free: D61. Eyes 73 expired at META3's close (default kept); eyes 74 open (the HQ screen; expires at META3c's close). Next eyes number: 75.
+**D-numbers:** D21-D60 answered. Next free: D61. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). No eyes open. Next eyes number: 75.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 74; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: no eyes open; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

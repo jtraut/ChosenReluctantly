@@ -2,6 +2,26 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-04 (META6: measuring an upgraded account)
+
+The sims can now play as an account with passives and Company Benefits, so balance can be measured past the empty account. Sim tooling only: nothing the player sees changes. Commit range 1f84dcb..c049b11. Code c05756a; qa PASS fd5577a (`docs/reviews/2026-12-04-meta6-qa.md`). No new third-party assets, no tag.
+
+*Added*
+- **`tools/run_wave_sim.ps1` flags** `-Account early|mid|max`, `-Passives <ids>` and `-Benefits <id:rank,...>` (c05756a). All need `-Run`; `-Account` cannot be combined with the other two. A refusal (unknown preset, missing `-Run`, wrong-class tree) exits 2. Not supported by `run_bot_sim.ps1` or watch mode.
+- **`data/sim_accounts.json` + `src/loadouts/SimAccounts.gd`:** per-class account presets following an "average player" rule. Shares: early 150 (trees 110, Benefits 40), mid 500 (300 / 200), max 1200 (620 / 580). Max reaches 310 of each tree's 336 cap, one pick per choice group, with keystones Rogue Unmetered Grievance, Wizard Publish or Perish, Fire Spontaneous Combustion. Presets are validated and legal by `PassiveAllocation.check`. An account is read-only (sets `RunSession.start_passives` / `start_benefits`, never touches a profile) and applies on every run of a multi-run batch.
+- **`LoadoutSession.benefit_ranks()`:** returns `{}` in a gated (debug or sim) launch without building or caching a profile. Fixes META5 qa D1 at the source.
+
+*Fixed*
+- Both sim wrappers now pass the game's nonzero exit code through, or exit 1 when the game returned 0 on a failure.
+- The previously untracked Godot `.uid` files are now committed.
+
+*Result (headline)*
+- Wins of 36 (Rogue off / Rogue human / Wizard off / Wizard human): empty 33/17/30/19, early 36/34/36/30, mid 36/36/36/35, max 36 on all four. Suite: 3334 cases in 252 suites.
+
+*Docs and process*
+- Game-lead judgment call (not a director decision): GDD section 9a's tries targets are read as a trajectory from a fresh account at about 25 shares a loss, not a per-run rate on one preset (DECISIONS 2026-12-04 "MD1 target").
+- README: bot-sim checksum 3476063471 is for `-Rooms 20 -Seed 3`; the bare default gives 3284418030 (qa N3). README gains the account-sim commands.
+
 ## 2026-12-04 (META5: Company Benefits and player level)
 
 Account-wide stat ranks bought from the same share wallet, a player level, and a third HQ tab. Design from `docs/META.md` section 5 (director's D58 = A made Benefits spend from the shared wallet). All META5 choices were game-lead or agent calls, none is a `[Director decision]`; calls are in the 2026-12-04 META5 entries of DECISIONS. Commit range 53bac5f..3476063. gameplay-dev META5a daa8dad; ux META5b 0f2ac60; qa PASS 3345ad4 (`docs/reviews/2026-12-04-meta5-qa.md`); playtester smoke 63c1701 (no blocker, `docs/playtests/2026-12-04-meta5.md`). Tag `playtest-2026-12-04-META5` is planned by game-lead at close (not checked here). All five sim hashes are unchanged with no ranks. No new third-party assets.

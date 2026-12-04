@@ -3,19 +3,23 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META6a built c05756a; META6b qa next; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META6 qa PASS fd5577a; docs pass next, then close with no tag; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META6, measuring an upgraded account** (brief in ROADMAP, 2026-12-04). Two sittings: 6a built c05756a; 6b (qa, the rows; long background sims) next. If qa stops early, its `Remaining:` list lands here. The repo runs.
+- **META6, measuring an upgraded account** (brief in ROADMAP, 2026-12-04). 6a built c05756a; 6b qa PASS fd5577a (no `Remaining:`). Docs pass next, then close (no tag). The repo runs.
 
 ## Exact next step
-1. **qa: META6b** (brief items 1-4; presets `early` / `max` per class, 36 runs a row).
-2. Then the docs pass, close (no tag). The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
+1. **tech-writer: META6 docs pass** (range 1f84dcb..fd5577a; includes qa N3, the README bot-sim hash needs `-Rooms 20 -Seed 3`).
+2. Then game-lead closes META6 (no tag). The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
 3. Tuning the three trees and the Benefit ranks waits on the director's play (`needs your play first`).
 
-**Next role:** qa (META6b).
+**Next role:** tech-writer (META6 docs pass).
 
-## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
+## Current baselines
+- **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
+- **Suite after META6 (qa fd5577a): 3334 in 252, 0 failures.**
+
+## Older baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
 - **Suite after META5 (qa 3345ad4): 3326 in 251, 0 failures (1 test-isolation error, fixed in tests and re-run as a pair only).** Suite after META4 (qa 869cb64): 3276 in 247 measured, 1 failure (D2, fixed by qa); about 3283 in 248 with `meta4_qa` and the later name tests, not re-measured.** Suite after META3c (qa 302462c): 3223, 0 failures, 20 min 40 s; about 3231 with `meta3c_qa_test` and the D1 tests, not re-measured.** Suite after META3 (qa 31d5fee): 3199 in 240, 0 failures, about 20 min 30 s; 3204 in 241 with `meta3_qa_test` (the skip removed in 6b3bf20).** Suite after META2b (qa 9b6a6e7): 3135 in 238 measured, 0 failures, 20 min 58 s.** Suite after META2a (qa 84b8dd2): 3078 in 234 measured, 0 failures, 19 min 32 s; 3102 in 235 with `meta2a_qa_test`, all green after c019eae.** Suite after META1b (qa 5336446): 3034 in 230 measured, 0 failures, 19 min 21 s; 3035 in 231 with `meta1b_qa_test`.** Older: suite 3014 in 228 suites measured (META1 qa 00f9f36, about 21 min; 1 stale failure, since fixed), plus `meta1_qa_test` (3) and 4 `meta1_ux_test` cases (86a690a) -> 3021 in 229 expected; TL6 adds 3 (tl5_presets 5 -> 8) -> **3024 in 229** expected, not re-measured. Before: 2969 in 222 (BAL1 qa 434f492), 0 failures; a full run takes about 23-27 minutes, so run it in the background.
 - Hashes 3172486861 / 916264160 / **2427461800** / 3476063471. The `-Plan` hash was 1317880580; BAL1-C's `attack_damage` retune changed it (71f1a95).
@@ -44,7 +48,7 @@ Last updated: 2026-12-04 (META6a built c05756a; META6b qa next; latest tag `play
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
 - Next ux polish: a "now +N" readout for Performance Review (HP1).
 - In `docs/playtests/img/ux1b/crowd-1152x648_0.png` an enemy overlaps the top edge of the bottom-right card strip (camera framing or card layering). Not fixed in UX1b; a later ux polish item.
-- **Thin margins after MER1-B:** off Rogue and off Wizard are each 1 above their floor (63 / 61), and the `safe` relic median sits on its lower edge. Any shared change that makes runs harder has to check the off rows. The off Wizard fell 67 -> 61 from the merchant move alone (about 1.6 SD).
+- **Thin margins after MER1-B** (META6b N4: off Wizard on an empty account is exactly on its 30/36 floor): off Rogue and off Wizard are each 1 above their floor (63 / 61), and the `safe` relic median sits on its lower edge. Any shared change that makes runs harder has to check the off rows. The off Wizard fell 67 -> 61 from the merchant move alone (about 1.6 SD).
 - **Older, after BAL1-C:** off Rogue 3 above its floor, human Rogue 1 under its ceiling, and both relic medians on their lower edges. The human Wizard fell 44 -> 35 on a shared change that moved the Rogue only 5; it's unexplained, but within §11.4. Also: Wizard `relic` median 14.0, W-B removal pain +22% to +28%.
 - Wall-clock test waits remain in `attack_meter_test.gd:79`, `player_attack_test.gd:86`, `slice1_qa_test.gd:69` and `slice4_qa_test.gd:320`.
 - An old git stash (`stash@{0}`, from 85cd564) is still in the repo; the director decides whether to drop it.
@@ -59,6 +63,7 @@ Last updated: 2026-12-04 (META6a built c05756a; META6b qa next; latest tag `play
 - TL6 qa nits (non-blocking): `capture_screenshot.ps1`'s comment says an overridden `-Extra` flag "keeps its place", but it moves to the end; the preset guard caps `unchecked_reason` presets at 8 by design (raise it deliberately). `run_tests.ps1` still isn't job-guarded. The `<t>:enter` step was not added.
 - META1b qa nits (5336446, non-blocking): the act screen's severance line counts the whole run, so at act 3 it shows act 1's elites again as "+N" (fix: show this act's elites only, in the next ux sitting that touches the act screen, META3 at the latest; the smoke check fe156c9 agrees, and adds: say "+N shares" on the end rows too, not a bare "+3"); a resumed pre-META1b save shows severance it never paid (dev-only); with an invalid `meta.json` an elite's marker is written but pays 0.
 - **Shipped buff cards stack on a same-card re-cast within their duration** (qa 9b6a6e7, item 5). Utility buffs last 6-8 s against a 4 s cooldown: `rogue_warm_up`, `rogue_brawl_clause`, `wizard_tenure`, `fire_kindling`, `fire_hot_head`, `rogue_not_my_problem`, `neutral_deep_sigh`, `rogue_bad_influence`, `rogue_hemorrhage_clause`, `wizard_borrowed_focus`, `wizard_footwork_allegedly`, `curse_mandatory_training`. Also the relic `action_item` (unbounded across Payoff casts). It needs the same card back inside its duration (duplicates or a small slot pool), so it's rare in play. Warm Up, Brawl Clause and Tenure could reach the 0.05 s floor, like D1, and a stacked curse penalty looks accidental. A later data-only fix adds `refresh: true` to these cards; it changes card behaviour, so it's checked against the SIM rows. Not scheduled yet.
+- **META6b N1:** the `max` preset's keystones ride on the Grudge Brawler and Kindling lines, so `max` likely understates a build-aware max account (a later SIM2 profile).
 - **The bot sim (`run_bot_sim.ps1`, a stub without RunSession) and watch mode don't take an account;** the wave sim does since META6a (`-Account`, `-Passives`, `-Benefits`). `-Account` with `-Run -Shots` is untried.
 - `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.

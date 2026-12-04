@@ -30,6 +30,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	LoadoutSession.reset()  # META5 qa D1: begin_new_run caches the in-memory profile in LoadoutSession
 	RunSession.clear()
 	RunSession.map_override = -1
 	RunSession.start_passives = {}

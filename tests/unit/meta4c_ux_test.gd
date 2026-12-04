@@ -9,6 +9,7 @@ const PROFILE_PATH := "user://tests/meta4c_ux_profile.json"
 
 func before_test() -> void:
 	DirAccess.make_dir_recursive_absolute("user://tests")
+	LoadoutSession.reset()  # META5 qa D1: a run started by an earlier suite (RunSession.begin_new_run reads the profile since META5a) leaves an in-memory profile cached here
 	CardDatabase.load_all()
 	RelicDatabase.load_all()
 	MetaConfig.reset()

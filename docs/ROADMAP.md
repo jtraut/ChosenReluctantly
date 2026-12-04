@@ -2195,6 +2195,41 @@ UX1a -> UX1b -> HP1 -> SIM2a (all `safe to chain`) -> TL3 (`safe to chain`, whil
   - **Rename 2026-12-04** (gameplay-dev 5957d1e): Fire notable `cb_n_dur` is now **Working Lunch**; a test keeps node names unique across trees. meta4c_ux, meta4b_fire_tree, meta4_qa green. Data and a test only, inside qa's PASS scope. Next: docs pass.
   - **Hand-back (each sitting):** commits, the node list summary (branches, forks, keystones, full cost, cap), any hook and why, suites and counts, hashes, judgment calls, director-facing questions, and a `Remaining:` list if you stop early.
   - Then qa (targeted suites, the full suite in the background, the hashes, a read of both listings for overlaps with relics and with each other, and for anything that breaks a run), a playtester smoke check (HQ for both classes; a real windowed Wizard run with a capped Thesis + Kindling allocation: does it feel like a build?), the docs pass, close, and the tag.
+- [ ] **META5, Company Benefits and player level (game-lead brief 2026-12-04; META.md §4, §5, §6, §10; GDD §8 "account-wide power layer", §9a). One slice in two sittings: META5a (gameplay-dev, under 80 tool calls), then META5b (ux-designer, under 80). One qa review, one smoke check, one docs pass, one close and one tag (`playtest-YYYY-MM-DD-META5`) after 5b. `safe to chain`:** Benefits apply only when bought, sims run on an empty account, and nothing the director has played changes.
+  - **Goal:** shares can buy account-wide stat ranks that apply to every class and loadout, and the player sees a player level. HQ shows both.
+  - **Already reserved (checked 2026-12-04):** `PlayerProfile.benefit_ranks` (version 2, saved and validated), and `PassiveAllocation.budget_for` = wallet minus `benefits_held(profile)`, which returns 0 today.
+  - **META5a, gameplay-dev:**
+    1. **Data:** a `benefits` list in `data/meta.json` with the META.md §5 defaults:
+
+       | Benefit | Per rank | Ranks | Rank costs |
+       |---|---|---|---|
+       | Health plan | +2 max HP | 5 | 20 / 30 / 40 / 50 / 60 |
+       | Performance bonus | +3% damage | 5 | 20 / 30 / 40 / 50 / 60 |
+       | Flexible hours | +2% move speed | 3 | 20 / 30 / 40 |
+       | Ergonomic chair | -2% all five slot cooldowns | 3 | 20 / 30 / 40 |
+
+       Full cost 580. **"Ergonomic chair" is a relic's name** (`ergonomic_chair`), so the benefit gets another name, like "Lumbar support". Extend the name-clash test to benefits. Each benefit is `{id, name, rule_text, ranks: [cost...], modifiers per rank}` using existing stats only (`max_hp`, `damage_mult`, `move_speed`, `slot_cooldown.<slot>`). Validated at load, like the trees.
+    2. **Budget:** `benefits_held` returns the shares spent on the owned ranks.
+    3. **Buy and refund API** (pure functions, as `PassiveAllocation` is): buy the next rank if the budget covers it; refund the top rank. Respec is free and global.
+       - **A buy must never push a saved loadout over its budget.** `PassiveStart.apply` drops the whole allocation when it's over budget, so a buy that did that would silently strip a loadout's passives. Refuse that buy, and name the loadout and the shortfall so ux can say "Free N shares in <loadout> first". [Default, logged in DECISIONS.]
+    4. **Apply at run start,** with the passives, read once into the run's stats (META.md §6): a saved run keeps the power it started with. Max HP adds like `passive_max_hp`. One run-start log line: "Benefits applied: <id> r<n>, ...". Nothing prints when no ranks are owned.
+    5. **Player level** = 1 + floor(total shares ever earned / 50), as a pure function on the profile. It's a display number for now; MD0 owns what scales from it.
+    6. **Isolation must hold:** sims, scenarios, debug launches, headless runs and tests never read the real account's ranks. A test proves that a run with a populated profile on disk (ranks owned) gives the same hashes as an empty account. A debug flag, `--benefits=<id>:<rank>+...`, lets tests and the playtester apply ranks without a profile, as `--passives=` does.
+    7. **Benefits are not relics or passives:** they don't count toward the relic cap, "relics: N", relic-count triggers or the sim's relic medians.
+    - **Acceptance:** data validated; buy, refund and the over-budget refusal tested; ranks applied in a headless run via `--benefits=` (one test per stat kind); a save and resume keeps the run's benefits; the four hashes (3172486861 / 916264160 / 2427461800 / 3476063471) and the map-on golden 3529191576 unchanged with no ranks owned.
+    - **Expose for ux:** per benefit `{id, name, rule_text, rank, max_rank, next_cost, can_buy, blocked_reason}`, the budget split (wallet, held by Benefits, left for loadouts), and the player level with shares to the next level.
+  - **META5b, ux-designer:**
+    1. **A Company Benefits panel in HQ:** each benefit's rank pips, the next rank's cost, buy and refund, the same pulse as tree nodes, and the blocked reason when a buy would strip a loadout.
+    2. **The wallet line shows the split:** shares earned, held by Benefits, and left for this loadout. Keep it to one or two lines (META3 F6 found two wallet lines easy to misread).
+    3. **Player level** on HQ and the start screen, with progress to the next level.
+    4. **"Your build" lists Benefits separately** from tree passives (they apply to every loadout).
+    5. **From the META4 smoke (STATE Known issues):** keystones show their cost on the tree, and each keystone's label sits by its own hexagon; after a buy, the side panel shows the bought node.
+    6. Captures at 1152x648 and 1366x768: HQ with no ranks, with some ranks, and a blocked buy. Add `--hq-*` presets as needed.
+  - **Must hold for every agent:** never touch the real `user://profile.json` or `user://loadouts.json`. Use `-Suite`; qa runs the full suite.
+  - **Out of scope:** tree tuning (`needs your play first`), difficulty tiers and what scales from player level (MD0/MD1), the sim allocation policy (META6), starting money or relic perks as Benefits (META.md §5 rules them out).
+  - **Files likely:** `data/meta.json`, `src/loadouts/PassiveAllocation.gd`, `PlayerProfile.gd`, a new `Benefits` helper, run start (`RunSession.gd`, `PassiveStart.gd`), `RelicArgs.gd` for the flag, the HQ scripts, `data/run.json` (`ui.hq`), new tests.
+  - **Hand-back (each sitting):** commits, what each item became, suites and counts, hashes, judgment calls, director-facing questions, and a `Remaining:` list if you stop early.
+  - Then qa (targeted suites, the full suite in the background, the hashes, the isolation test), a playtester smoke check (buy ranks on a scratch profile, check a real run gets them, try the blocked buy), the docs pass, close, and the tag.
 - [x] **TL5, tools sitting: run-mode scripted input and capture presets (game-lead, 2026-11-30, from the MER1 and UX1e smoke checks). One gameplay-dev sitting, under 100 tool calls. `safe to chain`. CLOSED 2026-11-30: built 5ac0c4c (root cause: `capture_screenshot.ps1` split `-Extra` at every comma), qa PASS 89b2e49, docs pass cd0595f; no tag (no player-visible change).** Tools only; no game rule, feel or balance changes.
   - **Goal:** the playtester can check input in a real run, and the capture presets land on the screens their names promise after MER1-A moved the merchant.
   - **Acceptance:**

@@ -3353,3 +3353,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **"Burn Rate" replaces the Fire notable name "Hot Streak"** (placeholder until story is active).
 - **The ux's three proposed eyes items are not raised** (game-lead): the pulse's readability goes to the playtester smoke check; the reduced-motion setting and the name are defaults that don't need the director (names change in the naming pass).
 - **New data list `ui.hq.percent_stats`** shows additive fractions as percents.
+
+## 2026-12-04 - META5 brief calls (game-lead)
+- **A Benefits buy that would push a saved loadout over its budget is refused,** with the loadout and shortfall named. `PassiveStart.apply` drops a whole over-budget allocation, so allowing the buy would silently strip that loadout's passives. [Allow it and trim the loadout automatically; allow it and warn.]
+- **The "Ergonomic chair" benefit gets another name:** a relic has that name. The name-clash test covers benefits. [Keep the META.md name.]
+- **A `--benefits=` debug flag mirrors `--passives=`** so tests and the playtester can apply ranks without touching a profile.
+- **META5 is one slice in two sittings** (5a gameplay-dev, 5b ux, which also takes the META4 smoke S3 notes), as META3 and META4 were.

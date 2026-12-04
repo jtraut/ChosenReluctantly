@@ -520,6 +520,9 @@ func _apply_relic_args(args: PackedStringArray, tree: SceneTree) -> bool:
 		elif arg.begins_with("--passives="):
 			RunSession.start_passives = RelicArgs.parse_passives(arg.substr(11))
 			problems.append_array(RelicArgs.passive_problems(RunSession.start_passives))
+		elif arg.begins_with("--benefits="):
+			RunSession.start_benefits = Benefits.parse_flag(arg.substr(11))
+			problems.append_array(Benefits.flag_problems(RunSession.start_benefits))
 		elif arg.begins_with("--relics="):
 			var held: Array[String] = RelicArgs.parse_ids(arg.substr(9))
 			problems.append_array(RelicArgs.id_problems("--relics", held, 0))
@@ -701,6 +704,7 @@ func _apply_run_mods() -> void:
 	for i in range(_state.run_mods.size()):
 		var entry: Dictionary = _state.run_mods[i]
 		_main.player.stat_modifiers.add_modifier(String(entry["stat"]), "run_mod:%d" % i, String(entry["modifier_type"]), float(entry["value"]))
+	Benefits.apply_to_player(_state.benefits, _main.player.stat_modifiers)  # META5a: the run's Company Benefits (not relics, not passives)
 
 
 ## The choice that was just confirmed started an event fight: pick the wave, save (the costs paid so far must stay paid), and swap in the fight as a fresh scene.

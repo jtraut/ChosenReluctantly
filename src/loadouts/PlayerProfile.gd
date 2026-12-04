@@ -32,7 +32,7 @@ var bosses_defeated: Dictionary = {}
 ## Elite kills counted (META1b: each also paid its severance): by class and by element.
 var elites_by_class: Dictionary = {}
 var elites_by_element: Dictionary = {}
-## Reserved for Company Benefits (META5): always empty for now.
+## META5a: Company Benefits ranks {benefit id: rank} (Benefits). Global, respeccable for free, spent from the wallet (PassiveAllocation.benefits_held).
 var benefit_ranks: Dictionary = {}
 ## "" when the file was fine or absent; otherwise why it was ignored.
 var problem: String = ""
@@ -184,6 +184,11 @@ func to_dict() -> Dictionary:
 		"elites_defeated": {"by_class": elites_by_class.duplicate(), "by_element": elites_by_element.duplicate()},
 		"benefit_ranks": benefit_ranks.duplicate(),
 	}
+
+
+## META5a: 1 + floor(total shares ever earned / 50). A display number; `Benefits.level_info` has the progress to the next level.
+func player_level() -> int:
+	return Benefits.level_for(shares_total)
 
 
 ## True when this profile is a real file (the default one or a named scratch file) and not faked: the only kind that may earn shares or count kills.

@@ -105,6 +105,11 @@ var element: String = ""
 var passives: Array[Dictionary] = []
 ## META2a: the max HP the passive smalls add (once, with the starting HP; RunMaxHp.pending_total). 0 with no passives.
 var passive_max_hp: float = 0.0
+## META5a: the Company Benefits this run started with, a snapshot {id, name, rank, modifiers} (Benefits.apply). Written once at the run start and saved, so a resumed run keeps the power it
+## started with. NOT relics and NOT passives. Empty = no ranks (the default).
+var benefits: Array[Dictionary] = []
+## META5a: the max HP the benefits add (once, with the starting HP; RunMaxHp.pending_total).
+var benefit_max_hp: float = 0.0
 ## MAP2-A: card removals bought at the merchant this run (each raises the next removal's price).
 var merchant_removals: int = 0
 ## MAP2-A: gold spent at the merchant this run (a later relic scales with it).
@@ -327,6 +332,7 @@ func to_dict() -> Dictionary:
 		"element": element,
 		"passives": passives.duplicate(true),
 		"passive_max_hp": passive_max_hp,
+		"benefits": benefits.duplicate(true),
 		"merchant_removals": merchant_removals,
 		"gold_spent_merchant": gold_spent_merchant,
 		"merchant_visit": merchant_visit.duplicate(true),
@@ -454,6 +460,8 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.element = String(data.get("element", "")) if typeof(data.get("element", "")) == TYPE_STRING else ""  # META3a: a missing key (an older save) = the class's element
 	state.passives = PassiveStart.entries_of(data.get("passives", []))  # META2a: a missing key (an older save) is none
 	state.passive_max_hp = PassiveStart.max_hp_of(state.passives)  # recomputed from the snapshot, so the number can never disagree with it
+	state.benefits = Benefits.entries_of(data.get("benefits", []))  # META5a: a missing key (an older save) is none
+	state.benefit_max_hp = Benefits.max_hp_of(state.benefits)
 	if state.pending == PENDING_EVENT and not _event_choice_fits(state):
 		push_error("RunState.from_dict: pending 'event' has no usable event ('%s'); no choice is open" % state.event_id)
 		state.pending = PENDING_NONE

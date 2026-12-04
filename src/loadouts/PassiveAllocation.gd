@@ -88,13 +88,13 @@ static func is_empty(allocation: Dictionary) -> bool:
 	return true
 
 
-## The shares the wallet leaves a loadout: the wallet minus what Company Benefits hold (0 until META5).
+## The shares the wallet leaves a loadout: the wallet minus what Company Benefits hold (META5a).
 static func budget_for(profile: PlayerProfile) -> int:
 	return maxi(profile.shares_wallet - benefits_held(profile), 0)
 
 
-static func benefits_held(_profile: PlayerProfile) -> int:
-	return 0
+static func benefits_held(profile: PlayerProfile) -> int:
+	return Benefits.held(profile.benefit_ranks)
 
 
 ## What one tree's picks cost (the start node is free). Unknown nodes count 0 (check names them).

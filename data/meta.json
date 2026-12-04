@@ -1,9 +1,108 @@
 {
 	"shares_per_elite": 3,
-	"node_costs": { "small": 10, "notable": 30, "keystone": 60 },
+	"node_costs": {
+		"small": 10,
+		"notable": 30,
+		"keystone": 60
+	},
 	"shares_per_boss": {
 		"mini_boss_act1": 10,
 		"mini_boss_act2": 20,
 		"final_boss": 40
-	}
+	},
+	"shares_per_level": 50,
+	"benefits": [
+		{
+			"id": "health_plan",
+			"name": "Health plan",
+			"rule_text": "+2 max HP per rank.",
+			"ranks": [
+				20,
+				30,
+				40,
+				50,
+				60
+			],
+			"modifiers": [
+				{
+					"stat": "max_hp",
+					"modifier_type": "additive",
+					"value": 2
+				}
+			]
+		},
+		{
+			"id": "performance_bonus",
+			"name": "Performance bonus",
+			"rule_text": "+3% damage per rank.",
+			"ranks": [
+				20,
+				30,
+				40,
+				50,
+				60
+			],
+			"modifiers": [
+				{
+					"stat": "damage_mult",
+					"modifier_type": "multiplicative",
+					"value": 0.03
+				}
+			]
+		},
+		{
+			"id": "flexible_hours",
+			"name": "Flexible hours",
+			"rule_text": "+2% move speed per rank.",
+			"ranks": [
+				20,
+				30,
+				40
+			],
+			"modifiers": [
+				{
+					"stat": "move_speed",
+					"modifier_type": "multiplicative",
+					"value": 0.02
+				}
+			]
+		},
+		{
+			"id": "lumbar_support",
+			"name": "Lumbar support",
+			"rule_text": "-2% cooldown on all five slots per rank.",
+			"ranks": [
+				20,
+				30,
+				40
+			],
+			"modifiers": [
+				{
+					"stat": "slot_cooldown.attack_single",
+					"modifier_type": "multiplicative",
+					"value": -0.02
+				},
+				{
+					"stat": "slot_cooldown.attack_aoe",
+					"modifier_type": "multiplicative",
+					"value": -0.02
+				},
+				{
+					"stat": "slot_cooldown.utility",
+					"modifier_type": "multiplicative",
+					"value": -0.02
+				},
+				{
+					"stat": "slot_cooldown.movement",
+					"modifier_type": "multiplicative",
+					"value": -0.02
+				},
+				{
+					"stat": "slot_cooldown.recovery",
+					"modifier_type": "multiplicative",
+					"value": -0.02
+				}
+			]
+		}
+	]
 }

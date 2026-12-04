@@ -7,7 +7,7 @@ extends RefCounted
 
 const PATH := "res://data/meta.json"
 const BOSS_KEYS: Array[String] = ["mini_boss_act1", "mini_boss_act2", "final_boss"]
-const KNOWN_KEYS: Array[String] = ["shares_per_boss", "shares_per_elite", "node_costs"]
+const KNOWN_KEYS: Array[String] = ["shares_per_boss", "shares_per_elite", "node_costs", "benefits", "shares_per_level"]
 ## META2a: the passive-tree node costs by kind (data/meta.json `node_costs`, optional): the default for a node with no `cost` of its own. The start node is always free.
 const NODE_KINDS: Array[String] = ["small", "notable", "keystone"]
 const DEFAULT_NODE_COSTS: Dictionary = {"small": 10, "notable": 30, "keystone": 60}
@@ -25,6 +25,10 @@ static func validate(config: Dictionary) -> Array[String]:
 			errors.append("unknown key '%s'" % str(key))
 	if not UserJson.is_whole(config.get("shares_per_elite")) or int(config["shares_per_elite"]) < 0:
 		errors.append("shares_per_elite must be a whole number from 0")
+	if config.has("benefits"):  # META5a: Company Benefits (Benefits.problems)
+		errors.append_array(Benefits.problems(config["benefits"]))
+	if config.has("shares_per_level") and (not UserJson.is_whole(config["shares_per_level"]) or int(config["shares_per_level"]) < 1):
+		errors.append("shares_per_level must be a whole number from 1")
 	if config.has("node_costs"):
 		var costs: Variant = config["node_costs"]
 		if typeof(costs) != TYPE_DICTIONARY:

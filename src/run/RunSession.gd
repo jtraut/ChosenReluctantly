@@ -112,7 +112,7 @@ static func begin_new_run(seed_value: int = -1, character: String = "") -> RunSt
 	if not start_passives.is_empty():
 		PassiveStart.apply(current, start_passives, -1, {"character_id": who, "element": MetaShares.run_element(current)})
 	# META5a: Company Benefits, read once from the account (the profile; in memory and empty in every gated launch) or from `--benefits=`.
-	Benefits.apply(current, start_benefits if not start_benefits.is_empty() else LoadoutSession.profile().benefit_ranks)
+	Benefits.apply(current, start_benefits if not start_benefits.is_empty() else LoadoutSession.benefit_ranks())
 	for curse_id: String in start_curses:
 		current.deck.append(curse_id)
 	if curse_first != "" and not current.deck.has(curse_first):

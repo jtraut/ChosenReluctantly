@@ -105,6 +105,15 @@ static func profile() -> PlayerProfile:
 	return _profile
 
 
+## The Company Benefit ranks a run starts with (META6a, META5 qa D1). Reads the profile WITHOUT creating or caching it when nothing real could be there: in a gated launch
+## (headless, any debug flag, a script launch) and with no named scratch file, a run has no ranks and `_profile` stays null, so a read-only run start leaves no state behind
+## for the next test or launch. A cached profile (the real game, a named scratch file, a test's own) is read as it is.
+static func benefit_ranks() -> Dictionary:
+	if _profile == null and not profile_path_named and not default_files_allowed():
+		return {}
+	return profile().benefit_ranks
+
+
 ## The saved loadouts. In a gated launch: in memory (or the named scratch file).
 static func store() -> LoadoutStore:
 	if _store == null:

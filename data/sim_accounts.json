@@ -1,0 +1,238 @@
+{
+ "version": 1,
+ "note": "META6a: average-player account presets for the sims (Survival/Tenure branch, generic smalls, nearest notables, Benefits cheapest-first, a keystone only in max). The element tree is fire for both classes. shares = tree spend + Benefit ranks held.",
+ "classes": {
+  "rogue": {
+   "early": {
+    "shares": 150,
+    "passives": {
+     "rogue": [
+      "sv1",
+      "sv2",
+      "sv3",
+      "sv_hp",
+      "sv_n_hp"
+     ],
+     "fire": [
+      "of1",
+      "of2",
+      "of3",
+      "of_dmg"
+     ]
+    },
+    "benefits": {
+     "health_plan": 1,
+     "performance_bonus": 1
+    }
+   },
+   "mid": {
+    "shares": 500,
+    "passives": {
+     "rogue": [
+      "sv1",
+      "sv2",
+      "sv3",
+      "sv_hp",
+      "sv_n_hp",
+      "hr1",
+      "hr2",
+      "hr3",
+      "hr_hit",
+      "hr_n_hit",
+      "gb1",
+      "gb2"
+     ],
+     "fire": [
+      "of1",
+      "of2",
+      "of3",
+      "of_dmg",
+      "of_n_dmg",
+      "fs1",
+      "fs2",
+      "fs3",
+      "fs_hp",
+      "fs_n_hp"
+     ]
+    },
+    "benefits": {
+     "health_plan": 2,
+     "performance_bonus": 2,
+     "flexible_hours": 2,
+     "lumbar_support": 2
+    }
+   },
+   "max": {
+    "shares": 1200,
+    "passives": {
+     "rogue": [
+      "sv1",
+      "sv2",
+      "sv3",
+      "sv_hp",
+      "sv_n_hp",
+      "hr1",
+      "hr2",
+      "hr3",
+      "hr_hit",
+      "hr_n_hit",
+      "gb1",
+      "gb2",
+      "gb3",
+      "gb_heavy",
+      "gb_n_heavy",
+      "gb_k",
+      "bl1",
+      "bl2",
+      "bl3",
+      "bl_fast"
+     ],
+     "fire": [
+      "of1",
+      "of2",
+      "of3",
+      "of_dmg",
+      "of_n_dmg",
+      "fs1",
+      "fs2",
+      "fs3",
+      "fs_hp",
+      "fs_n_hp",
+      "kn1",
+      "kn2",
+      "kn3",
+      "kn_tick",
+      "kn_n_tick",
+      "kn_k",
+      "cb1",
+      "cb2",
+      "cb3",
+      "cb_hit"
+     ]
+    },
+    "benefits": {
+     "health_plan": 5,
+     "performance_bonus": 5,
+     "flexible_hours": 3,
+     "lumbar_support": 3
+    }
+   }
+  },
+  "wizard": {
+   "early": {
+    "shares": 150,
+    "passives": {
+     "wizard": [
+      "tn1",
+      "tn2",
+      "tn3",
+      "tn_hp",
+      "tn_n_hp"
+     ],
+     "fire": [
+      "of1",
+      "of2",
+      "of3",
+      "of_dmg"
+     ]
+    },
+    "benefits": {
+     "health_plan": 1,
+     "performance_bonus": 1
+    }
+   },
+   "mid": {
+    "shares": 500,
+    "passives": {
+     "wizard": [
+      "tn1",
+      "tn2",
+      "tn3",
+      "tn_hp",
+      "tn_n_hp",
+      "dl1",
+      "dl2",
+      "dl3",
+      "dl_move",
+      "dl_n_move",
+      "th1",
+      "th2"
+     ],
+     "fire": [
+      "of1",
+      "of2",
+      "of3",
+      "of_dmg",
+      "of_n_dmg",
+      "fs1",
+      "fs2",
+      "fs3",
+      "fs_hp",
+      "fs_n_hp"
+     ]
+    },
+    "benefits": {
+     "health_plan": 2,
+     "performance_bonus": 2,
+     "flexible_hours": 2,
+     "lumbar_support": 2
+    }
+   },
+   "max": {
+    "shares": 1200,
+    "passives": {
+     "wizard": [
+      "tn1",
+      "tn2",
+      "tn3",
+      "tn_hp",
+      "tn_n_hp",
+      "dl1",
+      "dl2",
+      "dl3",
+      "dl_move",
+      "dl_n_move",
+      "th1",
+      "th2",
+      "th3",
+      "th_fast",
+      "th_n_fast",
+      "th_k",
+      "wd1",
+      "wd2",
+      "wd3",
+      "wd_util"
+     ],
+     "fire": [
+      "of1",
+      "of2",
+      "of3",
+      "of_dmg",
+      "of_n_dmg",
+      "fs1",
+      "fs2",
+      "fs3",
+      "fs_hp",
+      "fs_n_hp",
+      "kn1",
+      "kn2",
+      "kn3",
+      "kn_tick",
+      "kn_n_tick",
+      "kn_k",
+      "cb1",
+      "cb2",
+      "cb3",
+      "cb_hit"
+     ]
+    },
+    "benefits": {
+     "health_plan": 5,
+     "performance_bonus": 5,
+     "flexible_hours": 3,
+     "lumbar_support": 3
+    }
+   }
+  }
+ }
+}

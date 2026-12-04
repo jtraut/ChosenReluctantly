@@ -30,8 +30,11 @@
 #   screens), each act's end screen, the boss (and at half HP), each new biggest crowd of 4+ enemies (a numbered NN-crowded-fight.png, never overwritten) and the end screen. Use -BotPreset human to watch a human-like bot. A relative <dir> is taken from the folder you run this in.
 #   A bare --watch-shots (no folder) is refused with a message. CROWD and BOSS lines quote the run-wide room number and the act-local one; "HP at end" is the player's current HP on a loss.
 #   The same lines are printed as "WATCH ..." in the console. Watching at -Scale 1 is real time (a three-act run is about half an hour); -Scale 3 or 4 is faster (it drops --fixed-fps, so the run does not repeat exactly from its seed).
+# -Passives "<tree>:<node>+<node>;<tree>:<node>" (needs -Run; --sim-passives=, META6a): every run starts with those passive nodes allocated (the same as a debug launch's --passives=; checked by PassiveAllocation.check). Prints "Passives applied" per run.
+# -Benefits "<id>:<rank>+<id>:<rank>" (needs -Run; --sim-benefits=): every run starts with those Company Benefit ranks. Prints "Benefits applied" per run.
+# -Account early|mid|max (needs -Run; --sim-account=): the whole account preset for the -Class (data/sim_accounts.json: about 150 / 500 / 1200 shares of trees and Benefits, an average player's picks). Refused with -Passives or -Benefits (exit 2). Never touches a profile.
 # Fails on a failed check OR any ERROR / SCRIPT ERROR / WARNING line in the engine output.
-param([int]$Seed = 1, [int]$Seconds = 90, [int]$Runs = 1, [double]$Scale = 1, [switch]$God, [switch]$Idle, [switch]$Run, [int]$RoomTimeout = 240, [string]$Deck = "", [switch]$LightHeavyOnly, [string]$Class = "", [switch]$WizardNoKite, [switch]$BossLog, [switch]$DodgePellets, [int]$StartRoom = 0, [switch]$Plan, [string]$Relics = "", [int]$RelicCap = 0, [string]$Swap = "", [switch]$NoRelics, [string]$Route = "", [switch]$Map, [switch]$NoMap, [switch]$Merchant, [int]$Acts = 0, [string]$BotPreset = "", [double]$BotDelay = -1, [double]$BotAimError = -1, [double]$BotHesitation = -1, [string]$Shots = "", [string]$BotProfile = "", [string]$FormulatedOff = "", [switch]$DecisionLog, [switch]$NoVsync, [switch]$LegacyCadence)
+param([int]$Seed = 1, [int]$Seconds = 90, [int]$Runs = 1, [double]$Scale = 1, [switch]$God, [switch]$Idle, [switch]$Run, [int]$RoomTimeout = 240, [string]$Deck = "", [switch]$LightHeavyOnly, [string]$Class = "", [switch]$WizardNoKite, [switch]$BossLog, [switch]$DodgePellets, [int]$StartRoom = 0, [switch]$Plan, [string]$Relics = "", [int]$RelicCap = 0, [string]$Swap = "", [switch]$NoRelics, [string]$Route = "", [switch]$Map, [switch]$NoMap, [switch]$Merchant, [int]$Acts = 0, [string]$BotPreset = "", [double]$BotDelay = -1, [double]$BotAimError = -1, [double]$BotHesitation = -1, [string]$Shots = "", [string]$BotProfile = "", [string]$FormulatedOff = "", [switch]$DecisionLog, [switch]$NoVsync, [switch]$LegacyCadence, [string]$Passives = "", [string]$Benefits = "", [string]$Account = "")
 
 . "$PSScriptRoot/sim_log.ps1"
 . "$PSScriptRoot/job_guard.ps1"
@@ -56,11 +59,16 @@ if ($Scale -gt 1) {
     $fixedFps = @()
     Write-Host "Note: -Scale $Scale > 1 runs without --fixed-fps; the run will NOT repeat from its seed."
 }
+if ($Account -and ($Passives -or $Benefits)) { Write-Error "-Account cannot be combined with -Passives or -Benefits"; exit 2 }
+if (($Account -or $Passives -or $Benefits) -and -not $Run) { Write-Error "-Passives, -Benefits and -Account need -Run (they apply at a run's start)"; exit 2 }
 $extra = @("--seed=$Seed", "--seconds=$Seconds", "--runs=$Runs", "--scale=$Scale")
 if ($God) { $extra += "--god" }
 if ($Idle) { $extra += "--idle" }
 if ($LegacyCadence) { $extra += "--legacy-cadence" }
 if ($DecisionLog) { $extra += "--decision-log" }
+if ($Passives) { $extra += "--sim-passives=$Passives" }
+if ($Benefits) { $extra += "--sim-benefits=$Benefits" }
+if ($Account) { $extra += "--sim-account=$Account" }
 if ($Deck) { $extra += "--sim-deck=$Deck" }
 if ($LightHeavyOnly) { $extra += "--light-heavy-only" }
 if ($Class) { $extra += "--sim-class=$Class" }
@@ -103,7 +111,7 @@ try {
     $code = $LASTEXITCODE
     $out = $lines -join "`n"
     $bad = ($out -split "`n") | Where-Object { $_ -cmatch '^\s*(SCRIPT )?ERROR:|^\s*WARNING:' }
-    if ($bad) { Write-Host "Engine errors/warnings in output:"; $bad | ForEach-Object { Write-Host $_ }; exit 1 }
+    if ($bad) { Write-Host "Engine errors/warnings in output:"; $bad | ForEach-Object { Write-Host $_ }; if ($code -ne 0) { exit $code }; exit 1 }  # META6a: the game's own refusal code (2) wins over the generic 1
     exit $code
 } finally {
     Pop-Location

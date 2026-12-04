@@ -260,6 +260,12 @@ func _ready() -> void:
 				get_tree().quit(2)
 				return
 			RunSession.selected_character = _sim_class
+		elif arg.begins_with("--sim-passives="):
+			_passives_flag = arg.substr(15)
+		elif arg.begins_with("--sim-benefits="):
+			_benefits_flag = arg.substr(15)
+		elif arg.begins_with("--sim-account="):
+			_account = arg.substr(14)
 		elif arg.begins_with("--sim-relics="):
 			var held: Array[String] = RelicArgs.parse_ids(arg.substr(13))
 			var held_problems: Array[String] = RelicArgs.id_problems("-Relics", held, 0)
@@ -346,6 +352,8 @@ func _ready() -> void:
 			get_tree().quit(2)
 			return
 		RunSession.selected_character = preset_class
+	if not _apply_account():
+		return
 	var user_args: PackedStringArray = OS.get_cmdline_user_args()
 	if WatchText.is_bare(user_args):
 		push_error("wave sim: --watch-shots needs a folder, as --watch-shots=<dir>")
@@ -402,6 +410,48 @@ func _ready() -> void:
 	if _sim_class != "" and not _run_mode:
 		print("note: -Class only applies to whole runs (-Run); the endless arena always plays the Rogue")
 	_run_all.call_deferred()
+
+
+## META6a: `--sim-passives=<tree>:<node>+...;<tree>:...`, `--sim-benefits=<id>:<rank>+...` and `--sim-account=early|mid|max` (the wrapper's -Passives, -Benefits, -Account): every run
+## starts as that account, through the same RunSession.start_passives / start_benefits a debug launch uses. Whole runs only. An account preset never touches a profile.
+var _passives_flag: String = ""
+var _benefits_flag: String = ""
+var _account: String = ""
+
+
+## False (after quitting with exit 2) when the account flags are refused.
+func _apply_account() -> bool:
+	if _passives_flag == "" and _benefits_flag == "" and _account == "":
+		return true
+	var problems: Array[String] = []
+	if _account != "" and (_passives_flag != "" or _benefits_flag != ""):
+		problems.append("-Account cannot be combined with -Passives or -Benefits")
+	elif not _run_mode:
+		problems.append("-Passives, -Benefits and -Account need -Run (they apply at a run's start)")
+	elif _account != "":
+		var who: String = _sim_class if _sim_class != "" else RunSession.chosen_character()
+		var resolved: Dictionary = SimAccounts.resolve(who, _account, problems)
+		if problems.is_empty():
+			RunSession.start_passives = resolved["passives"]
+			RunSession.start_benefits = resolved["benefits"]
+			print("Sim account: %s %s (%d shares)" % [who, _account, int(resolved["shares"])])
+	else:
+		if _passives_flag != "":
+			RunSession.start_passives = RelicArgs.parse_passives(_passives_flag)
+			problems.append_array(RelicArgs.passive_problems(RunSession.start_passives))
+			if problems.is_empty():  # the class and element scope too, so a Rogue tree on a Wizard run is refused here and not silently dropped at the run start
+				var who: String = _sim_class if _sim_class != "" else RunSession.chosen_character()
+				var verdict: Dictionary = PassiveAllocation.check(RunSession.start_passives, -1, {"character_id": who, "element": CharacterDatabase.element_pool(who)})
+				for message: String in verdict["messages"]:
+					problems.append("-Passives: " + message)
+		if _benefits_flag != "":
+			RunSession.start_benefits = Benefits.parse_flag(_benefits_flag)
+			problems.append_array(Benefits.flag_problems(RunSession.start_benefits))
+	if not problems.is_empty():
+		push_error("wave sim: " + "; ".join(problems))
+		get_tree().quit(2)
+		return false
+	return true
 
 
 func _run_all() -> void:

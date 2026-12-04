@@ -6,14 +6,14 @@
 Last updated: 2026-12-03 (META3 closed; latest tag `playtest-2026-12-03-META3`; META3c next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **Nothing in progress.** META3 closed 2026-12-03 (docs pass d9ae1f1, tag `playtest-2026-12-03-META3`). META3c: gameplay-dev part built (eb98ed5); ux part next. The repo runs.
+- **Nothing in progress.** META3 closed 2026-12-03 (docs pass d9ae1f1, tag `playtest-2026-12-03-META3`). META3c: gameplay-dev eb98ed5 and ux beb820b built; qa next. The repo runs.
 
 ## Exact next step
-1. **ux-designer: META3c** (HQ polish F1-F3, F5-F7). Then qa, playtester smoke, docs pass, close, tag. Eyes 74 expires at META3c's close.
+1. **qa: META3c** (eb98ed5, beb820b). Then playtester smoke, docs pass, close, tag. Eyes 74 expires at META3c's close.
 2. After META3c: META4 (Wizard and Fire trees) or META5 (Company Benefits); both are after META3 in META.md §10. game-lead picks at META3c's close.
 3. Rogue tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (`needs your play first`; eyes 73 expired with the default kept).
 
-**Next role:** ux-designer (META3c).
+**Next role:** qa (META3c).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -30,6 +30,7 @@ Last updated: 2026-12-03 (META3 closed; latest tag `playtest-2026-12-03-META3`; 
 
 ## Pending for the next docs pass
 - META3c gameplay-dev (eb98ed5): the `Passives applied:` run-start line and the bad-path warning (README testing notes; replaces the "fails quietly" warning); `ux_capture.gd` act modes use `user://scratch/ux_capture_loadouts.json`.
+- META3c ux (beb820b): HQ stat labels on small nodes, cap explainer, "Your build" panel, single wallet line, dimmed "Coming later" tab, layout-following focus, bigger start-screen HQ button with focus return; words in `run.json` `ui.hq` (`stats`, `stat_words`); `meta3c_ux_test.gd`.
 
 ## Known issues
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.

@@ -118,13 +118,16 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_rebuild)
 	_rebuild()
 	_focus_first.call_deferred()
+	if launch_flag(OS.get_cmdline_user_args(), "--hq-summary=") == "open":
+		_summary_open = true
+		_rebuild()
 	var flash_flag: String = launch_flag(OS.get_cmdline_user_args(), "--hq-flash=")
 	if flash_flag != "":
 		_hold_flash = true
 		press_node(flash_flag)
 
 
-## Captures and play: the value of a launch flag like `--hq-tab=2` (1-based tab) or `--hq-flash=<node id>` (buy that node and freeze the pulse mid-frame). "" when absent.
+## Captures and play: the value of a launch flag like `--hq-tab=2` (1-based tab) or `--hq-summary=open` (the folded stats open) or `--hq-flash=<node id>` (buy that node and freeze the pulse mid-frame). "" when absent.
 static func launch_flag(args: PackedStringArray, prefix: String) -> String:
 	for arg: String in args:
 		if arg.begins_with(prefix):
@@ -610,10 +613,11 @@ func _summary_box(inner: float) -> Control:
 			mark = String(_texts.get("penalty_marker", "!"))
 		elif tone == "good":
 			colour = Color.html(String(_texts.get("gain_color", "#a6e59a")))
-		var marker := _label(mark, _px("option_small_font_size"), colour)
-		marker.custom_minimum_size.x = marker_w
-		line.add_child(marker)
-		line.add_child(_label(String(row["text"]), _px("option_small_font_size"), colour, text_w))
+		if tone != "info":  # notables and keystones run the full width: no marker column
+			var marker := _label(mark, _px("option_small_font_size"), colour)
+			marker.custom_minimum_size.x = marker_w
+			line.add_child(marker)
+		line.add_child(_label(String(row["text"]), _px("option_small_font_size"), colour, text_w if tone != "info" else inner - 22.0 * _s))
 		rows.add_child(line)
 	if _summary_open and foldable:
 		var scroll := ScrollContainer.new()
@@ -629,6 +633,8 @@ func _summary_box(inner: float) -> Control:
 		for row: Dictionary in HqView.summary_rows(HqView.build_summary(_tree_pairs(), _texts), _texts, false):
 			hidden += int(row.get("hidden", 0))
 		_more_button = _styled_button(String(_texts.get("more_close", "")) if _summary_open else String(_texts.get("more_open", "%d")) % hidden, true)
+		_more_button.custom_minimum_size.y = 24.0 * _s
+		_more_button.add_theme_font_size_override("font_size", _px("option_small_font_size"))
 		_more_button.pressed.connect(toggle_summary)
 		column.add_child(_more_button)
 	return box

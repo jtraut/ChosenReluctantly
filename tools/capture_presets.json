@@ -550,6 +550,20 @@
         "seed_loadouts": "tests/fixtures/hq/loadouts.json",
         "screen": "hq"
     },
+    "hq_rogue_bleed_open": {
+        "description": "META4c: the capped Bleed build with the folded summary stats opened (--hq-summary=open): the list scrolls. Scratch files only.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1",
+            "--hq-summary=open"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts_bleed.json",
+        "screen": "hq"
+    },
     "hq_game_over": {
         "description": "META3b: the game-over screen with its HQ button (beside Try again) for the seeded Bleed Out loadout. Same route as game_over_shares (1 HP, dies in act 2) but on scratch copies of tests/fixtures/hq (never the real files). No --runs-finished: a faked profile can't earn, and the button hides. Captured at 60 s.",
         "class": "rogue",

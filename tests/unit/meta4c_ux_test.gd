@@ -242,3 +242,15 @@ func test_no_tree_node_shares_a_name_with_a_relic() -> void:
 			if String((node as Dictionary)["kind"]) in ["notable", "keystone"]:
 				assert_bool(names.has(name)).override_failure_message("%s/%s shares the relic name %s" % [tree_id, (node as Dictionary)["id"], name]).is_false()
 	assert_str(String(PassiveTree.nodes_by_id(TreeDatabase.get_tree("fire"))["of_n_dmg"]["name"])).is_equal("Burn Rate")
+
+
+func test_every_modifier_stat_in_the_three_trees_has_a_label_and_a_chance_reads_as_a_percent() -> void:
+	for tree_id: String in ["rogue", "wizard", "fire"]:
+		for node: Variant in (TreeDatabase.get_tree(tree_id)["nodes"] as Array):
+			for mod: Variant in HqView.node_modifiers(node):
+				var stat: String = String((mod as Dictionary)["stat"])
+				var table: Dictionary = _texts()["stats"]
+				var known: bool = table.has(stat) or (stat.contains(".") and table.has(stat.substr(0, stat.find(".") + 1)))
+				assert_bool(known).override_failure_message("%s has no label in ui.hq.stats" % stat).is_true()
+	assert_str(HqView.value_text(0.05, "additive", true)).is_equal("+5%")
+	assert_bool(HqView.is_percent_stat("zone_status_chance", _texts())).is_true()

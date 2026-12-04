@@ -314,11 +314,17 @@ static func stat_name(stat: String, texts: Dictionary, short: bool) -> String:
 
 
 ## "+4%" or "-3%" for a multiplicative value (a fraction), "+2" for an additive one. One decimal only when it is not whole.
-static func value_text(value: float, mod_type: String) -> String:
-	var shown: float = value * 100.0 if mod_type == "multiplicative" else value
+static func value_text(value: float, mod_type: String, as_percent: bool = false) -> String:
+	var percent: bool = mod_type == "multiplicative" or as_percent  # a chance held as an additive fraction (0.05) reads as 5%
+	var shown: float = value * 100.0 if percent else value
 	var rounded: float = snappedf(shown, 0.1)
 	var body: String = "%d" % absi(roundi(rounded)) if is_equal_approx(rounded, roundf(rounded)) else "%.1f" % absf(rounded)
-	return ("-" if rounded < 0.0 else "+") + body + ("%" if mod_type == "multiplicative" else "")
+	return ("-" if rounded < 0.0 else "+") + body + ("%" if percent else "")
+
+
+## True when `stat` is an additive fraction shown as a percent (data ui.hq.percent_stats).
+static func is_percent_stat(stat: String, texts: Dictionary) -> bool:
+	return (texts.get("percent_stats", []) as Array).has(stat)
 
 
 ## The modifiers of a tree-data node ([] when it has none).
@@ -331,7 +337,7 @@ static func short_label(data_node: Dictionary, texts: Dictionary) -> String:
 	var parts: Array[String] = []
 	for mod: Variant in node_modifiers(data_node):
 		var entry: Dictionary = mod
-		parts.append("%s %s" % [value_text(float(entry["value"]), String(entry["modifier_type"])), stat_name(String(entry["stat"]), texts, true)])
+		parts.append("%s %s" % [value_text(float(entry["value"]), String(entry["modifier_type"]), is_percent_stat(String(entry["stat"]), texts)), stat_name(String(entry["stat"]), texts, true)])
 		if parts.size() == 2:
 			break
 	return ", ".join(PackedStringArray(parts))
@@ -384,7 +390,7 @@ static func build_summary(trees: Array, texts: Dictionary) -> Dictionary:
 		var total: float = float(totals[key])
 		if absf(total) < 0.00001:
 			continue
-		entries.append({"text": "%s %s" % [value_text(total, parts[1]), stat_name(parts[0], texts, false)], "value": total, "bad": is_penalty(parts[0], total, texts), "index": entries.size()})
+		entries.append({"text": "%s %s" % [value_text(total, parts[1], is_percent_stat(parts[0], texts)), stat_name(parts[0], texts, false)], "value": total, "bad": is_penalty(parts[0], total, texts), "index": entries.size()})
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var a_neg: bool = bool(a["bad"])
 		var b_neg: bool = bool(b["bad"])

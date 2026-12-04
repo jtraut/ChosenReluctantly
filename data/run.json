@@ -186,13 +186,13 @@
             "explainer_none": "Shares buy passives for this loadout. Respec is free.",
             "explainer_earn": "Earn shares from kills: a mini-boss pays %d (act 1) or %d (act 2), the final boss %d, an elite %d.",
             "hint_no_tree": "This tab has no tree, so there is nothing to buy here.",
-            "penalty_marker": "!", "penalty_color": "#ff8f7d", "gain_color": "#a6e59a", "more_open": "Show all %d more stats", "more_close": "Show fewer stats", "summary_open_rows": 6,
+            "penalty_marker": "!", "penalty_color": "#ff8f7d", "gain_color": "#a6e59a", "more_open": "Show all %d more stats", "more_close": "Show fewer stats", "summary_open_rows": 10,
             "tab_none_note": "Coming later. Your shares keep.",
-            "summary_title": "Your build", "summary_empty": "Nothing bought yet. Every pick adds up here.", "summary_notables": "Notables: %s", "summary_keystones": "Keystone: %s", "summary_more": "and %d more stats", "summary_limit": 8,
-            "lower_is_better": ["slot_cooldown.", "attack_cooldown.", "attack_interval."],
+            "summary_title": "Your build", "summary_empty": "Nothing bought yet. Every pick adds up here.", "summary_notables": "Notables: %s", "summary_keystones": "Keystone: %s", "summary_more": "and %d more stats", "summary_limit": 6,
+            "lower_is_better": ["slot_cooldown.", "attack_cooldown.", "attack_interval."], "percent_stats": ["zone_status_chance"],
             "stat_words": { "movement": "movement", "attack_single": "single attack", "attack_aoe": "AoE attack", "recovery": "recovery", "light": "light", "heavy": "heavy", "bleed": "Bleed" },
             "stats": {
-                "max_hp": ["max HP", "HP"], "armor": ["armor", "armor"], "move_speed": ["move speed", "speed"], "damage_mult": ["damage", "dmg"],
+                "max_hp": ["max HP", "HP"], "zone_duration_mult": ["zone duration", "zone time"], "zone_status_chance": ["zone status chance", "zone status"], "armor": ["armor", "armor"], "move_speed": ["move speed", "speed"], "damage_mult": ["damage", "dmg"],
                 "slot_cooldown.": ["%s cooldown", "%s CD"], "attack_cooldown.": ["%s attack cooldown", "%s CD"], "attack_interval.": ["%s attack delay", "%s delay"],
                 "attack_damage_mult.": ["%s attack damage", "%s dmg"], "card_damage_mult_vs_status.": ["card damage vs %s", "vs %s"], "status_damage_mult.": ["%s damage", "%s dmg"],
                 "status_max_stacks.": ["%s max stacks", "%s stacks"], "status_tick_rate.": ["%s tick rate", "%s tick"]

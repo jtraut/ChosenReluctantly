@@ -2,6 +2,31 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-04 (META4: the Wizard and Fire trees)
+
+Both classes now have a class tree to spend shares on, and both share a Fire element tree. No new engine hook, no new third-party assets. The sim hashes are unchanged with no allocation (3172486861 / 916264160 / 2427461800 / 3476063471; golden 3529191576). Commit range a9e4d09..5957d1e. gameplay-dev META4a ba0c101, META4b 2e28586; ux META4c ffdba71, 7d7726c; qa FAIL 869cb64, fixed d52ac0f, PASS 37832cf; playtester smoke 00228a0 (no blocker, `docs/playtests/2026-12-04-meta4.md`); rename 5957d1e. Calls: the 2026-12-04 META4 entries in DECISIONS. Tag `playtest-2026-12-04-META4` is planned by game-lead at close (not checked here).
+
+*Added*
+- **Wizard tree** `data/trees/wizard.json`, "Wizard: Tenure Track" (ba0c101, fix d52ac0f): 31 nodes (start, 20 small, 8 notable, 2 keystones), full cost 560, cap 60% = 336. Branches Thesis, Departure Lounge, Ward, Tenure. Keystones: Publish or Perish (Thesis), Immovable Object (Ward). Listing: `docs/playtests/wizard_tree_v1.txt`.
+- **Fire tree** `data/trees/fire.json`, "Fire: Open Flame Policy" (2e28586), used by both classes: 31 nodes, cost 560, cap 336. Branches Kindling, Controlled Burn, Open Flame, Fire Safety. Keystones: Spontaneous Combustion (Burn +4 stacks, ticks +50% faster, direct damage -10%) and Perpetual Flame (zones last x2, move speed -8%). Listing: `docs/playtests/fire_tree_v1.txt`.
+- **HQ buy/refund pulse** (ffdba71): a ring moves outward on buy and inward on refund or respec; the wallet line tints. `HqScreen.motion_reduced` shortens it (a code hook, no setting yet).
+- **"Show all N more stats" toggle** with a scrolling list in the build summary. Penalty rows are marked `!` in red-orange; gains are green. The explainer line reads the share values from `data/meta.json` (mini-boss 10 / 20, final boss 40, elite 3).
+- **Stat labels** for `zone_duration_mult` and `zone_status_chance`; new `ui.hq.percent_stats` list in `data/run.json`.
+- **Capture flags** `--hq-tab=<n>`, `--hq-flash=<node id>`, `--hq-summary=open`; presets `hq_rogue_fire`, `hq_wizard_fire`, `hq_rogue_flash`, `hq_rogue_bleed_open` in `tools/capture_presets.json`. Captures in `docs/playtests/img/meta4/`.
+- Tests: suites `meta4a_wizard_tree` (15), `meta4b_fire_tree` (16), `meta4c_ux` (16), `meta4_qa` (3). New checks: no tree node shares a relic or card name; node names are unique across trees. qa's full run: 3276 cases in 247 suites, 1 failure (D2, a `tl5_presets` count, fixed by qa).
+
+*Changed*
+- Summary limit (`ui.hq.summary_limit`): 8 -> 6.
+- "Coming later" tabs now show only for scopes with no tree (Water).
+- Renames for name clashes: Fire notable Hot Streak -> Burn Rate (clashed with a relic); Fire notable `cb_n_dur` Hot Desking -> Standing Desk -> Working Lunch (a card, then a Wizard node); Wizard small `wd2` Office Hours -> Flexible Lunch (a card) (d52ac0f, 5957d1e).
+
+*Fixed*
+- Wizard node Marginal Notes never gave Charge: its effect lacked `"target": "self"` (qa D1, d52ac0f).
+- `tl5_presets` preset count in its test (4 -> 8) (qa D2, 869cb64).
+
+*Docs and process*
+- README: the HQ section and the tree listing and test commands now cover three trees. ARCHITECTURE: HQ and trees sections updated. RESOLVED: nothing added (no director items answered or expired).
+
 ## 2026-12-03 (META3c: HQ polish)
 
 The HQ screen now explains itself: stat labels on small nodes, a plain-words cap line, a "Your build" summary, one wallet line, and focus that follows the layout. No balance changes. No new third-party assets. The sim hashes are unchanged (3172486861 / 916264160 / 2427461800 / 3476063471; golden 3529191576). Commit range 303b46d..fa7c494. gameplay-dev eb98ed5; ux beb820b, D1 fixes bcff89c and 50b15a6; qa 302462c (`docs/reviews/2026-12-03-meta3c-qa.md`; full run 3223 cases, 0 failures, 20 min 40 s, counted before `meta3c_qa`); playtester fa7c494 (no blocker, `docs/playtests/2026-12-03-meta3c.md`). Calls are in DECISIONS "META3c calls".

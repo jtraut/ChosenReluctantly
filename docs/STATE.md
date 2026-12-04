@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-03 (META3 briefed; latest tag `playtest-2026-12-02-META2b`; META3a next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-03 (META3 closed; latest tag `playtest-2026-12-03-META3`; META3c next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META3 briefed 2026-12-03** (ROADMAP "META3, the HQ screen"). One slice, two sittings: META3a (gameplay-dev: loadout element, run element, HQ model, refund rule, `ui_pos`, seeded scratch profile, per-act elites), then META3b (ux: the HQ screen, entry points, META1b act-screen nits). **3a built** (aac7782, 6b49f49; HqModel, seeded scratch via `tools/seed_hq_scratch.ps1`). **3b built** (ux 10b20a0..a3e68c8). **qa PASS 31d5fee**, D1 fixed 6b3bf20. The repo runs.
+- **Nothing in progress.** META3 closed 2026-12-03 (docs pass d9ae1f1, tag `playtest-2026-12-03-META3`). META3c is briefed in ROADMAP, not started. The repo runs.
 
 ## Exact next step
-1. **playtester: META3** (HQ smoke check, build a Bleed Rogue in HQ on scratch files, play it).
-2. Then then qa, playtester, docs pass, close, tag. Eyes 73 expires at META3's close.
-3. Tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (eyes 73, `needs your play first`).
+1. **gameplay-dev: META3c micro-sitting** (passives log line, named-path warning, `ux_capture.gd` scratch loadouts), then **ux-designer: META3c** (HQ polish F1-F3, F5-F7). Then qa, playtester smoke, docs pass, close, tag. Eyes 74 expires at META3c's close.
+2. After META3c: META4 (Wizard and Fire trees) or META5 (Company Benefits); both are after META3 in META.md §10. game-lead picks at META3c's close.
+3. Rogue tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (`needs your play first`; eyes 73 expired with the default kept).
 
-**Next role:** playtester (META3).
+**Next role:** gameplay-dev (META3c micro-sitting).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -29,11 +29,11 @@ Last updated: 2026-12-03 (META3 briefed; latest tag `playtest-2026-12-02-META2b`
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- META3a: README commands `tools\capture_screenshot.ps1 -Preset hq_rogue`, `tools\seed_hq_scratch.ps1 [-Class rogue|wizard] [-NoLaunch]`, preset keys `seed_profile`/`seed_loadouts`, `run_tests.ps1 -Suite meta3a`; META3b: presets `hq_rogue|hq_rogue_bleed|hq_wizard|hq_rogue_start|hq_game_over`, flag `--open-hq=<n>`, preset key `screen` (`hq_game_over` must not take `--runs-finished`); ARCHITECTURE `HqScreen`, `HqView`, `HqScreen.end_slot`/`end_button`; CHANGELOG HQ screen and its entries, "+N shares" end rows, this-act-only severance line, new hint text; ARCHITECTURE `HqModel`; CHANGELOG loadout `element`, run-save `element`, tree `ui_pos`.
-- README tests section and ARCHITECTURE "Last verification" still quote 3024/3021 cases. The confirmed figure is now 3199 in 240 (qa 31d5fee full run).
-- README, ARCHITECTURE and CHANGELOG have mixed CRLF/LF line endings. Normalise them when convenient.
+- Nothing yet.
 
 ## Known issues
+- META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.
+- The Bleed notables and keystones in a real windowed run were not seen live (META3 playtest proved max HP only).
 - **The game closed on its own during the director's run (2026-11-20, about 21:44), while gameplay-dev's SIM2a-3 sims ran from the same working tree.** Cause unknown; the evidence rotated out. TL3a (293572a) stops tools writing to `user://logs`, so a future game log survives. The shared `.godot` import cache suspect remains: the director plays from a separate worktree of the tag (`git worktree add ../cr-play <tag>`) or while no agent runs.
 - Next ux polish: a "now +N" readout for Performance Review (HP1).
 - In `docs/playtests/img/ux1b/crowd-1152x648_0.png` an enemy overlaps the top edge of the bottom-right card strip (camera framing or card layering). Not fixed in UX1b; a later ux polish item.
@@ -56,9 +56,9 @@ Last updated: 2026-12-03 (META3 briefed; latest tag `playtest-2026-12-02-META2b`
 - `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D60 answered. Next free: D61. Eyes 72 expired at META1b's close (default kept); eyes 73 open (the Rogue tree and its trade-offs; expires at META3's close). Next eyes number: 74.
+**D-numbers:** D21-D60 answered. Next free: D61. Eyes 73 expired at META3's close (default kept); eyes 74 open (the HQ screen; expires at META3c's close). Next eyes number: 75.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 73; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 74; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

@@ -3319,3 +3319,10 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **`loadouts.json` stays version 1 and the run save stays format 2.** `element` is an optional key with the class's element as the default, so old files load unchanged. [A version bump with a `.bak`, touching many tests that pin version 1.]
 - **A tree that already breaks a rule shows every unowned node as blocked (`stale`), and buying is refused** until it's reset. Refunds still work where the rest passes `check`.
 - **Scratch seeding for captures lives in the capture script** (`seed_profile` / `seed_loadouts` preset keys and `tools/seed_hq_scratch.ps1`), not a game flag. [A debug flag that seeds a wallet.]
+
+## 2026-12-03 - META3b calls (ux 10b20a0..a3e68c8; accepted by game-lead pending qa)
+- **The tree view lays out from the graph automatically** (column = distance from start, row = leaf order). `ui_pos` is used only when every node in a tree has one. [Hand-placed `ui_pos` in `rogue.json`.]
+- **"Lost to a fork" is worked out in the view** (`HqView.lost_ids`), because the model reports the far side of a lost fork as `adjacency` ("buy a linked node first"), which would be false. Presentation only. [Changing `HqModel`.]
+- **The screen shows plain words from `ui.hq.*`, never the model's raw messages,** which quote node ids.
+- **Leaving HQ from an end screen goes on to the next run** (the start screen). "Just played" is `--loadout=` or `LoadoutStore.last_used`; the run doesn't record its slot.
+- **A `screen` preset key ("hq", "start") replaces `unchecked_reason`** for HQ presets; the TL5 guard accepts it. **A new `--open-hq=<n>` launch flag** opens HQ for captures.

@@ -3340,3 +3340,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The Wizard keystones sit on Thesis (Publish or Perish) and Ward (Immovable Object):** a spike build against an armor build, and the Ward keystone's cost is mobility. [Keystones on Departure Lounge or Tenure.]
 - **Tree notables may share a relic's idea without copying its exact rule** (the validator checks exact copies only).
 - **Publish or Perish's +8 Charge stacks is uncapped by any status `hard_cap`** (19 with `th1`). A starting value in data, tuned after the director plays.
+
+## 2026-12-04 - META4b calls (gameplay-dev 2e28586, accepted by game-lead)
+- **Fire keystones sit on Kindling (Spontaneous Combustion: Burn +4 stacks and ticks 50% faster, direct damage -10%) and Controlled Burn (Perpetual Flame: Zones last twice as long, move speed -8%).** [Keystones on Open Flame or Fire Safety.]
+- **Open Flame uses the generic `damage_mult`:** no fire-only damage stat exists, and adding one is a hook the tree doesn't need yet. [A new `damage_type_mult.fire` stat.]
+- **A fourth branch, Fire Safety (max HP, armor, Movement cooldown),** brings the tree to 31 nodes like the others.
+- **The notable "Hot Streak" is renamed in META4c** (game-lead): the relic `hot_streak` has that name. [Keeping both, which makes "which Hot Streak fired" ambiguous.]

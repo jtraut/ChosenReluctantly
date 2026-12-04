@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-04 (META5 closed and tagged; META6 next)
-**Status:** **META5 is done; the latest tag is `playtest-2026-12-04-META5`: Company Benefits and player level.** HQ has a third tab, Company Benefits: account-wide ranks (Health plan, Performance bonus, Flexible hours, Lumbar support) bought from the same share wallet as the trees, for every class and loadout. HQ won't let a Benefit buy starve a saved loadout's tree picks; it tells you which loadout to trim. Your player level shows on HQ and the start screen (difficulty modes will use it later). META4 (the Wizard and Fire trees) is in this build too. Next is META6, the sim measuring an upgraded account.
+Last updated: 2026-12-04 (META6 closed; latest tag still META5)
+**Status:** **META5 is done; the latest tag is `playtest-2026-12-04-META5`: Company Benefits and player level.** HQ has a third tab, Company Benefits: account-wide ranks (Health plan, Performance bonus, Flexible hours, Lumbar support) bought from the same share wallet as the trees, for every class and loadout. HQ won't let a Benefit buy starve a saved loadout's tree picks; it tells you which loadout to trim. Your player level shows on HQ and the start screen (difficulty modes will use it later). META4 (the Wizard and Fire trees) is in this build too. Since then META6 closed: the sim can now play as an upgraded account (tooling only, no new tag). It shows upgrades lift the win rate fast; the difficulty work (MD1) will use it after you've played.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 

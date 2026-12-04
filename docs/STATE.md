@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META6 qa PASS fd5577a; docs pass next, then close with no tag; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META6 closed, no tag; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META6, measuring an upgraded account** (brief in ROADMAP, 2026-12-04). 6a built c05756a; 6b qa PASS fd5577a (no `Remaining:`). Docs pass next, then close (no tag). The repo runs.
+- Nothing. META6 closed 2026-12-04 (qa fd5577a, docs 8bf6ad6). The repo runs.
 
 ## Exact next step
-1. **tech-writer: META6 docs pass** (range 1f84dcb..fd5577a; includes qa N3, the README bot-sim hash needs `-Rooms 20 -Seed 3`).
-2. Then game-lead closes META6 (no tag). The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
+1. **game-lead: brief the next slice.** Candidates, all `safe to chain`: an HQ ux polish sitting (META5 qa N2-N4, N7, smoke S3, the HQ items below); MD0 (difficulty design pass, docs only; its MD1 measurement plan starts from DECISIONS 2026-12-04 "MD1 target": sim rows at about 25/50/75/100 shares); subclasses, Water, SIM2.
+2. MD1 tuning and tree/Benefit tuning wait on the director's play. The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
 3. Tuning the three trees and the Benefit ranks waits on the director's play (`needs your play first`).
 
-**Next role:** tech-writer (META6 docs pass).
+**Next role:** game-lead (next brief).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -33,7 +33,7 @@ Last updated: 2026-12-04 (META6 qa PASS fd5577a; docs pass next, then close with
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- Nothing yet. (tech-writer note: `docs/ARCHITECTURE.md` is about 455 lines, over its ~400 target; trim in a later pass.)
+- Nothing yet. (tech-writer notes: README's older "Last verification" lines list the bot-sim hash without `-Rooms 20 -Seed 3`; `docs/ARCHITECTURE.md` is about 455 lines, over its ~400 target; trim in a later pass.)
 
 ## Known issues
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.

@@ -3,16 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-02 (META2b closed; latest tag `playtest-2026-12-02-META2b`; META3 brief next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-03 (META3 briefed; latest tag `playtest-2026-12-02-META2b`; META3a next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **Nothing in progress.** META2b closed 2026-12-02 (docs pass 47e9944, tag `playtest-2026-12-02-META2b`). The repo runs.
+- **META3 briefed 2026-12-03** (ROADMAP "META3, the HQ screen"). One slice, two sittings: META3a (gameplay-dev: loadout element, run element, HQ model, refund rule, `ui_pos`, seeded scratch profile, per-act elites), then META3b (ux: the HQ screen, entry points, META1b act-screen nits). Not started. The repo runs.
 
 ## Exact next step
-1. **game-lead: brief META3** (HQ screen: wallet, the class and element tree view, allocate and respec per loadout through `PassiveAllocation.check`/`can_add`, and the loadout `element` field; META.md §7). ux-designer lays out the screen first, then gameplay-dev wires it. Fold in the META1b nits: the act screen's severance should show this act's elites only, and use "+N shares" units on the end rows. Size it to sittings smaller than MAP3b's; probably META3a (data and wiring) and META3b (the screen). `safe to chain`: it adds UI and tunes nothing.
-2. Tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (eyes 73, `needs your play first`).
+1. **gameplay-dev: META3a** from the ROADMAP brief.
+2. Then ux-designer META3b, then qa, playtester, docs pass, close, tag. Eyes 73 expires at META3's close.
+3. Tree tuning (keystone penalties, small-node sizes, a Hit and Run keystone) waits on the director's play (eyes 73, `needs your play first`).
 
-**Next role:** game-lead (META3 brief).
+**Next role:** gameplay-dev (META3a).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

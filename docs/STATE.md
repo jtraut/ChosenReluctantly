@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META5a-b built; qa next; latest tag `playtest-2026-12-04-META4`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-04 (META5 qa PASS; smoke next; latest tag `playtest-2026-12-04-META4`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **META5, Company Benefits and player level** (brief in ROADMAP, 2026-12-04). Two sittings: 5a (gameplay-dev) built daa8dad; 5b (ux) built 0f2ac60; qa next. The repo runs.
+- **META5, Company Benefits and player level** (brief in ROADMAP, 2026-12-04). Two sittings: 5a (gameplay-dev) built daa8dad; 5b (ux) built 0f2ac60; qa PASS 3345ad4; playtester smoke next. The repo runs.
 
 ## Exact next step
-1. **qa: META5 review** (53bac5f..0f2ac60; full suite, all hashes and the golden, the isolation test, the meta5 captures).
+1. **playtester smoke** of META5 (buy ranks on a scratch profile, a real windowed run gets them, the blocked buy, level display, pulse timing live).
 2. Then playtester smoke, docs pass, close, tag `playtest-YYYY-MM-DD-META5`.
 3. Tree tuning (Rogue, Wizard, Fire) waits on the director's play (`needs your play first`); the qa N1/N2 flags are under Known issues. META6 (sim allocation policy) comes after META5.
 
-**Next role:** qa (META5 review).
+**Next role:** playtester (META5 smoke).
 
 ## Current baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -35,6 +35,8 @@ Last updated: 2026-12-04 (META5a-b built; qa next; latest tag `playtest-2026-12-
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.
 - The Bleed notables and keystones in a real windowed run were not seen live (META3 and META3c smoke proved max HP and the log line only).
 - **Next HQ ux polish (after META5b):** pulse timing (0.35 s / 0.5 s) seen only as frozen frames; no live keyboard or controller walk of HQ (trees or Benefits); "Your build" scrolls in the side panel, so on a big build the notables and the "Show all" button sit below the fold (penalties stay first). META4 smoke's keystone labels and side-panel focus were fixed in META5b.
+- **META5 qa nits (3345ad4, non-blocking):** N2 an over-budget loadout (only reachable by a hand-edited profile or a later cost increase) shows "0 left" in HQ and the run drops its passives with only a console warning; flag it in HQ. N3 the HQ legend's padlock/plus wording doesn't match the Benefit rows. N4 "Show all N more stats" half hidden at 1152x648 until scrolled. N6 nine untracked `.uid` files for META3/META4 suites (a dev commits them). N7 "Your build: Nothing bought yet" shows above a Benefits block that lists ranks. N1 the isolation test can't separate the headless gate from the debug-flag gate (needs a windowed `--scenario` check).
+- **`RunSession.begin_new_run` caches `LoadoutSession.profile()`** (META5a), so a suite that starts a run without `LoadoutSession.reset()` can break a later suite that needs a scratch profile (META5 qa D1, fixed in tests). A source fix (don't cache a profile it only reads, or a shared test reset) goes to the next gameplay-dev sitting.
 - **Charge and Burn stacks weren't visible in the META4 smoke's scripted Wizard fight** (S2), so the tree's build feel is unjudged; check the stack labels on a live fight, and add a capture or log of status stacks for the playtester (tooling gap, with a `--passives=` capture preset).
 - **Tree tuning flags for the director's first tree play (META4 qa N1, N2):** Charge has no `hard_cap` (21 stacks with the tree, 26 with Reading List; a full Thesis Defense is about 267); Spontaneous Combustion plus a Burn tick relic reaches about 50-60 Burn DPS per enemy at 10 stacks for -10% direct damage.
 - `capture_screenshot.ps1 -Extra` with several space-separated flags passes them as one argument (META3c smoke N4); pass them comma-separated or as separate quoted strings.

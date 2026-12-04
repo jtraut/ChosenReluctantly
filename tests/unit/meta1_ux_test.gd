@@ -121,8 +121,8 @@ func test_end_rows_list_one_row_per_paying_boss_then_total_and_wallet() -> void:
 	var rows: Array[Dictionary] = ShareText.end_rows(LINES, 30, 80, true)
 	assert_int(rows.size()).is_equal(4)
 	assert_str(String(rows[0]["label"])).contains(ShareText.boss_label("mini_boss_act1"))
-	assert_str(String(rows[0]["value"])).is_equal("+10")
-	assert_str(String(rows[1]["value"])).is_equal("+20")
+	assert_str(String(rows[0]["value"])).is_equal("+10 shares")
+	assert_str(String(rows[1]["value"])).is_equal("+20 shares")
 	assert_str(String(rows[2]["value"])).is_equal("30")
 	assert_str(String(rows[3]["value"])).is_equal("80")
 
@@ -217,7 +217,7 @@ func test_end_rows_add_a_severance_row_after_the_bosses_and_the_total_includes_i
 	var rows: Array[Dictionary] = ShareText.end_rows(LINES, 36, 80, true, {"count": 2, "per_elite": 3, "total": 6})
 	assert_int(rows.size()).is_equal(5)
 	assert_str(String(rows[2]["label"])).is_equal("Severance (2 elites)")
-	assert_str(String(rows[2]["value"])).is_equal("+6")
+	assert_str(String(rows[2]["value"])).is_equal("+6 shares")
 	assert_str(String(rows[3]["value"])).is_equal("36")
 
 

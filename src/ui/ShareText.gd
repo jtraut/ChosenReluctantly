@@ -31,7 +31,7 @@ static func act_lines(summary: Dictionary, fresh_kill: bool, enabled: bool) -> A
 
 
 ## META1b: the act-transition severance line ("Severance: 2 elites, +6 shares") from `RunController.elite_severance()` ({count, per_elite, total}); "" when
-## `fresh_kill` is false, the launch can't earn, or no elite paid. The count is the run so far (elites paid before this act began).
+## `fresh_kill` is false, the launch can't earn, or no elite paid. The caller passes the act that just ended (`RunController.elite_severance_last_act()`), not the run total.
 static func severance_act_line(severance: Dictionary, fresh_kill: bool, enabled: bool) -> String:
 	var count: int = int(severance.get("count", 0))
 	if not fresh_kill or not enabled or count <= 0:
@@ -46,7 +46,7 @@ static func severance_row(severance: Dictionary) -> Dictionary:
 	if count <= 0:
 		return {}
 	var texts: Dictionary = _texts()
-	return {"label": String(texts.get("severance_row_one" if count == 1 else "severance_row_many", "Severance (%d elites)")) % count, "value": String(texts.get("severance_value", "+%d")) % int(severance.get("total", 0))}
+	return {"label": String(texts.get("severance_row_one" if count == 1 else "severance_row_many", "Severance (%d elites)")) % count, "value": String(texts.get("severance_value", "+%d shares")) % int(severance.get("total", 0))}
 
 
 ## The end-screen rows ({label, value}): one per boss that paid, then the run total and the wallet. Nothing paid shows the dry "none" line as one row
@@ -63,7 +63,7 @@ static func end_rows(lines: Array, total: int, wallet: int, enabled: bool, sever
 	else:
 		for line: Variant in lines:
 			var entry: Dictionary = line as Dictionary
-			rows.append({"label": String(texts.get("boss_row", "%s")) % boss_label(String(entry.get("boss_key", ""))), "value": String(texts.get("boss_value", "+%d")) % int(entry.get("amount", 0))})
+			rows.append({"label": String(texts.get("boss_row", "%s")) % boss_label(String(entry.get("boss_key", ""))), "value": String(texts.get("boss_value", "+%d shares")) % int(entry.get("amount", 0))})
 		if not sev_row.is_empty():
 			rows.append(sev_row)
 		rows.append({"label": String(texts.get("total_label", "Total")), "value": str(total)})
@@ -71,19 +71,19 @@ static func end_rows(lines: Array, total: int, wallet: int, enabled: bool, sever
 	return rows
 
 
-## The one-line "what are shares for" hint (data `ui.shares.hint`), or "" when the launch can't earn. Shown even at a wallet of 0. Temporary: spending isn't built.
+## The one-line "what are shares for" hint (data `ui.shares.hint`), or "" when the launch can't earn. Shown even at a wallet of 0. The act screen shows it (HQ is out of reach mid-run); the end screens have an HQ button instead (`controller_rows(c, false)`).
 static func hint(enabled: bool) -> String:
 	return String(_texts().get("hint", "")) if enabled else ""
 
 
 ## `end_rows` read from a RunController (or anything with the same methods (`elite_severance` optional)), plus the hint as a last value-less row; [] for null or gated.
-static func controller_rows(controller: Object) -> Array[Dictionary]:
+static func controller_rows(controller: Object, with_hint: bool = true) -> Array[Dictionary]:
 	if controller == null or not controller.has_method("shares_enabled"):
 		return []
 	var enabled: bool = bool(controller.call("shares_enabled"))
 	var severance: Dictionary = controller.call("elite_severance") if controller.has_method("elite_severance") else {}
 	var rows: Array[Dictionary] = end_rows(controller.call("shares_lines"), int(controller.call("shares_this_run")) + int(severance.get("total", 0)), int(controller.call("shares_wallet")), enabled, severance)
-	if enabled and hint(true) != "":
+	if with_hint and enabled and hint(true) != "":
 		rows.append({"label": hint(true), "value": ""})
 	return rows
 

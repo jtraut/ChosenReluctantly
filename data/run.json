@@ -261,12 +261,12 @@
         "shares": {
             "boss_labels": { "mini_boss_act1": "Head of Facilities", "mini_boss_act2": "Corporate Raider", "final_boss": "The Overly Enthusiastic Guardian" },
             "act_line": "+%d shares", "act_note": "%s, terminated. Their shares go back to the company employees. You are one, technically.",
-            "wallet": "Wallet: %d shares", "boss_row": "%s, terminated", "boss_value": "+%d",
+            "wallet": "Wallet: %d shares", "boss_row": "%s, terminated", "boss_value": "+%d shares",
             "total_label": "Shares earned this run", "wallet_label": "Wallet", "none": "No executives terminated. Their shares stay put.",
             "unit_one": "share", "unit_many": "shares",
-            "severance_row_one": "Severance (%d elite)", "severance_row_many": "Severance (%d elites)", "severance_value": "+%d",
+            "severance_row_one": "Severance (%d elite)", "severance_row_many": "Severance (%d elites)", "severance_value": "+%d shares",
             "severance_act_one": "Severance: %d elite, +%d shares", "severance_act_many": "Severance: %d elites, +%d shares",
-            "hint": "Spend them at HQ. HQ is under construction."
+            "hint": "Spend them at HQ, between runs."
         },
         "map": {
             "title": "Choose your path", "line": "Pick the next room. Every route ends at the boss.",

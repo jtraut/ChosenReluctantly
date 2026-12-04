@@ -86,8 +86,8 @@ func show_act(summary_in: Dictionary, fresh_kill: bool = false) -> void:
 	share_note_label.text = share_lines[1] if share_lines.size() > 1 else ""
 	wallet_label.text = share_lines[2] if share_lines.size() > 2 else ""
 	share_hint_label.text = ShareText.hint(enabled) if not share_lines.is_empty() else ""
-	# META1b: the summary carries "severance" when act_summary() does; otherwise ask the controller (same dictionary).
-	var severance: Dictionary = summary_in.get("severance", _controller.elite_severance() if _controller != null else {})
+	# META3b: this act's elites only (the screen opens with `act` already advanced); a summary may carry its own "severance".
+	var severance: Dictionary = summary_in.get("severance", _controller.elite_severance_last_act() if _controller != null else {})
 	severance_label.text = ShareText.severance_act_line(severance, fresh_kill, enabled)
 	for share_part: Label in [share_label, share_note_label, severance_label, wallet_label, share_hint_label]:
 		share_part.visible = share_part.text != ""

@@ -184,6 +184,9 @@
             "wallet_line": "%d shares in the wallet: %d used on this loadout, %d left to spend.",
             "explainer": "Shares buy passives for this loadout. Each tree takes at most %d of its %d shares (%d%%): the cap. Respec is free.",
             "explainer_none": "Shares buy passives for this loadout. Respec is free.",
+            "explainer_earn": "Earn shares from kills: a mini-boss pays %d (act 1) or %d (act 2), the final boss %d, an elite %d.",
+            "hint_no_tree": "This tab has no tree, so there is nothing to buy here.",
+            "penalty_marker": "!", "penalty_color": "#ff8f7d", "gain_color": "#a6e59a", "more_open": "Show all %d more stats", "more_close": "Show fewer stats", "summary_open_rows": 6,
             "tab_none_note": "Coming later. Your shares keep.",
             "summary_title": "Your build", "summary_empty": "Nothing bought yet. Every pick adds up here.", "summary_notables": "Notables: %s", "summary_keystones": "Keystone: %s", "summary_more": "and %d more stats", "summary_limit": 8,
             "lower_is_better": ["slot_cooldown.", "attack_cooldown.", "attack_interval."],
@@ -211,7 +214,7 @@
             "why_lost": "Out of reach: it sits behind a fork you didn't take. Respec to get here.",
             "why_adjacency": "Blocked: buy a linked node first.", "why_cap": "Blocked: over this tree's cap (%d of %d shares used, this costs %d).",
             "why_budget": "Blocked: it costs %d and you have %d left.", "why_stale": "Blocked: this tree breaks the rules. Reset it first.",
-            "legend": "Filled with a tick: owned.  Ring with a plus: you can buy it.  Dim with a padlock: blocked.  Crossed out: lost to a fork.",
+            "legend": "Filled with a tick: owned.  Ring with a plus: you can buy it.  Dim with a padlock: blocked.  Crossed out: lost to a fork.  A red line starting with ! is a penalty.",
             "from_end": "Back goes on to the start screen."
         },
         "start_screen": { "preset_title": "Preset deck", "title": "Start a run", "subtitle": "Playing as %s. Pick a deck.", "deck_cards": "%d cards", "plan_cards": "Plan: %d cards", "relic": "Relic: %s", "last_used": "Last used", "flagged_title": "Loadout %d: can't start", "edit_title": "Edit or create a loadout", "edit_detail": "Change a saved loadout or make a new one.", "hint": "Up and Down to choose. Enter or click to start.", "slot_title": "%d. %s" },

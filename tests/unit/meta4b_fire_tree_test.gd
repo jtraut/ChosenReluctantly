@@ -332,7 +332,7 @@ func test_notable_effects_land_for_real() -> void:
 	desk.handle_event(zone)
 	desk.flush()
 	assert_float(main.player.stat_modifiers.apply("damage_mult", 1.0)).is_equal_approx(before * 1.1, 0.0001)
-	# Hot Streak: a fire hit gives +8% on top.
+	# Burn Rate: a fire hit gives +8% on top.
 	var streak: RelicManager = _manager(main, "of_n_dmg")
 	streak.handle_event(_hit(main, "light", "fire"))
 	streak.flush()

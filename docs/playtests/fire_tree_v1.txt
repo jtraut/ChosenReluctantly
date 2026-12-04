@@ -93,7 +93,7 @@ of_n_aoe     notable   30  Backdraft
     links: of_aoe
     rule:  Every 3rd Attack: AoE card you cast also bursts for 8 fire damage in 3 m.
 
-of_n_dmg     notable   30  Hot Streak
+of_n_dmg     notable   30  Burn Rate
     links: of_dmg
     rule:  A fire hit gives you 8% more damage for 3 s.
 

@@ -496,13 +496,55 @@
         "screen": "hq"
     },
     "hq_wizard": {
-        "description": "META3b: HQ for the seeded Wizard loadout (Mages Anonymous): both trees say 'no tree yet'. Scratch files only.",
+        "description": "META3b/META4c: HQ for the seeded Wizard loadout (Mages Anonymous), Wizard tab. Scratch files only.",
         "class": "wizard",
         "scenario": "",
         "after": "3.0",
         "extra": [
             "--runs-finished=1",
             "--open-hq=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts.json",
+        "screen": "hq"
+    },
+    "hq_rogue_fire": {
+        "description": "META4c: HQ for the seeded Rogue loadout on its Fire tab (--hq-tab=2). Scratch files only.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1",
+            "--hq-tab=2"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts.json",
+        "screen": "hq"
+    },
+    "hq_wizard_fire": {
+        "description": "META4c: HQ for the seeded Wizard loadout on its Fire tab (--hq-tab=2). Scratch files only.",
+        "class": "wizard",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1",
+            "--hq-tab=2"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_400.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts.json",
+        "screen": "hq"
+    },
+    "hq_rogue_flash": {
+        "description": "META4c: HQ for the seeded Rogue loadout with the Survival branch's first node (sv1) bought and its buy pulse frozen mid-frame (--hq-flash=<node id>: buys that node on the scratch loadout, holds the pulse). Scratch files only.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1",
+            "--hq-flash=sv1"
         ],
         "seed_profile": "tests/fixtures/hq/profile_400.json",
         "seed_loadouts": "tests/fixtures/hq/loadouts.json",

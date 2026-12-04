@@ -272,6 +272,32 @@ static func explainer(tree: Dictionary, texts: Dictionary) -> String:
 	return String(texts.get("explainer", "")) % [int(tree["cap"]), int(tree["full_cost"]), pct]
 
 
+## How shares are earned, read from data/meta.json (never typed here): mini-boss act 1, mini-boss act 2, the final boss, an elite. "" when the words are missing.
+static func earn_line(texts: Dictionary) -> String:
+	var words: String = String(texts.get("explainer_earn", ""))
+	if words == "":
+		return ""
+	return words % [MetaConfig.shares_for("mini_boss_act1"), MetaConfig.shares_for("mini_boss_act2"), MetaConfig.shares_for("final_boss"), MetaConfig.shares_per_elite()]
+
+
+## The summary as rows for the screen: [{text, tone}] with tone "bad" (a penalty), "good", "more" (the fold line) or "info" (notables and keystones). Pure: `open` shows every
+## stat; closed, it shows `limit` of them (stretched to hold every penalty) and a "more" row. The marker and colours for a tone come from data (penalty_marker and so on).
+static func summary_rows(made: Dictionary, texts: Dictionary, open: bool) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var stats: Array = made["stats"]
+	var negatives: int = int(made.get("negatives", 0))
+	var limit: int = stats.size() if open else maxi(int(texts.get("summary_limit", 8)), negatives)
+	for index: int in mini(stats.size(), limit):
+		rows.append({"text": String(stats[index]), "tone": "bad" if index < negatives else "good"})
+	if stats.size() > limit:
+		rows.append({"text": String(texts.get("summary_more", "%d")) % (stats.size() - limit), "tone": "more", "hidden": stats.size() - limit})
+	if not (made["notables"] as Array).is_empty():
+		rows.append({"text": String(texts.get("summary_notables", "%s")) % ", ".join(PackedStringArray(made["notables"])), "tone": "info"})
+	if not (made["keystones"] as Array).is_empty():
+		rows.append({"text": String(texts.get("summary_keystones", "%s")) % ", ".join(PackedStringArray(made["keystones"])), "tone": "info"})
+	return rows
+
+
 ## A modifier's words: `stat` ("slot_cooldown.movement") to its name, long or short (data ui.hq.stats, exact key first, then the prefix up to and including the dot; the
 ## part after the dot is a word from ui.hq.stat_words). An unknown stat shows its raw id, which is honest if ugly.
 static func stat_name(stat: String, texts: Dictionary, short: bool) -> String:

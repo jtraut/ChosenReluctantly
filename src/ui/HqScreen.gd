@@ -40,7 +40,13 @@ var _respec_all: Button = null
 var _reset_button: Button = null
 var _back_button: Button = null
 var _budget_label: Label = null  # the one wallet readout (F6)
-var _summary_label: Label = null
+var _summary_open: bool = false  # the build summary shows every stat (scrolls) instead of folding the small gains
+var _more_button: Button = null
+var _flash: Dictionary = {}  # {id, kind: "buy"|"refund"}: what the next rebuild pulses (the node, the wallet)
+var _hold_flash: bool = false  # captures only (--hq-flash=): freeze the pulse mid-frame
+
+## There is no reduced-motion setting yet. When one exists it sets this; the pulse then does not move (a still ring and a still wallet tint, shown briefly).
+static var motion_reduced: bool = false
 
 
 ## Opens HQ for a saved loadout over `host` (a node); null when the slot holds no usable loadout. Uses the session's profile and store, so a scratch launch only touches scratch files.
@@ -106,9 +112,24 @@ func _ready() -> void:
 	var state: Dictionary = model.state() if model != null else {}
 	var trees: Array = state.get("trees", [])
 	_tab = 0 if trees.is_empty() or bool((trees[0] as Dictionary)["has_tree"]) or not bool((trees[1] as Dictionary)["has_tree"]) else 1
+	var tab_flag: String = launch_flag(OS.get_cmdline_user_args(), "--hq-tab=")
+	if tab_flag.is_valid_int() and int(tab_flag) >= 1 and trees.size() >= int(tab_flag):
+		_tab = int(tab_flag) - 1
 	get_viewport().size_changed.connect(_rebuild)
 	_rebuild()
 	_focus_first.call_deferred()
+	var flash_flag: String = launch_flag(OS.get_cmdline_user_args(), "--hq-flash=")
+	if flash_flag != "":
+		_hold_flash = true
+		press_node(flash_flag)
+
+
+## Captures and play: the value of a launch flag like `--hq-tab=2` (1-based tab) or `--hq-flash=<node id>` (buy that node and freeze the pulse mid-frame). "" when absent.
+static func launch_flag(args: PackedStringArray, prefix: String) -> String:
+	for arg: String in args:
+		if arg.begins_with(prefix):
+			return arg.substr(prefix.length())
+	return ""
 
 
 ## The tree the shown tab belongs to (the model's tree_state), {} before it is built.
@@ -156,12 +177,16 @@ func press_node(node_id: String) -> Dictionary:
 	match String(node["state"]):
 		"buyable":
 			result = model.buy(String(tree["tree_id"]), node_id)
+			if bool(result["ok"]):
+				_flash = {"id": node_id, "kind": "buy"}
 			_message = (String(_texts.get("bought", "")) % [String(node["name"]), int(node["cost"])]) if bool(result["ok"]) else _refusal(result)
 		"owned":
 			if String(node["kind"]) == "start":
 				_message = String(_texts.get("status_start", ""))
 			else:
 				result = model.refund(String(tree["tree_id"]), node_id)
+				if bool(result["ok"]):
+					_flash = {"id": node_id, "kind": "refund"}
 				_message = (String(_texts.get("refunded", "")) % [String(node["name"]), int(node["cost"])]) if bool(result["ok"]) else _refusal(result)
 		_:
 			_message = HqView.status_line(node, tree, int(_state.get("left", 0)), HqView.lost_ids(tree["nodes"]).has(node_id), _texts)
@@ -178,6 +203,8 @@ func respec_tree() -> Dictionary:
 		return {}
 	var back: int = HqView.picks_cost(tree)
 	var result: Dictionary = model.respec_tree(String(tree["tree_id"]))
+	if bool(result["ok"]):
+		_flash = {"id": "", "kind": "refund"}
 	_message = (String(_texts.get("respec_tree_done", "")) % back) if bool(result["ok"]) else _refusal(result)
 	_focus_id = ""
 	_rebuild()
@@ -190,6 +217,8 @@ func respec_all() -> Dictionary:
 	for tree: Variant in (_state.get("trees", []) as Array):
 		back += HqView.picks_cost(tree)
 	var result: Dictionary = model.respec_all()
+	if bool(result["ok"]):
+		_flash = {"id": "", "kind": "refund"}
 	_message = (String(_texts.get("respec_all_done", "")) % back) if bool(result["ok"]) else _refusal(result)
 	_focus_id = ""
 	_rebuild()
@@ -249,6 +278,7 @@ func _rebuild() -> void:
 	_tab_buttons.clear()
 	_node_buttons.clear()
 	_reset_button = null
+	_more_button = null
 	_tree_view = null
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -283,6 +313,29 @@ func _rebuild() -> void:
 	page.add_child(_footer())
 	_inspect(_focus_id)
 	_wire_edges()
+	_play_flash()
+
+
+## The pulse after a buy or a refund: a ring on the node (grows out on a buy, shrinks in on a refund, so it is not a colour change alone) and a tint on the wallet that fades.
+func _play_flash() -> void:
+	if _flash.is_empty():
+		return
+	var flash: Dictionary = _flash
+	_flash = {}
+	var refund: bool = String(flash["kind"]) == "refund"
+	var tone: Color = Color.html(String(_texts.get("gain_color", "#a6e59a"))) if refund else _color("option_warn_color")
+	var node_button: NodeButton = _node_buttons.get(String(flash["id"])) as NodeButton
+	if node_button != null:
+		node_button.start_flash(refund, tone, motion_reduced, _hold_flash)
+	if _budget_label == null:
+		return
+	var base: Color = _color("option_accent_color")
+	_budget_label.add_theme_color_override("font_color", tone)
+	if _hold_flash:
+		return
+	var tween: Tween = _budget_label.create_tween()
+	tween.tween_interval(0.25 if motion_reduced else 0.1)
+	tween.tween_method(func(t: float) -> void: _budget_label.add_theme_color_override("font_color", tone.lerp(base, t)), 0.0, 1.0, 0.01 if motion_reduced else 0.5)
 
 
 func _label(text: String, px: int, color: Color, wrap_width: float = 0.0) -> Label:
@@ -406,7 +459,9 @@ func _tabs() -> Control:
 
 ## F1: one line under the tabs saying what shares buy and what the cap means for the shown tree.
 func _explainer() -> Control:
-	var line := _label(HqView.explainer(current_tree(), _texts), _px("option_small_font_size"), _color("prompt_text_color"), 100.0)
+	var words: String = HqView.explainer(current_tree(), _texts)
+	var earn: String = HqView.earn_line(_texts)
+	var line := _label(words + ("  " + earn if earn != "" else ""), _px("option_small_font_size"), _color("prompt_text_color"), 100.0)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return line
 
@@ -420,24 +475,32 @@ func _tree_pairs() -> Array:
 	return pairs
 
 
-## The summary panel's lines (pure over the state; tests read it).
+## The summary rows ([{text, tone}], see HqView.summary_rows) as the screen draws them.
+func summary_rows() -> Array[Dictionary]:
+	return HqView.summary_rows(HqView.build_summary(_tree_pairs(), _texts), _texts, _summary_open)
+
+
+## The summary panel's lines (pure over the state; tests read it). Penalties come first, so the fold can never hide one: the limit stretches to hold them all.
 func summary_lines() -> Array[String]:
-	var made: Dictionary = HqView.build_summary(_tree_pairs(), _texts)
 	var lines: Array[String] = []
-	var stats: Array = made["stats"]
-	# Penalties come first in `stats`, so the limit can never hide one: it stretches to hold them all.
-	var limit: int = maxi(int(_texts.get("summary_limit", 8)), int(made.get("negatives", 0)))
-	for index: int in mini(stats.size(), limit):
-		lines.append(String(stats[index]))
-	if stats.size() > limit:
-		lines.append(String(_texts.get("summary_more", "%d")) % (stats.size() - limit))
-	if not (made["notables"] as Array).is_empty():
-		lines.append(String(_texts.get("summary_notables", "%s")) % ", ".join(PackedStringArray(made["notables"])))
-	if not (made["keystones"] as Array).is_empty():
-		lines.append(String(_texts.get("summary_keystones", "%s")) % ", ".join(PackedStringArray(made["keystones"])))
+	for row: Dictionary in summary_rows():
+		lines.append(String(row["text"]))
 	if lines.is_empty():
 		lines.append(String(_texts.get("summary_empty", "")))
 	return lines
+
+
+## True when the build summary folds some stats while closed (so the open button exists).
+func summary_foldable() -> bool:
+	var made: Dictionary = HqView.build_summary(_tree_pairs(), _texts)
+	return (made["stats"] as Array).size() > maxi(int(_texts.get("summary_limit", 8)), int(made.get("negatives", 0)))
+
+
+func toggle_summary() -> void:
+	_summary_open = not _summary_open
+	_rebuild()
+	if _more_button != null:
+		_more_button.grab_focus()
 
 
 func _tree_area() -> Control:
@@ -516,7 +579,8 @@ func _side_panel() -> Control:
 	return panel
 
 
-## F5: what this loadout's picks add up to, over both trees. Rebuilt with the screen after every buy, refund and respec.
+## F5: what this loadout's picks add up to, over both trees. Rebuilt with the screen after every buy, refund and respec. A penalty row starts with the marker (data) and has its own
+## colour; a gain row has another. Folded stats open with a button, and the open list scrolls.
 func _summary_box(inner: float) -> Control:
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", _box(Color.html("#1a1218"), _color("option_card_border_color"), 1.5, 6.0, 7.0))
@@ -524,8 +588,49 @@ func _summary_box(inner: float) -> Control:
 	column.add_theme_constant_override("separation", roundi(3.0 * _s))
 	box.add_child(column)
 	column.add_child(_label(String(_texts.get("summary_title", "")), _px("option_body_font_size"), _color("option_accent_color"), inner - 14.0 * _s))
-	_summary_label = _label("\n".join(PackedStringArray(summary_lines())), _px("option_small_font_size"), _color("prompt_text_color"), inner - 14.0 * _s)
-	column.add_child(_summary_label)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", roundi(2.0 * _s))
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var marker_w: float = 14.0 * _s
+	var text_w: float = inner - 14.0 * _s - marker_w - 8.0 * _s
+	var foldable: bool = summary_foldable()
+	var shown: Array[Dictionary] = summary_rows()
+	if shown.is_empty():
+		rows.add_child(_label(String(_texts.get("summary_empty", "")), _px("option_small_font_size"), _color("prompt_text_color"), inner - 14.0 * _s))
+	for row: Dictionary in shown:
+		var tone: String = String(row["tone"])
+		if tone == "more":
+			continue  # the open button below stands for the fold line
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", roundi(3.0 * _s))
+		var colour: Color = _color("prompt_text_color")
+		var mark: String = ""
+		if tone == "bad":
+			colour = Color.html(String(_texts.get("penalty_color", "#ff8f7d")))
+			mark = String(_texts.get("penalty_marker", "!"))
+		elif tone == "good":
+			colour = Color.html(String(_texts.get("gain_color", "#a6e59a")))
+		var marker := _label(mark, _px("option_small_font_size"), colour)
+		marker.custom_minimum_size.x = marker_w
+		line.add_child(marker)
+		line.add_child(_label(String(row["text"]), _px("option_small_font_size"), colour, text_w))
+		rows.add_child(line)
+	if _summary_open and foldable:
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.custom_minimum_size.y = float(_texts.get("summary_open_rows", 6)) * 17.0 * _s
+		scroll.add_child(rows)
+		column.add_child(scroll)
+	else:
+		column.add_child(rows)
+	_more_button = null
+	if foldable:
+		var hidden: int = 0
+		for row: Dictionary in HqView.summary_rows(HqView.build_summary(_tree_pairs(), _texts), _texts, false):
+			hidden += int(row.get("hidden", 0))
+		_more_button = _styled_button(String(_texts.get("more_close", "")) if _summary_open else String(_texts.get("more_open", "%d")) % hidden, true)
+		_more_button.pressed.connect(toggle_summary)
+		column.add_child(_more_button)
 	return box
 
 
@@ -577,7 +682,7 @@ func _inspect(node_id: String) -> void:
 	if node.is_empty():
 		_detail_name.text = ""
 		_detail_meta.text = ""
-		_detail_rule.text = String(_texts.get("hint_empty", ""))
+		_detail_rule.text = String(_texts.get("hint_empty", "")) if bool(tree.get("has_tree", false)) else String(_texts.get("hint_no_tree", ""))
 		_detail_rule.visible = true
 		_detail_status.text = ""
 		return
@@ -767,6 +872,29 @@ class NodeButton extends Button:
 	var _s: float = 1.0
 	var _radius: float = 11.0
 	var stat_label: String = ""  # a small node's short stat ("+4% dmg"), drawn under its cost
+	var flash: float = 0.0:  # 1 to 0: the pulse after a buy or a refund
+		set(value):
+			flash = value
+			queue_redraw()
+	var flash_refund: bool = false
+	var flash_still: bool = false
+	var flash_color: Color = Color.WHITE
+
+	## A ring around the node that grows out (buy) or shrinks in (refund) and fades. Still: a fixed ring, shown briefly (reduced motion). Hold: frozen mid-frame (captures).
+	func start_flash(refund: bool, tone: Color, still: bool, hold: bool) -> void:
+		flash_refund = refund
+		flash_color = tone
+		flash_still = still
+		if hold:
+			flash = 0.6
+			return
+		flash = 1.0
+		var tween: Tween = create_tween()
+		if still:
+			tween.tween_interval(0.25)
+			tween.tween_property(self, "flash", 0.0, 0.01)
+		else:
+			tween.tween_property(self, "flash", 0.0, 0.35).set_ease(Tween.EASE_OUT)
 
 	func setup(node: Dictionary, shown: Dictionary, cfg: Dictionary, s: float, label: String = "") -> void:
 		stat_label = label
@@ -824,6 +952,15 @@ class NodeButton extends Button:
 				ring.append(p + c)
 			ring.append(ring[0])
 			draw_polyline(ring, Color.WHITE, 3.0 * _s, true)
+		if flash > 0.0:
+			var grow: float = 8.0 * _s if flash_still else ((flash if flash_refund else 1.0 - flash) * 18.0 * _s + 3.0 * _s)
+			var halo := PackedVector2Array()
+			for p: Vector2 in RunIcons.polygon(String(look["shape"]), _radius + grow):
+				halo.append(p + c)
+			var fade := Color(flash_color.r, flash_color.g, flash_color.b, 0.9 if flash_still else flash)
+			draw_colored_polygon(halo, Color(fade.r, fade.g, fade.b, fade.a * 0.3))
+			halo.append(halo[0])
+			draw_polyline(halo, fade, 4.0 * _s, true)
 		draw_colored_polygon(moved, back)
 		var outline: PackedVector2Array = moved.duplicate()
 		outline.append(moved[0])

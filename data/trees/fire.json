@@ -64,7 +64,7 @@
 		{ "id": "of_n_aoe", "kind": "notable", "name": "Backdraft", "links": ["of_aoe"], "rule_text": "Every 3rd Attack: AoE card you cast also bursts for 8 fire damage in 3 m.",
 			"effect": { "triggers": [ { "event": "card_cast", "filter": { "slot_type": "attack_aoe", "every_nth": 3 }, "at": "player", "internal_cooldown": 0.0,
 				"effects": [ { "template": "aoe", "params": { "damage": 8, "damage_type": "fire", "radius": 3.0 } } ] } ] } },
-		{ "id": "of_n_dmg", "kind": "notable", "name": "Hot Streak", "links": ["of_dmg"], "rule_text": "A fire hit gives you 8% more damage for 3 s.",
+		{ "id": "of_n_dmg", "kind": "notable", "name": "Burn Rate", "links": ["of_dmg"], "rule_text": "A fire hit gives you 8% more damage for 3 s.",
 			"effect": { "triggers": [ { "event": "hit_landed", "filter": { "damage_type": "fire", "kind": ["hit", "echo"], "target_team": "enemy" }, "at": "player", "internal_cooldown": 0.5,
 				"effects": [ { "template": "buff", "params": { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.08, "duration": 3.0, "refresh": true } } ] } ] } },
 

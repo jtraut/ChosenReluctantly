@@ -116,7 +116,7 @@ func test_the_screen_summary_updates_on_buy_refund_and_respec() -> void:
 	assert_array(screen.summary_lines()).contains_exactly([String(_texts()["summary_empty"])])
 	assert_bool(bool(screen.press_node("sv1")["ok"])).is_true()
 	assert_array(screen.summary_lines()).contains_exactly(["+2 max HP"])
-	assert_str(screen._summary_label.text).is_equal("+2 max HP")
+	assert_str(String(screen.summary_rows()[0]["text"])).is_equal("+2 max HP")
 	assert_bool(bool(screen.press_node("sv2")["ok"])).is_true()
 	assert_array(screen.summary_lines()).contains_exactly(["+3 armor", "+2 max HP"])  # largest first
 	assert_bool(bool(screen.press_node("sv2")["ok"])).is_true()  # an owned node refunds

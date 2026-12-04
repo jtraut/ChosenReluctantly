@@ -1184,6 +1184,15 @@ func elite_severance() -> Dictionary:
 	return MetaShares.elite_summary(_state)
 
 
+## META3a: the severance of one act only ({count, per_elite, total}), for the act screen. `elite_severance_last_act` is the act that just ended (the screen opens with `act` already advanced).
+func elite_severance_for_act(act: int) -> Dictionary:
+	return MetaShares.elite_summary_for_act(_state, act)
+
+
+func elite_severance_last_act() -> Dictionary:
+	return MetaShares.elite_summary_for_act(_state, maxi(_state.act - 1, 1)) if _state != null else {}
+
+
 ## META1: the total of `shares_lines()`.
 func shares_this_run() -> int:
 	return _state.shares_this_run() if _state != null else 0

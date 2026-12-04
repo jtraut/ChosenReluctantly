@@ -160,7 +160,7 @@ func save_entry(class_id: String, index: int, new_entry: Dictionary) -> Array[St
 	var raw: Array = _raw_slots(class_id)
 	while raw.size() <= index:
 		raw.append(null)
-	raw[index] = LoadoutCheck.normalised(new_entry)
+	raw[index] = LoadoutCheck.normalised(new_entry, class_id)
 	_slots[class_id] = raw
 	_clear_flag(class_id, index)
 	if not write():
@@ -246,7 +246,7 @@ func _load_class(class_id: String, block: Variant) -> void:
 			continue
 		var problems: Array[String] = LoadoutCheck.entry_problems(class_id, item)
 		if problems.is_empty():
-			kept[i] = LoadoutCheck.normalised(item)
+			kept[i] = LoadoutCheck.normalised(item, class_id)
 		else:
 			var entry_name: String = String((item as Dictionary).get("name", "")) if typeof(item) == TYPE_DICTIONARY and typeof((item as Dictionary).get("name")) == TYPE_STRING else ""
 			_flag(class_id, i, entry_name, "; ".join(problems))

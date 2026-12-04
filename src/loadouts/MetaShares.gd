@@ -9,12 +9,19 @@ extends RefCounted
 ##   - Only a profile that `can_earn()` (a real file or a named scratch file, never a gated launch or a faked count) pays or counts. Otherwise nothing changes.
 ##   - The amounts come from data/meta.json (`MetaConfig.shares_for`).
 
-## Every run is Fire today and a run has no element value yet (META.md section 4): the one place that says so. When runs get an element, `run_element` reads it.
+## The last resort when a run has no element and its class names none (never true for a shipped class).
 const DEFAULT_ELEMENT := "fire"
 
 
-## The element a run is recorded under.
-static func run_element(_state: RunState) -> String:
+## The element a run is recorded under (META3a): the run's own `element` (from its loadout, kept in the run save), else its class's `element_pool` (a run with no loadout, or a
+## save from before META3a), else Fire.
+static func run_element(state: RunState) -> String:
+	if state != null:
+		if not state.element.is_empty():
+			return state.element
+		var pooled: String = CharacterDatabase.element_pool(state.character_id)
+		if not pooled.is_empty():
+			return pooled
 	return DEFAULT_ELEMENT
 
 
@@ -90,5 +97,16 @@ static func lines(state: RunState) -> Array[Dictionary]:
 ## old kills too, which were not paid (a rare dev-time case).
 static func elite_summary(state: RunState) -> Dictionary:
 	var count: int = state.kills_counted.size() if state != null else 0
+	var per: int = MetaConfig.shares_per_elite()
+	return {"count": count, "per_elite": per, "total": count * per}
+
+
+## META3a: the same as `elite_summary` for one act only ({count, per_elite, total}), for the act screen. Markers start "a<act>_".
+static func elite_summary_for_act(state: RunState, act: int) -> Dictionary:
+	var count: int = 0
+	if state != null:
+		for marker: String in state.kills_counted:
+			if marker.begins_with("a%d_" % act):
+				count += 1
 	var per: int = MetaConfig.shares_per_elite()
 	return {"count": count, "per_elite": per, "total": count * per}

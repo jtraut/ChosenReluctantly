@@ -14,7 +14,8 @@ static func apply(state: RunState, entry: Dictionary) -> Array[String]:
 	problems = LoadoutCheck.entry_problems(state.character_id, entry)
 	if not problems.is_empty():
 		return problems
-	var normal: Dictionary = LoadoutCheck.normalised(entry)
+	var normal: Dictionary = LoadoutCheck.normalised(entry, state.character_id)
+	state.element = String(normal["element"])  # META3a: the run's element comes from the loadout
 	var deck: Array[String] = []
 	deck.assign(normal["deck"])
 	var plan: Array[String] = []

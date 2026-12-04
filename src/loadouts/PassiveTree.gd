@@ -14,7 +14,7 @@ extends RefCounted
 const KINDS: Array[String] = ["start", "small", "notable", "keystone"]
 const SCOPES: Array[String] = ["class", "element"]
 const TOP_KEYS: Array[String] = ["id", "name", "scope", "owner", "spend_cap_pct", "nodes"]
-const NODE_KEYS: Array[String] = ["id", "kind", "name", "links", "cost", "choice_group", "rule_text", "effect"]
+const NODE_KEYS: Array[String] = ["id", "kind", "name", "links", "cost", "choice_group", "rule_text", "effect", "ui_pos"]
 const EFFECT_KEYS: Array[String] = ["modifiers", "triggers"]
 const START_KIND := "start"
 const MIN_CAP_PCT := 50
@@ -100,6 +100,10 @@ static func _validate_node(tree: Dictionary, node: Dictionary, index: int, by_id
 				errors.append("%s: 'links' must hold node ids (strings)" % label)
 	if node.has("choice_group") and (typeof(node["choice_group"]) != TYPE_STRING or not String(node["choice_group"]).is_valid_identifier()):
 		errors.append("%s: 'choice_group' must be a name of letters, digits and underscores" % label)
+	if node.has("ui_pos"):  # META3a: an optional layout hint for the HQ screen, [x, y], numbers only (any value, ux decides the scale)
+		var pos: Variant = node["ui_pos"]
+		if typeof(pos) != TYPE_ARRAY or (pos as Array).size() != 2 or not _is_number((pos as Array)[0]) or not _is_number((pos as Array)[1]):
+			errors.append("%s: 'ui_pos' must be [x, y], two numbers" % label)
 	if node.has("cost"):
 		var cost: Variant = node["cost"]
 		if not UserJson.is_whole(cost) or int(cost) < 1:
@@ -219,6 +223,10 @@ static func _validate_copies(tree: Dictionary, by_id: Dictionary, relics: Array,
 
 
 # ---- helpers (the allocation check and the run start use them) ----
+
+static func _is_number(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+
 
 ## {node id: node dictionary} for a valid tree.
 static func nodes_by_id(tree: Dictionary) -> Dictionary:

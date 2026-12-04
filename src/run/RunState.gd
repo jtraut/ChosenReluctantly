@@ -98,6 +98,8 @@ var xp_earned: int = 0
 var shares_paid: Dictionary = {}
 ## META1: the elite kills already counted into the profile, as "a<act>_r<room_index>" (event fights add "_event"); saved for the same reason as `shares_paid`.
 var kills_counted: Array[String] = []
+## META3a: the run's element (a pool id), from its loadout. "" = the class's own `element_pool` (a run with no loadout, or a save from before META3a); read it through `MetaShares.run_element`.
+var element: String = ""
 ## META2a: the passive nodes this run started with, as a snapshot ({id, tree, node, kind, name, rule_text, modifiers, triggers}; PassiveStart). Written once at the run start and saved, so a resumed run
 ## keeps the power it started with. NOT relics: they are not in `relics`, so no relic count, cap or median includes them. Empty = no passives (the default; nothing else runs then).
 var passives: Array[Dictionary] = []
@@ -322,6 +324,7 @@ func to_dict() -> Dictionary:
 		"xp_earned": xp_earned,
 		"shares_paid": shares_paid.duplicate(),
 		"kills_counted": kills_counted.duplicate(),
+		"element": element,
 		"passives": passives.duplicate(true),
 		"passive_max_hp": passive_max_hp,
 		"merchant_removals": merchant_removals,
@@ -448,6 +451,7 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.plan = _id_list(data.get("plan", []), "plan")
 	state.shares_paid = _shares_paid_of(data.get("shares_paid", {}))  # META1: a missing key (an older save) is empty
 	state.kills_counted = _id_list(data.get("kills_counted", []), "kills_counted")
+	state.element = String(data.get("element", "")) if typeof(data.get("element", "")) == TYPE_STRING else ""  # META3a: a missing key (an older save) = the class's element
 	state.passives = PassiveStart.entries_of(data.get("passives", []))  # META2a: a missing key (an older save) is none
 	state.passive_max_hp = PassiveStart.max_hp_of(state.passives)  # recomputed from the snapshot, so the number can never disagree with it
 	if state.pending == PENDING_EVENT and not _event_choice_fits(state):

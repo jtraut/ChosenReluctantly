@@ -5,21 +5,54 @@ extends RefCounted
 ##
 ## An entry is {name: String, deck: Array[String], plan: Array[String], starter_relic: String ("" = none), passive_allocation: {version: 2, trees: {tree id: [node id]}}}
 ## (META2a: PassiveAllocation. A version 1 entry, {version: 1}, is the reserved empty field and migrates to no nodes).
+## META3a adds `element: String`, optional: absent means the class's own element (`element_of`), and the store writes it on every entry it saves.
 
 const PASSIVE_VERSION := PassiveAllocation.VERSION
 const ENTRY_KEYS: Array[String] = ["name", "deck", "plan", "starter_relic", "passive_allocation"]
+## META3a: `element` (a pool id) is the one optional key. An entry saved before it exists means its class's `element_pool`.
+const OPTIONAL_KEYS: Array[String] = ["element"]
 
 
 ## A fresh, normalised entry. `starter_relic` "" means none.
-static func make_entry(entry_name: String, deck: Array, plan: Array = [], starter_relic: String = "", passive_allocation: Dictionary = {}) -> Dictionary:
+## `element` "" leaves the key out (the entry then means its class's element).
+static func make_entry(entry_name: String, deck: Array, plan: Array = [], starter_relic: String = "", passive_allocation: Dictionary = {}, element: String = "") -> Dictionary:
 	var deck_ids: Array[String] = []
 	for id: Variant in deck:
 		deck_ids.append(String(id))
 	var plan_ids: Array[String] = []
 	for id: Variant in plan:
 		plan_ids.append(String(id))
-	return {"name": entry_name, "deck": deck_ids, "plan": plan_ids, "starter_relic": starter_relic,
+	var made: Dictionary = {"name": entry_name, "deck": deck_ids, "plan": plan_ids, "starter_relic": starter_relic,
 		"passive_allocation": _passive_of(passive_allocation)}
+	if not element.is_empty():
+		made["element"] = element
+	return made
+
+
+## The elements a class's loadout may pick: its own `element_pool` only (Fire is the only element that exists).
+static func allowed_elements(character_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var own: String = CharacterDatabase.element_pool(character_id)
+	if not own.is_empty():
+		out.append(own)
+	return out
+
+
+## The element of an entry: its `element` key, else the class's `element_pool` (an entry from before META3a).
+static func element_of(character_id: String, entry: Dictionary) -> String:
+	var value: Variant = entry.get("element", "")
+	if typeof(value) == TYPE_STRING and not String(value).is_empty():
+		return String(value)
+	return CharacterDatabase.element_pool(character_id)
+
+
+static func element_problems(character_id: String, value: Variant) -> Array[String]:
+	var problems: Array[String] = []
+	if typeof(value) != TYPE_STRING:
+		problems.append("element must be an element pool id")
+	elif not allowed_elements(character_id).has(String(value)):
+		problems.append("'%s' is not an element this class can take (%s)" % [String(value), ", ".join(allowed_elements(character_id))])
+	return problems
 
 
 ## The allocation as stored: empty -> none, a readable one -> its version-2 form, anything else is kept as given so `entry_problems` can name it.
@@ -122,7 +155,7 @@ static func entry_problems(character_id: String, entry: Variant) -> Array[String
 		return problems
 	var data: Dictionary = entry
 	for key: Variant in data.keys():
-		if not ENTRY_KEYS.has(String(key)):
+		if not ENTRY_KEYS.has(String(key)) and not OPTIONAL_KEYS.has(String(key)):
 			problems.append("unknown key '%s'" % str(key))
 	for key: String in ENTRY_KEYS:
 		if not data.has(key):
@@ -140,9 +173,15 @@ static func entry_problems(character_id: String, entry: Variant) -> Array[String
 		problems.append_array(plan_problems(character_id, data["plan"]))
 	problems.append_array(relic_problems(character_id, data["starter_relic"]))
 	problems.append_array(PassiveAllocation.shape_problems(data["passive_allocation"]))
+	if data.has("element"):
+		problems.append_array(element_problems(character_id, data["element"]))
 	return problems
 
 
 ## A clean copy of a valid entry (floats from JSON turned into ints, ids into strings). Call only when entry_problems is empty.
-static func normalised(entry: Dictionary) -> Dictionary:
-	return make_entry(String(entry["name"]).strip_edges(), entry["deck"], entry["plan"], String(entry["starter_relic"]), entry["passive_allocation"])
+## With `character_id` the element is always filled in (the migration: an entry without one gets its class's element).
+static func normalised(entry: Dictionary, character_id: String = "") -> Dictionary:
+	var element: String = String(entry.get("element", ""))
+	if element.is_empty() and not character_id.is_empty():
+		element = CharacterDatabase.element_pool(character_id)
+	return make_entry(String(entry["name"]).strip_edges(), entry["deck"], entry["plan"], String(entry["starter_relic"]), entry["passive_allocation"], element)

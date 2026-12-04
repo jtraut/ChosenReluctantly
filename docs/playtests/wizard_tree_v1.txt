@@ -1,0 +1,127 @@
+Passive tree 'wizard' (Wizard: Tenure Track), scope class, owner wizard
+31 nodes (start 1, small 20, notable 8, keystone 2); full cost 560 shares; spend cap 60% = 336 shares
+A choice group allows one owned node; you buy a node only next to one you own.
+
+start        start      0  Adjunct
+    links: th1, dl1, wd1, tn1
+
+th1          small     10  Reading Week
+    links: start, th2
+    rule:  Charge can stack 1 higher.
+
+th2          small     10  First Draft
+    links: th1, th3
+    rule:  Attack: Single cooldown -3%.
+
+th3          small     10  Citation Count
+    links: th2, th_stack, th_fast
+    rule:  +3% damage.
+
+th_stack     small     10  Appendix  [group: fork_thesis]
+    links: th3, th_n_stack
+    rule:  Charge can stack 2 higher.
+
+th_fast      small     10  Peer Pressure  [group: fork_thesis]
+    links: th3, th_n_fast
+    rule:  Attack: Single cooldown -5%.
+
+th_n_stack   notable   30  Marginal Notes
+    links: th_stack
+    rule:  Every 3rd Attack: Single card you cast gives you 1 Charge.
+
+th_n_fast    notable   30  Rapid Revisions
+    links: th_fast, th_k
+    rule:  Casting an Attack: Single card gives you 10% more damage for 3 s.
+
+th_k         keystone  60  Publish or Perish  [group: keystones]
+    links: th_n_fast
+    rule:  Charge can stack 8 higher. Attack: AoE cooldown +30%.
+
+dl1          small     10  Early Departure
+    links: start, dl2
+    rule:  Movement cooldown -3%.
+
+dl2          small     10  Boarding Call
+    links: dl1, dl3
+    rule:  +2% move speed.
+
+dl3          small     10  Gate Change
+    links: dl2, dl_move, dl_area
+    rule:  Attack: AoE cooldown -3%.
+
+dl_move      small     10  Priority Boarding  [group: fork_departure]
+    links: dl3, dl_n_move
+    rule:  Movement cooldown -5%.
+
+dl_area      small     10  Extended Layover  [group: fork_departure]
+    links: dl3, dl_n_area
+    rule:  Attack: AoE cooldown -5%.
+
+dl_n_move    notable   30  Out of Office
+    links: dl_move
+    rule:  When a dash ends, your Attack: Single cooldown drops by 1 s.
+
+dl_n_area    notable   30  Forwarding Address
+    links: dl_area
+    rule:  An Attack: AoE card within 1.5 s of a Movement card also shoves foes in 3 m for 6.
+
+wd1          small     10  Sensible Shoes
+    links: start, wd2
+    rule:  +3 armor.
+
+wd2          small     10  Office Hours
+    links: wd1, wd3
+    rule:  Utility cooldown -3%.
+
+wd3          small     10  Ergonomic Posture
+    links: wd2, wd_armor, wd_util
+    rule:  +2 max HP.
+
+wd_armor     small     10  Tweed Jacket  [group: fork_ward]
+    links: wd3, wd_n_armor
+    rule:  +4 armor.
+
+wd_util      small     10  Standing Desk  [group: fork_ward]
+    links: wd3, wd_n_util
+    rule:  Utility cooldown -5%.
+
+wd_n_armor   notable   30  Personal Space
+    links: wd_armor
+    rule:  When an enemy hits you in melee, it is stunned for 0.5 s.
+
+wd_n_util    notable   30  Standing Order
+    links: wd_util, wd_k
+    rule:  Casting a Utility card gives you +6 armor for 4 s.
+
+wd_k         keystone  60  Immovable Object  [group: keystones]
+    links: wd_n_util
+    rule:  +15 armor. Movement cooldown +50% and move speed -10%.
+
+tn1          small     10  Signing Bonus
+    links: start, tn2
+    rule:  +2 max HP.
+
+tn2          small     10  Faculty Lanyard
+    links: tn1, tn3
+    rule:  +3 armor.
+
+tn3          small     10  Summer Break
+    links: tn2, tn_hp, tn_armor
+    rule:  Recovery cooldown -3%.
+
+tn_hp        small     10  Dental Plan  [group: fork_tenure]
+    links: tn3, tn_n_hp
+    rule:  +2 max HP.
+
+tn_armor     small     10  Parking Permit  [group: fork_tenure]
+    links: tn3, tn_n_armor
+    rule:  +4 armor.
+
+tn_n_hp      notable   30  Paid Time Off
+    links: tn_hp
+    rule:  Every 5th enemy you kill heals you for 1.
+
+tn_n_armor   notable   30  Faculty Parking
+    links: tn_armor
+    rule:  When a hit of 4 or more lands on you, you gain +5 armor for 3 s.
+

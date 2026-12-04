@@ -246,12 +246,12 @@ func test_wizard_and_fire_have_no_tree_yet_and_it_is_not_an_error() -> void:
 	var state: Dictionary = _model({}, 400, "wizard", "fire").state()
 	var class_tree: Dictionary = state["trees"][0]
 	var element_tree: Dictionary = state["trees"][1]
-	assert_bool(bool(class_tree["has_tree"])).is_false()
+	assert_bool(bool(class_tree["has_tree"])).is_true()  # META4a: the Wizard tree ships; the Fire tree comes in META4b
 	assert_bool(bool(element_tree["has_tree"])).is_false()
 	assert_str(String(class_tree["scope"])).is_equal("class")
 	assert_str(String(class_tree["owner"])).is_equal("wizard")
 	assert_str(String(element_tree["owner"])).is_equal("fire")
-	assert_array(class_tree["nodes"]).is_empty()
+	assert_array(element_tree["nodes"]).is_empty()
 	assert_bool(bool(state["legal"])).is_true()
 	var rogue_state: Dictionary = _model().state()
 	assert_bool(bool(rogue_state["trees"][1]["has_tree"])).is_false()  # Rogue has no Fire tree either
@@ -392,7 +392,7 @@ func test_the_hq_fixtures_load_clean_with_400_shares() -> void:
 	assert_int(int(rogue.state()["budget"])).is_equal(400)
 	assert_bool(bool(rogue.state()["trees"][0]["has_tree"])).is_true()
 	var wizard: HqModel = HqModel.for_slot("wizard", 0, profile, store)
-	assert_bool(bool(wizard.state()["trees"][0]["has_tree"])).is_false()
+	assert_bool(bool(wizard.state()["trees"][0]["has_tree"])).is_true()  # META4a
 
 
 func test_the_hq_rogue_preset_seeds_scratch_files_from_the_fixtures() -> void:

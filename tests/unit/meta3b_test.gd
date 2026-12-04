@@ -541,12 +541,12 @@ func test_a_loadout_without_a_tree_shows_the_dry_panel_and_nothing_to_press() ->
 	auto_free(holder)
 	var screen: HqScreen = HqScreen.open_for(holder, "wizard", 0)
 	await _frames(3)
+	assert_bool(bool(screen.current_tree()["has_tree"])).is_true()  # META4a: the Wizard class tree now ships
+	screen.select_tab(1)  # the Fire tree is still to come (META4b)
 	assert_bool(bool(screen.current_tree()["has_tree"])).is_false()
 	assert_dict(screen.node_buttons()).is_empty()
 	assert_dict(screen.press_node("bl1")).is_empty()
 	assert_bool(screen._respec_tree.disabled).is_true()
-	screen.select_tab(1)
-	assert_bool(bool(screen.current_tree()["has_tree"])).is_false()
 
 
 func test_the_tabs_switch_between_the_class_and_the_element_tree() -> void:

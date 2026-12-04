@@ -118,11 +118,48 @@ func test_the_screen_summary_updates_on_buy_refund_and_respec() -> void:
 	assert_array(screen.summary_lines()).contains_exactly(["+2 max HP"])
 	assert_str(screen._summary_label.text).is_equal("+2 max HP")
 	assert_bool(bool(screen.press_node("sv2")["ok"])).is_true()
-	assert_array(screen.summary_lines()).contains_exactly(["+2 max HP", "+3 armor"])
+	assert_array(screen.summary_lines()).contains_exactly(["+3 armor", "+2 max HP"])  # largest first
 	assert_bool(bool(screen.press_node("sv2")["ok"])).is_true()  # an owned node refunds
 	assert_array(screen.summary_lines()).contains_exactly(["+2 max HP"])
 	screen.respec_tree()
 	assert_array(screen.summary_lines()).contains_exactly([String(_texts()["summary_empty"])])
+
+
+func _fixture_picks() -> Array[String]:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/hq/loadouts_bleed.json"))
+	var picks: Array[String] = []
+	picks.assign((((parsed["classes"]["rogue"]["slots"][0] as Dictionary)["passive_allocation"] as Dictionary)["trees"] as Dictionary)["rogue"])
+	return picks
+
+
+func test_the_capped_bleed_summary_shows_both_keystone_penalties_first_and_folds_only_positives() -> void:
+	_session(_fixture_picks())
+	var screen: HqScreen = await _screen()
+	var lines: Array[String] = screen.summary_lines()
+	assert_str(lines[0]).starts_with("-")
+	assert_array(lines).contains(["-31% light attack damage", "-31% heavy attack damage"])
+	var more: String = String(_texts()["summary_more"]) % 6
+	assert_array(lines).contains([more])
+	# the penalties sit before the fold line, and no folded line is a penalty
+	assert_int(lines.find(more)).is_greater(lines.find("-31% heavy attack damage"))
+	var made: Dictionary = HqView.build_summary(screen._tree_pairs(), _texts())
+	for folded: String in (made["stats"] as Array).slice(int(_texts()["summary_limit"])):
+		assert_bool(folded.begins_with("-")).is_false()
+
+
+func test_more_penalties_than_the_limit_are_all_shown() -> void:
+	_session(_fixture_picks())
+	var screen: HqScreen = await _screen()
+	var negatives: int = int(HqView.build_summary(screen._tree_pairs(), _texts())["negatives"])
+	assert_int(negatives).is_greater_equal(3)
+	screen._texts["summary_limit"] = 1  # fewer than the penalties
+	var lines: Array[String] = screen.summary_lines()
+	var shown: int = 0
+	for line: String in lines:
+		if line.begins_with("-"):
+			shown += 1
+	assert_int(shown).is_equal(negatives)
+	assert_bool(lines.has(String(_texts()["summary_more"]) % (14 - negatives))).is_true()
 
 
 # ---- the explainer, the labels and the wallet line ----

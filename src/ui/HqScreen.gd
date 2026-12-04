@@ -425,7 +425,8 @@ func summary_lines() -> Array[String]:
 	var made: Dictionary = HqView.build_summary(_tree_pairs(), _texts)
 	var lines: Array[String] = []
 	var stats: Array = made["stats"]
-	var limit: int = 8
+	# Penalties come first in `stats`, so the limit can never hide one: it stretches to hold them all.
+	var limit: int = maxi(int(_texts.get("summary_limit", 8)), int(made.get("negatives", 0)))
 	for index: int in mini(stats.size(), limit):
 		lines.append(String(stats[index]))
 	if stats.size() > limit:

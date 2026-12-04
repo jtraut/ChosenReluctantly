@@ -337,13 +337,31 @@ static func build_summary(trees: Array, texts: Dictionary) -> Dictionary:
 					totals[key] = 0.0
 					order.append(key)
 				totals[key] = float(totals[key]) + float((mod as Dictionary)["value"])
-	var stats: Array[String] = []
+	# Penalties first, then by size (largest first); ties keep tree order. The screen only folds positive lines (never hides a penalty).
+	var entries: Array[Dictionary] = []
 	for key: String in order:
 		var parts: PackedStringArray = key.split("|")
-		if absf(float(totals[key])) < 0.00001:
+		var total: float = float(totals[key])
+		if absf(total) < 0.00001:
 			continue
-		stats.append("%s %s" % [value_text(float(totals[key]), parts[1]), stat_name(parts[0], texts, false)])
-	return {"stats": stats, "notables": notables, "keystones": keystones}
+		entries.append({"text": "%s %s" % [value_text(total, parts[1]), stat_name(parts[0], texts, false)], "value": total, "index": entries.size()})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_neg: bool = float(a["value"]) < 0.0
+		var b_neg: bool = float(b["value"]) < 0.0
+		if a_neg != b_neg:
+			return a_neg
+		var a_abs: float = absf(float(a["value"]))
+		var b_abs: float = absf(float(b["value"]))
+		if not is_equal_approx(a_abs, b_abs):
+			return a_abs > b_abs
+		return int(a["index"]) < int(b["index"]))
+	var stats: Array[String] = []
+	var negatives: int = 0
+	for entry: Dictionary in entries:
+		stats.append(String(entry["text"]))
+		if float(entry["value"]) < 0.0:
+			negatives += 1
+	return {"stats": stats, "negatives": negatives, "notables": notables, "keystones": keystones}
 
 
 ## Focus by layout (F7): for each node, the node that Left, Right, Up and Down reach, from the drawn positions. `centres` is {id: Vector2} in the drawn area's pixels, `links` is

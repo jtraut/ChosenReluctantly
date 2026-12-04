@@ -2,6 +2,30 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-04 (META5: Company Benefits and player level)
+
+Account-wide stat ranks bought from the same share wallet, a player level, and a third HQ tab. Design from `docs/META.md` section 5 (director's D58 = A made Benefits spend from the shared wallet). All META5 choices were game-lead or agent calls, none is a `[Director decision]`; calls are in the 2026-12-04 META5 entries of DECISIONS. Commit range 53bac5f..3476063. gameplay-dev META5a daa8dad; ux META5b 0f2ac60; qa PASS 3345ad4 (`docs/reviews/2026-12-04-meta5-qa.md`); playtester smoke 63c1701 (no blocker, `docs/playtests/2026-12-04-meta5.md`). Tag `playtest-2026-12-04-META5` is planned by game-lead at close (not checked here). All five sim hashes are unchanged with no ranks. No new third-party assets.
+
+*Added*
+- **Company Benefits** in `data/meta.json` `benefits` (daa8dad): Health plan (+2 max HP, 5 ranks), Performance bonus (+3% damage, 5), Flexible hours (+2% move speed, 3), Lumbar support (-2% on all five slot cooldowns, 3). Rank costs 20/30/40/50/60; all four fully bought cost 580. "Lumbar support" was "Ergonomic chair" in META.md; renamed because that is a relic name.
+- **`src/loadouts/Benefits.gd`**: validation, `held`, `buy`, `refund`, `respec_all`, `can_buy`, `rows`, `budget_split`, `level_info`, `parse_flag`. `PassiveAllocation.benefits_held` is now real, so a loadout's budget is wallet minus Benefits. A buy that would push a saved loadout over budget is refused ("Free N shares in <loadout> first").
+- **Run start:** ranks are snapshotted into `RunState.benefits` and `benefit_max_hp`, kept on resume; log line "Benefits applied: ...". Benefits are not relics or passives.
+- **Player level** = 1 + floor(shares ever earned / `shares_per_level`, 50) (`PlayerProfile.player_level()`).
+- **Debug flag** `--benefits=<id>:<rank>+...` (earns nothing; in `RunSave.DEBUG_FLAG_PREFIXES`).
+- **Company Benefits HQ tab** (`--hq-tab=3`, 0f2ac60): rank pips, Buy/Refund, pulse, a blocked line, "Respec benefits"; the wallet split in one or two lines; a "Level N: X shares to level N+1" bar on HQ and the start screen; a "Company Benefits (all loadouts)" block in "Your build", which now scrolls in the side panel.
+- **Capture:** `--hq-flash=<benefit id>`; presets `hq_benefits_none`, `hq_benefits_ranks`, `hq_benefits_blocked`, `hq_rogue_ranks`. Captures in `docs/playtests/img/meta5/`.
+- Tests: suites `meta5a_benefits` (20), `meta5b_ux` (12), `meta5_qa` (13). qa's full run: 3326 cases in 251 suites, 0 failures, 1 error.
+
+*Changed*
+- Keystone name and cost now sit beside their own hexagon; the side panel keeps the bought node (0f2ac60).
+- `tl5_presets` test pin: menu-screen preset count 8 -> 12.
+
+*Fixed*
+- Test isolation (qa D1): a cached `LoadoutSession` profile leaked between `meta4b_fire_tree` and `meta4c_ux` and caused one error; fixed in the tests (3345ad4).
+
+*Docs and process*
+- README: HQ section, `--benefits` flag, test commands, last verification. ARCHITECTURE: Company Benefits section, budget note, a corrected tool path, one stale tests line removed. RESOLVED: nothing added.
+
 ## 2026-12-04 (META4: the Wizard and Fire trees)
 
 Both classes now have a class tree to spend shares on, and both share a Fire element tree. No new engine hook, no new third-party assets. The sim hashes are unchanged with no allocation (3172486861 / 916264160 / 2427461800 / 3476063471; golden 3529191576). Commit range a9e4d09..5957d1e. gameplay-dev META4a ba0c101, META4b 2e28586; ux META4c ffdba71, 7d7726c; qa FAIL 869cb64, fixed d52ac0f, PASS 37832cf; playtester smoke 00228a0 (no blocker, `docs/playtests/2026-12-04-meta4.md`); rename 5957d1e. Calls: the 2026-12-04 META4 entries in DECISIONS. Tag `playtest-2026-12-04-META4` is planned by game-lead at close (not checked here).

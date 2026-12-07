@@ -9,11 +9,11 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - Nothing. The subclass design pass is done (BUILD_DEPTH §15); D61 and D62 wait on the director. UX2 closed 2026-12-07. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev: TL7** (`--run-seed` seeds the hand; ROADMAP brief, under 25 tool calls). Then qa (short).
+1. **qa: short TL7 review** (e562b40), including a two-launch check with `--run-seed=7 --class=wizard`.
 2. **Then SC1a** (subclass data and run plumbing, no content; ROADMAP brief), then qa; then SC1b's brief.
 3. SC2-SC4 (subclass content) wait on D61 and D62. MD1 and tree/Benefit tuning wait on the director's play.
 
-**Next role:** gameplay-dev (TL7).
+**Next role:** qa (TL7).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

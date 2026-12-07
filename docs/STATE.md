@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-04 (META6 closed, no tag; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. META6 closed 2026-12-04 (qa fd5577a, docs 8bf6ad6). The repo runs.
+- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). The brief is written; the ux-designer sitting hasn't started. The repo runs.
 
 ## Exact next step
-1. **game-lead: brief the next slice.** Candidates, all `safe to chain`: an HQ ux polish sitting (META5 qa N2-N4, N7, smoke S3, the HQ items below); MD0 (difficulty design pass, docs only; its MD1 measurement plan starts from DECISIONS 2026-12-04 "MD1 target": sim rows at about 25/50/75/100 shares); subclasses, Water, SIM2.
-2. MD1 tuning and tree/Benefit tuning wait on the director's play. The next ux sitting takes META5 qa N2-N4, N7 and the smoke S3 notes.
-3. Tuning the three trees and the Benefit ranks waits on the director's play (`needs your play first`).
+1. **ux-designer: build UX2** from its ROADMAP brief (one sitting, under about 80 tool calls). Then qa (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
+2. After UX2: the subclass design pass (game-lead, docs only), then MD0, Water, SIM2.
+3. MD1 tuning and tuning the trees and Benefit ranks wait on the director's play (`needs your play first`).
 
-**Next role:** game-lead (next brief).
+**Next role:** ux-designer (UX2).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

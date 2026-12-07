@@ -2,6 +2,31 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-07 (UX2: HQ readability)
+
+Display only: nothing in a run changes, and every sim hash is unchanged (wave 3172486861 / 916264160, `-Plan` 2427461800, bot sim `-Rooms 20 -Seed 3` 3476063471, map-on golden 3529191576). Commit range cc3b7c2..00b1a5f. Code 2ce9722 (ux build), e933d48 (qa tests and preset fix), 2015bbf (ux fixes). Reviews: qa re-check PASS 1bd8084 (`docs/reviews/2026-12-07-ux2-qa.md`); playtester smoke 8f7dfdc (no blocker, `docs/playtests/2026-12-07-ux2-smoke.md`). No new third-party assets, no director decisions.
+
+*Added*
+- **Run-start note** (2ce9722): `RunHud` shows "Benefits applied: ..." and "Tree passives applied: N" on a dark panel at the top right, from `RunState.benefits` and `RunState.passives`. It fades after `run_note_seconds` (`data/ui.json`), waits while the class pick or start screen is open, and shows nothing on an empty account.
+- **Per-tab legend** for the Benefits tab (`legend_benefits`), and a line under the level bar: "Difficulty modes will scale a little with your level (coming later)." (`level_purpose`).
+- **Over-budget notice:** `HqView.stale_kind` returns "budget" when the only broken rule is the budget. The notice reads "! Over budget: these passives won't apply in a run" with "Picks cost more than %d shares. Reset them, or earn more." The wallet uses the warning colour.
+- **Capture presets** `hq_rogue_overbudget`, `hq_rogue_level`, `hq_rogue_start_level`, `run_start_note` (`tools/capture_presets.json`), and fixtures `tests/fixtures/hq/profile_over.json` (150 shares) and `profile_445_ranks.json` (445 earned, level bar part full).
+- **Tests:** `ux2_hq` (10) and `ux2_qa` (3). Suite after UX2: 3347 cases in 254 suites, 0 failures.
+
+*Changed*
+- **HQ header:** title and the "Class, loadout n: Name" line are stacked in a VBox with a fixed minimum height, so it fits every class.
+- **"Your build":** empty line now reads "Nothing bought in this loadout yet. Every pick adds up here." (`summary_empty`). "Show all N more stats" is pinned under the scrolling list. Rows are ordered penalties, then notables and keystones, then gains (`HqView.summary_rows`). The two respec buttons share one row.
+- **Level bar** is one shared builder (`HqScreen.level_bar`) for HQ and the start screen, with new `data/ui.json` keys `level_bar_track_color`, `level_bar_edge_color`, `level_bar_height`.
+- Strings live in `data/run.json` `ui.hq`: `legend_benefits`, `level_purpose`, `over_budget_title`, `over_budget_line`, `run_note_*`.
+
+*Fixed*
+- qa's first verdict was a FAIL: D1, the Wizard HQ header overflowed and clipped on the right (introduced in 2ce9722). Fixed in 2015bbf; qa N1/N2/N4 fixed in the same commit; re-check PASS (1bd8084).
+- e933d48: `tl5_presets` now covers the new presets (`run_start_note` carries an `unchecked_reason`; screen-preset count 12 -> 15).
+
+*Docs and process*
+- README: UX2 bullet, the older "Last verification" lines now name the bot-sim command (`-Rooms 20 -Seed 3`) next to its hash.
+- ARCHITECTURE: shared level bar, run-start note, `stale_kind` "budget".
+
 ## 2026-12-04 (META6: measuring an upgraded account)
 
 The sims can now play as an account with passives and Company Benefits, so balance can be measured past the empty account. Sim tooling only: nothing the player sees changes. Commit range 1f84dcb..c049b11. Code c05756a; qa PASS fd5577a (`docs/reviews/2026-12-04-meta6-qa.md`). No new third-party assets, no tag.

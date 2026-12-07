@@ -6,18 +6,18 @@
 Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). Built by ux 2ce9722; qa FAIL e933d48 (D1 Wizard HQ clipped on the right; D2 fixed by qa). Fixed by ux 2015bbf; qa re-check next. The repo runs.
+- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). Built by ux 2ce9722; qa FAIL e933d48 (D1 Wizard HQ clipped on the right; D2 fixed by qa). Fixed by ux 2015bbf; qa re-check PASS 1bd8084 (3347 in 254, 0 failures). Playtester smoke next. The repo runs.
 
 ## Exact next step
-1. **qa: re-check UX2** after the fix 2015bbf (full suite, all hashes, captures). Then (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
+1. **playtester: UX2 smoke check** (live keyboard walk of HQ, buy pulse, the run-start note in a real run). Then (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
 2. After UX2: the subclass design pass (game-lead, docs only), then MD0, Water, SIM2.
 3. MD1 tuning and tuning the trees and Benefit ranks wait on the director's play (`needs your play first`).
 
-**Next role:** qa (UX2 re-check).
+**Next role:** playtester (UX2 smoke).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
-- **Suite after META6 (qa fd5577a): 3334 in 252, 0 failures.**
+- **Suite after UX2 (qa 1bd8084): 3347 in 254, 0 failures.**
 
 ## Older baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -67,6 +67,7 @@ Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). 
 - **The bot sim (`run_bot_sim.ps1`, a stub without RunSession) and watch mode don't take an account;** the wave sim does since META6a (`-Account`, `-Passives`, `-Benefits`). `-Account` with `-Run -Shots` is untried.
 - `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
 - **`--run-seed` doesn't seed the card shuffle or status rolls** (UX2 qa): `Player.default_rng_seed` stays -1 outside the sims, so two runs with the same seed draw different hands. game-lead's call: seed it from the run seed (DECISIONS 2026-12-07). It's a small gameplay-dev item for the next sitting that touches Player or run start; the sims must keep their hashes.
+- **UX2 qa nits (1bd8084):** R1 the run-start note's near-opaque panel can hide a top-right enemy for its 9 s (lower alpha or move it); N3 the note draws undimmed above a map-on event modal, about 10 px clear.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D60 answered. Next free: D61. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). No eyes open. Next eyes number: 75.

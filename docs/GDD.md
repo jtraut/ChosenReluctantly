@@ -478,8 +478,8 @@ The director provides top-level design direction only. Roles are defined as docu
 4. Elementalist: all elements, or pick one extra?
 5. Do elemental reactions exist, and when?
 6. ~~Passive point currency and pacing.~~ Resolved 2026-12-02 (D58 = A, D59 = A, D60 = B, §8): shares are the points, one wallet, bosses and elites pay. Pacing values are data in `docs/META.md`.
-7. Final subclass lists (2 per class and element).
-8. Subclass pick timing in a run.
+7. Final subclass lists (2 per class and element). Proposed in `docs/BUILD_DEPTH.md` §15 (2026-12-07); D61.
+8. Subclass pick timing in a run. Proposed in `docs/BUILD_DEPTH.md` §15.5; D62.
 9. Game name. Front-runner: **Chosen, Reluctantly** (also fits the "choose your cards carefully" mechanic).
 10. ~~Final tone: how far to push the satire.~~ Resolved 2026-11-20 (§11): edgy and lightly offensive, with lazy, self-deprecating heroes. Open: the modernized class names (§11 "Setting").
 11. Card unlock conditions for `locked` cards (§9 Loadouts).

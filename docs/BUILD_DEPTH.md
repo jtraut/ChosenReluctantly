@@ -1011,7 +1011,7 @@ GDD §6 (2 subclasses per class and per element, each about 10 unique cards plus
 7. **First cut: 5-6 cards per subclass,** against GDD §6's "roughly up to 10". More come after the director's play.
 8. **Save:** `RunState.subclasses` (`{class: id, element: id}`) is saved, and an older save loads with none.
 9. **Bots** pick with a seeded random draw from their **own RNG stream**, so no existing stream shifts.
-10. **Hashes:** with no subclass data, every hash and the map-on golden stay unchanged (SC1's gate). The first subclass content moves the three-act SIM rows and the map-on golden; it doesn't move the 30 s and 90 s wave hashes, the `-Plan` hash or the bot-sim hash, since those don't reach an act-1 mini-boss.
+10. **Hashes:** with no subclass data, every hash and the map-on golden stay unchanged (SC1's gate). The first subclass content moves the three-act SIM rows and the map-on golden; it doesn't move the 30 s and 90 s wave hashes or the `-Plan` hash, which never reach an act boss. The bot-sim hash (`-Rooms 20`) may move if its stub passes the act 1 boss, and SC1 says which.
 11. **Gates:** subclasses add power from act 2 on, and STATE's margins are thin. The off-preset floors are 1 above, and the human Rogue is 4 under its 42 ceiling. Each content slice reports SIM1 at 72 runs. As in MER1, a gate that trips doesn't get tuned in that slice: it goes to the director as a `needs your play first` proposal.
 12. **Element subclasses must work for both a melee Rogue and a ranged Wizard,** and none resells an existing tree keystone or notable (15.3 lists the overlaps).
 

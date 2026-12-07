@@ -23,13 +23,40 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Nothing right now. Next new number: D61.
+Next new number: D63. The full write-up is `docs/BUILD_DEPTH.md` §15. Nothing waits on these yet: the subclass engine (SC1) builds with no subclasses in it, and the timing is a data setting.
+
+**D61. Which two subclasses per class and element?** GDD §6 lists more than two for some. My picks, and why:
+- **Rogue: Assassin + Thief; cut Shadow.**
+  - Assassin hits a lone enemy hard (+30% damage when no other enemy is within 4 m).
+  - Thief earns +25% money, gets cheaper Utility cards, and can be offered cards from the Wizard's pool.
+  - Shadow needs a stealth and enemy-aggro system that isn't built.
+- **Fire: Destruction + Phoenix; cut Smoke.**
+  - With Destruction, a Burning enemy that dies passes its Burn to 2 nearby enemies.
+  - With Phoenix, once per act a lethal hit leaves you at 25% HP with a fire burst.
+  - Smoke also needs stealth.
+- **Wizard: Battlemage (yours, D56) + Elementalist.** Elementalist only makes sense once Water exists, so **until then the Wizard has one class subclass.** Options:
+  - (a) offer Battlemage alone, with a skip (recommended; free to replace later);
+  - (b) build Water first;
+  - (c) design a third Wizard subclass now.
+- **Water's two subclasses come with Water.**
+
+Answer like "D61 = as proposed", or swap any pick, for example "D61: Phoenix -> Smoke".
+
+**D62. When do you pick your subclasses in a run?** Both picks happen after an act's boss.
+- A: class subclass after act 1, element subclass after act 2.
+- B: both after act 1.
+- **C (recommended): after act 1 you choose any 1 of the 4, from either side. After act 2 you pick from the other side's 2.** You decide which side of your build to lean on first, which fits the dual-class idea.
+- D: class subclass mid-act 1 (a new map milestone), element subclass after act 1.
+
+A-C are a data setting; D changes the map.
 
 ## Needs your eyes
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-Nothing right now. Next new number: 75.
+**75. The level line on HQ and the start screen** (UX2) reads "Difficulty modes will scale a little with your level (coming later)." Default: keep it. Reword it any time; it's one line of data (`level_purpose` in `data/run.json`).
+
+Next new number: 76.
 
 ## Later, optional
 

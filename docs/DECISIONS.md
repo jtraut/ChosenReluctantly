@@ -3403,3 +3403,14 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Keyboard refund: Enter on an owned node stays a refund, and the panel's "Click to refund" gets a keyboard hint** in the next HQ ux polish. That's the playtester's default. [Rejected: making refund mouse-only.]
 - **The run-start note stays at 9 s.** Its fade and its cover of the top-right get checked in the next HQ polish, with a capture preset at 8.5 s and 10 s. [Rejected: shortening it now, unmeasured.] Neither is a director question: both are cheap to reverse.
 - **UX2 closes with its S3s in Known issues.** None is a regression, and all are polish.
+
+## 2026-12-07 - Subclass design pass calls (game-lead; BUILD_DEPTH §15)
+- **The design goes in BUILD_DEPTH §15, not a new doc,** following the §12-§14 precedent; the Battlemage spec already lives in W-D. [Rejected: a new `docs/SUBCLASSES.md`, which would change the doc-ownership list.]
+- **First cut: 5-6 cards per subclass,** against GDD §6's "roughly up to 10". [Rejected: 10 each now, before the director has played any.]
+- **No skip on a subclass pick unless a side has only one option.** The passive is pure gain, and the cards only enter the offer pool. [Rejected: always allowing a skip.]
+- **Dilution fix: a 3-card offer from the new pool at the pick, then a x1.5 offer weight.** [Rejected: granting a card outright, which removes a choice; and the weight bump alone, which is too slow.]
+- **The Battlemage's melee attacks stay a relic,** with a raised offer weight. GDD §5 says melee comes only with a relic the player picks up. [Rejected: making melee the subclass passive without asking.]
+- **The existing W-D cards stay in the base Wizard pool** (D56 keeps the deck as it plays).
+- **GDD §14 item 4 (Elementalist) waits for a third element.** With Fire and Water only, both options grant the same content.
+- **SC1 is split into SC1a (data and plumbing, with a `--subclass=` debug flag), SC1b (the pick hook) and SC1c (ux),** so each fits one sitting. The timing is data, so the engine can chain before D62.
+- **TL7 seeds the hand only on a `--run-seed` launch.** A normal launch stays randomized, and the sims keep their own seeds. [Rejected: seeding every run from its run seed, which changes normal launches for no player benefit.]

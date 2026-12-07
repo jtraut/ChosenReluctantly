@@ -6,13 +6,14 @@
 Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **Subclass design pass (game-lead, docs only), BUILD_DEPTH §15.** In progress. If it's cut off: finish §15 (rules, Battlemage, candidate table, slices), add D61/D62 to OPEN_ITEMS. UX2 closed 2026-12-07. The repo runs.
+- Nothing. The subclass design pass is done (BUILD_DEPTH §15); D61 and D62 wait on the director. UX2 closed 2026-12-07. The repo runs.
 
 ## Exact next step
-1. **game-lead: brief the next slice.** The run order says the subclass design pass comes next (game-lead, docs only; GDD §6, META.md "Subclasses get their own design pass"; the Battlemage design from D56 = A). Small `safe to chain` alternatives: a gameplay-dev micro-sitting for `--run-seed` seeding the card shuffle (DECISIONS "UX2 qa triage"); MD0 (docs only); Water; SIM2.
-2. MD1 tuning and tuning the trees and Benefit ranks wait on the director's play (`needs your play first`).
+1. **gameplay-dev: TL7** (`--run-seed` seeds the hand; ROADMAP brief, under 25 tool calls). Then qa (short).
+2. **Then SC1a** (subclass data and run plumbing, no content; ROADMAP brief), then qa; then SC1b's brief.
+3. SC2-SC4 (subclass content) wait on D61 and D62. MD1 and tree/Benefit tuning wait on the director's play.
 
-**Next role:** game-lead (next brief).
+**Next role:** gameplay-dev (TL7).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -70,9 +71,9 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - **UX2 smoke S3s (8f7dfdc), next HQ ux polish:** "0 of 50" in the level label, or a minimum fill, so an empty bar at a level's start doesn't read as a bug; a keyboard refund hint ("Enter to refund") next to "Click to refund"; check the run-start note's fade at 8.5 s and 10 s against a top-right spawn (no preset captures it yet); the level line gives no reason to care until MD1. Not checked live: keyboard refund, the Benefits tab by keyboard, Show all by keyboard, the Fire tab, 1366x768.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D60 answered. Next free: D61. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). No eyes open. Next eyes number: 75.
+**D-numbers:** D21-D60 answered; D61 and D62 open (subclasses). Next free: D63. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: no eyes open; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: D61, D62 (subclasses), eyes 75; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

@@ -480,7 +480,8 @@
             "--run-room=1",
             "--benefits=health_plan:2+lumbar_support:1",
             "--passives=rogue:bl1+bl2+bl3"
-        ]
+        ],
+        "unchecked_reason": "Straight --no-map run: the room kind comes from the linear run plan, not the branching map, so there is no map node to resolve headless here. The note shows in room 1 of the plan."
     },
     "hq_rogue_level": {
         "description": "UX2: HQ with 445 shares earned, so the level bar is part full (45 of 50 into level 9), plus Benefit ranks and the Bleed build. Scratch files only.",

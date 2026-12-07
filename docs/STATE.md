@@ -9,11 +9,11 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - Nothing. The subclass design pass is done (BUILD_DEPTH §15); D61 and D62 wait on the director. UX2 closed 2026-12-07. The repo runs.
 
 ## Exact next step
-1. **qa: short TL7 review** (e562b40), including a two-launch check with `--run-seed=7 --class=wizard`.
+1. **gameplay-dev: fix TL7 D1** (keep `seeded_launch` across a re-begin that reuses the live run's seed; `docs/reviews/2026-12-07-tl7-qa.md`), make `tl7_qa_test` green. Then a qa re-check (the pick-screen repro twice, hashes), then the docs pass for TL7 can ride with SC1a's.
 2. **Then SC1a** (subclass data and run plumbing, no content; ROADMAP brief), then qa; then SC1b's brief.
 3. SC2-SC4 (subclass content) wait on D61 and D62. MD1 and tree/Benefit tuning wait on the director's play.
 
-**Next role:** qa (TL7).
+**Next role:** gameplay-dev (TL7 D1 fix).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -69,6 +69,7 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - **`--run-seed` doesn't seed the card shuffle or status rolls** (UX2 qa): `Player.default_rng_seed` stays -1 outside the sims, so two runs with the same seed draw different hands. game-lead's call: seed it from the run seed (DECISIONS 2026-12-07). It's a small gameplay-dev item for the next sitting that touches Player or run start; the sims must keep their hashes.
 - **UX2 qa nits (1bd8084):** R1 the run-start note's near-opaque panel can hide a top-right enemy for its 9 s (lower alpha or move it); N3 the note draws undimmed above a map-on event modal, about 10 px clear.
 - **UX2 smoke S3s (8f7dfdc), next HQ ux polish:** "0 of 50" in the level label, or a minimum fill, so an empty bar at a level's start doesn't read as a bug; a keyboard refund hint ("Enter to refund") next to "Click to refund"; check the run-start note's fade at 8.5 s and 10 s against a top-right spawn (no preset captures it yet); the level line gives no reason to care until MD1. Not checked live: keyboard refund, the Benefits tab by keyboard, Show all by keyboard, the Fire tab, 1366x768.
+- **The reload soak was broken from META3b until TL7 qa (b57f3d9):** it printed "RELOAD CYCLE OK" and then exited 1 on Try again's old node path. Soak "OK" claims in that window weren't real passes. It's fixed now; read the exit code, not the line.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D60 answered; D61 and D62 open (subclasses). Next free: D63. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.

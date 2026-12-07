@@ -990,6 +990,93 @@ W-B's relics become Reading List, cc: All Staff and Office Supplies. W-D's becom
 - SIM1 floors and ceiling (MAP.md §11.4) hold. The Wizard's act 1 losses are measured and reported per room, not tuned (DF1's numbers wait for the director's play).
 - Charge decays, caps and is consumed exactly as specified; Spiteful Ward's nova respects its internal cooldown and can't chain through Thorned Boundary or a relic.
 
+## 15. Subclasses (game-lead design pass, 2026-12-07) [PROPOSED details]
+
+GDD §6 (2 subclasses per class and per element, each about 10 unique cards plus one unique passive, chosen during a run "at milestones") and GDD §14 items 7 and 8. META.md says subclasses get their own design pass and that a subclass passive is not a tree node. Director questions: **D61** (the lists) and **D62** (the pick timing), in `docs/OPEN_ITEMS.md`. The GDD §6 text stays as it is until he answers.
+
+### 15.1 Rules this pass sets
+
+1. **A subclass is data.** One file each, `data/subclasses/<id>.json`, validated at load:
+   - `id`, `display_name`, `side` (`class` or `element`), `parent` (`rogue`, `wizard`, `fire`, later `water`), a one-line `concept`;
+   - `passive`: the tree and relic modifier and trigger format (`modifiers`, `triggers`), with a `rule_text`;
+   - `pool`: its own card pool id (for example `rogue_assassin`), declared in `data/pools.json` with `"kind": "subclass"` and a `parent`.
+   A character draws from a subclass pool only after picking that subclass. That's GDD §5's "pools are a data field" rule: no per-subclass code.
+2. **The passive is neither a tree node nor a relic.** It's held in its own RunState list and counts toward no relic cap or median and no tree budget. A run without a subclass is exactly today's run.
+3. **When:** the pick follows an act boss: after the act 1 and act 2 mini-bosses, after their relic and share rows, before the act screen moves on. D62 decides which side is offered when. SC1 builds the timing as data (`data/run.json` `subclass_picks`), so any D62 answer is a data change.
+4. **What the screen offers.** It shows the parent's two subclasses (or, under D62 = C, all the unpicked options of both sides). Each one shows its passive and a peek at 3 of its cards. **No skip:** the passive is pure gain, and the cards only enter the offer pool. The exception: when a side has only one option (the Wizard until Water, 15.4), the screen allows skip, so a lone option isn't forced.
+5. **Dilution.** A pool of 5-6 cards added to roughly 45-50 would rarely be offered. Two fixes, both data:
+   - **at the pick:** an immediate card offer of 3 cards from the new subclass pool (pick 1 or reject), using the normal reward flow with a fixed pool;
+   - **afterwards:** subclass cards get an offer-weight multiplier (starting value x1.5, `run.json` `rewards`), stacking with D43's status lean and D49's push-away.
+6. **Cards** follow D52: subclass cards are `reward` (picked mid-run, so never in a starting deck). Common and rare, with at most one legendary per subclass. A loadout may list them in its plan.
+7. **First cut: 5-6 cards per subclass,** against GDD §6's "roughly up to 10". More come after the director's play.
+8. **Save:** `RunState.subclasses` (`{class: id, element: id}`) is saved, and an older save loads with none.
+9. **Bots** pick with a seeded random draw from their **own RNG stream**, so no existing stream shifts.
+10. **Hashes:** with no subclass data, every hash and the map-on golden stay unchanged (SC1's gate). The first subclass content moves the three-act SIM rows and the map-on golden; it doesn't move the 30 s and 90 s wave hashes, the `-Plan` hash or the bot-sim hash, since those don't reach an act-1 mini-boss.
+11. **Gates:** subclasses add power from act 2 on, and STATE's margins are thin. The off-preset floors are 1 above, and the human Rogue is 4 under its 42 ceiling. Each content slice reports SIM1 at 72 runs. As in MER1, a gate that trips doesn't get tuned in that slice: it goes to the director as a `needs your play first` proposal.
+12. **Element subclasses must work for both a melee Rogue and a ranged Wizard,** and none resells an existing tree keystone or notable (15.3 lists the overlaps).
+
+### 15.2 Battlemage (Wizard; decided, D56 = A)
+
+The spellblade design in §5 W-D, "D56 = A" (starting values there), becomes the subclass:
+- **Cards (new, 5-6):** short-range single and AoE bursts (at most 2.5 m, +15% over the comparable ranged card), plus a closing ward whose nova also fires when you dash or blink into enemies, or when 2 or more enemies are within 2.5 m. The existing W-D cards (`wizard_spiteful_ward` and the rest) **stay in the base Wizard pool**: D56 keeps `wizard-ward-battlemage` as it plays.
+- **Passive (proposed):** "Hazard pay": damage taken is 15% lower while 2 or more enemies are within 3 m. This is the "tankier" the director asked for, carried by the subclass as W-D suggested.
+- **The melee relic "Hands-On Approach" stays a relic,** which GDD §5 says only a player who picks it up gets. Battlemage raises its offer weight (x2) instead of granting it. Making the melee attacks the passive would change §5, so it isn't proposed.
+- **Required engine work:** the bot's close-range mode (W-D's "Bot"), and the relic hook that replaces the class's light and heavy attack definitions.
+
+### 15.3 Candidates for D61 (no card lists until the director picks)
+
+Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers including `damage_mult` and `slot_cooldown.<slot>`; triggers on `enemy_killed` (which carries the victim's statuses), `hit_landed`, `player_damaged`, `dash_ended`, `card_cast`, `room_cleared`. Not built: crits, enemy facing and "from behind", stealth and aggro, revive or cheat-death, a gold multiplier, cross-pool offers.
+
+| Side | Candidate | Concept | Passive sketch | New code | Bot cost | Overlap to avoid |
+|---|---|---|---|---|---|---|
+| Rogue | **Assassin** | Burst one target | +30% damage to an enemy with no other enemy within 4 m ("isolated"). The original "from behind" needs enemy facing and positioning the bot can't do. | An "isolated" condition: small. Crit or "behind" instead: medium, plus damage-number work. | none (isolated); high (behind) | Hit and Run, Combo Meal (dash damage): keep Assassin about the target, not the dash. |
+| Rogue | **Thief** | Money and stolen cards | +25% money from fights; Utility cooldowns -15% (GDD §6). Cards "steal": 1 of 3 offer slots can draw from the other class's pool. | A money multiplier stat: small. A cross-pool offer slot (GDD §5's planned exception): small to medium. | none | MER1's merchant economy: the gold ties into the room-9 merchant the director built. |
+| Rogue | Shadow | Stealth | Not sketched: stealth needs enemy aggro (GDD §15 "planned, later"), and GDD §6 says it "may be cut". | Large (enemy AI) | high | Smoke |
+| Fire | **Destruction** | Burn that spreads | When a Burning enemy dies, its Burn jumps to the 2 nearest enemies within 4 m (at its current stacks, at most 3). | none: an `enemy_killed` trigger with a status condition and `apply_status`; check the trigger's target picker. | none | Pyre Insurance (Burn ending explodes for damage), Spontaneous Combustion (stack cap and tick rate), Flashover (zones). Destruction moves the status, it doesn't add damage. |
+| Fire | **Phoenix** | Self-heal and a second chance | Once per act, a lethal hit leaves you at 25% max HP and bursts for fire damage in 3 m. | A cheat-death hook in `Health`: small to medium. Run-scoped. | none | Cremation Policy and Sprinkler System (small heals). Phoenix's cards heal through Burn kills; its passive is the revive. |
+| Fire | Smoke | Smoke screens, utility | A zone that blinds enemies (they miss more). Stealth paths need aggro, as Shadow does. | A "blind" status (enemy hit chance): medium. | low | Fire zones (Perpetual Flame, Working Lunch) |
+
+**Recommendation for D61:** Rogue = Assassin + Thief (Shadow cut); Fire = Destruction + Phoenix (Smoke cut); Wizard = Battlemage + Elementalist; Water's two later, with Water. Reasons:
+- Shadow and Smoke both need the stealth and aggro system the GDD plans for later, and they overlap each other.
+- The four recommended ones are cheap in code and give the bot nothing new to learn.
+- They pull in different directions: one target, economy, spreading status, survival.
+
+### 15.4 Elementalist, Water, and the Wizard's interim gap
+
+- **Elementalist** grants a second element's pool. With only Fire and Water, "all non-Light/Dark elements" and "one extra" grant the same content, so GDD §14 item 4 doesn't need an answer until a third element exists. Elementalist ships with Water. So do Water's two subclasses (Ice and Holy Water are GDD §6's placeholders).
+- **Until Water exists, the Wizard has one class subclass.** D61 asks how to handle it:
+  - (a) the Wizard's class-side pick offers Battlemage alone, with a skip (15.1 rule 4);
+  - (b) build Water and Elementalist before any Wizard pick;
+  - (c) design a third Wizard subclass now (new design).
+
+  The recommendation is (a): it keeps the slices moving and costs nothing to replace once Elementalist lands.
+
+### 15.5 Pick timing (D62)
+
+| Option | After act 1 | After act 2 | Notes |
+|---|---|---|---|
+| A | class subclass (1 of 2) | element subclass (1 of 2) | Simplest; class power from act 2, element power for act 3 only. |
+| B | both, back to back | nothing | Most power early, so the most pressure on the SIM ceilings; one long screen. |
+| **C (recommended)** | 1 of 4: either side's two | 1 of 2 from the other side | Fits GDD §5's "lean toward one side" dual-class idea: the player decides which side comes first. Same code as A, plus a mixed screen. |
+| D | class at room 5 of act 1, element after act 1 | nothing | A new mid-act milestone node; the map generator changes. |
+
+Recommendation C. Every option is data in SC1 except D (a map change).
+
+### 15.6 Slices (sketch for the ROADMAP; each one sitting, smaller than MAP3b's)
+
+- **SC1, subclass engine (gameplay-dev, under about 100 tool calls), `safe to chain`:**
+  - the data format and validator, pool `kind: subclass`, `RunState.subclasses` plus save;
+  - the pick hook after the act 1 and 2 bosses, driven by `subclass_picks`;
+  - pool gating in `RewardOffer`, the pick-time card offer, the weight multiplier;
+  - the passive applied like a tree entry but in its own list;
+  - the bot's seeded pick on its own stream; a placeholder pick screen.
+
+  It ships with **no subclass data**, so nothing in a run changes and all hashes hold. A test fixture subclass proves the path. Then **SC1b (ux-designer):** the real pick screen.
+- **SC2, Battlemage:** W-D's split. (1) the bot's close-range mode and its gate, no content; (2) the attack-override relic hook and the "Hazard pay" passive; (3) cards and data; (4) one tuning sitting. Starts after D61 confirms the Wizard's interim answer.
+- **SC3 Rogue subclasses** and **SC4 Fire subclasses:** one gameplay-dev sitting each for data plus small hooks (the money stat and cross-pool slot; cheat-death), then qa with SIM1 at 72 runs, smoke, docs. After D61.
+- **Elementalist and the Water subclasses:** with Water.
+- **While D61 and D62 wait:** SC1 and the `--run-seed` shuffle micro-sitting can both chain.
+
 ## Decided in this doc (game-lead defaults, logged in DECISIONS "2026-11-02 - BD0")
 
 - Conditional and scaled damage doesn't count toward `CardDamageRule`; payoffs pass on base damage.

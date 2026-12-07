@@ -376,7 +376,7 @@ func _run_mode_soak(snaps: Array[Dictionary]) -> void:
 	_check(RunSession.current.outcome == "lost", "run death: outcome %s" % RunSession.current.outcome)
 	var dead_id := main.get_instance_id()
 	(main.get_node("GameOverScreen") as GameOverScreen).disarm()  # H2: Try again ignores presses for the arm delay
-	((main.get_node("GameOverScreen") as GameOverScreen).get_node("Root/Center/Column/TryAgain") as Button).pressed.emit()
+	(main.get_node("GameOverScreen") as GameOverScreen).try_again.pressed.emit()  # the button moved into a row in META3b, so the old node path no longer resolves
 	await _frames(SETTLE_FRAMES)
 	_check(_main().get_instance_id() != dead_id, "run death: Try again did not replace the scene")
 	_check(RunSession.current.seed_value != seed_dead and RunSession.current.outcome == "", "run death: Try again kept the old seed or outcome")

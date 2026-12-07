@@ -3394,3 +3394,7 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The level-bar check uses a new 445-share fixture.** At 400 earned the bar is honestly empty (0 into level 9), so the brief's "mostly full" example only holds near a level's end. [Rejected: faking a fill.]
 - **The level line keeps the brief's wording,** as the `level_purpose` key in `data/run.json`.
 - **The run-start note fades after 9 s and waits until the class pick or start screen closes.** [Rejected: showing it at once, which drew it dimmed behind the start panel.]
+
+## 2026-12-07 - UX2 qa triage (game-lead)
+- **D1 and N1 are fixed together in a fresh ux sitting; N2 (note size and wrap) and N4 ("0 left" in green when over budget) ride along, since they're cheap. N3 (the note near an event modal) is left as a nit.** [Rejected: shipping with N1, since the same layout work fixes it.]
+- **`--run-seed` should also seed the card shuffle and status rolls,** so that a captured or reported run reproduces. It's a technical tooling choice that's cheap to reverse and changes no design rule, so it isn't a director question. Scheduled as a small gameplay-dev item; the sims already set their own seed, so their hashes must not move. [Rejected: leave it as is, which keeps smoke findings like META5's unreproducible.]

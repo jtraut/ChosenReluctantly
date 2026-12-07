@@ -101,6 +101,10 @@ func begin(main: Main) -> void:
 		player.health.max_health = _state.max_hp
 		player.health.current_health = clampf(_state.hp, 1.0, _state.max_hp)
 		player.health.health_changed.emit(player.health.current_health, player.health.max_health)
+	if RunSession.seeded_launch and Player.default_rng_seed < 0:
+		var rng_seed: int = room_rng_seed(_state.seed_value, _state.stream_index())  # TL7: --run-seed repeats the hand, per room
+		player.reseed(rng_seed)
+		main.camera_rig.reseed(rng_seed)
 	player.card_slots.set_deck(_state.deck)
 	if RunSession.curse_first != "":
 		player.card_slots.reveal_first(RunSession.curse_first)  # --run-curse-first (3d tooling)
@@ -579,6 +583,11 @@ func _debug_clear_room() -> void:
 ## The spawner seed of one room, from the run seed (pure).
 static func room_spawn_seed(run_seed: int, room_index: int) -> int:
 	return (run_seed * 31 + room_index * 7919 + 17) & RunState.SEED_LIMIT
+
+
+## The player's card/status RNG seed of one room of a `--run-seed` run (pure; TL7).
+static func room_rng_seed(run_seed: int, room_index: int) -> int:
+	return (run_seed * 131 + room_index * 15485863 + 4093) & RunState.SEED_LIMIT
 
 
 func _ready() -> void:

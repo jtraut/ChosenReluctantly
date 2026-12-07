@@ -162,6 +162,14 @@ var dodge_block_ticks_after_pause: int = 2
 const DASH_TRAIL_INTERVAL := 0.04
 
 
+## TL7: re-seeds the status rolls and the card shuffles (call before `card_slots.set_deck`) so a `--run-seed` room repeats. Same streams as `default_rng_seed`.
+func reseed(seed_value: int) -> void:
+	status_rng.seed = seed_value
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value + 1
+	card_slots.set_shuffle_rng(rng)
+
+
 func _ready() -> void:
 	_apply_character()
 	health.stat_modifiers = stat_modifiers  # the player's armor reads the `armor` stat (plumbing: base 0, nothing grants it yet)

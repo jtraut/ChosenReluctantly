@@ -52,6 +52,11 @@ func base_cooldown_for(slot_type: String) -> float:
 	return float(SlotTypeDatabase.get_definition(slot_type).get("base_cooldown", 1.0))
 
 
+## Swaps the shuffle RNG used by the next `set_deck` (a seeded run: TL7). Slots already built keep theirs.
+func set_shuffle_rng(rng: RandomNumberGenerator) -> void:
+	_shuffle_rng = rng
+
+
 ## Replaces the deck with exactly these card ids (copies allowed), sorted into their slots by each card's
 ## slot_type. Every slot restarts: fresh shuffle bag, cooldown 0. Unknown ids are skipped with a push_error.
 ## Returns the ids that were placed. Used by the run system to load RunState.deck; it never looks inside a card.

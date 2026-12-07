@@ -24,6 +24,11 @@ func _ready() -> void:
 	Juice.register_camera_rig(self)
 
 
+## TL7: seeds the shake jitter (same stream as `default_rng_seed + 2`).
+func reseed(seed_value: int) -> void:
+	_rng.seed = seed_value + 2
+
+
 func _process(delta: float) -> void:
 	if target != null:
 		var target_pos := target.global_position

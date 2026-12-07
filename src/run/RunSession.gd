@@ -8,6 +8,8 @@ extends RefCounted
 static var current: RunState = null
 ## Seed for the NEXT new run only (consumed by it) when a tool or launch argument fixes it (-1 = random).
 static var forced_seed: int = -1
+## TL7: true while the live run was started from `--run-seed` (the card shuffles, status rolls and camera shake then repeat, room by room). Set by `begin_new_run`.
+static var seeded_launch: bool = false
 ## `--full-deck`: new runs start with every card of the character's pools instead of the starter list.
 ## Sticky for the launch (Try again keeps it); a tool or test sets and clears it.
 static var full_deck: bool = false
@@ -93,9 +95,11 @@ static func preset_character(preset: Dictionary) -> String:
 ## "" = `chosen_character()`. A debug preset is used only when it is for the same class (else the class's own starter).
 static func begin_new_run(seed_value: int = -1, character: String = "") -> RunState:
 	var chosen: int = seed_value
+	seeded_launch = false
 	if chosen < 0:
 		chosen = forced_seed
 		forced_seed = -1  # used once: "Try again" must get a new seed
+		seeded_launch = chosen >= 0
 	if chosen < 0:
 		chosen = new_random_seed()
 	var who: String = character if CharacterDatabase.has(character) else chosen_character()

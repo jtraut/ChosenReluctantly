@@ -71,12 +71,12 @@ func _right_edge(screen: HqScreen) -> float:
 	return edge
 
 
-func test_the_wizard_hq_fits_a_1152_wide_viewport(do_skip: bool = true, skip_reason: String = "D1 open (docs/reviews/2026-12-07-ux2-qa.md): remove do_skip once the Wizard HQ header fits the viewport; fails when un-skipped (right edge 1186 at 1152, 1400 at 1366)") -> void:
+func test_the_wizard_hq_fits_a_1152_wide_viewport() -> void:
 	var screen: HqScreen = await _open(Vector2i(1152, 648), "wizard", "Mages Anonymous")
 	assert_float(_right_edge(screen)).is_less_equal(1152.0 + 1.0)
 
 
-func test_the_wizard_hq_fits_a_1366_wide_viewport(do_skip: bool = true, skip_reason: String = "D1 open (docs/reviews/2026-12-07-ux2-qa.md): remove do_skip once the Wizard HQ header fits the viewport; fails when un-skipped (right edge 1186 at 1152, 1400 at 1366)") -> void:
+func test_the_wizard_hq_fits_a_1366_wide_viewport() -> void:
 	var screen: HqScreen = await _open(Vector2i(1366, 768), "wizard", "Mages Anonymous")
 	assert_float(_right_edge(screen)).is_less_equal(1366.0 + 1.0)
 

@@ -16,6 +16,7 @@ var gold_badge: GoldBadge = null
 var _controller: RunController = null
 ## UX2: the run-start note ("Benefits applied: ...", "Tree passives applied: n"), shown once in the top-right column under the room indicator and the gold, and faded out after `run_note_seconds`.
 var note_label: Label = null
+var note_panel: PanelContainer = null  # UX2 qa N2: the dark backing under the note, so it reads over the green floor
 var _note_shown: bool = false
 var _note_wanted: bool = false
 
@@ -51,18 +52,28 @@ func _show_note(controller: RunController) -> void:
 	var lines: Array[String] = HqView.run_note_lines(controller.state().benefits, controller.state().passives, RunConfig.ui().get("hq", {}))
 	if lines.is_empty():
 		return
+	note_panel = PanelContainer.new()
+	note_panel.name = "RunNotePanel"
+	note_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note_label = Label.new()
 	note_label.name = "RunNote"
-	note_label.text = char(10).join(PackedStringArray(lines))
+	note_label.text = wrap_between_entries(char(10).join(PackedStringArray(lines)))
 	note_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	gold_layer.add_child(note_label)
+	note_panel.add_child(note_label)
+	gold_layer.add_child(note_panel)
 	_apply_layout()
 	var tween: Tween = create_tween()
 	tween.tween_interval(float(UiConfig.run_ui().get("run_note_seconds", 9.0)))
-	tween.tween_property(note_label, "modulate:a", 0.0, 1.0)
-	tween.tween_callback(note_label.hide)
+	tween.tween_property(note_panel, "modulate:a", 0.0, 1.0)
+	tween.tween_callback(note_panel.hide)
+
+
+## UX2 qa N2: the note may wrap only after a comma or a colon, never inside an entry ("Lumbar support 1" stays whole): every other space becomes a no-break space (display only).
+static func wrap_between_entries(text: String) -> String:
+	var nbsp: String = char(0xA0)
+	return text.replace(" ", nbsp).replace("," + nbsp, ", ").replace(":" + nbsp, ": ")
 
 
 func _choice_screen_up() -> bool:
@@ -176,16 +187,21 @@ func _apply_gold_layout(hud_cfg: Dictionary, vp: Vector2, s: float) -> void:
 
 ## The note sits under the gold readout's slot (always reserved, gold or not), right-aligned to the indicator's edge, small and clear of the middle of the screen.
 func _apply_note_layout(hud_cfg: Dictionary, vp: Vector2, s: float) -> void:
-	if note_label == null:
+	if note_label == null or note_panel == null:
 		return
 	var cfg := UiConfig.run_ui()
 	var map_cfg: Dictionary = UiConfig.map_screen()
 	var gold := HudLayout.gold_rect(vp, hud_cfg, map_cfg, _acts_on())
-	var width: float = 304.0 * s
-	note_label.add_theme_font_size_override("font_size", roundi(float(cfg["option_small_font_size"]) * s))
-	note_label.add_theme_color_override("font_color", Color.html(String(cfg["option_flavor_color"])))
-	note_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
-	note_label.add_theme_constant_override("outline_size", maxi(roundi(3.0 * s), 2))
-	note_label.custom_minimum_size.x = width
-	note_label.size = Vector2(width, 0.0)
-	note_label.position = Vector2(gold.end.x - width, gold.end.y + 6.0 * s)
+	var width: float = 340.0 * s
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.07, 0.05, 0.08, 0.82)
+	panel_style.set_corner_radius_all(roundi(5.0 * s))
+	panel_style.set_content_margin_all(7.0 * s)
+	note_panel.add_theme_stylebox_override("panel", panel_style)
+	note_label.add_theme_font_size_override("font_size", roundi(float(cfg["option_body_font_size"]) * s))
+	note_label.add_theme_color_override("font_color", Color.html(String(cfg["prompt_text_color"])))
+	note_label.custom_minimum_size.x = width - 14.0 * s
+	note_panel.custom_minimum_size.x = width
+	note_panel.size = Vector2(width, 0.0)
+	note_panel.position = Vector2(gold.end.x - width, gold.end.y + 6.0 * s)
+	note_panel.reset_size.call_deferred()  # the label first measured itself unwrapped (tall); re-fit the panel to its wrapped height

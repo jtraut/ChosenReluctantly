@@ -211,7 +211,7 @@
             "level_line_short": "Level %d",
             "level_purpose": "Difficulty modes will scale a little with your level (coming later).",
             "over_budget_title": "! Over budget: these passives won't apply in a run",
-            "over_budget_line": "The picks cost more than the %d shares this loadout can spend. Reset them, or earn more.",
+            "over_budget_line": "Picks cost more than %d shares. Reset them, or earn more.",
             "run_note_benefits": "Benefits applied: %s",
             "run_note_benefit": "%s %d",
             "run_note_passives": "Tree passives applied: %d",

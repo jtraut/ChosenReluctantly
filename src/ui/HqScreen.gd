@@ -360,7 +360,7 @@ func _play_flash() -> void:
 		pips.start_flash(refund, tone, motion_reduced, _hold_flash)
 	if _budget_label == null:
 		return
-	var base: Color = _color("option_accent_color")
+	var base: Color = _wallet_color()
 	_budget_label.add_theme_color_override("font_color", tone)
 	if _hold_flash:
 		return
@@ -427,23 +427,33 @@ func _header() -> Control:
 	row.add_theme_constant_override("separation", roundi(16.0 * _s))
 	var entry: Dictionary = LoadoutSession.store().entry(character_id, slot)
 	var title := _label(String(_texts.get("title", "HQ")), roundi(float(_cfg["prompt_title_font_size"]) * _s * 0.75), _color("prompt_title_color"))
-	row.add_child(title)
+	# UX2 qa D1: the title and the "Class, loadout n: Name" line are stacked, so a long loadout name costs height (the header is as tall as the level block anyway), not width.
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", roundi(2.0 * _s))
+	names.size_flags_vertical = Control.SIZE_SHRINK_END
+	names.add_child(title)
 	var who: String = String(_texts.get("subtitle", "%s, loadout %d: %s")) % [CharacterDatabase.display_name(character_id), slot + 1, String(entry.get("name", ""))]
 	var subtitle := _label(who, _px("prompt_subtitle_font_size"), _color("prompt_text_color"))
-	subtitle.size_flags_vertical = Control.SIZE_SHRINK_END
-	row.add_child(subtitle)
+	names.add_child(subtitle)
+	row.add_child(names)
 	row.add_child(_level_block())
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 	_budget_label = _label("
-".join(PackedStringArray(HqView.wallet_lines(_state, _texts))), _px("option_body_font_size"), _color("option_accent_color"))
+".join(PackedStringArray(HqView.wallet_lines(_state, _texts))), _px("option_body_font_size"), _wallet_color())
 	_budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_budget_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_child(_budget_label)
 	# UX2 (N7): the header is always as tall as the level block, so the title and the level line sit at the same place whether the wallet is one line or two.
 	row.custom_minimum_size.y = _level_block_height()
 	return row
+
+
+## UX2 qa N4: the wallet readout is the accent (green) colour, but the warning colour when the loadout is over budget, so "0 left to spend" never reads as healthy there.
+func _wallet_color() -> Color:
+	var over: bool = bool(_state.get("stale", false)) and HqView.stale_kind(_state.get("problems", [])) == "budget"
+	return _color("option_warn_color") if over else _color("option_accent_color")
 
 
 ## UX2: the header's fixed height, the tallest of its parts (the level block: line, bar, purpose line) so it never depends on how many wallet lines there are.
@@ -669,6 +679,7 @@ func _side_panel() -> Control:
 	if bool(_state["stale"]):
 		column.add_child(_stale_notice(inner))
 	_message_label = _label(_message, _px("option_small_font_size"), _color("option_flavor_color"), inner)
+	_message_label.visible = _message != "" or not bool(_state["stale"])  # UX2 qa N1: with the notice up, an empty message line gives its room to the build box
 	column.add_child(_message_label)
 	var on_benefits: bool = _tab == BENEFITS_TAB
 	_respec_tree = _styled_button(String(_texts.get("benefit_respec", "Respec benefits")) if on_benefits else String(_texts.get("respec_tree", "Respec tree")), true)
@@ -771,17 +782,20 @@ func _benefits_summary(inner: float) -> Control:
 
 
 func _stale_notice(inner: float) -> Control:
+	# UX2 qa N1: compact (small text, tight padding and gaps, a short button) so the build box above keeps room for notables and the keystone.
 	var notice := PanelContainer.new()
-	notice.add_theme_stylebox_override("panel", _box(_color("option_disabled_color"), _color("option_warn_color"), 2.0, 6.0, 8.0))
+	notice.add_theme_stylebox_override("panel", _box(_color("option_disabled_color"), _color("option_warn_color"), 2.0, 6.0, 5.0))
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", roundi(5.0 * _s))
+	column.add_theme_constant_override("separation", roundi(2.0 * _s))
 	notice.add_child(column)
 	var warn: Color = _color("option_warn_color")
 	var over: bool = HqView.stale_kind(_state.get("problems", [])) == "budget"
-	column.add_child(_label(String(_texts.get("over_budget_title" if over else "stale_title", "")), _px("option_body_font_size"), warn, inner - 16.0 * _s))
+	column.add_child(_label(String(_texts.get("over_budget_title" if over else "stale_title", "")), _px("option_small_font_size"), warn, inner - 12.0 * _s))
 	var line: String = String(_texts.get("over_budget_line", "%d")) % int(_state.get("budget", 0)) if over else String(_texts.get("stale_line", ""))
-	column.add_child(_label(line, _px("option_small_font_size"), _color("prompt_text_color"), inner - 16.0 * _s))
+	column.add_child(_label(line, _px("option_small_font_size", 0.95), _color("prompt_text_color"), inner - 12.0 * _s))
 	_reset_button = _styled_button(String(_texts.get("stale_button", "Reset")), true)
+	_reset_button.custom_minimum_size.y = 26.0 * _s
+	_reset_button.add_theme_font_size_override("font_size", _px("option_small_font_size"))
 	_reset_button.pressed.connect(reset_stale)
 	column.add_child(_reset_button)
 	return notice

@@ -3388,3 +3388,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The run-start note reads `RunState.benefits` and `RunState.passives`,** which are already set at the run start, so no gameplay hook is needed.
 - **Non-HQ nits wait for a later run-screen polish,** and "HQ reads like a shop" waits for the milestone playtest or a proposal. That keeps the sitting small.
 - **The Wizard starting-hand difference goes to UX2's qa review as a cheap check,** not a new slice.
+
+## 2026-12-07 - UX2 calls (ux 2ce9722, accepted by game-lead)
+- **N7: the "Your build" line is reworded for the loadout ("Nothing bought in this loadout yet...") rather than hidden.** [Rejected: hiding it when Benefits ranks exist.]
+- **The level-bar check uses a new 445-share fixture.** At 400 earned the bar is honestly empty (0 into level 9), so the brief's "mostly full" example only holds near a level's end. [Rejected: faking a fill.]
+- **The level line keeps the brief's wording,** as the `level_purpose` key in `data/run.json`.
+- **The run-start note fades after 9 s and waits until the class pick or start screen closes.** [Rejected: showing it at once, which drew it dimmed behind the start panel.]

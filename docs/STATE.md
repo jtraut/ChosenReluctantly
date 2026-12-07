@@ -6,14 +6,14 @@
 Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). The brief is written; the ux-designer sitting hasn't started. The repo runs.
+- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). Built by ux 2ce9722 (all 7 items); qa next. The repo runs.
 
 ## Exact next step
-1. **ux-designer: build UX2** from its ROADMAP brief (one sitting, under about 80 tool calls). Then qa (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
+1. **qa: review UX2** (2ce9722). Then (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
 2. After UX2: the subclass design pass (game-lead, docs only), then MD0, Water, SIM2.
 3. MD1 tuning and tuning the trees and Benefit ranks wait on the director's play (`needs your play first`).
 
-**Next role:** ux-designer (UX2).
+**Next role:** qa (UX2 review).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

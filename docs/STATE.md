@@ -6,14 +6,14 @@
 Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). Built by ux 2ce9722; qa FAIL e933d48 (D1 Wizard HQ clipped on the right; D2 fixed by qa). Fixed by ux 2015bbf; qa re-check PASS 1bd8084 (3347 in 254, 0 failures). Playtester smoke next. The repo runs.
+- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). Built by ux 2ce9722; qa FAIL e933d48 (D1 Wizard HQ clipped on the right; D2 fixed by qa). Fixed by ux 2015bbf; qa re-check PASS 1bd8084 (3347 in 254, 0 failures). Smoke 8f7dfdc, no blocker. Docs pass next. The repo runs.
 
 ## Exact next step
-1. **playtester: UX2 smoke check** (live keyboard walk of HQ, buy pulse, the run-start note in a real run). Then (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
+1. **tech-writer: UX2 docs pass** (range cc3b7c2..8f7dfdc). Then (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
 2. After UX2: the subclass design pass (game-lead, docs only), then MD0, Water, SIM2.
 3. MD1 tuning and tuning the trees and Benefit ranks wait on the director's play (`needs your play first`).
 
-**Next role:** playtester (UX2 smoke).
+**Next role:** tech-writer (UX2 docs pass).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -68,6 +68,7 @@ Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). 
 - `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
 - **`--run-seed` doesn't seed the card shuffle or status rolls** (UX2 qa): `Player.default_rng_seed` stays -1 outside the sims, so two runs with the same seed draw different hands. game-lead's call: seed it from the run seed (DECISIONS 2026-12-07). It's a small gameplay-dev item for the next sitting that touches Player or run start; the sims must keep their hashes.
 - **UX2 qa nits (1bd8084):** R1 the run-start note's near-opaque panel can hide a top-right enemy for its 9 s (lower alpha or move it); N3 the note draws undimmed above a map-on event modal, about 10 px clear.
+- **UX2 smoke S3s (8f7dfdc), next HQ ux polish:** "0 of 50" in the level label, or a minimum fill, so an empty bar at a level's start doesn't read as a bug; a keyboard refund hint ("Enter to refund") next to "Click to refund"; check the run-start note's fade at 8.5 s and 10 s against a top-right spawn (no preset captures it yet); the level line gives no reason to care until MD1. Not checked live: keyboard refund, the Benefits tab by keyboard, Show all by keyboard, the Fire tab, 1366x768.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D60 answered. Next free: D61. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). No eyes open. Next eyes number: 75.

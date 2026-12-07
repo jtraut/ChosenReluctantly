@@ -3398,3 +3398,8 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 ## 2026-12-07 - UX2 qa triage (game-lead)
 - **D1 and N1 are fixed together in a fresh ux sitting; N2 (note size and wrap) and N4 ("0 left" in green when over budget) ride along, since they're cheap. N3 (the note near an event modal) is left as a nit.** [Rejected: shipping with N1, since the same layout work fixes it.]
 - **`--run-seed` should also seed the card shuffle and status rolls,** so that a captured or reported run reproduces. It's a technical tooling choice that's cheap to reverse and changes no design rule, so it isn't a director question. Scheduled as a small gameplay-dev item; the sims already set their own seed, so their hashes must not move. [Rejected: leave it as is, which keeps smoke findings like META5's unreproducible.]
+
+## 2026-12-07 - UX2 smoke triage (game-lead)
+- **Keyboard refund: Enter on an owned node stays a refund, and the panel's "Click to refund" gets a keyboard hint** in the next HQ ux polish. That's the playtester's default. [Rejected: making refund mouse-only.]
+- **The run-start note stays at 9 s.** Its fade and its cover of the top-right get checked in the next HQ polish, with a capture preset at 8.5 s and 10 s. [Rejected: shortening it now, unmeasured.] Neither is a director question: both are cheap to reverse.
+- **UX2 closes with its S3s in Known issues.** None is a regression, and all are polish.

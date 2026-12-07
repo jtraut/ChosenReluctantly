@@ -6,7 +6,7 @@
 Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. UX2 closed 2026-12-07 (qa 1bd8084, smoke 8f7dfdc, docs a202e6e). The repo runs.
+- **Subclass design pass (game-lead, docs only), BUILD_DEPTH §15.** In progress. If it's cut off: finish §15 (rules, Battlemage, candidate table, slices), add D61/D62 to OPEN_ITEMS. UX2 closed 2026-12-07. The repo runs.
 
 ## Exact next step
 1. **game-lead: brief the next slice.** The run order says the subclass design pass comes next (game-lead, docs only; GDD §6, META.md "Subclasses get their own design pass"; the Battlemage design from D56 = A). Small `safe to chain` alternatives: a gameplay-dev micro-sitting for `--run-seed` seeding the card shuffle (DECISIONS "UX2 qa triage"); MD0 (docs only); Water; SIM2.

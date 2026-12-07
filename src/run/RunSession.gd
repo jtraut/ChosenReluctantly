@@ -95,7 +95,9 @@ static func preset_character(preset: Dictionary) -> String:
 ## "" = `chosen_character()`. A debug preset is used only when it is for the same class (else the class's own starter).
 static func begin_new_run(seed_value: int = -1, character: String = "") -> RunState:
 	var chosen: int = seed_value
-	seeded_launch = false
+	# A re-begin on the live run's own seed (class pick, start-screen choice) keeps the launch seeded; any other begin clears it.
+	var rebegin: bool = seed_value >= 0 and current != null and current.seed_value == seed_value
+	seeded_launch = seeded_launch and rebegin
 	if chosen < 0:
 		chosen = forced_seed
 		forced_seed = -1  # used once: "Try again" must get a new seed

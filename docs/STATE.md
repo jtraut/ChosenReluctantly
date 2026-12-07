@@ -3,17 +3,16 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX2, HQ readability** (ROADMAP brief 2026-12-07, `safe to chain`). Built by ux 2ce9722; qa FAIL e933d48 (D1 Wizard HQ clipped on the right; D2 fixed by qa). Fixed by ux 2015bbf; qa re-check PASS 1bd8084 (3347 in 254, 0 failures). Smoke 8f7dfdc, no blocker. Docs pass next. The repo runs.
+- Nothing. UX2 closed 2026-12-07 (qa 1bd8084, smoke 8f7dfdc, docs a202e6e). The repo runs.
 
 ## Exact next step
-1. **tech-writer: UX2 docs pass** (range cc3b7c2..8f7dfdc). Then (plus the Wizard starting-hand check), a playtester smoke check, the docs pass, close and tag.
-2. After UX2: the subclass design pass (game-lead, docs only), then MD0, Water, SIM2.
-3. MD1 tuning and tuning the trees and Benefit ranks wait on the director's play (`needs your play first`).
+1. **game-lead: brief the next slice.** The run order says the subclass design pass comes next (game-lead, docs only; GDD §6, META.md "Subclasses get their own design pass"; the Battlemage design from D56 = A). Small `safe to chain` alternatives: a gameplay-dev micro-sitting for `--run-seed` seeding the card shuffle (DECISIONS "UX2 qa triage"); MD0 (docs only); Water; SIM2.
+2. MD1 tuning and tuning the trees and Benefit ranks wait on the director's play (`needs your play first`).
 
-**Next role:** tech-writer (UX2 docs pass).
+**Next role:** game-lead (next brief).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -33,7 +32,7 @@ Last updated: 2026-12-07 (UX2 briefed; latest tag `playtest-2026-12-04-META5`). 
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- Nothing yet. (tech-writer notes: README's older "Last verification" lines list the bot-sim hash without `-Rooms 20 -Seed 3`; `docs/ARCHITECTURE.md` is about 455 lines, over its ~400 target; trim in a later pass.)
+- Nothing yet. (tech-writer note: `docs/ARCHITECTURE.md` is about 457 lines, over its ~400 target; trim in a later pass.)
 
 ## Known issues
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.

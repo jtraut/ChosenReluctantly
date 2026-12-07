@@ -148,8 +148,10 @@ func test_the_capped_bleed_summary_shows_both_keystone_penalties_first_and_folds
 		assert_bool(line.contains("cooldown") or line.contains("delay")).is_false()
 	var made: Dictionary = HqView.build_summary(screen._tree_pairs(), _texts())
 	assert_int(int(made["negatives"])).is_equal(2)
-	# the largest gain is visible, not folded
-	assert_str(lines[2]).is_equal(String((made["stats"] as Array)[2]))
+	# UX2: the notables and the keystone come right after the penalties, then the largest gain is visible, not folded
+	assert_str(lines[2]).starts_with("Notables:")
+	assert_str(lines[3]).starts_with("Keystone:")
+	assert_str(lines[4]).is_equal(String((made["stats"] as Array)[2]))
 	assert_array(lines).contains(["+30% Bleed damage"])
 	var more: String = String(_texts()["summary_more"]) % ((made["stats"] as Array).size() - int(_texts()["summary_limit"]))
 	assert_array(lines).contains([more])

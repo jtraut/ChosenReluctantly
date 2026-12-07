@@ -362,15 +362,44 @@ static func summary_rows(made: Dictionary, texts: Dictionary, open: bool) -> Arr
 	var stats: Array = made["stats"]
 	var negatives: int = int(made.get("negatives", 0))
 	var limit: int = stats.size() if open else maxi(int(texts.get("summary_limit", 8)), negatives)
-	for index: int in mini(stats.size(), limit):
-		rows.append({"text": String(stats[index]), "tone": "bad" if index < negatives else "good"})
-	if stats.size() > limit:
-		rows.append({"text": String(texts.get("summary_more", "%d")) % (stats.size() - limit), "tone": "more", "hidden": stats.size() - limit})
+	var shown: int = mini(stats.size(), limit)
+	# UX2: penalties first, then the notables and keystones (so a long build never pushes them below the fold), then the plain gains, then the fold line.
+	for index: int in mini(shown, negatives):
+		rows.append({"text": String(stats[index]), "tone": "bad"})
 	if not (made["notables"] as Array).is_empty():
 		rows.append({"text": String(texts.get("summary_notables", "%s")) % ", ".join(PackedStringArray(made["notables"])), "tone": "info"})
 	if not (made["keystones"] as Array).is_empty():
 		rows.append({"text": String(texts.get("summary_keystones", "%s")) % ", ".join(PackedStringArray(made["keystones"])), "tone": "info"})
+	for index: int in range(negatives, shown):
+		rows.append({"text": String(stats[index]), "tone": "good"})
+	if stats.size() > limit:
+		rows.append({"text": String(texts.get("summary_more", "%d")) % (stats.size() - limit), "tone": "more", "hidden": stats.size() - limit})
 	return rows
+
+
+## UX2 (N2): why a loadout's allocation is flagged: "budget" when the only broken rule is the budget (the picks cost more than the wallet leaves, e.g. after a Benefit purchase
+## or a hand-edit), "rules" for anything else, "" when the allocation is fine. Pure over the model's `problems`.
+static func stale_kind(problems: Array) -> String:
+	if problems.is_empty():
+		return ""
+	for problem: Variant in problems:
+		if String((problem as Dictionary).get("rule", "")) != "budget":
+			return "rules"
+	return "budget"
+
+
+## UX2: the run-start note, one line per thing applied. `benefits` and `passives` are RunState.benefits and RunState.passives (the entries applied at the run start). Empty when
+## nothing was applied, so an empty account shows nothing.
+static func run_note_lines(benefits: Array, passives: Array, texts: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	if not benefits.is_empty():
+		var parts: Array[String] = []
+		for entry: Variant in benefits:
+			parts.append(String(texts.get("run_note_benefit", "%s %d")) % [String((entry as Dictionary).get("name", "")), int((entry as Dictionary).get("rank", 0))])
+		lines.append(String(texts.get("run_note_benefits", "%s")) % ", ".join(PackedStringArray(parts)))
+	if not passives.is_empty():
+		lines.append(String(texts.get("run_note_passives", "%d")) % passives.size())
+	return lines
 
 
 ## A modifier's words: `stat` ("slot_cooldown.movement") to its name, long or short (data ui.hq.stats, exact key first, then the prefix up to and including the dot; the

@@ -441,7 +441,17 @@ func _header() -> Control:
 	_budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_budget_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_child(_budget_label)
+	# UX2 (N7): the header is always as tall as the level block, so the title and the level line sit at the same place whether the wallet is one line or two.
+	row.custom_minimum_size.y = _level_block_height()
 	return row
+
+
+## UX2: the header's fixed height, the tallest of its parts (the level block: line, bar, purpose line) so it never depends on how many wallet lines there are.
+func _level_block_height() -> float:
+	var font: Font = ThemeDB.fallback_font
+	var small: int = _px("option_small_font_size")
+	var purpose: int = _px("option_small_font_size", 0.95)
+	return font.get_height(small) + float(_cfg["level_bar_height"]) * _s + font.get_height(purpose) * 2.0 + 6.0 * _s
 
 
 ## META5b: the player level and the progress bar to the next one (a display number; the bar also shows the numbers in words, so it is not colour alone).
@@ -451,15 +461,21 @@ func _level_block() -> Control:
 	column.add_theme_constant_override("separation", roundi(2.0 * _s))
 	column.size_flags_vertical = Control.SIZE_SHRINK_END
 	column.add_child(_label(HqView.level_line(info, _texts), _px("option_small_font_size"), _color("prompt_text_color")))
+	column.add_child(level_bar(info, _cfg, _s))
+	column.add_child(_label(String(_texts.get("level_purpose", "")), _px("option_small_font_size", 0.95), _color("option_flavor_color"), 300.0 * _s))
+	column.custom_minimum_size.x = 300.0 * _s
+	return column
+
+
+## UX2: the level bar. A bright fill over a track that stands apart from the backdrop, with a bright edge, so "50 shares to level 10" reads as a mostly full bar. Shared with the start screen.
+static func level_bar(info: Dictionary, cfg: Dictionary, s: float, width: float = 0.0) -> SpendBar:
 	var bar := SpendBar.new()
 	bar.fraction = HqView.level_fraction(info)
-	bar.fill_color = _color("option_accent_color")
-	bar.back_color = _color("option_disabled_color")
-	bar.edge_color = _color("option_card_border_color")
-	bar.custom_minimum_size = Vector2(0.0, 7.0 * _s)
-	column.add_child(bar)
-	column.custom_minimum_size.x = 190.0 * _s
-	return column
+	bar.fill_color = Color.html(String(cfg["option_accent_color"]))
+	bar.back_color = Color.html(String(cfg["level_bar_track_color"]))
+	bar.edge_color = Color.html(String(cfg["level_bar_edge_color"]))
+	bar.custom_minimum_size = Vector2(width, float(cfg["level_bar_height"]) * s)
+	return bar
 
 
 func _tabs() -> Control:
@@ -644,6 +660,9 @@ func _side_panel() -> Control:
 	build_box.size_flags_vertical = Control.SIZE_SHRINK_END
 	build_scroll.add_child(build_box)
 	column.add_child(build_scroll)
+	_more_button = _more_stats_button()
+	if _more_button != null:
+		column.add_child(_more_button)
 	var benefit_box: Control = _benefits_summary(inner)
 	if benefit_box != null:
 		column.add_child(benefit_box)
@@ -659,7 +678,12 @@ func _side_panel() -> Control:
 	else:
 		_respec_tree.disabled = not (bool(current_tree().get("has_tree", false)) and HqView.has_picks(current_tree()))
 		_respec_tree.pressed.connect(respec_tree)
-	column.add_child(_respec_tree)
+	var respec_row := HBoxContainer.new()  # UX2: both respec buttons share a row, which gives the build list the height of one button
+	respec_row.add_theme_constant_override("separation", roundi(6.0 * _s))
+	_respec_tree.custom_minimum_size.x = 0.0
+	_respec_tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	respec_row.add_child(_respec_tree)
+	column.add_child(respec_row)
 	_respec_all = _styled_button(String(_texts.get("respec_all", "Respec all")), true)
 	var any_picks: bool = false
 	for tree: Variant in (_state["trees"] as Array):
@@ -667,7 +691,9 @@ func _side_panel() -> Control:
 	_respec_all.disabled = not any_picks
 	_respec_all.pressed.connect(respec_all)
 	_respec_all.visible = not on_benefits  # on the Benefits tab "Respec all" would read as covering them too: the one button there is the Benefits respec
-	column.add_child(_respec_all)
+	_respec_all.custom_minimum_size.x = 0.0
+	_respec_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	respec_row.add_child(_respec_all)
 	return panel
 
 
@@ -708,25 +734,23 @@ func _summary_box(inner: float) -> Control:
 			line.add_child(marker)
 		line.add_child(_label(String(row["text"]), _px("option_small_font_size"), colour, text_w if tone != "info" else inner - 22.0 * _s))
 		rows.add_child(line)
-	if _summary_open and foldable:
-		var scroll := ScrollContainer.new()
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.custom_minimum_size.y = float(_texts.get("summary_open_rows", 6)) * 17.0 * _s
-		scroll.add_child(rows)
-		column.add_child(scroll)
-	else:
-		column.add_child(rows)
+	column.add_child(rows)
 	_more_button = null
-	if foldable:
-		var hidden: int = 0
-		for row: Dictionary in HqView.summary_rows(HqView.build_summary(_tree_pairs(), _texts), _texts, false):
-			hidden += int(row.get("hidden", 0))
-		_more_button = _styled_button(String(_texts.get("more_close", "")) if _summary_open else String(_texts.get("more_open", "%d")) % hidden, true)
-		_more_button.custom_minimum_size.y = 24.0 * _s
-		_more_button.add_theme_font_size_override("font_size", _px("option_small_font_size"))
-		_more_button.pressed.connect(toggle_summary)
-		column.add_child(_more_button)
 	return box
+
+
+## UX2 (N4): the "Show all N more stats" button, pinned under the scrolling build box so it is never below the fold. Null when nothing folds.
+func _more_stats_button() -> Button:
+	if not summary_foldable():
+		return null
+	var hidden: int = 0
+	for row: Dictionary in HqView.summary_rows(HqView.build_summary(_tree_pairs(), _texts), _texts, false):
+		hidden += int(row.get("hidden", 0))
+	var button: Button = _styled_button(String(_texts.get("more_close", "")) if _summary_open else String(_texts.get("more_open", "%d")) % hidden, true)
+	button.custom_minimum_size.y = 26.0 * _s
+	button.add_theme_font_size_override("font_size", _px("option_small_font_size"))
+	button.pressed.connect(toggle_summary)
+	return button
 
 
 ## META5b: "Company Benefits (every loadout)": the owned ranks and what they add, apart from the tree picks above. Pinned under the scrolling build box so it is never below the fold. Null when none owned.
@@ -753,8 +777,10 @@ func _stale_notice(inner: float) -> Control:
 	column.add_theme_constant_override("separation", roundi(5.0 * _s))
 	notice.add_child(column)
 	var warn: Color = _color("option_warn_color")
-	column.add_child(_label(String(_texts.get("stale_title", "")), _px("option_body_font_size"), warn, inner - 16.0 * _s))
-	column.add_child(_label(String(_texts.get("stale_line", "")), _px("option_small_font_size"), _color("prompt_text_color"), inner - 16.0 * _s))
+	var over: bool = HqView.stale_kind(_state.get("problems", [])) == "budget"
+	column.add_child(_label(String(_texts.get("over_budget_title" if over else "stale_title", "")), _px("option_body_font_size"), warn, inner - 16.0 * _s))
+	var line: String = String(_texts.get("over_budget_line", "%d")) % int(_state.get("budget", 0)) if over else String(_texts.get("stale_line", ""))
+	column.add_child(_label(line, _px("option_small_font_size"), _color("prompt_text_color"), inner - 16.0 * _s))
 	_reset_button = _styled_button(String(_texts.get("stale_button", "Reset")), true)
 	_reset_button.pressed.connect(reset_stale)
 	column.add_child(_reset_button)
@@ -764,7 +790,7 @@ func _stale_notice(inner: float) -> Control:
 func _footer() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(12.0 * _s))
-	var legend_text: String = String(_texts.get("legend", ""))
+	var legend_text: String = String(_texts.get("legend_benefits" if _tab == BENEFITS_TAB else "legend", ""))
 	if from_end:
 		legend_text += "  " + String(_texts.get("from_end", ""))
 	var legend := _label(legend_text, _px("option_small_font_size", 0.9), _color("option_flavor_color"))

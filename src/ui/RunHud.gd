@@ -14,6 +14,10 @@ var _room_type: String = "combat"
 var gold_layer: CanvasLayer = null
 var gold_badge: GoldBadge = null
 var _controller: RunController = null
+## UX2: the run-start note ("Benefits applied: ...", "Tree passives applied: n"), shown once in the top-right column under the room indicator and the gold, and faded out after `run_note_seconds`.
+var note_label: Label = null
+var _note_shown: bool = false
+var _note_wanted: bool = false
 
 
 func _ready() -> void:
@@ -31,9 +35,43 @@ func _ready() -> void:
 
 func _on_room_started(_index: int, _total: int, room_type: String, controller: RunController) -> void:
 	_sync_gold()
+	_note_wanted = not _note_shown
 	_room_type = room_type
 	label.text = indicator_text(controller.act_label(), controller.run_room_label(), controller.room_type_name())
 	_apply_layout()  # the plate is taller on a multi-act run
+
+
+## UX2: the run-start note, once per run start. Reads RunState.benefits and RunState.passives; nothing shows on an empty account.
+func _show_note(controller: RunController) -> void:
+	if _note_shown or controller == null or controller.state() == null:
+		return
+	if _choice_screen_up():
+		return  # the class pick or the start screen is still open: the note waits, so it is read in the room, not behind a panel
+	_note_shown = true
+	var lines: Array[String] = HqView.run_note_lines(controller.state().benefits, controller.state().passives, RunConfig.ui().get("hq", {}))
+	if lines.is_empty():
+		return
+	note_label = Label.new()
+	note_label.name = "RunNote"
+	note_label.text = char(10).join(PackedStringArray(lines))
+	note_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	gold_layer.add_child(note_label)
+	_apply_layout()
+	var tween: Tween = create_tween()
+	tween.tween_interval(float(UiConfig.run_ui().get("run_note_seconds", 9.0)))
+	tween.tween_property(note_label, "modulate:a", 0.0, 1.0)
+	tween.tween_callback(note_label.hide)
+
+
+func _choice_screen_up() -> bool:
+	var host: Node = get_parent()
+	for screen_name: String in ["ClassPickScreen", "StartScreen"]:
+		var screen: CanvasLayer = host.get_node_or_null(screen_name) as CanvasLayer
+		if screen != null and screen.visible:
+			return true
+	return false
 
 
 ## The plate's text: "Act 2 of 3" on its own line above "Room 14 of 30  -  Type"; a one-act run (empty `act_text`) has the room line only, as before.
@@ -77,6 +115,9 @@ func _process(_delta: float) -> void:
 	var class_pick: CanvasLayer = host.get_node_or_null("ClassPickScreen") as CanvasLayer
 	var game_over: CanvasLayer = host.get_node_or_null("GameOverScreen") as CanvasLayer
 	gold_layer.visible = not ((class_pick != null and class_pick.visible) or (game_over != null and game_over.visible))
+	if _note_wanted:
+		_show_note(_controller)
+		_note_wanted = not _note_shown
 
 
 func _on_gold_changed(total: int, delta: int) -> void:
@@ -117,6 +158,7 @@ func _apply_layout() -> void:
 	label.add_theme_font_size_override("font_size", roundi(float(cfg["indicator_font_size"]) * s))
 	label.add_theme_color_override("font_color", Color.html(String(cfg["indicator_text_color"])))
 	_apply_gold_layout(hud_cfg, vp, s)
+	_apply_note_layout(hud_cfg, vp, s)
 	_apply_icon()
 
 
@@ -130,3 +172,20 @@ func _apply_gold_layout(hud_cfg: Dictionary, vp: Vector2, s: float) -> void:
 	gold_badge.custom_minimum_size = rect.size
 	gold_badge.configure(roundi(float(map_cfg["hud_gold_font_size"]) * s), float(map_cfg["hud_gold_hold"]), float(map_cfg["hud_gold_rise"]) * s,
 		Color.html(String(map_cfg["gold_color"])), Color.WHITE, true)
+
+
+## The note sits under the gold readout's slot (always reserved, gold or not), right-aligned to the indicator's edge, small and clear of the middle of the screen.
+func _apply_note_layout(hud_cfg: Dictionary, vp: Vector2, s: float) -> void:
+	if note_label == null:
+		return
+	var cfg := UiConfig.run_ui()
+	var map_cfg: Dictionary = UiConfig.map_screen()
+	var gold := HudLayout.gold_rect(vp, hud_cfg, map_cfg, _acts_on())
+	var width: float = 304.0 * s
+	note_label.add_theme_font_size_override("font_size", roundi(float(cfg["option_small_font_size"]) * s))
+	note_label.add_theme_color_override("font_color", Color.html(String(cfg["option_flavor_color"])))
+	note_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	note_label.add_theme_constant_override("outline_size", maxi(roundi(3.0 * s), 2))
+	note_label.custom_minimum_size.x = width
+	note_label.size = Vector2(width, 0.0)
+	note_label.position = Vector2(gold.end.x - width, gold.end.y + 6.0 * s)

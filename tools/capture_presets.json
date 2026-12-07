@@ -457,6 +457,56 @@
             "--run-auto-choose=skip"
         ]
     },
+    "hq_rogue_overbudget": {
+        "description": "UX2 (N2): HQ for a Bleed build costing 310 shares on a scratch profile that has only 150: the 'Over budget' notice shows. Scratch files only.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_over.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts_bleed.json",
+        "screen": "hq"
+    },
+    "run_start_note": {
+        "description": "UX2: the run-start note (top right, under the room plate) listing applied Benefits ranks and tree passives. Room 1 of the arena-less run, --benefits and --passives set, captured at 2.0 s (it fades after 9 s). Never saves.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "2.0",
+        "extra": [
+            "--no-map",
+            "--run-room=1",
+            "--benefits=health_plan:2+lumbar_support:1",
+            "--passives=rogue:bl1+bl2+bl3"
+        ]
+    },
+    "hq_rogue_level": {
+        "description": "UX2: HQ with 445 shares earned, so the level bar is part full (45 of 50 into level 9), plus Benefit ranks and the Bleed build. Scratch files only.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1",
+            "--open-hq=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_445_ranks.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts_bleed.json",
+        "screen": "hq"
+    },
+    "hq_rogue_start_level": {
+        "description": "UX2: the start screen with 445 shares earned (the level bar part full). Scratch files only.",
+        "class": "rogue",
+        "scenario": "",
+        "after": "3.0",
+        "extra": [
+            "--runs-finished=1"
+        ],
+        "seed_profile": "tests/fixtures/hq/profile_445_ranks.json",
+        "seed_loadouts": "tests/fixtures/hq/loadouts_bleed.json",
+        "screen": "start"
+    },
     "hq_rogue": {
         "description": "META3b: the HQ screen for a Rogue loadout (Bleed Out, slot 1, no picks) with a scratch profile holding 400 shares. --open-hq=1 opens HQ over the run-2 start screen; drop it (-Extra with --open-hq=0 is refused, use -ReplaceExtra) to capture the start screen with its HQ button. Seeds screenshots/scratch/hq_rogue/ from tests/fixtures/hq (never the real profile or loadouts). Run mode.",
         "class": "rogue",

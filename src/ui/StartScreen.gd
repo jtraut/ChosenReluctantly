@@ -396,14 +396,12 @@ func _level_row(cfg: Dictionary, s: float, width: float) -> Control:
 	var line := _label(HqView.level_line(info, RunConfig.ui().get("hq", {})), roundi(float(cfg["option_small_font_size"]) * s), Color.html(String(cfg["option_accent_color"])), width)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(line)
-	var bar := HqScreen.SpendBar.new()
-	bar.fraction = HqView.level_fraction(info)
-	bar.fill_color = Color.html(String(cfg["option_accent_color"]))
-	bar.back_color = Color.html(String(cfg["option_disabled_color"]))
-	bar.edge_color = Color.html(String(cfg["option_card_border_color"]))
-	bar.custom_minimum_size = Vector2(width * 0.5, 7.0 * s)
+	var bar: HqScreen.SpendBar = HqScreen.level_bar(info, cfg, s, width * 0.5)
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(bar)
+	var purpose := _label(String(RunConfig.ui().get("hq", {}).get("level_purpose", "")), roundi(float(cfg["option_small_font_size"]) * s * 0.95), Color.html(String(cfg["option_flavor_color"])), width)
+	purpose.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(purpose)
 	return column
 
 

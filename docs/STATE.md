@@ -9,11 +9,11 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - Nothing. The subclass design pass is done (BUILD_DEPTH §15); D61 and D62 wait on the director. UX2 closed 2026-12-07. The repo runs.
 
 ## Exact next step
-1. **qa: short TL7 re-check of 200a2d3.** (Done before it: gameplay-dev fix TL7 D1 (keep `seeded_launch` across a re-begin that reuses the live run's seed; `docs/reviews/2026-12-07-tl7-qa.md`), make `tl7_qa_test` green. Then a qa re-check (the pick-screen repro twice, hashes), then the docs pass for TL7 can ride with SC1a's.
-2. **Then SC1a** (subclass data and run plumbing, no content; ROADMAP brief), then qa; then SC1b's brief.
+1. **gameplay-dev: SC1a** (subclass data and run plumbing, no content; ROADMAP brief, under about 90 tool calls). Then qa.
+2. Then the docs pass for TL7 + SC1a together, and SC1b's brief.
 3. SC2-SC4 (subclass content) wait on D61 and D62. MD1 and tree/Benefit tuning wait on the director's play.
 
-**Next role:** qa (TL7 re-check).
+**Next role:** gameplay-dev (SC1a).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -33,7 +33,8 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- Nothing yet. (tech-writer note: `docs/ARCHITECTURE.md` is about 457 lines, over its ~400 target; trim in a later pass.)
+- **TL7** (e562b40, fix 200a2d3, qa 285c864/6b89ac8): README `--run-seed` row, "Since TL7 the same seed also fixes the starting hand: card shuffles, status rolls and camera-shake jitter are re-seeded each room from the run seed and the room's stream index; launches without it, Try again and the sims are unchanged." CHANGELOG entry; the reload soak tool fix (b57f3d9, Try again's node path, broken since META3b).
+- (tech-writer note: `docs/ARCHITECTURE.md` is about 457 lines, over its ~400 target; trim in a later pass.)
 
 ## Known issues
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.
@@ -70,6 +71,7 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - **UX2 qa nits (1bd8084):** R1 the run-start note's near-opaque panel can hide a top-right enemy for its 9 s (lower alpha or move it); N3 the note draws undimmed above a map-on event modal, about 10 px clear.
 - **UX2 smoke S3s (8f7dfdc), next HQ ux polish:** "0 of 50" in the level label, or a minimum fill, so an empty bar at a level's start doesn't read as a bug; a keyboard refund hint ("Enter to refund") next to "Click to refund"; check the run-start note's fade at 8.5 s and 10 s against a top-right spawn (no preset captures it yet); the level line gives no reason to care until MD1. Not checked live: keyboard refund, the Benefits tab by keyboard, Show all by keyboard, the Fire tab, 1366x768.
 - **The reload soak was broken from META3b until TL7 qa (b57f3d9):** it printed "RELOAD CYCLE OK" and then exited 1 on Try again's old node path. Soak "OK" claims in that window weren't real passes. It's fixed now; read the exit code, not the line.
+- Windowed captures that open the class pick write `user://last_class.json` (the remembered class, not the profile; TL7 qa). Harmless, but a capture could use a scratch path for it.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D60 answered; D61 and D62 open (subclasses). Next free: D63. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.

@@ -990,7 +990,7 @@ W-B's relics become Reading List, cc: All Staff and Office Supplies. W-D's becom
 - SIM1 floors and ceiling (MAP.md §11.4) hold. The Wizard's act 1 losses are measured and reported per room, not tuned (DF1's numbers wait for the director's play).
 - Charge decays, caps and is consumed exactly as specified; Spiteful Ward's nova respects its internal cooldown and can't chain through Thorned Boundary or a relic.
 
-## 15. Subclasses (game-lead design pass, 2026-12-07) [PROPOSED details]
+## 15. Subclasses (game-lead design pass, 2026-12-07; D61 and D62 decided the same day) [PROPOSED details]
 
 GDD §6 (2 subclasses per class and per element, each about 10 unique cards plus one unique passive, chosen during a run "at milestones") and GDD §14 items 7 and 8. META.md says subclasses get their own design pass and that a subclass passive is not a tree node. Director questions: **D61** (the lists) and **D62** (the pick timing), in `docs/OPEN_ITEMS.md`. The GDD §6 text stays as it is until he answers.
 
@@ -1023,7 +1023,7 @@ The spellblade design in §5 W-D, "D56 = A" (starting values there), becomes the
 - **The melee relic "Hands-On Approach" stays a relic,** which GDD §5 says only a player who picks it up gets. Battlemage raises its offer weight (x2) instead of granting it. Making the melee attacks the passive would change §5, so it isn't proposed.
 - **Required engine work:** the bot's close-range mode (W-D's "Bot"), and the relic hook that replaces the class's light and heavy attack definitions.
 
-### 15.3 Candidates for D61 (no card lists until the director picks)
+### 15.3 Candidates for D61 (decided 2026-12-07: D61 = as proposed. Card lists come in SC3/SC4)
 
 Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers including `damage_mult` and `slot_cooldown.<slot>`; triggers on `enemy_killed` (which carries the victim's statuses), `hit_landed`, `player_damaged`, `dash_ended`, `card_cast`, `room_cleared`. Not built: crits, enemy facing and "from behind", stealth and aggro, revive or cheat-death, a gold multiplier, cross-pool offers.
 
@@ -1036,7 +1036,7 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
 | Fire | **Phoenix** | Self-heal and a second chance | Once per act, a lethal hit leaves you at 25% max HP and bursts for fire damage in 3 m. | A cheat-death hook in `Health`: small to medium. Run-scoped. | none | Cremation Policy and Sprinkler System (small heals). Phoenix's cards heal through Burn kills; its passive is the revive. |
 | Fire | Smoke | Smoke screens, utility | A zone that blinds enemies (they miss more). Stealth paths need aggro, as Shadow does. | A "blind" status (enemy hit chance): medium. | low | Fire zones (Perpetual Flame, Working Lunch) |
 
-**Recommendation for D61:** Rogue = Assassin + Thief (Shadow cut); Fire = Destruction + Phoenix (Smoke cut); Wizard = Battlemage + Elementalist; Water's two later, with Water. Reasons:
+**Director decision 2026-12-07 (D61 = as proposed):** Rogue = Assassin + Thief (Shadow cut); Fire = Destruction + Phoenix (Smoke cut); Wizard = Battlemage + Elementalist; Water's two later, with Water. Reasons:
 - Shadow and Smoke both need the stealth and aggro system the GDD plans for later, and they overlap each other.
 - The four recommended ones are cheap in code and give the bot nothing new to learn.
 - They pull in different directions: one target, economy, spreading status, survival.
@@ -1049,7 +1049,7 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
   - (b) build Water and Elementalist before any Wizard pick;
   - (c) design a third Wizard subclass now (new design).
 
-  The recommendation is (a): it keeps the slices moving and costs nothing to replace once Elementalist lands.
+  **Decided (a), D61, 2026-12-07.** It keeps the slices moving and costs nothing to replace once Elementalist lands.
 
 ### 15.5 Pick timing (D62)
 
@@ -1060,7 +1060,7 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
 | **C (recommended)** | 1 of 4: either side's two | 1 of 2 from the other side | Fits GDD §5's "lean toward one side" dual-class idea: the player decides which side comes first. Same code as A, plus a mixed screen. |
 | D | class at room 5 of act 1, element after act 1 | nothing | A new mid-act milestone node; the map generator changes. |
 
-Recommendation C. Every option is data in SC1 except D (a map change).
+**Decided: C (D62, 2026-12-07).** Every option is data in SC1 except D (a map change).
 
 ### 15.6 Slices (sketch for the ROADMAP; each one sitting, smaller than MAP3b's)
 
@@ -1075,7 +1075,7 @@ Recommendation C. Every option is data in SC1 except D (a map change).
 - **SC2, Battlemage:** W-D's split. (1) the bot's close-range mode and its gate, no content; (2) the attack-override relic hook and the "Hazard pay" passive; (3) cards and data; (4) one tuning sitting. Starts after D61 confirms the Wizard's interim answer.
 - **SC3 Rogue subclasses** and **SC4 Fire subclasses:** one gameplay-dev sitting each for data plus small hooks (the money stat and cross-pool slot; cheat-death), then qa with SIM1 at 72 runs, smoke, docs. After D61.
 - **Elementalist and the Water subclasses:** with Water.
-- **While D61 and D62 wait:** SC1 and the `--run-seed` shuffle micro-sitting can both chain.
+- **D61 and D62 answered 2026-12-07,** so SC2-SC4 are unblocked after SC1. SC1 and the `--run-seed` shuffle micro-sitting can both chain.
 
 ## Decided in this doc (game-lead defaults, logged in DECISIONS "2026-11-02 - BD0")
 

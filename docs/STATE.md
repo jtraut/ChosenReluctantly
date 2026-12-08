@@ -3,15 +3,15 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-07 (director playtest notes triaged; D61/D62 answered; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. The subclass design pass is done (BUILD_DEPTH §15); D61 and D62 wait on the director. UX2 closed 2026-12-07. The repo runs.
+- Nothing. D61 (as proposed) and D62 (C) are recorded in GDD §6 and BUILD_DEPTH §15. The director's 2026-12-07 playtest notes are triaged: bugs -> UX3 (ROADMAP brief), design asks -> D63 and D64. The repo runs.
 
 ## Exact next step
 1. **gameplay-dev: SC1a** (subclass data and run plumbing, no content; ROADMAP brief, under about 90 tool calls). Then qa.
 2. Then the docs pass for TL7 + SC1a together, and SC1b's brief.
-3. SC2-SC4 (subclass content) wait on D61 and D62. MD1 and tree/Benefit tuning wait on the director's play.
+3. **ux-designer: UX3** (the director's playtest bugs; ROADMAP brief), then qa, smoke. Then SC1b -> SC1c -> SC2-SC4 (unblocked by D61/D62; SC3's Assassin list waits on D64). MD1 after SC4 (DECISIONS 2026-12-07 "Playtest triage"); tree/Benefit tuning waits on his play with shares spent.
 
 **Next role:** gameplay-dev (SC1a).
 
@@ -33,10 +33,13 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **D61 = as proposed, D62 = C** (director 2026-12-07; GDD §6 "Final selection", BUILD_DEPTH §15): RESOLVED entries with the answers, CHANGELOG `[Director decision]`. D61 includes option (a): Battlemage alone with a skip until Water.
+- **Director playtest notes 2026-12-07** (RESOLVED, "recorded"): Complacency Trap wording, give-up modal scroll, merchant cap note -> UX3; the ambush Rogue kit -> D64; ARPG stat depth and combat engagement -> D63 (also a partial answer to vision check round 2, Q1); "still easy, Bleed Rogue with some Burn felt strong" on an empty account (91 shares unspent, 4 runs finished, 1 win) -> MD1 input; the give-up Cancel path he found (no change).
 - **TL7** (e562b40, fix 200a2d3, qa 285c864/6b89ac8): README `--run-seed` row, "Since TL7 the same seed also fixes the starting hand: card shuffles, status rolls and camera-shake jitter are re-seeded each room from the run seed and the room's stream index; launches without it, Try again and the sims are unchanged." CHANGELOG entry; the reload soak tool fix (b57f3d9, Try again's node path, broken since META3b).
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 457 lines, over its ~400 target; trim in a later pass.)
 
 ## Known issues
+- **Director 2026-12-07: a Bleed Rogue (with some Burn) won on an empty account and felt easy.** Profile: 4 runs finished, 1 win, 3 that didn't pass the act 1 boss, 0 shares spent. That's inside GDD §9a's 3-5 tries on paper, but he reads it as easy. MD1 input, with SIM's human Rogue (17/36 empty) and the Bleed share rows.
 - META3 qa nits (31d5fee, non-blocking): N1 the game-over Try again and HQ buttons overlap the card hand at 1152x648 (older than META3); N2 the TL5 guard treats a `screen` key as typed, so a preset with `--run-room=N` and `screen` would skip the node check; N4 `seed_hq_scratch.ps1 -Dir` overwrites the profile and loadouts in any folder it's given. N3 is in META3c.
 - The Bleed notables and keystones in a real windowed run were not seen live (META3 and META3c smoke proved max HP and the log line only).
 - **Next HQ ux polish (after META5b):** pulse timing (0.35 s / 0.5 s) seen only as frozen frames; no live keyboard or controller walk of HQ (trees or Benefits); "Your build" scrolls in the side panel, so on a big build the notables and the "Show all" button sit below the fold (penalties stay first). META4 smoke's keystone labels and side-panel focus were fixed in META5b.
@@ -74,9 +77,9 @@ Last updated: 2026-12-07 (UX2 closed; latest tag `playtest-2026-12-07-UX2`). STA
 - Windowed captures that open the class pick write `user://last_class.json` (the remembered class, not the profile; TL7 qa). Harmless, but a capture could use a scratch path for it.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D60 answered; D61 and D62 open (subclasses). Next free: D63. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.
+**D-numbers:** D21-D62 answered; D63 (ARPG stat depth) and D64 (ambush Rogue kit) open. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D61, D62 (subclasses), eyes 75; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: D63, D64, eyes 75; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

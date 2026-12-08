@@ -278,7 +278,15 @@ No off-class or off-element cards, with these planned exceptions:
 | Wizard | Battlemage **[DIRECTOR DECISION, 2026-11-24]** | Close-range caster with a ward that pays off in the crowd (BUILD_DEPTH W-D). The director played the `wizard-ward-battlemage` deck: "fun, synergies working". Its design is the §4a spellblade direction (D56 = A, 2026-11-28); the deck stays as it plays. |
 | Wizard | Elementalist | Access to extra elements |
 
-Subclass lists above exceed 2 per source in some cases. They are brainstorm material. Final selection is **[OPEN]**.
+Subclass lists above exceed 2 per source in some cases. They are brainstorm material.
+
+### Final selection **[DIRECTOR DECISION, 2026-12-07] (D61 = as proposed, D62 = C)**
+- **Rogue: Assassin + Thief.** Shadow is cut (it needs the stealth and aggro system, §15).
+- **Fire: Destruction + Phoenix.** Smoke is cut (same reason).
+- **Wizard: Battlemage + Elementalist.** Elementalist ships with Water. Until then the Wizard's class-side pick offers Battlemage alone, with a skip.
+- **Water's two subclasses** are chosen when Water is built.
+- **Pick timing (D62 = C):** both picks follow an act boss. After act 1 the player picks any 1 of the 4 options (class or element side). After act 2 they pick 1 of the other side's 2.
+- Passives, card counts and the pick rules are in `docs/BUILD_DEPTH.md` §15.
 
 ---
 
@@ -478,8 +486,8 @@ The director provides top-level design direction only. Roles are defined as docu
 4. Elementalist: all elements, or pick one extra?
 5. Do elemental reactions exist, and when?
 6. ~~Passive point currency and pacing.~~ Resolved 2026-12-02 (D58 = A, D59 = A, D60 = B, §8): shares are the points, one wallet, bosses and elites pay. Pacing values are data in `docs/META.md`.
-7. Final subclass lists (2 per class and element). Proposed in `docs/BUILD_DEPTH.md` §15 (2026-12-07); D61.
-8. Subclass pick timing in a run. Proposed in `docs/BUILD_DEPTH.md` §15.5; D62.
+7. ~~Final subclass lists.~~ Resolved 2026-12-07 (D61, §6): Rogue Assassin + Thief, Fire Destruction + Phoenix, Wizard Battlemage + Elementalist (with Water).
+8. ~~Subclass pick timing in a run.~~ Resolved 2026-12-07 (D62 = C, §6): 1 of 4 after act 1, the other side after act 2.
 9. Game name. Front-runner: **Chosen, Reluctantly** (also fits the "choose your cards carefully" mechanic).
 10. ~~Final tone: how far to push the satire.~~ Resolved 2026-11-20 (§11): edgy and lightly offensive, with lazy, self-deprecating heroes. Open: the modernized class names (§11 "Setting").
 11. Card unlock conditions for `locked` cards (§9 Loadouts).

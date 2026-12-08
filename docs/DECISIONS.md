@@ -3414,3 +3414,11 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **GDD §14 item 4 (Elementalist) waits for a third element.** With Fire and Water only, both options grant the same content.
 - **SC1 is split into SC1a (data and plumbing, with a `--subclass=` debug flag), SC1b (the pick hook) and SC1c (ux),** so each fits one sitting. The timing is data, so the engine can chain before D62.
 - **TL7 seeds the hand only on a `--run-seed` launch.** A normal launch stays randomized, and the sims keep their own seeds. [Rejected: seeding every run from its run seed, which changes normal launches for no player benefit.]
+
+## 2026-12-07 - Playtest triage (game-lead, after the director's notes on the UX2 build)
+- **"D61, your recommendations sound good" includes option (a)** for the Wizard (Battlemage alone, with a skip, until Water), since (a) was the recommendation inside D61. [Rejected: re-asking (a)/(b)/(c). Cheap to reverse: it's one subclass file.]
+- **UX3 runs after SC1a and before SC1b.** SC1a is briefed and touches no UI, and UX3 fixes what the director hits on his next play. [Rejected: UX3 first, which delays a ready gameplay-dev sitting for no gain; and after SC1c, which leaves the scroll bug in his next two builds.]
+- **"Recovery cooldown" is fixed at the shared stat label,** not in the one event, so every slot-cooldown line says which slot and key. [Rejected: rewording the Complacency Trap alone.]
+- **The merchant cap note stays a bug report** although the director wrote "nevermind that other part". Read in context, the "nevermind" is about backing out of the give-up modal (he found Cancel); the note inconsistency was not retracted. UX3 reproduces it first. [Rejected: dropping it.]
+- **MD1 waits until after SC4.** Subclasses add power from act 2 on, so tuning difficulty first would be redone. The director's win on an empty account (Bleed Rogue, 1 win in 4 finished runs, 91 shares unspent) is logged as MD1 input. [Rejected: pulling MD1 forward now. Cheap to reverse if the director wants difficulty sooner.]
+- **The ARPG stat sheet (D63) and the ambush kit (D64) go to the director,** not decided here. Both change design: D63 touches Pillar 1 (a random dodge stat against dodge skill) and GDD §8's gear; D64 changes BUILD_DEPTH §15.3's Assassin guidance.

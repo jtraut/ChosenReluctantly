@@ -1,0 +1,13 @@
+{
+	"id": "long_cleric",
+	"display_name": "The Compliance Cleric",
+	"side": "class",
+	"parent": "rogue",
+	"concept": "A patient, stab-in-the-back build that rewards opening every fight with a utility card and finishing from behind, trading raw sustain for burst damage on the first hit of each room, with a few extra words to fill.",
+	"passive": {
+		"rule_text": "After a utility card, your next attack deals 40% more and ignores 10 armor; a kill refunds half its cooldown per room.",
+		"modifiers": [ { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.1 } ],
+		"triggers": []
+	},
+	"pool": "test_long_rogue_b"
+}

@@ -450,3 +450,117 @@ func test_the_a_and_b_timing_shapes_validate_and_an_older_save_has_no_hook_marke
 	assert_int(RunState.from_dict(data).subclass_hook_act).is_equal(0)
 	data["subclass_hook_act"] = -4
 	assert_int(RunState.from_dict(data).subclass_hook_act).is_equal(0)  # a negative marker is clamped
+
+
+# ---- re-check of the B1 fix (ab9b00f): the transient resume_to_act_end flag ----
+
+## Saves `state`, drops the live run and loads the save into a fresh RunMain; returns the loaded state after a few frames.
+func _reload_main() -> Main:
+	RunSession.clear()
+	assert_bool(RunSave.load_save()).is_true()
+	var resumed: Main = (load(RUN_MAIN_PATH) as PackedScene).instantiate()
+	add_child(resumed)
+	auto_free(resumed)
+	await _frames(5)
+	return resumed
+
+
+func test_b1_recheck_the_stale_pick_reload_reaches_act_2_and_a_second_reload_stays_there() -> void:
+	_load(VALID_DIR)
+	var state: RunState = _start_at_act_end(1)
+	var main: Main = await _spawn()
+	await _clear_act_end(main)
+	assert_str(state.pending).is_equal(RunState.PENDING_SUBCLASS)
+	RunSession.clear()
+	main.queue_free()
+	await _frames()
+	SubclassDatabase.reset()
+	var resumed: Main = await _reload_main()
+	var loaded: RunState = RunSession.current
+	assert_int(loaded.act).is_equal(2)  # really on to act 2, not just "not locked"
+	assert_str(loaded.pending).is_equal(RunState.PENDING_NODE)
+	assert_bool(RunNodes.reachable_ids(loaded).size() > 0).is_true()
+	assert_bool(loaded.resume_to_act_end).is_false()  # consumed
+	assert_bool(RunSave.load_save() and RunSession.current.act == 2).is_true()
+	assert_bool(JSON.stringify(RunSession.current.to_dict()).contains("resume_to_act_end")).is_false()  # never saved
+	# a second reload straight after: still act 2, not act 3, nothing replayed
+	resumed.queue_free()
+	await _frames()
+	var again: Main = await _reload_main()
+	assert_int(RunSession.current.act).is_equal(2)
+	assert_str(RunSession.current.pending).is_equal(RunState.PENDING_NODE)
+	assert_bool(RunSession.current.resume_to_act_end).is_false()
+	assert_object(again).is_not_null()
+
+
+func test_b1_recheck_act_2_end_stale_pick_goes_to_act_3_not_further() -> void:
+	_load(VALID_DIR)
+	var state: RunState = _start_at_act_end(2)
+	state.subclasses = {"class": "test_assassin"}
+	var main: Main = await _spawn()
+	await _clear_act_end(main)
+	assert_str(state.pending).is_equal(RunState.PENDING_SUBCLASS)
+	RunSession.clear()
+	main.queue_free()
+	await _frames()
+	SubclassDatabase.reset()
+	var resumed: Main = await _reload_main()
+	assert_int(RunSession.current.act).is_equal(3)
+	assert_str(RunSession.current.pending).is_equal(RunState.PENDING_NODE)
+	assert_object(resumed).is_not_null()
+
+
+## A non-subclass dropped choice at an act's last node: the mini-boss's relic row saved with its offer gone (no subclass data at all).
+func test_b1_recheck_a_dropped_relic_row_at_the_act_1_boss_goes_to_the_act_end_flow() -> void:
+	var state: RunState = _start_at_act_end(1)
+	var main: Main = await _spawn()
+	await _win_room(main)
+	assert_str(state.pending).is_equal(RunState.PENDING_RELIC)
+	state.offer = []  # the relic offer is unreadable
+	assert_bool(RunSave.write(state)).is_true()  # autosave skips a mid-room state (not a boundary); write it as a hand-edited or stale save
+	RunSession.clear()
+	main.queue_free()
+	await _frames()
+	var resumed: Main = await _reload_main()
+	assert_int(RunSession.current.act).is_equal(2)
+	assert_str(RunSession.current.pending).is_equal(RunState.PENDING_NODE)
+	assert_bool(RunNodes.reachable_ids(RunSession.current).size() > 0).is_true()
+	assert_bool(RunSession.current.resume_to_act_end).is_false()
+	assert_object(resumed).is_not_null()
+
+
+func test_b1_recheck_a_dropped_card_reward_at_the_act_2_boss_goes_to_act_3() -> void:
+	var state: RunState = _start_at_act_end(2)
+	var main: Main = await _spawn()
+	await _clear_act_end(main)
+	assert_str(state.pending).is_equal(RunState.PENDING_NODE)
+	assert_int(state.act).is_equal(3)  # no subclass data: the act screen followed at once
+	# now the same at act 2 with the reward row's offer lost
+	RunSession.clear()
+	main.queue_free()
+	await _frames()
+	RunSave.delete_save()
+	var s2: RunState = _start_at_act_end(2)
+	var m2: Main = await _spawn()
+	await _win_room(m2)
+	m2.run_controller.pick_relic(s2.offer[0])
+	assert_str(s2.pending).is_equal(RunState.PENDING_REWARD)
+	s2.offer = []
+	assert_bool(RunSave.write(s2)).is_true()
+	RunSession.clear()
+	m2.queue_free()
+	await _frames()
+	var resumed: Main = await _reload_main()
+	assert_int(RunSession.current.act).is_equal(3)
+	assert_bool(RunSession.current.resume_to_act_end).is_false()
+	assert_object(resumed).is_not_null()
+
+
+func test_b1_recheck_the_final_boss_drops_a_choice_without_setting_the_flag() -> void:
+	var state: RunState = _start_at_act_end(3)
+	state.pending = RunState.PENDING_REWARD
+	state.offer = []
+	var loaded: RunState = RunState.from_dict(state.to_dict())
+	assert_bool(loaded.resume_to_act_end).is_false()  # no next act: the flag stays off
+	assert_int(loaded.act).is_equal(3)
+

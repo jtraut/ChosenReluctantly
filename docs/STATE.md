@@ -3,18 +3,18 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, default kept; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC1b briefed; eyes 76 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX3 qa PASS (5f161a9, b1cfe7a; suite 3385 in 259, 0 failures, +5 `ux3_qa`; hashes unchanged).** Playtester smoke check in progress, then the docs pass and a playtest tag. (TL7 and SC1a closed, docs a097a68; SC1b briefed.)
+- Nothing. UX3 closed 2026-12-09 (docs 6085978, tag `playtest-2026-12-09-UX3`). UX3b and SC1b are briefed in the ROADMAP. The repo runs.
 
 ## Exact next step
-1. **ux-designer: UX3** (the director's 2026-12-07 playtest bugs; ROADMAP brief, under about 60 tool calls), then qa, a playtester smoke check, docs. A new playtest tag after it.
+1. **ux-designer: UX3b** (one name per slot in authored text, data only; ROADMAP brief, under about 50 tool calls; follows eyes 76's default unless he answers first), then qa, docs.
 2. **gameplay-dev: SC1b** (the subclass pick hook; ROADMAP brief, under about 90 tool calls), then qa. Then SC1c (ux-designer, the pick screen), then the SC1b + SC1c docs pass.
 3. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
 4. Then SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
 
-**Next role:** ux-designer (UX3).
+**Next role:** ux-designer (UX3b).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -34,9 +34,7 @@ Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, de
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- **UX3** (b02ff3e): CHANGELOG entry: slot-cooldown labels name the slot and key ("Recovery slot (R) card cooldowns"); the give-up modal keeps its scroll through hover and refill and shows at least 2 whole rows (new `ui.json` `run_ui.relic_min_rows` 2); the merchant's "At the relic limit" note shows only at the cap (a one-line mapping fix in `RunMerchant.gd`). No new commands or assets.
-- **Eyes 75 expired, default kept** (added by UX2, unanswered at TL7's close; RESOLVED as "expired, default kept"): the HQ and start-screen level line stays "Difficulty modes will scale a little with your level (coming later)." The text is in `git show 6225b60:docs/OPEN_ITEMS.md`.
-- (tech-writer note: `docs/ARCHITECTURE.md` is about 470 lines, over its ~400 target; a dedicated trim pass with a full read.)
+- (tech-writer note: `docs/ARCHITECTURE.md` is 469 lines, over its ~400 target; a dedicated trim pass with a full read.)
 
 ## Known issues
 - **Director 2026-12-07: a Bleed Rogue (with some Burn) won on an empty account and felt easy.** Profile: 4 runs finished, 1 win, 3 that didn't pass the act 1 boss, 0 shares spent. That's inside GDD §9a's 3-5 tries on paper, but he reads it as easy. MD1 input, with SIM's human Rogue (17/36 empty) and the Bleed share rows.

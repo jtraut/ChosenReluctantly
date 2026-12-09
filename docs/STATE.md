@@ -6,7 +6,7 @@
 Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC1b briefed; eyes 76 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX3b: ux-designer sitting started 2026-12-09** (ROADMAP brief; eyes 76's default). If cut off: check `git log` for UX3b commits and a `Remaining:` list, then start a fresh ux-designer with it. The repo ran at 2c0efd7. (UX3 closed, tag `playtest-2026-12-09-UX3`; SC1b briefed.)
+- **UX3b built (ef6c60a; 38 `rule_text` fields in 16 files; new test `ux3b_slot_names`).** Its `Remaining:` (non-blocking, moved to Known issues): the two smoke S3s (give-up cell name touching the hex; HQ short labels on tree lines) and eyes 76. qa review in progress. (UX3 closed, tag `playtest-2026-12-09-UX3`; SC1b briefed.)
 
 ## Exact next step
 1. **ux-designer: UX3b** (one name per slot in authored text, data only; ROADMAP brief, under about 50 tool calls; follows eyes 76's default unless he answers first), then qa, docs.
@@ -34,6 +34,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **UX3b** (ef6c60a): CHANGELOG: relic and tree text names slots one way, "<Slot> slot (<key>)" (38 `rule_text` fields, wording only); new test `ux3b_slot_names` keeps new content to it; Off the Books' text shortened to the 110-character tile limit. README suite mention `ux3b_slot_names`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is 469 lines, over its ~400 target; a dedicated trim pass with a full read.)
 
 ## Known issues
@@ -75,6 +76,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - Untracked `.uid` files for `tl7_qa_test`, `tl7_run_seed_hand_test`, `ux2_hq_test`, `ux2_qa_test` sit in the working tree; SC1b's brief commits them.
 - SC1a qa nits (10db409): the D43/D49 x subclass_weight stacking is checked by reading only (SC1b's brief adds the test); `subclass_weight` can't go below 1.0 (fine unless design wants de-weighting).
 - **UX3 qa nits (b1cfe7a):** hand-written relic and tree `rule_text` still names slots the old way ("Movement cooldown +50%", "Attack: AoE cooldown -3%"); a later data-only ux pass aligns them to "<Slot> slot (<key>)" (DECISIONS 2026-12-09 "UX3 qa triage"). The shop bot now buys below-cap sacrifice relics at full score (MD1 input). The "Show all N more stats" list with the long names wasn't captured. Short-label headroom: "-12.5% Recovery (R) CD" would be 22 characters (none exist).
+- **UX3b leftovers (ef6c60a):** S3 "As Per the Attached Document" touches the hex icon on the give-up cells (padding in `RunOptionCard`'s `RELIC_CELL` had no effect; the cells come from another path); S3 Wizard HQ short labels ("-5% Attack (Q) CD" and others) sit on tree connector lines (label placement in `HqScreen.gd`). Next HQ ux polish.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 open (one name per slot; default the label form, UX3b). Next eyes number: 77.

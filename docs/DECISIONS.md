@@ -3446,3 +3446,10 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 ### 2026-12-09 — UX3 qa triage (qa b1cfe7a; game-lead)
 - **One name per slot, a later data-only pass.** The player sees "Attack: AoE" on the tile, "Area slot (E)" in the new labels, and "Attack: AoE cooldown" in hand-written relic and tree text. game-lead's call: a later ux polish pass rewrites the authored `rule_text` to the label form (slot + key), with no change to numbers. Not a director question: it's wording, cheap to reverse. Alternative rejected: leave three names (the same ambiguity he hit).
 - **The shop bot now values below-cap sacrifice relics at full score** (`FormulatedShop.gd` reads `needs_swap`, which UX3 corrected). Player purchase is unchanged and the four hashes hold. Accepted; MD1's SIM rows will include it. Alternative rejected: pin the bot to the old (wrong) flag.
+
+### 2026-12-09 — UX3b calls (ux-designer ef6c60a)
+- **"Attack: Single/AoE card" became "Attack slot (Q) card" / "Area slot (E) card"** ("Area" is the HUD name for the AoE slot), and a bare slot name gets "card" after it ("your next Attack slot (Q) card has no cooldown"). Alternative rejected: "Attack: AoE slot (E)", which keeps the third name.
+- **Card-type phrases stay** ("Utility cast", "Utility or Movement card", "Movement cards"): they name a kind of card, not a slot stat. The `ux3b_slot_names` test allows them.
+- **Off the Books' text was shortened** to fit the 110-character relic tile limit (`bd3a_ux`); same meaning.
+- **Debug-only text** (`scenarios.json` notes, debug deck descriptions) keeps the old names; not player-facing.
+- **Keys are static in authored text** too (as in UX3); a display-time key token waits for a rebind screen.

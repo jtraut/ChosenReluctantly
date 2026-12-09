@@ -32,7 +32,7 @@ Nothing right now. Next up from me: STAT0, the stat and gear design pass you ask
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-**76. One name per card slot** (UX3). You now see three names for one slot: the slot tile says "Attack: AoE", the new cooldown labels say "Area slot (E)", and older relic and tree text says "Attack: AoE cooldown" or "Movement cooldown". Default: the label form, "Area slot (E)", everywhere in written text (UX3b sweeps it); the tile names stay. Say "tile names" if you'd rather everything said "Attack: AoE", or give your own names.
+**76. One name per card slot** (UX3, UX3b). Relic and tree text now says "Area slot (E)" and "Movement slot (Ctrl)" (UX3b). The slot's own name, "Attack: Single" / "Attack: AoE", still shows on a card's slot chip in rewards and the shop, in deck-rule messages ("Attack: AoE needs N unique cards"), in the loadout editor's counts, and in generated card text (Momentum: "Next Attack: Single cast has no cooldown"), so the two forms can sit on one screen. Default: keep "Attack: Single" / "Attack: AoE" as the slot names there. Say "rename" to make those say "Attack slot (Q)" / "Area slot (E)" too (one data field plus test updates), or give your own names.
 
 (75, the level line, expired with its default kept: the line stays as it is.)
 

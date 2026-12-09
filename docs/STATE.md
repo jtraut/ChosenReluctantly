@@ -6,7 +6,7 @@
 Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC1b briefed; eyes 76 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX3b built (ef6c60a; 38 `rule_text` fields in 16 files; new test `ux3b_slot_names`).** Its `Remaining:` (non-blocking, moved to Known issues): the two smoke S3s (give-up cell name touching the hex; HQ short labels on tree lines) and eyes 76. qa review in progress. (UX3 closed, tag `playtest-2026-12-09-UX3`; SC1b briefed.)
+- **UX3b built (ef6c60a; 38 `rule_text` fields in 16 files; new test `ux3b_slot_names`).** Its `Remaining:` (non-blocking, moved to Known issues): the two smoke S3s (give-up cell name touching the hex; HQ short labels on tree lines) and eyes 76. qa review in progress (interim, no verdict: items 1, 2, 4, 6 pass; data diff = 38 `rule_text` leaves only). qa `Remaining:` at 3d4752e: (1) the full suite result (expected 3392 in 261); (2) the four sim hashes; (3) `godot --headless --path . --import --quit` after the suite, to generate `ux3b_slot_names_test.gd.uid`; (4) commit that and the four untracked `.uid` files, and write `docs/reviews/2026-12-09-ux3b-qa.md`. If cut off, a fresh qa does these four. (UX3 closed, tag `playtest-2026-12-09-UX3`; SC1b briefed.)
 
 ## Exact next step
 1. **ux-designer: UX3b** (one name per slot in authored text, data only; ROADMAP brief, under about 50 tool calls; follows eyes 76's default unless he answers first), then qa, docs.

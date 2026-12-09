@@ -829,6 +829,7 @@ func _wire_subclass_focus(in_footer: Array[int]) -> void:
 		tiles[i].focus_neighbor_left = tiles[i].get_path_to(tiles[maxi(i - 1, 0)])
 		tiles[i].focus_neighbor_right = tiles[i].get_path_to(tiles[mini(i + 1, tiles.size() - 1)])
 		tiles[i].focus_neighbor_top = tiles[i].get_path_to(tiles[i])
+		tiles[i].focus_neighbor_bottom = tiles[i].get_path_to(tiles[i])  # no skip: Down stays put (overridden below when a skip exists)
 	if tiles.is_empty() or in_footer.is_empty():
 		return
 	var skip: Button = _option_buttons[in_footer[0]]

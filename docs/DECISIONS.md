@@ -3462,3 +3462,8 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Skip is its own option kind, `subclass_skip`**, so it never costs a reject.
 - **A pick opens only on map runs** (`--no-map` runs have no acts).
 - **Fixture data reaches a run in tests by `SubclassDatabase.load_all(fixture dir, pools)`**, not a launch flag.
+
+### 2026-12-09 — SC1b qa triage (qa cbe24de; game-lead)
+- **The pick-time card reject keeps costing a reject** (BUILD_DEPTH §15.1 rule 5's "normal reward flow", taken literally). It's unseen until a subclass ships, so it goes to OPEN_ITEMS "Waiting for a later slice" with default keep, not to eyes now. Alternative rejected: make it free now, before the director has felt it.
+- **Skip whenever exactly one option is left, act 2's remaining side included** (rule 4, D61 (a)): no change.
+- **The pick-time card offer gets its own RNG stream** in the B1 fix sitting (qa: it reused the reward stream the boss offer had just used, so the two offers' rolls were correlated). It's cheap now and would shift seeds once content ships. Alternative rejected: leave it correlated.

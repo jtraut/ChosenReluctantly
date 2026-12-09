@@ -38,6 +38,10 @@ Reply with the number and a word or two. **Each item has a default. If it's stil
 
 Next new number: 77.
 
+## Waiting for a later slice
+
+- **When the first subclass ships (SC2-SC4): should rejecting the pick-time card offer cost a reject?** Right after a subclass pick you're offered up to 3 of its cards. As built, rejecting them spends one of the run's 3 rejects, like any reward, and it comes right after the boss's own card offer. Default: keep it. You'll see it first when SC2's Battlemage ships; tell me then if it stings.
+
 ## Later, optional
 
 - **Modern class names?** The Wizard may become the "IT Wizard" (your lean) and the others get modern names too (GDD §11 "Setting"). No default needed: names change in a naming pass when story work is scheduled. Send other name ideas whenever you have them.

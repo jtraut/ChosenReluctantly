@@ -2342,7 +2342,7 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
   - **Files likely:** `src/ui/RunPromptScreen.gd`, `src/ui/RunOptionCard.gd`, `data/run.json`; `src/run/Merchant.gd` only if the flag itself is wrong (then it's a gameplay-dev line; say so in the hand-back).
   - **GDD:** §4a relic cap and give-up, §11 presentation.
   - **Then:** qa, a playtester smoke check, docs.
-- [ ] **UX3b, one name per slot in authored text (game-lead brief 2026-12-09; UX3 qa b1cfe7a and smoke 27fff93 S2; DECISIONS "UX3 qa triage"; eyes 76). ux-designer, one sitting, under about 50 tool calls. Data only. `safe to chain`** (wording only; no number changes).
+- [ ] **UX3b (built ef6c60a; qa PASS 6a43ad5; docs pass with SC1b's), one name per slot in authored text (game-lead brief 2026-12-09; UX3 qa b1cfe7a and smoke 27fff93 S2; DECISIONS "UX3 qa triage"; eyes 76). ux-designer, one sitting, under about 50 tool calls. Data only. `safe to chain`** (wording only; no number changes).
   - **Goal:** every place a player reads a slot's name uses one form, eyes 76's default: the UX3 label form, "<Slot> slot (<key>)" (Attack Q, Area E, Utility F, Movement Ctrl, Recovery R), so "Movement cooldown +50%" never reads as "all cooldowns".
   - **Acceptance:**
     1. Sweep hand-written `rule_text` and descriptions in `data/` (relics, trees, Benefits, events, cards, statuses) for slot names ("Movement cooldown", "Attack: AoE cooldown", "Recovery base cooldown" and the like) and rewrite them in the label form. No number or effect changes; diff only text fields.
@@ -2367,6 +2367,7 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
   - **Also:** commit the four untracked `.uid` files (`tests/unit/tl7_qa_test.gd.uid`, `tl7_run_seed_hand_test.gd.uid`, `ux2_hq_test.gd.uid`, `ux2_qa_test.gd.uid`).
   - **Out of scope:** the real pick screen and card peek (SC1c), any real subclass (SC2-SC4), Elementalist and Water.
   - **Files likely:** `src/run/RunController.gd` (the act-end flow), `src/run/RunState.gd`, `src/run/RunSave.gd`, `src/run/RunConfig.gd`, `src/run/SubclassStart.gd`, `src/run/RewardOffer.gd`, the bot sim's run driver, `data/run.json`, a placeholder UI scene or `RunPromptScreen`, tests.
+  - **The `.uid` files:** done by qa in 6a43ad5.
   - **If it runs long:** stop after acceptance 1-5 and 9 with a `Remaining:` list (the bots and placeholder screen go to a second sitting).
   - **Then:** qa. No playtest: nothing shows without subclass data. Docs pass with SC1c's.
 - [ ] **SC1c, the pick screen (ux-designer; after SC1b):** passive text, a peek at 3 cards per option, keyboard and controller, 1152x648 and 1366x768.

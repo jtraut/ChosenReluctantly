@@ -6,19 +6,19 @@
 Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC1b briefed; eyes 76 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX3b built (ef6c60a; 38 `rule_text` fields in 16 files; new test `ux3b_slot_names`).** Its `Remaining:` (non-blocking, moved to Known issues): the two smoke S3s (give-up cell name touching the hex; HQ short labels on tree lines) and eyes 76. qa review in progress (interim, no verdict: items 1, 2, 4, 6 pass; data diff = 38 `rule_text` leaves only). qa `Remaining:` at 3d4752e: (1) the full suite result (expected 3392 in 261); (2) the four sim hashes; (3) `godot --headless --path . --import --quit` after the suite, to generate `ux3b_slot_names_test.gd.uid`; (4) commit that and the four untracked `.uid` files, and write `docs/reviews/2026-12-09-ux3b-qa.md`. If cut off, a fresh qa does these four. (UX3 closed, tag `playtest-2026-12-09-UX3`; SC1b briefed.)
+- **UX3b qa PASS (6a43ad5; suite 3392 in 261, 0 failures; hashes unchanged).** Its docs pass rides with SC1b's; UX3b closes then.
+- **SC1b: gameplay-dev sitting started 2026-12-09** (ROADMAP brief). If cut off: check `git log` for SC1b commits and a `Remaining:` list, then start a fresh gameplay-dev with it. The repo ran at 6a43ad5.
 
 ## Exact next step
-1. **ux-designer: UX3b** (one name per slot in authored text, data only; ROADMAP brief, under about 50 tool calls; follows eyes 76's default unless he answers first), then qa, docs.
-2. **gameplay-dev: SC1b** (the subclass pick hook; ROADMAP brief, under about 90 tool calls), then qa. Then SC1c (ux-designer, the pick screen), then the SC1b + SC1c docs pass.
-3. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
-4. Then SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
+1. **gameplay-dev: SC1b** (the subclass pick hook; ROADMAP brief, under about 90 tool calls), then qa. Then SC1c (ux-designer, the pick screen), then the UX3b + SC1b + SC1c docs pass.
+2. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
+3. Then SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
 
-**Next role:** ux-designer (UX3b).
+**Next role:** gameplay-dev (SC1b).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
-- **Suite after UX3 (qa b1cfe7a): 3385 in 259, 0 failures; 3390 in 260 with `ux3_qa`.**
+- **Suite after UX3b (qa 6a43ad5): 3392 in 261, 0 failures.**
 
 ## Older baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -73,9 +73,9 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - **UX2 smoke S3s (8f7dfdc), next HQ ux polish:** "0 of 50" in the level label, or a minimum fill, so an empty bar at a level's start doesn't read as a bug; a keyboard refund hint ("Enter to refund") next to "Click to refund"; check the run-start note's fade at 8.5 s and 10 s against a top-right spawn (no preset captures it yet); the level line gives no reason to care until MD1. Not checked live: keyboard refund, the Benefits tab by keyboard, Show all by keyboard, the Fire tab, 1366x768.
 - **The reload soak was broken from META3b until TL7 qa (b57f3d9):** it printed "RELOAD CYCLE OK" and then exited 1 on Try again's old node path. Soak "OK" claims in that window weren't real passes. It's fixed now; read the exit code, not the line.
 - Windowed captures that open the class pick write `user://last_class.json` (the remembered class, not the profile; TL7 qa). Harmless, but a capture could use a scratch path for it.
-- Untracked `.uid` files for `tl7_qa_test`, `tl7_run_seed_hand_test`, `ux2_hq_test`, `ux2_qa_test` sit in the working tree; SC1b's brief commits them.
 - SC1a qa nits (10db409): the D43/D49 x subclass_weight stacking is checked by reading only (SC1b's brief adds the test); `subclass_weight` can't go below 1.0 (fine unless design wants de-weighting).
 - **UX3 qa nits (b1cfe7a):** hand-written relic and tree `rule_text` still names slots the old way ("Movement cooldown +50%", "Attack: AoE cooldown -3%"); a later data-only ux pass aligns them to "<Slot> slot (<key>)" (DECISIONS 2026-12-09 "UX3 qa triage"). The shop bot now buys below-cap sacrifice relics at full score (MD1 input). The "Show all N more stats" list with the long names wasn't captured. Short-label headroom: "-12.5% Recovery (R) CD" would be 22 characters (none exist).
+- **UX3b qa nits (6a43ad5):** the slot-name test misses a bare "Area cooldown"/"Attack cooldown" and lowercase forms (none shipped); generated card text (`CardSummary._slot_name`) still uses the tile names (eyes 76).
 - **UX3b leftovers (ef6c60a):** S3 "As Per the Attached Document" touches the hex icon on the give-up cells (padding in `RunOptionCard`'s `RELIC_CELL` had no effect; the cells come from another path); S3 Wizard HQ short labels ("-5% Attack (Q) CD" and others) sit on tree connector lines (label placement in `HqScreen.gd`). Next HQ ux polish.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 

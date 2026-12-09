@@ -8,7 +8,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 ## In progress
 - **UX3b qa PASS (6a43ad5; suite 3392 in 261, 0 failures; hashes unchanged).** Its docs pass rides with SC1b's; UX3b closes then.
 - **SC1b qa re-check PASS (8c4db64; suite 3421 in 263, 0 failures; hashes unchanged; reload soak exit 0).** Its docs pass rides with UX3b's and SC1c's.
-- **SC1c: ux-designer sitting started 2026-12-09** (ROADMAP brief). If cut off: check `git log` for SC1c commits and a `Remaining:` list, then start a fresh ux-designer with it.
+- **SC1c built (3c2c875, a50b615; no `Remaining:`).** qa review in progress, then a playtester smoke. Not seen yet: a live windowed pick inside RunMain (the captures come from `tools/Sc1cCapture.tscn` with fixtures in memory).
 
 ## Exact next step
 1. **ux-designer: SC1c** (the subclass pick screen; ROADMAP brief, under about 70 tool calls), then qa, a playtester smoke, then the UX3b + SC1b + SC1c docs pass and closes.
@@ -35,6 +35,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **SC1c** (3c2c875, a50b615): CHANGELOG (the pick screen: side badges, concept, passive, a 3-card peek with no RNG, skip in the footer, keyboard/controller/mouse, 2-4 options at both sizes; the subclass card offer names its subclass); new `ui.subclass` keys `card_title_named`, `card_line_named`, `passive_label`, `peek_label`, `pick_hint`, `peek_count` and `run_ui.option_subclass_width` (256); README: the capture tool `godot --path . res://tools/Sc1cCapture.tscn -- --size=1152x648 --mode=three|one|four|offer --out=<png>`, suite `sc1c_subclass_screen`; ARCHITECTURE: `src/ui/SubclassPeek.gd`, `RunOptionCard` `Look.SUBCLASS`.
 - **SC1b** (f86ffa3, qa FAIL cbe24de, fix ab9b00f, qa PASS 8c4db64): CHANGELOG (B1 found and fixed; the act-end resume also fixes a soft lock for any choice dropped from a save on an act's last node); README suite `sc1b_subclass_pick`; `data/run.json` `subclass_picks` (D62 = C as data) and `ui.subclass`; ARCHITECTURE: `src/run/SubclassPick.gd`, `RunState.PENDING_SUBCLASS`, save field `subclass_hook_act`, the wave sim's `_subclass_rng` stream.
 - **UX3b** (ef6c60a): CHANGELOG: relic and tree text names slots one way, "<Slot> slot (<key>)" (38 `rule_text` fields, wording only); new test `ux3b_slot_names` keeps new content to it; Off the Books' text shortened to the 110-character tile limit. README suite mention `ux3b_slot_names`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is 469 lines, over its ~400 target; a dedicated trim pass with a full read.)
@@ -79,6 +80,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - **UX3 qa nits (b1cfe7a):** hand-written relic and tree `rule_text` still names slots the old way ("Movement cooldown +50%", "Attack: AoE cooldown -3%"); a later data-only ux pass aligns them to "<Slot> slot (<key>)" (DECISIONS 2026-12-09 "UX3 qa triage"). The shop bot now buys below-cap sacrifice relics at full score (MD1 input). The "Show all N more stats" list with the long names wasn't captured. Short-label headroom: "-12.5% Recovery (R) CD" would be 22 characters (none exist).
 - **UX3b qa nits (6a43ad5):** the slot-name test misses a bare "Area cooldown"/"Attack cooldown" and lowercase forms (none shipped); generated card text (`CardSummary._slot_name`) still uses the tile names (eyes 76).
 - **UX3b leftovers (ef6c60a):** S3 "As Per the Attached Document" touches the hex icon on the give-up cells (padding in `RunOptionCard`'s `RELIC_CELL` had no effect; the cells come from another path); S3 Wizard HQ short labels ("-5% Attack (Q) CD" and others) sit on tree connector lines (label placement in `HqScreen.gd`). Next HQ ux polish.
+- **For SC2's gameplay-dev sitting (SC1c request):** add `subclass_id` to the subclass card-offer model (the UI infers it from the first card's pool today) and `concept` to the pick options.
 - **SC1b fix (ab9b00f):** the act-end resume also covers non-subclass dropped choices; only subclass cases are tested.
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.

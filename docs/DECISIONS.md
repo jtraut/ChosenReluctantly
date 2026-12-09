@@ -3472,3 +3472,10 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **A dropped choice on an act's last node (with a next act) resumes into the normal act-end flow** through a transient, unsaved `resume_to_act_end` flag read in `RunController.begin()`. It applies to any dropped choice there, not only subclass picks (the old path soft-locked for all of them). Alternative rejected: infer "room already won" from history in `begin()` (broke two qa flows).
 - **The pick-time card offer's stream is `stream_index() + 1000003`**, so no existing stream moves.
 - **"Stale card offer" means the held subclass id is gone from the data;** offered card ids aren't checked against `CardDatabase` (tests use ctx-only ids).
+
+### 2026-12-09 — SC1c calls (ux-designer 3c2c875, a50b615; game-lead)
+- **The card peek shows the lowest rarity first, then id** (deterministic, no RNG), so it shows what the pool mostly offers. Alternative rejected: rares first, which oversells the pool.
+- **Skip reuses the relic skip's `SKIP_FREE` look** ("Free" tag) under the panels. game-lead keeps "Free" rather than asking: a skip costs nothing, and the same control looks the same everywhere.
+- **Class is a filled badge, Element an outlined one**, so the side isn't shown by colour alone.
+- **The card offer's subclass name is inferred on the display side** from the first offered card's pool. ux asked gameplay-dev for `subclass_id` (and optionally `concept`) in the models: a small model change for SC2's sitting, not its own slice.
+- **Peek text at 4 options and 1152x648 is about 11-12 px.** game-lead keeps it rather than raising an eyes item: no real subclass exists yet, and 4 options only appear once both Rogue and Fire have two subclasses each (after SC4). Re-judge with real text at SC4's smoke.

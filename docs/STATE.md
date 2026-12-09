@@ -6,7 +6,7 @@
 Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC1b briefed; eyes 76 open). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. UX3 closed 2026-12-09 (docs 6085978, tag `playtest-2026-12-09-UX3`). UX3b and SC1b are briefed in the ROADMAP. The repo runs.
+- **UX3b: ux-designer sitting started 2026-12-09** (ROADMAP brief; eyes 76's default). If cut off: check `git log` for UX3b commits and a `Remaining:` list, then start a fresh ux-designer with it. The repo ran at 2c0efd7. (UX3 closed, tag `playtest-2026-12-09-UX3`; SC1b briefed.)
 
 ## Exact next step
 1. **ux-designer: UX3b** (one name per slot in authored text, data only; ROADMAP brief, under about 50 tool calls; follows eyes 76's default unless he answers first), then qa, docs.

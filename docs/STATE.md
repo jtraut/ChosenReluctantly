@@ -6,19 +6,18 @@
 Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 briefed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **SC1a built (fd1242a, gameplay-dev, about 47 tool calls; no `Remaining:`).** qa review in progress. Hashes held per gameplay-dev; full suite not run.
+- **SC1a qa PASS (10db409);** the TL7 + SC1a docs pass (tech-writer) is in progress. Then game-lead closes both.
 
 ## Exact next step
-1. **gameplay-dev: SC1a** (subclass data and run plumbing, no content; ROADMAP brief, under about 90 tool calls). Then qa.
-2. Then the docs pass for TL7 + SC1a together (with the D63/D64 lines below), and SC1b's brief.
-   - **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
+1. **tech-writer: the docs pass for TL7 + SC1a** (with every line under "Pending for the next docs pass"). Then game-lead closes TL7 and SC1a and writes SC1b's brief.
+2. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
 3. **ux-designer: UX3** (the director's playtest bugs; ROADMAP brief), then qa, smoke. Then SC1b -> SC1c -> SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
 
-**Next role:** gameplay-dev (SC1a).
+**Next role:** tech-writer (TL7 + SC1a docs pass).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
-- **Suite after UX2 (qa 1bd8084): 3347 in 254, 0 failures.**
+- **Suite after SC1a (qa 10db409): 3377 in 258, 0 failures** (plus 2 later `sc1a_qa` cases, 12 in all).
 
 ## Older baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -38,6 +37,7 @@ Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 bri
 - **D61 = as proposed, D62 = C** (director 2026-12-07; GDD §6 "Final selection", BUILD_DEPTH §15): RESOLVED entries with the answers, CHANGELOG `[Director decision]`. D61 includes option (a): Battlemage alone with a skip until Water.
 - **Director playtest notes 2026-12-07** (RESOLVED, "recorded"): Complacency Trap wording, give-up modal scroll, merchant cap note -> UX3; the ambush Rogue kit -> D64; ARPG stat depth and combat engagement -> D63 (also a partial answer to vision check round 2, Q1); "still easy, Bleed Rogue with some Burn felt strong" on an empty account (91 shares unspent, 4 runs finished, 1 win) -> MD1 input; the give-up Cancel path he found (no change).
 - **TL7** (e562b40, fix 200a2d3, qa 285c864/6b89ac8): README `--run-seed` row, "Since TL7 the same seed also fixes the starting hand: card shuffles, status rolls and camera-shake jitter are re-seeded each room from the run seed and the room's stream index; launches without it, Try again and the sims are unchanged." CHANGELOG entry; the reload soak tool fix (b57f3d9, Try again's node path, broken since META3b).
+- **SC1a** (fd1242a, qa 10db409): README `--subclass=<id>[+<id>]` (debug launch flag, exit 2 on an unknown id or two on one side, no save or profile write; every id is unknown until SC3), suite `sc1a_subclass`, `run.json` `rewards.subclass_weight` 1.5; CHANGELOG entry; ARCHITECTURE: `SubclassDatabase`, `SubclassStart`, the `subclass` pool kind, RunState `subclasses`/`subclass_passives`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 457 lines, over its ~400 target; trim in a later pass.)
 
 ## Known issues
@@ -77,6 +77,8 @@ Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 bri
 - **UX2 smoke S3s (8f7dfdc), next HQ ux polish:** "0 of 50" in the level label, or a minimum fill, so an empty bar at a level's start doesn't read as a bug; a keyboard refund hint ("Enter to refund") next to "Click to refund"; check the run-start note's fade at 8.5 s and 10 s against a top-right spawn (no preset captures it yet); the level line gives no reason to care until MD1. Not checked live: keyboard refund, the Benefits tab by keyboard, Show all by keyboard, the Fire tab, 1366x768.
 - **The reload soak was broken from META3b until TL7 qa (b57f3d9):** it printed "RELOAD CYCLE OK" and then exited 1 on Try again's old node path. Soak "OK" claims in that window weren't real passes. It's fixed now; read the exit code, not the line.
 - Windowed captures that open the class pick write `user://last_class.json` (the remembered class, not the profile; TL7 qa). Harmless, but a capture could use a scratch path for it.
+- Untracked `.uid` files for `tl7_qa_test`, `tl7_run_seed_hand_test`, `ux2_hq_test`, `ux2_qa_test` sit in the working tree; the next qa sitting commits them.
+- SC1a qa nits (10db409): the D43/D49 x subclass_weight stacking is checked by reading only (add a test in SC1b); `subclass_weight` can't go below 1.0 (fine unless design wants de-weighting).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.

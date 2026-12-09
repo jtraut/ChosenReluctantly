@@ -1,0 +1,196 @@
+class_name SubclassDatabase
+extends RefCounted
+## SC1a: the subclass loader. Reads every *.json in data/subclasses (one subclass per file, the id equals the file name; BUILD_DEPTH 15.1), validates each and push_error()s and skips
+## anything invalid, like TreeDatabase does for trees. A missing or empty data/subclasses is fine and means "no subclasses" (none ship until SC3), so nothing here runs in a run
+## that holds none. A subclass file: {id, display_name, side: "class"|"element", parent, concept, passive: {rule_text, modifiers, triggers}, pool}. `parent` is a pool id of the
+## side's kind (class or element) and `pool` a pool of "kind": "subclass" whose own `parent` is that same pool.
+## Tests load a fixture directory with `load_all(dir, pools)` (pools = {pool_id: definition}; {} = the shipped pools.json) and call `reset()` afterwards.
+
+const DEFAULT_DIR := "res://data/subclasses"
+const SIDES: Array[String] = ["class", "element"]
+const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool"]
+const PASSIVE_KEYS: Array[String] = ["rule_text", "modifiers", "triggers"]
+## The pool kind a subclass pool must have (data/pools.json).
+const POOL_KIND := "subclass"
+
+static var _subclasses: Dictionary = {}
+static var _loaded_dir: String = ""
+static var _problems: Array[String] = []
+
+
+## Loads `dir_path` (replacing what was loaded) and returns the problems found; each is also push_error'd.
+static func load_all(dir_path: String = DEFAULT_DIR, pools: Dictionary = {}) -> Array[String]:
+	_subclasses.clear()
+	_problems = []
+	_loaded_dir = dir_path
+	if not DirAccess.dir_exists_absolute(dir_path):
+		return _problems
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		_report("could not open directory '%s'" % dir_path)
+		return _problems
+	var files: Array[String] = []
+	dir.list_dir_begin()
+	var file_name: String = dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".json"):
+			files.append(file_name)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	files.sort()
+	var table: Dictionary = pools if not pools.is_empty() else shipped_pools()
+	for name: String in files:
+		_load_file(dir_path.path_join(name), table)
+	return _problems
+
+
+static func reset() -> void:
+	_subclasses.clear()
+	_problems = []
+	_loaded_dir = ""
+
+
+static func problems() -> Array[String]:
+	_ensure_loaded()
+	return _problems
+
+
+static func has_subclass(subclass_id: String) -> bool:
+	_ensure_loaded()
+	return _subclasses.has(subclass_id)
+
+
+static func get_subclass(subclass_id: String) -> Dictionary:
+	_ensure_loaded()
+	return _subclasses.get(subclass_id, {})
+
+
+static func all_subclasses() -> Dictionary:
+	_ensure_loaded()
+	return _subclasses.duplicate()
+
+
+static func ids() -> Array[String]:
+	_ensure_loaded()
+	var result: Array[String] = []
+	for id: Variant in _subclasses.keys():
+		result.append(String(id))
+	result.sort()
+	return result
+
+
+## The pool of a subclass ("" when unknown).
+static func pool_of(subclass_id: String) -> String:
+	return String(get_subclass(subclass_id).get("pool", ""))
+
+
+## The side ("class" or "element") of a subclass ("" when unknown).
+static func side_of(subclass_id: String) -> String:
+	return String(get_subclass(subclass_id).get("side", ""))
+
+
+static func shipped_pools() -> Dictionary:
+	var table: Dictionary = {}
+	for pool_id: Variant in PoolDatabase.known_ids():
+		table[String(pool_id)] = PoolDatabase.get_definition(String(pool_id))
+	return table
+
+
+## The relic-format dictionary a subclass passive runs as (for a RelicManager catalog and RelicSchema). Its id is "subclass_<id>".
+static func passive_relic(subclass: Dictionary) -> Dictionary:
+	var passive: Dictionary = subclass.get("passive", {})
+	return {
+		"id": relic_id(String(subclass.get("id", ""))), "name": String(subclass.get("display_name", "")), "pool": "neutral", "rarity": "tier1", "sources": ["starter"], "keywords": [],
+		"modifiers": passive.get("modifiers", []), "triggers": passive.get("triggers", []), "rule_text": String(passive.get("rule_text", "")), "flavor_text": "",
+	}
+
+
+static func relic_id(subclass_id: String) -> String:
+	return "subclass_" + subclass_id
+
+
+## Problems with one subclass dictionary (empty = valid). `expected_id` is the file stem ("" = not checked); `pools` is {pool_id: definition}.
+static func validate(data: Variant, expected_id: String, pools: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	if typeof(data) != TYPE_DICTIONARY:
+		errors.append("a subclass must be a JSON object")
+		return errors
+	var sub: Dictionary = data
+	for key: Variant in sub.keys():
+		if not KEYS.has(String(key)):
+			errors.append("unknown key '%s'" % str(key))
+	for key: String in ["id", "display_name", "concept", "parent", "pool"]:
+		if typeof(sub.get(key)) != TYPE_STRING or String(sub[key]).strip_edges().is_empty():
+			errors.append("'%s' must be a non-empty string" % key)
+	if typeof(sub.get("id")) == TYPE_STRING and not expected_id.is_empty() and String(sub["id"]) != expected_id:
+		errors.append("id '%s' must equal the file name '%s'" % [String(sub["id"]), expected_id])
+	var side: String = String(sub.get("side", "")) if typeof(sub.get("side")) == TYPE_STRING else ""
+	if not SIDES.has(side):
+		errors.append("'side' must be one of %s" % [SIDES])
+	elif typeof(sub.get("parent")) == TYPE_STRING and not String(sub["parent"]).is_empty():
+		var parent_def: Variant = pools.get(String(sub["parent"]))
+		if typeof(parent_def) != TYPE_DICTIONARY or String((parent_def as Dictionary).get("kind", "")) != side:
+			errors.append("parent '%s' must be a pool of kind '%s'" % [String(sub["parent"]), side])
+	if typeof(sub.get("pool")) == TYPE_STRING and not String(sub["pool"]).is_empty():
+		var pool_def: Variant = pools.get(String(sub["pool"]))
+		if typeof(pool_def) != TYPE_DICTIONARY:
+			errors.append("pool '%s' is not in pools.json" % String(sub["pool"]))
+		elif String((pool_def as Dictionary).get("kind", "")) != POOL_KIND:
+			errors.append("pool '%s' must have \"kind\": \"%s\"" % [String(sub["pool"]), POOL_KIND])
+		elif String((pool_def as Dictionary).get("parent", "")) != String(sub.get("parent", "")):
+			errors.append("pool '%s' has parent '%s', not this subclass's parent '%s'" % [String(sub["pool"]), String((pool_def as Dictionary).get("parent", "")), String(sub.get("parent", ""))])
+	errors.append_array(_validate_passive(sub.get("passive")))
+	return errors
+
+
+static func _validate_passive(passive: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if typeof(passive) != TYPE_DICTIONARY:
+		errors.append("'passive' must be an object {rule_text, modifiers, triggers}")
+		return errors
+	var block: Dictionary = passive
+	for key: Variant in block.keys():
+		if not PASSIVE_KEYS.has(String(key)):
+			errors.append("passive: unknown key '%s'" % str(key))
+	for key: String in PASSIVE_KEYS:
+		if not block.has(key):
+			errors.append("passive: missing '%s'" % key)
+	if not errors.is_empty():
+		return errors
+	if typeof(block["modifiers"]) != TYPE_ARRAY or typeof(block["triggers"]) != TYPE_ARRAY:
+		errors.append("passive: 'modifiers' and 'triggers' must be arrays")
+		return errors
+	if (block["modifiers"] as Array).is_empty() and (block["triggers"] as Array).is_empty():
+		errors.append("passive: needs at least one modifier or trigger")
+	for entry: Variant in (block["modifiers"] as Array):
+		if typeof(entry) == TYPE_DICTIONARY and String((entry as Dictionary).get("stat", "")) == RunMaxHp.STAT:
+			errors.append("passive: a max_hp modifier is not supported on a subclass yet")
+	for problem: String in RelicSchema.validate(passive_relic({"id": "x", "display_name": "x", "passive": block}), ""):
+		errors.append("passive: " + problem)
+	return errors
+
+
+static func _ensure_loaded() -> void:
+	if _loaded_dir.is_empty():
+		load_all()
+
+
+static func _load_file(file_path: String, pools: Dictionary) -> void:
+	var file := FileAccess.open(file_path, FileAccess.READ)
+	if file == null:
+		_report("could not open '%s'" % file_path)
+		return
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK:
+		_report("'%s' is not valid JSON (line %d: %s)" % [file_path, json.get_error_line(), json.get_error_message()])
+		return
+	var errors: Array[String] = validate(json.data, file_path.get_file().get_basename(), pools)
+	if not errors.is_empty():
+		_report("'%s' is invalid: %s" % [file_path, "; ".join(errors)])
+		return
+	_subclasses[String((json.data as Dictionary)["id"])] = json.data
+
+
+static func _report(problem: String) -> void:
+	_problems.append(problem)
+	push_error("SubclassDatabase: " + problem)

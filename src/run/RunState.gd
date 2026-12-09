@@ -110,6 +110,10 @@ var passive_max_hp: float = 0.0
 var benefits: Array[Dictionary] = []
 ## META5a: the max HP the benefits add (once, with the starting HP; RunMaxHp.pending_total).
 var benefit_max_hp: float = 0.0
+## SC1a: the subclasses this run holds, {class: id, element: id} (a side is absent until picked; SubclassStart.grant). Saved only when non-empty; an older save loads with none.
+var subclasses: Dictionary = {}
+## SC1a: the snapshot of each held subclass's passive ({id, subclass, side, pool, name, rule_text, modifiers, triggers}; SubclassStart). Its own list: NOT relics, NOT in `passives`, in no cap or median.
+var subclass_passives: Array[Dictionary] = []
 ## MAP2-A: card removals bought at the merchant this run (each raises the next removal's price).
 var merchant_removals: int = 0
 ## MAP2-A: gold spent at the merchant this run (a later relic scales with it).
@@ -301,6 +305,14 @@ func log_choice(kind: String, card_id: String = "", amount: float = 0.0) -> void
 
 
 func to_dict() -> Dictionary:
+	var data: Dictionary = _base_dict()
+	if not subclasses.is_empty() or not subclass_passives.is_empty():  # SC1a: absent with no subclass, so a run without one saves exactly as before
+		data["subclasses"] = subclasses.duplicate()
+		data["subclass_passives"] = subclass_passives.duplicate(true)
+	return data
+
+
+func _base_dict() -> Dictionary:
 	return {
 		"version": FORMAT_VERSION,
 		"seed": seed_value,
@@ -462,6 +474,9 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.passive_max_hp = PassiveStart.max_hp_of(state.passives)  # recomputed from the snapshot, so the number can never disagree with it
 	state.benefits = Benefits.entries_of(data.get("benefits", []))  # META5a: a missing key (an older save) is none
 	state.benefit_max_hp = Benefits.max_hp_of(state.benefits)
+	state.subclass_passives = SubclassStart.entries_of(data.get("subclass_passives", []))  # SC1a: a missing key (an older save) is none
+	state.subclasses = SubclassStart.held_of(data.get("subclasses", {}))
+	_reconcile_subclasses(state)
 	if state.pending == PENDING_EVENT and not _event_choice_fits(state):
 		push_error("RunState.from_dict: pending 'event' has no usable event ('%s'); no choice is open" % state.event_id)
 		state.pending = PENDING_NONE
@@ -521,6 +536,16 @@ static func from_dict(data: Dictionary) -> RunState:
 	elif dropped_choice and not state.history.is_empty() and int((state.history[state.history.size() - 1] as Dictionary)["index"]) == state.room_index:
 		state.room_index += 1
 	return state
+
+
+## SC1a: `subclasses` and `subclass_passives` must agree (one entry per held side, same ids); the snapshot wins, a held id with no snapshot is dropped loudly.
+static func _reconcile_subclasses(state: RunState) -> void:
+	var rebuilt: Dictionary = {}
+	for entry: Dictionary in state.subclass_passives:
+		rebuilt[String(entry["side"])] = String(entry["subclass"])
+	if rebuilt != state.subclasses and not (state.subclasses.is_empty() and state.subclass_passives.is_empty()):
+		push_error("RunState.from_dict: 'subclasses' and 'subclass_passives' disagree; using the passive snapshot's")
+	state.subclasses = rebuilt
 
 
 ## MAP3b: the saved `offer_rarity` when it fits the open choice ("boss" for a relic offer, a card rarity for a reward), else "" (loudly, if it was set).

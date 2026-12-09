@@ -197,6 +197,9 @@ static func _validate_rewards(value: Variant) -> Array[String]:
 		errors.append("rewards.status_lean_max must be a number in [1, 100]")
 	if r.has("status_lean_skip_starter") and typeof(r["status_lean_skip_starter"]) != TYPE_BOOL:
 		errors.append("rewards.status_lean_skip_starter must be true or false")
+	# SC1a: the offer weight of a held subclass's cards (optional; absent = 1.0, no lean).
+	if r.has("subclass_weight") and (not _is_number(r["subclass_weight"]) or float(r["subclass_weight"]) < 1.0 or float(r["subclass_weight"]) > 100.0):
+		errors.append("rewards.subclass_weight must be a number in [1, 100]")
 	# D49 = B: pruning or rejecting a card multiplies its statuses' offer weight by the factor, down to the floor. Both optional (absent = no effect).
 	if r.has("prune_reject_factor") and (not _is_number(r["prune_reject_factor"]) or float(r["prune_reject_factor"]) <= 0.0 or float(r["prune_reject_factor"]) > 1.0):
 		errors.append("rewards.prune_reject_factor must be a number in (0, 1]")

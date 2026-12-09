@@ -6,7 +6,8 @@ extends RefCounted
 ## Element entries also carry the element's effect look ("visual": color and
 ## scale), so adding Water is a data entry only (see ElementVisuals).
 
-const KINDS: Array[String] = ["class", "element", "neutral"]
+## "subclass" (SC1a): a subclass's own card pool; it needs a `parent` (the class or element pool it belongs to) and is open only to a run holding that subclass.
+const KINDS: Array[String] = ["class", "element", "neutral", "subclass"]
 const MIN_VISUAL_SCALE := 0.1
 const MAX_VISUAL_SCALE := 5.0
 
@@ -68,6 +69,11 @@ static func validate_entry(entry: Dictionary) -> Array[String]:
 	var frame: Variant = entry.get("frame_color")
 	if typeof(frame) != TYPE_STRING or not Color.html_is_valid(String(frame)):
 		errors.append("'frame_color' must be a valid color string like '#ff6a1f' (card frame colour, GDD section 4)")
+	if kind == "subclass":
+		if typeof(entry.get("parent")) != TYPE_STRING or String(entry["parent"]).is_empty():
+			errors.append("a subclass pool needs a 'parent' (the class or element pool id it belongs to)")
+	elif entry.has("parent"):
+		errors.append("only a subclass pool can have a 'parent'")
 	if entry.has("tag"):
 		var tag: Variant = entry["tag"]
 		if typeof(tag) != TYPE_STRING or String(tag).is_empty() or String(tag) != String(tag).strip_edges() or String(tag).contains(" "):
@@ -120,6 +126,10 @@ static func validate_table(table: Dictionary) -> Array[String]:
 				tag_owner[tag] = pool_id
 		for message in validate_entry(entry):
 			errors.append("%s: %s" % [pool_id, message])
+		if String((entry as Dictionary).get("kind", "")) == "subclass" and typeof((entry as Dictionary).get("parent")) == TYPE_STRING:
+			var parent: Variant = table.get(String((entry as Dictionary)["parent"]))
+			if typeof(parent) != TYPE_DICTIONARY or not ["class", "element"].has(String((parent as Dictionary).get("kind", ""))):
+				errors.append("%s: parent '%s' must be a class or element pool in this file" % [pool_id, String((entry as Dictionary)["parent"])])
 	return errors
 
 

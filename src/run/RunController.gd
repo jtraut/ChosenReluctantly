@@ -108,7 +108,7 @@ func begin(main: Main) -> void:
 	player.card_slots.set_deck(_state.deck)
 	if RunSession.curse_first != "":
 		player.card_slots.reveal_first(RunSession.curse_first)  # --run-curse-first (3d tooling)
-	_ctx = RunChoices.shipped_context(player.owned_pools)
+	_ctx = RunChoices.shipped_context(SubclassStart.pools_for(_state, player.owned_pools))  # SC1a: a held subclass opens its pool
 	_setup_relics(main)
 	_setup_passives(main)
 	_apply_run_mods()
@@ -227,12 +227,15 @@ func _setup_relics(main: Main) -> void:
 ## It is not the relic manager: `_relics`, `owned_relics()` and every relic count read RunState.relics, which never holds a passive, and its trigger signal is not forwarded to the HUD.
 ## It runs even with relics off (`relics.enabled` false), because a passive is not a relic. Its modifiers are applied to this room's player, as relic modifiers are (max_hp is run-level).
 func _setup_passives(main: Main) -> void:
-	if _state.passives.is_empty():
+	if _state.passives.is_empty() and _state.subclass_passives.is_empty():
 		return
 	var catalog: Dictionary = {}
 	var ids: Array[String] = []
 	for entry: Dictionary in _state.passives:
 		catalog[String(entry["id"])] = PassiveStart.relic_of(entry)
+		ids.append(String(entry["id"]))
+	for entry: Dictionary in _state.subclass_passives:  # SC1a: a subclass passive runs here too, from its own list
+		catalog[String(entry["id"])] = SubclassStart.relic_of(entry)
 		ids.append(String(entry["id"]))
 	_passive_rules = RelicManager.new()
 	_passive_rules.name = "PassiveRules"
@@ -524,6 +527,13 @@ func _apply_relic_args(args: PackedStringArray, tree: SceneTree) -> bool:
 		elif arg.begins_with("--passives="):
 			RunSession.start_passives = RelicArgs.parse_passives(arg.substr(11))
 			problems.append_array(RelicArgs.passive_problems(RunSession.start_passives))
+		elif arg.begins_with("--subclass="):
+			var held_subs: Array[String] = RelicArgs.parse_ids(arg.substr(11))
+			if held_subs.is_empty():
+				problems.append("--subclass needs subclass ids, as --subclass=<id>+<id> (known: %s)" % (", ".join(SubclassDatabase.ids()) if not SubclassDatabase.ids().is_empty() else "none yet"))
+			for problem: String in SubclassStart.list_problems(held_subs):
+				problems.append("--subclass: " + problem)
+			RunSession.start_subclasses = held_subs
 		elif arg.begins_with("--benefits="):
 			RunSession.start_benefits = Benefits.parse_flag(arg.substr(11))
 			problems.append_array(Benefits.flag_problems(RunSession.start_benefits))

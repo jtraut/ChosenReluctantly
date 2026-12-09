@@ -1,0 +1,13 @@
+{
+	"id": "test_cleric",
+	"display_name": "Test Cleric",
+	"side": "class",
+	"parent": "rogue",
+	"concept": "Fixture: a second class-side subclass, to prove two on one side are refused.",
+	"passive": {
+		"rule_text": "+3% move speed.",
+		"modifiers": [ { "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.03 } ],
+		"triggers": []
+	},
+	"pool": "test_rogue_assassin"
+}

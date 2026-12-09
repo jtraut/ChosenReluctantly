@@ -33,6 +33,9 @@ static var start_passives: Dictionary = {}
 ## `--benefits=<id>:<rank>+<id>:<rank>` (META5a, tooling and tests): new runs start with these Company Benefit ranks instead of the profile's, as `--passives=` does for the tree. {} = the profile's
 ## ranks (an in-memory, empty profile in every debug launch). Sticky for the launch. A debug launch, so it earns nothing.
 static var start_benefits: Dictionary = {}
+## `--subclass=<id>[+<id>]` (SC1a, tooling and tests): new runs start holding these subclasses (at most one per side), through SubclassStart.grant as the post-boss pick will. A debug launch: it
+## earns nothing and writes no profile. Sticky for the launch. [] = none (the default).
+static var start_subclasses: Array[String] = []
 ## `--passives-dir=<dir>` (META2a, tooling): load the trees from this directory instead of data/trees (the test tree lives in tests/fixtures). "" = the shipped trees.
 static var trees_dir: String = ""
 ## `--run-curses=<id>+<id>` (MAP4-D, capture tooling): new runs start with these curse cards added to the deck. Sticky for the launch.
@@ -117,6 +120,10 @@ static func begin_new_run(seed_value: int = -1, character: String = "") -> RunSt
 		current.add_relic(relic_id)
 	if not start_passives.is_empty():
 		PassiveStart.apply(current, start_passives, -1, {"character_id": who, "element": MetaShares.run_element(current)})
+	for subclass_id: String in start_subclasses:
+		var refused: String = SubclassStart.grant(current, subclass_id)
+		if not refused.is_empty():
+			push_error("--subclass: " + refused)
 	# META5a: Company Benefits, read once from the account (the profile; in memory and empty in every gated launch) or from `--benefits=`.
 	Benefits.apply(current, start_benefits if not start_benefits.is_empty() else LoadoutSession.benefit_ranks())
 	for curse_id: String in start_curses:

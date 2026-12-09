@@ -1,0 +1,13 @@
+{
+	"id": "test_assassin",
+	"display_name": "Test Assassin",
+	"side": "class",
+	"parent": "rogue",
+	"concept": "Fixture subclass: +10% damage and a burst on utility casts.",
+	"passive": {
+		"rule_text": "+10% damage.",
+		"modifiers": [ { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.1 } ],
+		"triggers": []
+	},
+	"pool": "test_rogue_assassin"
+}

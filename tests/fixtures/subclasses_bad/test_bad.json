@@ -1,0 +1,9 @@
+{
+	"id": "test_bad",
+	"display_name": "Bad",
+	"side": "sideways",
+	"parent": "nope",
+	"concept": "x",
+	"passive": { "rule_text": "x", "modifiers": [ { "stat": "damage_mult", "modifier_type": "sideways", "value": 1 } ], "triggers": [] },
+	"pool": "rogue"
+}

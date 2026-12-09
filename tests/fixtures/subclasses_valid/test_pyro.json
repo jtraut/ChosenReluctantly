@@ -1,0 +1,13 @@
+{
+	"id": "test_pyro",
+	"display_name": "Test Pyro",
+	"side": "element",
+	"parent": "fire",
+	"concept": "Fixture subclass on the element side.",
+	"passive": {
+		"rule_text": "+5% move speed.",
+		"modifiers": [ { "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.05 } ],
+		"triggers": []
+	},
+	"pool": "test_fire_pyro"
+}

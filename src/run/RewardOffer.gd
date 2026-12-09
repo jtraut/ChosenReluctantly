@@ -64,6 +64,13 @@ static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, 
 	for id: String in candidates:
 		if not status_weights.is_empty():
 			prune_factor[id] = prune_factor_for(by_id[id], status_weights)
+	# SC1a: a subclass card (its pool is of kind "subclass"; the pool is only in `pools` while the run holds that subclass) weighs x rewards.subclass_weight, stacking with the lean and the prune factor.
+	var subclass_weight: float = maxf(float(rewards.get("subclass_weight", 1.0)), 0.0)
+	var subclass_factor: Dictionary = {}
+	if subclass_weight != 1.0:
+		for id: String in candidates:
+			if is_subclass_pool(String(by_id[id].get("pool", "")), pool_defs):
+				subclass_factor[id] = subclass_weight
 	var rng := RandomNumberGenerator.new()
 	rng.seed = offer_seed(run_seed, room_index)
 	var out: Array[String] = []
@@ -81,7 +88,7 @@ static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, 
 		var weights: Array[float] = []
 		var total: float = 0.0
 		for id: String in slot_candidates:
-			var w: float = maxf(owned_weight if deck.has(id) else unowned_weight, 0.0) * float(lean_factor.get(id, 1.0)) * float(prune_factor.get(id, 1.0))
+			var w: float = maxf(owned_weight if deck.has(id) else unowned_weight, 0.0) * float(lean_factor.get(id, 1.0)) * float(prune_factor.get(id, 1.0)) * float(subclass_factor.get(id, 1.0))
 			weights.append(w)
 			total += w
 		if total <= 0.0:
@@ -96,6 +103,12 @@ static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, 
 		out.append(slot_candidates[picked])
 		candidates.erase(slot_candidates[picked])
 	return out
+
+
+## SC1a: true when `pool_id` is a subclass pool in `pool_defs`.
+static func is_subclass_pool(pool_id: String, pool_defs: Dictionary) -> bool:
+	var def: Variant = pool_defs.get(pool_id, {})
+	return typeof(def) == TYPE_DICTIONARY and String((def as Dictionary).get("kind", "")) == "subclass"
 
 
 const RARITY_SEED_MIX := 0x2A17C

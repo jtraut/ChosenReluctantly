@@ -35,7 +35,10 @@ const PENDING_EVENT := "event"
 const PENDING_EVENT_SACRIFICE := "event_sacrifice"
 ## MAP4-C: an event's "pick a card to remove" step (`remove_card` / `remove_curse`). The outcome sits at the head of `event_queue`, as with the sacrifice.
 const PENDING_EVENT_REMOVE := "event_remove"
-const PENDING_VALUES: Array[String] = [PENDING_NONE, PENDING_REWARD, PENDING_REST, PENDING_REST_REMOVE, PENDING_RELIC, PENDING_RELIC_SWAP, PENDING_NODE,
+## SC1b: the subclass pick after an act-end boss. `offer` holds the offered subclass ids; the card offer that follows a pick is an ordinary PENDING_REWARD with offer_rarity OFFER_SUBCLASS.
+const PENDING_SUBCLASS := "subclass"
+const OFFER_SUBCLASS := "subclass"
+const PENDING_VALUES: Array[String] = [PENDING_NONE, PENDING_SUBCLASS, PENDING_REWARD, PENDING_REST, PENDING_REST_REMOVE, PENDING_RELIC, PENDING_RELIC_SWAP, PENDING_NODE,
 		PENDING_MERCHANT, PENDING_MERCHANT_REMOVE, PENDING_MERCHANT_SWAP, PENDING_EVENT, PENDING_EVENT_SACRIFICE, PENDING_EVENT_REMOVE]
 ## `offer_rarity` values of an event's relic offer: skip allowed ("event") and no skip ("event_noskip", the player has paid for it).
 const OFFER_EVENT := "event"
@@ -114,6 +117,8 @@ var benefit_max_hp: float = 0.0
 var subclasses: Dictionary = {}
 ## SC1a: the snapshot of each held subclass's passive ({id, subclass, side, pool, name, rule_text, modifiers, triggers}; SubclassStart). Its own list: NOT relics, NOT in `passives`, in no cap or median.
 var subclass_passives: Array[Dictionary] = []
+## SC1b: the last act whose subclass pick opened (0 = none yet). Keeps the pick from opening twice in one act. Saved only when set.
+var subclass_hook_act: int = 0
 ## MAP2-A: card removals bought at the merchant this run (each raises the next removal's price).
 var merchant_removals: int = 0
 ## MAP2-A: gold spent at the merchant this run (a later relic scales with it).
@@ -309,6 +314,8 @@ func to_dict() -> Dictionary:
 	if not subclasses.is_empty() or not subclass_passives.is_empty():  # SC1a: absent with no subclass, so a run without one saves exactly as before
 		data["subclasses"] = subclasses.duplicate()
 		data["subclass_passives"] = subclass_passives.duplicate(true)
+	if subclass_hook_act > 0:  # SC1b: absent until a pick has opened, so a run without one saves exactly as before
+		data["subclass_hook_act"] = subclass_hook_act
 	return data
 
 
@@ -414,6 +421,12 @@ static func from_dict(data: Dictionary) -> RunState:
 		state.offer = []  # a stale offer with no choice open would only confuse the next reward
 	if shows and [PENDING_REWARD, PENDING_RELIC, PENDING_RELIC_SWAP].has(String(pending_value)) and state.offer.is_empty():
 		shows = false
+	if shows and String(pending_value) == PENDING_SUBCLASS:
+		for offered_id: String in state.offer:
+			if not SubclassDatabase.has_subclass(offered_id):
+				shows = false  # a pick of a subclass the data no longer has cannot be shown
+	if shows and String(pending_value) == PENDING_SUBCLASS and state.offer.is_empty():
+		shows = false
 	if shows and String(pending_value) == PENDING_RELIC_SWAP and (incoming_id.is_empty() or not state.offer.has(incoming_id)):
 		shows = false
 	if shows and String(pending_value) == PENDING_NODE and (typeof(data.get("map")) != TYPE_DICTIONARY or (data["map"] as Dictionary).is_empty()):
@@ -477,6 +490,7 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.subclass_passives = SubclassStart.entries_of(data.get("subclass_passives", []))  # SC1a: a missing key (an older save) is none
 	state.subclasses = SubclassStart.held_of(data.get("subclasses", {}))
 	_reconcile_subclasses(state)
+	state.subclass_hook_act = maxi(_int_of(data.get("subclass_hook_act", 0)), 0)  # SC1b: a missing key (an older save) is none
 	if state.pending == PENDING_EVENT and not _event_choice_fits(state):
 		push_error("RunState.from_dict: pending 'event' has no usable event ('%s'); no choice is open" % state.event_id)
 		state.pending = PENDING_NONE
@@ -555,7 +569,7 @@ static func _offer_rarity_for(pending_value: String, saved: Variant) -> String:
 	var fits: bool = typeof(saved) == TYPE_STRING and (
 			([PENDING_RELIC, PENDING_RELIC_SWAP].has(pending_value) and String(saved) == "boss")
 			or ([PENDING_RELIC, PENDING_RELIC_SWAP].has(pending_value) and [OFFER_EVENT, OFFER_EVENT_NOSKIP, OFFER_DIG].has(String(saved)))
-			or (pending_value == PENDING_REWARD and ["rare", "legendary"].has(String(saved))))
+			or (pending_value == PENDING_REWARD and ["rare", "legendary", OFFER_SUBCLASS].has(String(saved))))
 	if not fits:
 		push_error("RunState.from_dict: offer_rarity %s does not fit the open choice '%s'; using a normal offer" % [str(saved), pending_value])
 		return ""

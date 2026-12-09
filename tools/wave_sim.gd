@@ -177,6 +177,8 @@ var _damage_all: Dictionary = {}
 var _damage_by_run: Array[Dictionary] = []
 ## 3b: the reward bot's own stream (seeded per run, so the picks repeat from --seed and never touch the combat bot).
 var _policy_rng := RandomNumberGenerator.new()
+## SC1b: the subclass pick's own seeded draw (a new stream: no other stream shifts, and a run with no subclass data never draws from it).
+var _subclass_rng := RandomNumberGenerator.new()
 ## TL2 watch mode (--watch-shots=<dir>, windowed only): null = off, and then nothing below runs, so the headless sim is unchanged.
 var _watch_dir: String = ""
 var _watch: WatchMode = null
@@ -1112,6 +1114,7 @@ func _run_whole(run_seed: int) -> void:
 		RunSession.current.max_hp = 9999.0
 		RunSession.current.hp = 9999.0
 	_policy_rng.seed = run_seed * 977 + 13
+	_subclass_rng.seed = run_seed * 1873 + 29
 	var result: Dictionary = {"seed": run_seed, "rooms_total": rooms_in_run, "rooms_reached": 0, "outcome": "unfinished", "types": [], "merchant_arrivals": [], "wall_ms": 0, "sim_s": 0.0, "room_s": [], "room_min_hp": [], "max_by_len": {}}
 	for room: Dictionary in rooms:
 		(result["types"] as Array).append(String(room["type"]))
@@ -1454,6 +1457,12 @@ func _policy_choose(controller: RunController) -> String:
 			return RelicPolicy.offer_choice(options, state.deck)
 		RunState.PENDING_RELIC_SWAP:
 			return RelicPolicy.giveup_choice(options)
+		RunState.PENDING_SUBCLASS:
+			var picks: Array[Dictionary] = []  # SC1b: a seeded draw among the offered subclasses; never the skip
+			for option: Dictionary in options:
+				if String(option["kind"]) == "subclass" and bool(option["enabled"]):
+					picks.append(option)
+			return String(picks[_subclass_rng.randi_range(0, picks.size() - 1)]["id"])
 		RunState.PENDING_NODE:
 			return "node:%d" % _route[state.path.size()]  # the route bot follows its planned route (RouteBot); a new act's path is empty, so its first pick is route[0]
 		RunState.PENDING_MERCHANT, RunState.PENDING_MERCHANT_REMOVE, RunState.PENDING_MERCHANT_SWAP:

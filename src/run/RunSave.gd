@@ -69,7 +69,7 @@ static func is_boundary(state: RunState) -> bool:
 static func choice_is_savable(state: RunState) -> bool:
 	# MAP4-C: so is an event's removal pick (the cost before it is paid). MAP4-B2: an event's give-up step is one too (the costs before it are paid), and so is the start of an event fight (pending none, `event_fight` set).
 	return state.pending == RunState.PENDING_NODE or state.pending == RunState.PENDING_NONE or state.pending == RunState.PENDING_EVENT \
-			or state.pending == RunState.PENDING_EVENT_SACRIFICE or state.pending == RunState.PENDING_EVENT_REMOVE or EventEngine.is_event_offer(state)
+			or state.pending == RunState.PENDING_EVENT_SACRIFICE or state.pending == RunState.PENDING_EVENT_REMOVE or EventEngine.is_event_offer(state) 			or state.pending == RunState.PENDING_SUBCLASS or (state.pending == RunState.PENDING_REWARD and state.offer_rarity == RunState.OFFER_SUBCLASS)  # SC1b: the subclass pick and its card offer
 
 
 ## Writes the save when persistence is on and the state is at a boundary. False when nothing was written.

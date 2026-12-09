@@ -820,6 +820,11 @@ func continue_to_next_room(force: bool = false) -> void:
 		_state.offer = []
 		_state.offer_rarity = ""
 	if RunNodes.active(_state):
+		if SubclassPick.open_at_act_end(_state):
+			# SC1b: the act-end boss's relic and card rows are done; the subclass pick comes before the act screen (D62 = C). The pick is a save point.
+			RunSave.autosave(_state)
+			choice_requested.emit(current_choice())
+			return
 		if RunNodes.at_act_end(_state) and RunNodes.has_next_act(_state):
 			# MAP3-B: the act's mini-boss is done. Archive the act, make the next act's map and open its first pick (HP, gold, deck, relics, rejects carry over; no free heal).
 			if RunNodes.advance_act(_state):

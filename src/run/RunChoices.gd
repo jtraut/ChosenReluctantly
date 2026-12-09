@@ -31,7 +31,7 @@ extends RefCounted
 ## "relic", "relic_skip" and "giveup" belong to the relic choices (RunRelics); the model then carries the relic keys too.
 ## "node" is the pick-next-node choice of a map run (RunNodes).
 ## MAP2-B: "buy_relic", "buy_card", "buy_removal" and "reroll" belong to the merchant choices (RunMerchant); its Leave is a "back" option with the id "merchant_leave".
-const KINDS: Array[String] = ["card", "remove", "heal", "skip", "back", "relic", "relic_skip", "giveup", "node", "buy_relic", "buy_card", "buy_removal", "reroll", "event_choice", "giveup_confirm", "dig"]
+const KINDS: Array[String] = ["card", "remove", "heal", "skip", "back", "relic", "relic_skip", "giveup", "node", "buy_relic", "buy_card", "buy_removal", "reroll", "event_choice", "giveup_confirm", "dig", "subclass", "subclass_skip"]
 
 
 ## The shipped databases and data as one context. Tests build their own with fixtures.
@@ -173,6 +173,10 @@ static func model(state: RunState, ctx: Dictionary, room_type: String = "") -> D
 		model["title"] = event_texts["title"]
 		model["line"] = event_texts["line"]
 		model.merge(EventEngine.model_extras(state, ctx))
+	elif state.pending == RunState.PENDING_SUBCLASS or (state.pending == RunState.PENDING_REWARD and state.offer_rarity == RunState.OFFER_SUBCLASS):
+		var subclass_texts: Dictionary = SubclassPick.title_and_line(state, ctx)  # SC1b
+		model["title"] = subclass_texts["title"]
+		model["line"] = subclass_texts["line"]
 	elif state.pending == RunState.PENDING_NODE:
 		var node_texts: Dictionary = RunNodes.title_and_line(ctx)
 		model["title"] = node_texts["title"]
@@ -207,6 +211,8 @@ static func slot_contents(state: RunState, slot_type: String, ctx: Dictionary) -
 
 static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if state.pending == RunState.PENDING_SUBCLASS:
+		return SubclassPick.options(state, ctx)
 	if state.has_relic_choice():
 		return RunRelics.options(state, ctx)
 	if RunMerchant.owns(state.pending):
@@ -280,6 +286,8 @@ static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 ## is done (the caller moves on), false when the screen should rebuild from `model` (the rest removal list, Back).
 ## A disabled or unknown option changes nothing and returns ok = false with a `reason`.
 static func apply(state: RunState, option_id: String, ctx: Dictionary) -> Dictionary:
+	if state.pending == RunState.PENDING_SUBCLASS:
+		return SubclassPick.apply(state, option_id, ctx)  # SC1b
 	if state.has_relic_choice():
 		var from_event: bool = EventEngine.is_event_offer(state)
 		var relic_result: Dictionary = RunRelics.apply(state, option_id, ctx)

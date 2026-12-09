@@ -74,10 +74,61 @@ static func validate(config: Dictionary, known_enemies: Array[String], _known_ca
 		errors.append_array(_validate_act_scale(config["acts"]))
 	errors.append_array(_validate_rooms(config, known_enemies, total))
 	errors.append_array(_validate_ui(config.get("ui")))
+	errors.append_array(validate_subclass_picks(config.get("subclass_picks", [])))
 	errors.append_array(RelicConfig.validate_block(config.get("relics")))
 	if typeof(config.get("merchant")) == TYPE_DICTIONARY and typeof(config.get("relics")) == TYPE_DICTIONARY:
 		errors.append_array(MerchantConfig.validate_card_vs_relic_prices((config["merchant"] as Dictionary).get("card_prices"), (config["relics"] as Dictionary).get("prices")))
 	return errors
+
+
+## SC1b: `subclass_picks`, when the run offers a subclass pick (D62 = C). An array of {after_act, sides}: after the act-end boss of `after_act`, the unpicked subclasses of those sides (any of "class",
+## "element") are offered, once per act. A side already held is never offered again. Absent or [] = no pick. D62 = C is acts 1 and 2 both listing both sides (after act 1 both sides are open, after act 2
+## only the side not yet picked is left); A (class then element) is [{1, [class]}, {2, [element]}]; B (both after act 1) is one entry. Another answer is a data change only.
+static func validate_subclass_picks(value: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if typeof(value) != TYPE_ARRAY:
+		errors.append("'subclass_picks' must be an array of {after_act, sides}")
+		return errors
+	var seen_acts: Array[int] = []
+	for entry: Variant in (value as Array):
+		if typeof(entry) != TYPE_DICTIONARY:
+			errors.append("subclass_picks: every entry must be an object {after_act, sides}")
+			continue
+		var e: Dictionary = entry
+		for key: Variant in e.keys():
+			if not ["after_act", "sides"].has(String(key)):
+				errors.append("subclass_picks: unknown key '%s'" % str(key))
+		if not _is_whole(e.get("after_act")) or int(e["after_act"]) < 1 or int(e["after_act"]) > 20:
+			errors.append("subclass_picks.after_act must be a whole number from 1 to 20")
+		elif seen_acts.has(int(e["after_act"])):
+			errors.append("subclass_picks: act %d is listed twice" % int(e["after_act"]))
+		else:
+			seen_acts.append(int(e["after_act"]))
+		var sides: Variant = e.get("sides")
+		if typeof(sides) != TYPE_ARRAY or (sides as Array).is_empty():
+			errors.append("subclass_picks.sides must be a non-empty array of \"class\" and \"element\"")
+			continue
+		var seen_sides: Array[String] = []
+		for side: Variant in (sides as Array):
+			if typeof(side) != TYPE_STRING or not ["class", "element"].has(String(side)):
+				errors.append("subclass_picks.sides: '%s' is not \"class\" or \"element\"" % str(side))
+			elif seen_sides.has(String(side)):
+				errors.append("subclass_picks.sides: '%s' is listed twice in one entry" % String(side))
+			else:
+				seen_sides.append(String(side))
+	return errors
+
+
+## SC1b: the sides offered after the act-end boss of `act` ([] when the config lists none), class side first.
+static func subclass_sides_after(act: int, picks: Array = []) -> Array[String]:
+	var table: Array = picks if not picks.is_empty() else get_config().get("subclass_picks", [])
+	var out: Array[String] = []
+	for entry: Variant in table:
+		if typeof(entry) == TYPE_DICTIONARY and int((entry as Dictionary).get("after_act", 0)) == act:
+			for side: String in ["class", "element"]:
+				if ((entry as Dictionary).get("sides", []) as Array).has(side):
+					out.append(side)
+	return out
 
 
 ## `curses` (MAP4-C, 3d): {max_cleanses (-1 = no limit), swap_penalty, curse_swap_penalty}: the removal cap and the two dead-card swap cooldowns in seconds.

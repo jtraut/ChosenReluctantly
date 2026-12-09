@@ -4,6 +4,23 @@ A plain-language history of the project for the director, grouped by date (from 
 
 ## 2026-12-09 (SC1a: subclass plumbing; D63 and D64)
 
+**UX3: run-screen fixes (after SC1a, same date).** Commit range 850a147..27fff93. Build b02ff3e; qa PASS (5f161a9, b1cfe7a; `docs/reviews/2026-12-09-ux3-qa.md`); playtester smoke 27fff93, no blocker (`docs/playtests/2026-12-09-ux3-smoke.md`, screenshots only). The four sim hashes are unchanged. Suite per qa: 3385 cases in 259 suites, 0 failures; 3390 in 260 with qa's `ux3_qa`. No new commands or assets.
+
+*Fixed*
+- **Slot-cooldown labels name the slot and its key** (b02ff3e), e.g. "Recovery slot (R) card cooldowns". Text only, in `data/run.json` (`event.stat_names` and the `ui.hq` stat labels). The keys are static text for the default bindings, so a rebind would leave them stale.
+- **Give-up modal jumped its scroll.** Two causes: hovering a relic tile called `grab_focus`, and `ScrollContainer.follow_focus` then scrolled the list under the pointer; and a refill (a pick toggled, a purchase) rebuilt the list and reset the scroll. Now `RunOptionCard` takes hover focus with `follow_focus` switched off for that call (keyboard focus still scrolls), and `RunPromptScreen` restores the scroll after a refill.
+- **Give-up modal shows at least 2 whole rows.** New config key `data/ui.json` `run_ui.relic_min_rows` (2; read in `src/ui/UiConfig.gd`). A long give-up list also uses a smaller title and tighter spacing, and hides the key hint line. Captured at 1152x648 and 1366x768.
+- **Merchant "At the relic limit" note showed below the cap** on a sacrifice-cost relic. The tile mapped `needs_giveup` to `needs_swap`; `src/run/RunMerchant.gd` now sets `needs_swap = needs_giveup and RunRelics.needs_swap(state, ctx)` (a one-line fix). The note shows only at the cap.
+
+*Changed*
+- Tests: `map4b2_test` had asserted the bug (the note below the cap) and was flipped; `map4ux_test` and `meta3c_ux_test` got small updates. New suites `ux3_run_screens` (5 cases) and `ux3_qa` (5).
+
+*Docs and process*
+- **Eyes 75 expired, default kept:** the HQ and start-screen level line stays "Difficulty modes will scale a little with your level (coming later)." Moved to `docs/RESOLVED.md`.
+- For game-lead (qa and smoke notes, non-blocking): `src/debug/FormulatedShop.gd` line 108 applies a swap penalty when `needs_swap` is true; that flag is now false for a below-cap sacrifice relic, so the shop bot values it differently (sim hashes did not move). Authored relic and tree `rule_text` still uses the old slot names, so a slot now has three names on screen.
+
+SC1a details follow.
+
 SC1a builds the engine side of subclasses. **No subclass ships**: `data/subclasses/` does not exist yet, so a normal run is exactly the run before. The four sim hashes are unchanged (wave 3172486861 / 916264160, `-Plan` 2427461800, bot sim `-Rooms 20 -Seed 3` 3476063471). Code fd1242a; qa PASS 10db409 (`docs/reviews/2026-12-09-sc1a-qa.md`); qa added `sc1a_qa` (12 cases). Suite after SC1a per qa: 3377 cases in 258 suites, 0 failures (taken when `sc1a_qa` had 10 cases; it now has 12). No new third-party assets.
 
 *Added*

@@ -2,6 +2,12 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-09 (Eyes 75, expired)
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| Eyes 75 (UX2) | The level line on HQ and the start screen reads "Difficulty modes will scale a little with your level (coming later)." Default: keep it; reword any time (`level_purpose` in `data/run.json`). | Unanswered by the close of the slice after the one that added it (TL7): expired, default kept (CLAUDE.md cost controls, 2026-11-12). | No change; the line stays. Question text as asked is in `git show 6225b60:docs/OPEN_ITEMS.md`. |
+
 ## 2026-12-09 (D63, D64, vision check round 2 Q1)
 
 Answered by the director. The question text as asked is in `git show bfbc75c:docs/OPEN_ITEMS.md`.

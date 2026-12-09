@@ -9,7 +9,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - **UX3b qa PASS (6a43ad5; suite 3392 in 261, 0 failures; hashes unchanged).** Its docs pass rides with SC1b's; UX3b closes then.
 - **SC1b qa re-check PASS (8c4db64; suite 3421 in 263, 0 failures; hashes unchanged; reload soak exit 0).** Its docs pass rides with UX3b's and SC1c's.
 - **SC1c qa FAIL (4546eba; review `docs/reviews/2026-12-09-sc1c-qa.md`).** D1 (minor): with no skip, Down from panel 2 or 3 jumps to panel 1 (`_wire_subclass_focus` in `RunPromptScreen.gd` returns before setting each tile's bottom neighbour). Red test `sc1c_qa_test::test_down_with_no_skip_stays_on_the_panel_at_3_and_4_options`. qa `Remaining:` at 4546eba: ux-designer fixes D1; qa re-checks (`-Suite sc1c_qa`, then the full suite, expect 3439 in about 265, 0 failures). Everything else verified, including a live windowed pick inside RunMain.
-- **SC1c D1 fix: ux-designer micro-sitting, started 2026-12-09.**
+- **SC1c D1 fixed (3ef4eab; `sc1c_qa` 7/7, `sc1c_subclass_screen` 11/11).** qa re-check in progress (full suite, expect 3439, 0 failures).
 
 ## Exact next step
 1. **ux-designer: SC1c** (the subclass pick screen; ROADMAP brief, under about 70 tool calls), then qa, a playtester smoke, then the UX3b + SC1b + SC1c docs pass and closes.

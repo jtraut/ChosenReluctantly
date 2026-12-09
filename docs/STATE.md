@@ -3,10 +3,10 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-09 (D63 = A, D64 = A recorded; STAT0 briefed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 briefed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. D63 = A (GDD §8, §14 item 15) and D64 = A (GDD §6, BUILD_DEPTH §15.3 and §15.6) are recorded; STAT0 is briefed in the ROADMAP. The repo runs.
+- **SC1a: gameplay-dev sitting started 2026-12-09** (brief in ROADMAP). If cut off: check `git log` for SC1a commits and any `Remaining:` list in the last commit body, then start a fresh gameplay-dev with that list. The repo ran at 6225b60.
 
 ## Exact next step
 1. **gameplay-dev: SC1a** (subclass data and run plumbing, no content; ROADMAP brief, under about 90 tool calls). Then qa.

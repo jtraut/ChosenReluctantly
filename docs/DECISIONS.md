@@ -3436,3 +3436,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The new save keys are written only when non-empty**, so saves without a subclass stay byte-identical and the hashes hold.
 - **Modifier stat names stay free-form** (as in `RelicSchema`); an unknown stat isn't a validation error. Tightening it is a later shared schema change, not SC1a's.
 - **No `--subclasses-dir` flag:** fixtures need pools outside `pools.json`, so tests drive `SubclassDatabase.load_all(dir, pools)` directly.
+
+### 2026-12-09 — UX3 calls (ux-designer b02ff3e; game-lead)
+- **Slot-cooldown labels use the short slot names with the default key** ("Recovery slot (R) card cooldowns"; HQ short "-3% Move (Ctrl) CD" to fit the 20-character limit), as the brief asked, not the slot-type display names ("Attack: Single"). game-lead keeps it: the director's question was which slot, and the key answers it. Alternative rejected: the longer display names, which overflow the HQ short labels.
+- **The keys are static data (default bindings).** A rebind would leave them stale; there's no rebind screen yet, so live labels wait for one. Alternative rejected: read the input map in code now.
+- **A long give-up list hides its hint line** so the relics get the height (Cancel and the focus highlight stay). New `ui.json` key `run_ui.relic_min_rows` 2.
+- **ux-designer made the one-line `RunMerchant.gd` mapping fix itself** (the brief allowed a one-line key fix): `needs_swap = needs_giveup and RunRelics.needs_swap(state, ctx)`. `Merchant.gd`'s flag was right; the tile mapping was wrong. Alternative rejected: a separate gameplay-dev sitting for one line.

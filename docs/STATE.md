@@ -6,7 +6,7 @@
 Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, default kept; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX3: ux-designer sitting started 2026-12-09** (ROADMAP brief). If cut off: check `git log` for UX3 commits and a `Remaining:` list in the last commit body, then start a fresh ux-designer with it. The repo ran at 744ccf4. (TL7 and SC1a closed, docs a097a68; SC1b briefed.)
+- **UX3 built (b02ff3e, ux-designer; no `Remaining:`).** qa review in progress, then a playtester smoke check. Captures in `docs/playtests/img/ux3/`. (TL7 and SC1a closed, docs a097a68; SC1b briefed.)
 
 ## Exact next step
 1. **ux-designer: UX3** (the director's 2026-12-07 playtest bugs; ROADMAP brief, under about 60 tool calls), then qa, a playtester smoke check, docs. A new playtest tag after it.
@@ -34,6 +34,7 @@ Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, de
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **UX3** (b02ff3e): CHANGELOG entry: slot-cooldown labels name the slot and key ("Recovery slot (R) card cooldowns"); the give-up modal keeps its scroll through hover and refill and shows at least 2 whole rows (new `ui.json` `run_ui.relic_min_rows` 2); the merchant's "At the relic limit" note shows only at the cap (a one-line mapping fix in `RunMerchant.gd`). No new commands or assets.
 - **Eyes 75 expired, default kept** (added by UX2, unanswered at TL7's close; RESOLVED as "expired, default kept"): the HQ and start-screen level line stays "Difficulty modes will scale a little with your level (coming later)." The text is in `git show 6225b60:docs/OPEN_ITEMS.md`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 470 lines, over its ~400 target; a dedicated trim pass with a full read.)
 

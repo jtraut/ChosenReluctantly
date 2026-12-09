@@ -3428,3 +3428,11 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **STAT0 doesn't block SC1a, UX3, SC1b, SC1c or SC2; it blocks SC3 and MD1.** SC3's Assassin passive may become crits, and gear adds power MD1 would have to re-tune. [Rejected: STAT0 before SC1a, which idles a briefed gameplay-dev sitting; and SC3 with the "isolated" passive now, which may be redone.]
 - **"Pace and density" is asked, not assumed.** GDD §1's density principle is a director decision, and PoE/Diablo density runs against it, so STAT0 asks whether he means speed or more enemies. [Rejected: reading it as loosening the principle.]
 - **The combat gaps (hit weight, enemy behaviour, pace) go into STAT0 as slice candidates,** not a separate pass, because his D63 answer is where he named them. [Rejected: a second design pass, which costs a session for the same director read.]
+
+### 2026-12-09 — SC1a implementation calls (gameplay-dev fd1242a)
+- **max_hp in a subclass passive is rejected at validation** ("not supported yet"): RunState has no max-HP hook for the subclass list. Alternative rejected: wire one now, with no subclass needing it (SC3/SC4 add it if a passive does).
+- **The save snapshot stores the subclass's `pool`** with its rule text and modifiers, so a resumed run opens the pool it was saved with. Alternative rejected: re-read the pool from data on load (a data edit would change a run mid-flight).
+- **Gating is by pool membership:** a held subclass adds its pool to the reward/merchant context, not to `player.owned_pools`, so class and element detection are untouched. Alternative rejected: a per-card subclass tag check.
+- **The new save keys are written only when non-empty**, so saves without a subclass stay byte-identical and the hashes hold.
+- **Modifier stat names stay free-form** (as in `RelicSchema`); an unknown stat isn't a validation error. Tightening it is a later shared schema change, not SC1a's.
+- **No `--subclasses-dir` flag:** fixtures need pools outside `pools.json`, so tests drive `SubclassDatabase.load_all(dir, pools)` directly.

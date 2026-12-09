@@ -6,7 +6,7 @@
 Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 briefed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **SC1a: gameplay-dev sitting started 2026-12-09** (brief in ROADMAP). If cut off: check `git log` for SC1a commits and any `Remaining:` list in the last commit body, then start a fresh gameplay-dev with that list. The repo ran at 6225b60.
+- **SC1a built (fd1242a, gameplay-dev, about 47 tool calls; no `Remaining:`).** qa review in progress. Hashes held per gameplay-dev; full suite not run.
 
 ## Exact next step
 1. **gameplay-dev: SC1a** (subclass data and run plumbing, no content; ROADMAP brief, under about 90 tool calls). Then qa.

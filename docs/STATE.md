@@ -7,19 +7,19 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 
 ## In progress
 - **UX3b qa PASS (6a43ad5; suite 3392 in 261, 0 failures; hashes unchanged).** Its docs pass rides with SC1b's; UX3b closes then.
-- **SC1b qa FAIL (cbe24de; review `docs/reviews/2026-12-09-sc1b-qa.md`).** B1 (blocking): a pick saved, then its subclass data removed, reloads into a soft lock (the dropped choice sets `pending = node` on act 1's last node; nothing reachable, marker set, the next act never starts); a partly stale offer drops the whole pick the same way. Red test: `sc1b_qa_test::test_a_pick_saved_then_its_data_removed_reloads_without_a_soft_lock` (the repo is red on it until fixed). B1b (the `m3a_qa` key-exemption list) was fixed by qa. qa `Remaining:` at cbe24de: (1) gameplay-dev fixes B1 in `RunState.from_dict` or `RunController` (brief below); (2) qa re-runs the full suite (expect 3412 in 263, 0 failures) and re-reviews.
-- **SC1b fix ab9b00f (gameplay-dev):** B1 fixed (stale ids filtered, an all-stale pick or card offer moves on to the act end), the card offer has its own stream. qa re-check in progress: the full suite (expect about 3416 in 263, 0 failures).
+- **SC1b qa re-check PASS (8c4db64; suite 3421 in 263, 0 failures; hashes unchanged; reload soak exit 0).** Its docs pass rides with UX3b's and SC1c's.
+- **SC1c: ux-designer sitting started 2026-12-09** (ROADMAP brief). If cut off: check `git log` for SC1c commits and a `Remaining:` list, then start a fresh ux-designer with it.
 
 ## Exact next step
-1. **gameplay-dev: SC1b** (the subclass pick hook; ROADMAP brief, under about 90 tool calls), then qa. Then SC1c (ux-designer, the pick screen), then the UX3b + SC1b + SC1c docs pass.
+1. **ux-designer: SC1c** (the subclass pick screen; ROADMAP brief, under about 70 tool calls), then qa, a playtester smoke, then the UX3b + SC1b + SC1c docs pass and closes.
 2. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
 3. Then SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
 
-**Next role:** gameplay-dev (SC1b).
+**Next role:** ux-designer (SC1c).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
-- **Suite after UX3b (qa 6a43ad5): 3392 in 261, 0 failures.**
+- **Suite after SC1b (qa 8c4db64): 3421 in 263, 0 failures.**
 
 ## Older baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -35,7 +35,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- **SC1b** (f86ffa3): CHANGELOG; README suite `sc1b_subclass_pick`; `data/run.json` `subclass_picks` (D62 = C as data) and `ui.subclass`; ARCHITECTURE: `src/run/SubclassPick.gd`, `RunState.PENDING_SUBCLASS`, save field `subclass_hook_act`, the wave sim's `_subclass_rng` stream.
+- **SC1b** (f86ffa3, qa FAIL cbe24de, fix ab9b00f, qa PASS 8c4db64): CHANGELOG (B1 found and fixed; the act-end resume also fixes a soft lock for any choice dropped from a save on an act's last node); README suite `sc1b_subclass_pick`; `data/run.json` `subclass_picks` (D62 = C as data) and `ui.subclass`; ARCHITECTURE: `src/run/SubclassPick.gd`, `RunState.PENDING_SUBCLASS`, save field `subclass_hook_act`, the wave sim's `_subclass_rng` stream.
 - **UX3b** (ef6c60a): CHANGELOG: relic and tree text names slots one way, "<Slot> slot (<key>)" (38 `rule_text` fields, wording only); new test `ux3b_slot_names` keeps new content to it; Off the Books' text shortened to the 110-character tile limit. README suite mention `ux3b_slot_names`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is 469 lines, over its ~400 target; a dedicated trim pass with a full read.)
 

@@ -2352,7 +2352,7 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
     5. The four hashes unchanged.
   - **Also (S3s from the smoke):** "As Per the Attached Document" touching the hex icon on give-up cards; an HQ short label overlapping a tree line. Fix if cheap; otherwise list them.
   - **Then:** qa, docs (with SC1b's or alone). No playtest needed beyond qa's captures.
-- [ ] **SC1b (built f86ffa3; qa FAIL cbe24de: B1 soft lock on a stale saved pick; fix sitting next), the subclass pick hook (game-lead brief 2026-12-09; BUILD_DEPTH §15.1 rules 3-5 and 9, §15.5; GDD §6 "Final selection", D61 = as proposed, D62 = C). One gameplay-dev sitting, under about 90 tool calls. `safe to chain`:** with no subclass data no pick appears, so nothing in a run changes.
+- [ ] **SC1b (built f86ffa3; qa FAIL cbe24de, fix ab9b00f, qa re-check PASS 8c4db64; suite 3421 in 263, 0 failures; no playtest: no subclass data ships; docs pass with UX3b's and SC1c's), the subclass pick hook (game-lead brief 2026-12-09; BUILD_DEPTH §15.1 rules 3-5 and 9, §15.5; GDD §6 "Final selection", D61 = as proposed, D62 = C). One gameplay-dev sitting, under about 90 tool calls. `safe to chain`:** with no subclass data no pick appears, so nothing in a run changes.
   - **Goal:** after the act 1 and act 2 bosses, a run with subclass data offers a pick, grants it through `SubclassStart.grant`, and follows it with a card offer of 3 from the new pool. Built on SC1a (fd1242a).
   - **Acceptance:**
     1. **Timing as data:** `data/run.json` `subclass_picks`, validated by `RunConfig`, encodes D62 = C: after act 1, every unpicked option of both sides (the class's and the element's subclasses); after act 2, the unpicked options of the side not yet picked. Another D62 answer must be a data change only (A: class then element; B: both after act 1).
@@ -2370,7 +2370,20 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
   - **The `.uid` files:** done by qa in 6a43ad5.
   - **If it runs long:** stop after acceptance 1-5 and 9 with a `Remaining:` list (the bots and placeholder screen go to a second sitting).
   - **Then:** qa. No playtest: nothing shows without subclass data. Docs pass with SC1c's.
-- [ ] **SC1c, the pick screen (ux-designer; after SC1b):** passive text, a peek at 3 cards per option, keyboard and controller, 1152x648 and 1366x768.
+- [ ] **SC1c, the subclass pick screen (game-lead brief 2026-12-09; BUILD_DEPTH §15.1 rule 4; GDD §6 "Final selection", §11 presentation). ux-designer, one sitting, under about 70 tool calls. `safe to chain`:** no subclass ships, so the screen only shows with test data.
+  - **Goal:** the subclass pick reads as a real milestone choice, not a rest-site text list: what each option is, which side it's on, what its passive does, and what cards it brings.
+  - **Data from SC1b (f86ffa3, fix ab9b00f):** `RunController.choice_requested` with `choice == "subclass"`. Each option: `id` "subclass:<id>", `kind` "subclass", `subclass_id`, `side` ("class"/"element"), `side_name`, `pool`, `detail` (the `rule_text`), `label` (it bakes in "(Side)": compose from `side_name` instead). Skip: `id`/`kind` "subclass_skip", present only when allowed. Resolve with `RunController.choose(option.id)`. Words: `data/run.json` `ui.subclass`. The card offer that follows is `choice == "reward"` with `offer_rarity == "subclass"` (its own title and line).
+  - **Acceptance:**
+    1. **A pick screen** (a new screen or a `RunPromptScreen` mode): one panel per option with the name, a side badge (Class or Element, using the parent's name: "Rogue", "Fire"), the `concept` line, the passive `rule_text`, and **a peek at 3 cards** from its pool (name, slot, short text, through the existing card tile or `CardSummary`). The peek is display only: a fixed, deterministic choice (for example the first 3 by rarity then id) that **draws no RNG**, so no stream moves.
+    2. **Skip** shows only when the model has it, and reads as declining, not as an option panel.
+    3. **Keyboard and controller:** arrows/stick move between panels, Enter/A picks, focus is always visible; mouse hover and click work; hover doesn't jump a scroll (UX3's lesson).
+    4. **Layouts:** 2, 3 and 4 options (D62 = C's act 1 can offer 4) fit at 1152x648 and 1366x768 without clipping.
+    5. **The subclass card offer** after a pick says it's the new subclass's cards (its title and line), with the subclass name.
+    6. **Captures** (1152x648 and 1366x768): 3 options at act 1, 1 option plus skip (the Wizard), the card offer. Use the SC1a/SC1b fixtures through a temporary local data copy that is **not committed** (as qa did for cbe24de), or a test-only path; `git status` clean after.
+    7. **Tests:** the screen builds from a model with 1-4 options, skip only when present, focus order, the peek draws no RNG (a stream index unchanged). The four hashes unchanged.
+  - **Out of scope:** any real subclass, the reject-cost question (OPEN_ITEMS "Waiting for a later slice"), the HQ.
+  - **Files likely:** `src/ui/RunPromptScreen.gd` or a new `src/ui/SubclassPickScreen.gd`, `src/ui/RunOptionCard.gd`, `data/run.json` `ui.subclass`, `data/ui.json`, tests.
+  - **Then:** qa, a playtester smoke (with the temporary fixture copy), and the UX3b + SC1b + SC1c docs pass.
 - [ ] **STAT0, character stats, gear and combat gaps: the design pass (game-lead, docs only; D63 = A, 2026-12-09). One game-lead sitting. `safe to chain`** (docs only; nothing in the game changes).
   - **Goal:** a short doc like META0, `docs/STATS.md` (new, game-lead-owned; add it to CLAUDE.md's ownership list when created), that the director approves before anything is built.
   - **Acceptance:**

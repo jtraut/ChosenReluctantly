@@ -7,7 +7,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 
 ## In progress
 - **UX3b qa PASS (6a43ad5; suite 3392 in 261, 0 failures; hashes unchanged).** Its docs pass rides with SC1b's; UX3b closes then.
-- **SC1b: gameplay-dev sitting started 2026-12-09** (ROADMAP brief). If cut off: check `git log` for SC1b commits and a `Remaining:` list, then start a fresh gameplay-dev with it. The repo ran at 6a43ad5.
+- **SC1b built (f86ffa3; no `Remaining:`).** qa review in progress. Known gap from the dev: no test drives `RunController.continue_to_next_room` -> pick -> `choose` in a live scene, the placeholder screen wasn't seen in a window, and the bot's pick wasn't exercised in a sim with subclass data. qa covers these; no real subclass data ships until they're checked.
 
 ## Exact next step
 1. **gameplay-dev: SC1b** (the subclass pick hook; ROADMAP brief, under about 90 tool calls), then qa. Then SC1c (ux-designer, the pick screen), then the UX3b + SC1b + SC1c docs pass.
@@ -34,6 +34,7 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **SC1b** (f86ffa3): CHANGELOG; README suite `sc1b_subclass_pick`; `data/run.json` `subclass_picks` (D62 = C as data) and `ui.subclass`; ARCHITECTURE: `src/run/SubclassPick.gd`, `RunState.PENDING_SUBCLASS`, save field `subclass_hook_act`, the wave sim's `_subclass_rng` stream.
 - **UX3b** (ef6c60a): CHANGELOG: relic and tree text names slots one way, "<Slot> slot (<key>)" (38 `rule_text` fields, wording only); new test `ux3b_slot_names` keeps new content to it; Off the Books' text shortened to the 110-character tile limit. README suite mention `ux3b_slot_names`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is 469 lines, over its ~400 target; a dedicated trim pass with a full read.)
 

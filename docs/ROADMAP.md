@@ -2352,7 +2352,7 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
     5. The four hashes unchanged.
   - **Also (S3s from the smoke):** "As Per the Attached Document" touching the hex icon on give-up cards; an HQ short label overlapping a tree line. Fix if cheap; otherwise list them.
   - **Then:** qa, docs (with SC1b's or alone). No playtest needed beyond qa's captures.
-- [ ] **SC1b, the subclass pick hook (game-lead brief 2026-12-09; BUILD_DEPTH §15.1 rules 3-5 and 9, §15.5; GDD §6 "Final selection", D61 = as proposed, D62 = C). One gameplay-dev sitting, under about 90 tool calls. `safe to chain`:** with no subclass data no pick appears, so nothing in a run changes.
+- [ ] **SC1b (built f86ffa3; qa next), the subclass pick hook (game-lead brief 2026-12-09; BUILD_DEPTH §15.1 rules 3-5 and 9, §15.5; GDD §6 "Final selection", D61 = as proposed, D62 = C). One gameplay-dev sitting, under about 90 tool calls. `safe to chain`:** with no subclass data no pick appears, so nothing in a run changes.
   - **Goal:** after the act 1 and act 2 bosses, a run with subclass data offers a pick, grants it through `SubclassStart.grant`, and follows it with a card offer of 3 from the new pool. Built on SC1a (fd1242a).
   - **Acceptance:**
     1. **Timing as data:** `data/run.json` `subclass_picks`, validated by `RunConfig`, encodes D62 = C: after act 1, every unpicked option of both sides (the class's and the element's subclasses); after act 2, the unpicked options of the side not yet picked. Another D62 answer must be a data change only (A: class then element; B: both after act 1).

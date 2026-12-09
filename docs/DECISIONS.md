@@ -3453,3 +3453,12 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Off the Books' text was shortened** to fit the 110-character relic tile limit (`bd3a_ux`); same meaning.
 - **Debug-only text** (`scenarios.json` notes, debug deck descriptions) keeps the old names; not player-facing.
 - **Keys are static in authored text** too (as in UX3); a display-time key token waits for a rebind screen.
+
+### 2026-12-09 — SC1b calls (gameplay-dev f86ffa3)
+- **D62 = C as data lists both sides after acts 1 and 2;** the "held side isn't offered again" rule yields act 2's other side. No special case in the config. Alternative rejected: an `offer: other_side` mode.
+- **The pick-time card offer draws from the new subclass pool only** (BUILD_DEPTH §15.1 rule 5's "fixed pool"). Alternative rejected: the whole owned pool with the new one weighted.
+- **Once per act** via a saved `subclass_hook_act` marker (written only when > 0), so act 1's other side doesn't reopen after the card offer.
+- **The card offer is a normal reward with `offer_rarity` "subclass"** (as the Dig does), not a new pending value. A reject there spends a reject, like any reward.
+- **Skip is its own option kind, `subclass_skip`**, so it never costs a reject.
+- **A pick opens only on map runs** (`--no-map` runs have no acts).
+- **Fixture data reaches a run in tests by `SubclassDatabase.load_all(fixture dir, pools)`**, not a launch flag.

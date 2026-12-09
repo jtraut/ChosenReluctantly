@@ -15,6 +15,7 @@ extends Button
 ##   SHOP    (MAP2) a merchant tile: a band (relic: hexagon, tier, "Only sold here"; card: its slot key and slot), the name with a gold
 ##           price tag, the rule or effect line, and in words why it cannot be bought ("Need $15 more", "Sold"). Relics keep the square
 ##           double frame and cards the family frame, so a shop tile still tells its kind without colour.
+##   SUBCLASS (SC1c) a subclass pick panel: a side badge (Class filled, Element outlined), the name, the concept, the passive's rule and a peek at three of its cards.
 ## The button's own text stays empty: children draw the content (mouse ignored) and `_get_minimum_size` takes
 ## the height from them. The highlight is one state: keyboard focus, and hover moves focus here too.
 ## Not colour alone: the focus is a thick outline plus an "Enter to ..." line, disabled cards say why in words.
@@ -22,7 +23,7 @@ extends Button
 const RARITY_RARE: String = "rare"
 const RARITY_LEGENDARY: String = "legendary"
 
-enum Look { CARD, REJECT, ACTION, CELL, BACK, RELIC, RELIC_CELL, SKIP_FREE, SHOP }
+enum Look { CARD, REJECT, ACTION, CELL, BACK, RELIC, RELIC_CELL, SKIP_FREE, SHOP, SUBCLASS }
 
 var option: Dictionary = {}
 var look: Look = Look.CARD
@@ -188,6 +189,11 @@ func setup(opt: Dictionary, the_look: Look, width: float, cfg: Dictionary, s: fl
 		_connect_signals()
 		return
 
+	if look == Look.SUBCLASS:
+		_build_subclass(opt, extra, enabled, inner_width, [title_size, body_size, small_size])
+		_connect_signals()
+		return
+
 	if look == Look.RELIC:
 		relic_band = _relic_band(opt, relic_texts, small_size)
 		_inner.add_child(relic_band)
@@ -347,6 +353,68 @@ func setup(opt: Dictionary, the_look: Look, width: float, cfg: Dictionary, s: fl
 		hint_label.modulate.a = 0.0
 		_inner.add_child(hint_label)
 	_connect_signals()
+
+
+# --- SC1c: the subclass pick panel ----------------------------------------------------------------------------
+
+## Subclass panel parts (null on any other tile).
+var side_tag: PanelContainer = null
+var concept_label: Label = null
+var peek_rows: Array[Control] = []
+
+
+func _build_subclass(opt: Dictionary, extra: Dictionary, enabled: bool, inner_width: float, sizes: Array) -> void:
+	var texts: Dictionary = extra.get("subclass_texts", {})
+	var title_size: int = int(sizes[0])
+	var body_size: int = int(sizes[1])
+	var small_size: int = int(sizes[2])
+	var body_color: Color = _text_color(enabled, Color.html(String(_cfg["prompt_text_color"])))
+	var title_color: Color = Color.html(String(_cfg["prompt_title_color"]))
+	var side_name: String = String(opt.get("side_name", ""))
+	side_tag = _badge(side_name, small_size, enabled) if String(opt.get("side", "")) == "class" else _outlined_tag(side_name, small_size, enabled)
+	side_tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_inner.add_child(side_tag)
+	title_label = _label(String(opt.get("name", opt.get("label", ""))), title_size, _text_color(enabled, Color.html("#ffffff")), true)
+	title_label.custom_minimum_size.x = inner_width
+	_inner.add_child(title_label)
+	var concept: String = String(opt.get("concept", ""))
+	if concept != "":
+		concept_label = _label(concept, small_size, _text_color(enabled, Color.html(String(_cfg["option_flavor_color"]))), true)
+		concept_label.custom_minimum_size.x = inner_width
+		_inner.add_child(concept_label)
+	var passive_head: Label = _label(String(texts.get("passive_label", "")), small_size, title_color, false)
+	_inner.add_child(passive_head)
+	detail_label = _label(keep_units(String(opt.get("detail", ""))), body_size, body_color, true)
+	detail_label.custom_minimum_size.x = inner_width
+	_inner.add_child(detail_label)
+	var peek: Array = opt.get("peek", [])
+	if not peek.is_empty():
+		_inner.add_child(_label(String(texts.get("peek_label", "")), small_size, title_color, false))
+		for entry: Variant in peek:
+			var card_opt: Dictionary = entry
+			var row := VBoxContainer.new()
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_theme_constant_override("separation", 0)
+			var head := HBoxContainer.new()
+			head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			head.add_theme_constant_override("separation", roundi(6.0 * _scale))
+			var name_label: Label = _label(String(card_opt.get("label", "")), small_size, body_color, true)
+			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			name_label.custom_minimum_size.x = inner_width * 0.5
+			head.add_child(name_label)
+			var slot_label: Label = _label(String(card_opt.get("slot_name", "")), small_size - 2, title_color, false)
+			slot_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			head.add_child(slot_label)
+			row.add_child(head)
+			var line: Label = _label(keep_units(String(card_opt.get("detail", ""))), small_size - 1, _text_color(enabled, Color.html(String(_cfg["option_flavor_color"]))), true)
+			line.custom_minimum_size.x = inner_width
+			row.add_child(line)
+			_inner.add_child(row)
+			peek_rows.append(row)
+	if enabled:
+		hint_label = _label(String(texts.get("pick_hint", "Enter")), small_size, Color.html(String(_cfg["option_focus_color"])), false)
+		hint_label.modulate.a = 0.0
+		_inner.add_child(hint_label)
 
 
 # --- MAP4 ux: the event choice's outcome lines --------------------------------------------------------------
@@ -1073,7 +1141,7 @@ func _card_rarity() -> String:
 
 ## The frame colour this option's card wears (tests).
 func frame_color() -> Color:
-	if look == Look.RELIC or look == Look.RELIC_CELL or _is_shop_relic():
+	if look == Look.RELIC or look == Look.RELIC_CELL or look == Look.SUBCLASS or _is_shop_relic():
 		return PoolDatabase.frame_color_for_pool(String(option.get("pool", "")))
 	if frame_card_id() != "" and is_curse_option(option):
 		return Color.html(String(_cfg.get("curse_frame_color", "#b04fd0")))
@@ -1102,7 +1170,7 @@ func _apply_styles(enabled: bool) -> void:
 		base.set_corner_radius_all(roundi(20.0 * _scale))
 	# A card (reward offer, removal cell) wears its family colour as a thicker frame (GDD section 4, card frame colours).
 	var relic: bool = look == Look.RELIC or look == Look.RELIC_CELL or _is_shop_relic()
-	var family: bool = frame_card_id() != "" or relic
+	var family: bool = frame_card_id() != "" or relic or look == Look.SUBCLASS
 	if relic:
 		base.set_corner_radius_all(0)  # square: a card is rounded
 	if look == Look.ACTION and String(option.get("kind", "")) == "dig":

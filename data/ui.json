@@ -359,6 +359,7 @@
         "prompt_option_arm_delay": 0.4,
         "prompt_icon_size": 40,
         "option_card_width": 268,
+        "option_subclass_width": 256,
         "option_reject_width": 216,
         "option_action_width": 380,
         "option_cell_width": 214,

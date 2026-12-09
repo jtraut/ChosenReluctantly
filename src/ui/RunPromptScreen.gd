@@ -155,6 +155,11 @@ func show_choice(model: Dictionary) -> void:
 		visible = false
 		return
 	var room_type: String = String(model.get("room_type", ""))
+	var named: Dictionary = SubclassPeek.named_offer_texts(model, RunConfig.ui().get("subclass", {}))  # SC1c: the card offer after a pick names the subclass
+	if not named.is_empty():
+		model = model.duplicate()
+		model["title"] = named["title"]
+		model["line"] = named["line"]
 	var tiers: Dictionary = RunConfig.get_config().get("tiers", {})
 	var merchant: Dictionary = model.get("merchant", {})
 	show_content({
@@ -530,6 +535,8 @@ static func layout_for(options: Array) -> String:
 	var has_card: bool = false
 	for option: Variant in options:
 		var d: Dictionary = option
+		if String(d.get("kind", "")) == "subclass":
+			return "subclass"  # SC1c: the subclass pick, panels in a row and the skip below
 		if String(d.get("kind", "")) == "remove" and String(d.get("card_id", "")) != "":
 			return "grid"  # a list of cards to pick from; the rest menu's "Remove a card" has no card_id
 		if String(d.get("kind", "")) == "giveup":
@@ -562,6 +569,10 @@ static func look_for(kind: String) -> RunOptionCard.Look:
 			return RunOptionCard.Look.SKIP_FREE
 		"giveup":
 			return RunOptionCard.Look.RELIC_CELL
+		"subclass":
+			return RunOptionCard.Look.SUBCLASS
+		"subclass_skip":
+			return RunOptionCard.Look.SKIP_FREE
 	return RunOptionCard.Look.ACTION
 
 
@@ -598,6 +609,8 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 	options_box.add_theme_constant_override("v_separation", gap)
 	footer_box.add_theme_constant_override("separation", gap)
 	var numbered: int = 0
+	var subclass_ctx: Dictionary = {}
+	var subclass_texts: Dictionary = RunConfig.ui().get("subclass", {})
 	var shop_width: float = _shop_tile_width(options, cfg, s) if _layout == "shop" else 0.0
 	var merchant_texts: Dictionary = RunConfig.ui().get("merchant", {})
 	for i in range(options.size()):
@@ -623,13 +636,21 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 				width = float(cfg["option_reject_width"])
 			RunOptionCard.Look.RELIC_CELL:
 				width = float(cfg.get("relic_cell_width", cfg["option_cell_width"]))
+			RunOptionCard.Look.SUBCLASS:
+				width = float(cfg.get("option_subclass_width", cfg["option_card_width"]))
 			RunOptionCard.Look.SHOP:
 				width = shop_width if shop_row_of(kind) != "service" else float(cfg.get("shop_service_width", 360))
 		var index: int = -1  # no number badge on an option any more
-		if _layout != "grid" and kind != "back":
+		if _layout != "grid" and kind != "back" and kind != "subclass_skip":
 			numbered += 1
 		var card := RunOptionCard.new()
-		card.setup(option, look, width, cfg, s, {
+		var shown_option: Dictionary = option
+		if kind == "subclass":
+			if subclass_ctx.is_empty():
+				subclass_ctx = RunChoices.shipped_context([])
+			shown_option = SubclassPeek.enrich(option, int(subclass_texts.get("peek_count", 3)), subclass_ctx)  # display only: no RNG
+		card.setup(shown_option, look, width, cfg, s, {
+			"subclass_texts": subclass_texts,
 			"index": index, "texts": texts, "relic_texts": RunConfig.ui().get("relic", {}),
 			"owned": int(owned.get(String(option.get("card_id", "")), 0)) if kind == "card" else 0,
 			"rejects_remaining": int(content.get("rejects_remaining", 0)),
@@ -646,7 +667,7 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 	var in_footer: Array[int] = []
 	for i in range(_option_buttons.size()):
 		var footer_kind: String = String(_options[i].get("kind", ""))
-		if footer_kind == "back" or footer_kind == "giveup_confirm" or (_layout == "shop" and shop_row_of(footer_kind) == "service"):  # the shop's services sit beside Leave: always on screen
+		if footer_kind == "back" or footer_kind == "giveup_confirm" or footer_kind == "subclass_skip" or (_layout == "shop" and shop_row_of(footer_kind) == "service"):  # the shop's services sit beside Leave: always on screen
 			_option_buttons[i].size_flags_vertical = Control.SIZE_SHRINK_CENTER  # the footer's buttons keep their own height, not the tallest one's
 			footer_box.add_child(_option_buttons[i])
 			in_footer.append(i)
@@ -671,6 +692,8 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 		for i in range(_option_buttons.size()):
 			if not in_footer.has(i):
 				options_box.add_child(_option_buttons[i])
+		if _layout == "subclass":
+			_wire_subclass_focus(in_footer)
 	var hint_key: String = "remove_list_hint" if _layout == "grid" else "list_hint"
 	var hint_count: int = CardSlotController.SLOT_TYPE_ORDER.size() if _layout == "grid" else numbered
 	keys_label.text = String(texts.get(hint_key, ""))
@@ -794,6 +817,27 @@ func _wire_shop_focus(relics: Array[Button], cards: Array[Button], footer: Array
 ## MAP4 ux: the arrow keys in the give-up step. The footer (Confirm, Cancel) is wired by hand like the shop's: left and right along it (a greyed Confirm
 ## keeps the highlight, so its "Pick N more" reason can be read), up from it to the last row of relics, down from the last row to it. Without this the
 ## engine's search sent Up from Cancel to Confirm and never into the relics.
+## SC1c: left and right walk the panels in order (no wrap), down goes to the skip, up from the skip returns to the first panel. The skip has nothing beside or below it.
+func _wire_subclass_focus(in_footer: Array[int]) -> void:
+	var tiles: Array[Button] = []
+	for i in range(_option_buttons.size()):
+		if not in_footer.has(i):
+			tiles.append(_option_buttons[i])
+	for i in range(tiles.size()):
+		tiles[i].focus_neighbor_left = tiles[i].get_path_to(tiles[maxi(i - 1, 0)])
+		tiles[i].focus_neighbor_right = tiles[i].get_path_to(tiles[mini(i + 1, tiles.size() - 1)])
+		tiles[i].focus_neighbor_top = tiles[i].get_path_to(tiles[i])
+	if tiles.is_empty() or in_footer.is_empty():
+		return
+	var skip: Button = _option_buttons[in_footer[0]]
+	for tile: Button in tiles:
+		tile.focus_neighbor_bottom = tile.get_path_to(skip)
+	skip.focus_neighbor_top = skip.get_path_to(tiles[0])
+	skip.focus_neighbor_left = skip.get_path_to(skip)
+	skip.focus_neighbor_right = skip.get_path_to(skip)
+	skip.focus_neighbor_bottom = skip.get_path_to(skip)
+
+
 func _wire_cells_focus(cells: Array[Button], footer: Array[Button], columns: int) -> void:
 	if cells.is_empty() or footer.is_empty():
 		return

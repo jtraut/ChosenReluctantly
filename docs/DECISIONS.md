@@ -3479,3 +3479,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Class is a filled badge, Element an outlined one**, so the side isn't shown by colour alone.
 - **The card offer's subclass name is inferred on the display side** from the first offered card's pool. ux asked gameplay-dev for `subclass_id` (and optionally `concept`) in the models: a small model change for SC2's sitting, not its own slice.
 - **Peek text at 4 options and 1152x648 is about 11-12 px.** game-lead keeps it rather than raising an eyes item: no real subclass exists yet, and 4 options only appear once both Rogue and Fire have two subclasses each (after SC4). Re-judge with real text at SC4's smoke.
+
+### 2026-12-09 — SC1 smoke triage (playtester 4a68be2; game-lead)
+- **The pick screen gets a one-line "what a subclass is"** (for example "A subclass adds a passive and its own cards to your offers for the rest of the run"). Wording, data only; queued for the next ux sitting on the pick screen (SC2's ux part at the latest). Not a director question.
+- **Skip's wording follows the rules:** a skip at act 1 leaves that side for act 2 ("Not now: you'll be offered it again after act 2"); a skip at act 2 is final ("Take no subclass this run"). Built behaviour is unchanged (qa cbe24de: the Wizard's act 2 offers the option again after an act 1 skip); only the text was ambiguous.
+- **Gamepad A confirms menus:** game-lead keeps the earlier call (STATE known issues, SC1c qa N2) to add it in the next ux sitting that touches input, after checking A isn't a combat binding. Alternative rejected: the playtester's default of keyboard and mouse only; the briefs promise controller navigation.
+- **The HUD slot tiles never say "Movement"** (they show Ctrl and a Dash tag), so the UX3b wording needs a link. Folds into eyes 76's answer; no separate item.

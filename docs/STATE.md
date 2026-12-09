@@ -79,9 +79,9 @@ Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, de
 - **UX3 qa nits (b1cfe7a):** hand-written relic and tree `rule_text` still names slots the old way ("Movement cooldown +50%", "Attack: AoE cooldown -3%"); a later data-only ux pass aligns them to "<Slot> slot (<key>)" (DECISIONS 2026-12-09 "UX3 qa triage"). The shop bot now buys below-cap sacrifice relics at full score (MD1 input). The "Show all N more stats" list with the long names wasn't captured. Short-label headroom: "-12.5% Recovery (R) CD" would be 22 characters (none exist).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Next eyes number: 76.
+**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 open (one name per slot; default the label form, UX3b). Next eyes number: 77.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: none to decide or look at now (STAT0 will add D65+); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 76 (STAT0 will add D65+); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

@@ -2328,7 +2328,7 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
     5. **Hashes:** all four and the map-on golden unchanged.
   - **Out of scope:** the pick after a boss (SC1b), the pick screen (SC1c), any real subclass, the cheat-death, money and cross-pool hooks (SC3/SC4).
   - **Files likely:** a `SubclassDatabase` loader and validator, `RunState`, `RewardOffer`, `Merchant`, the passive-apply path (`PassiveStart` or a sibling), `data/run.json`, `data/pools.json` validation, tests, a fixture.
-- [ ] **UX3 (built b02ff3e; qa PASS b1cfe7a), run-screen bugs from the director's 2026-12-07 playtest (ux-designer, one sitting, under about 60 tool calls). `safe to chain`** (display and input only; no feel or balance).
+- [ ] **UX3 (built b02ff3e; qa PASS b1cfe7a; smoke 27fff93 no blocker; docs pass in progress), run-screen bugs from the director's 2026-12-07 playtest (ux-designer, one sitting, under about 60 tool calls). `safe to chain`** (display and input only; no feel or balance).
   - **Goal:** the three things the director tripped on in his first play of the UX2 build read and behave right.
   - **Acceptance:**
     1. **Slot-cooldown wording.** The Complacency Trap's "Recovery cooldown -20%" made him ask whether it meant his healing cards or all cooldowns. It means the Recovery slot (R) only. Fix it at the shared label, not in this one event: every `slot_cooldown.<slot>` name in `data/run.json` (`event.stat_names` and the `ui.hq` names next to it, plus any relic or tree text built from them) names the slot and its key, for example "Recovery slot (R) card cooldowns". All five slots. Data only, if the labels allow it.
@@ -2342,6 +2342,16 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
   - **Files likely:** `src/ui/RunPromptScreen.gd`, `src/ui/RunOptionCard.gd`, `data/run.json`; `src/run/Merchant.gd` only if the flag itself is wrong (then it's a gameplay-dev line; say so in the hand-back).
   - **GDD:** §4a relic cap and give-up, §11 presentation.
   - **Then:** qa, a playtester smoke check, docs.
+- [ ] **UX3b, one name per slot in authored text (game-lead brief 2026-12-09; UX3 qa b1cfe7a and smoke 27fff93 S2; DECISIONS "UX3 qa triage"; eyes 76). ux-designer, one sitting, under about 50 tool calls. Data only. `safe to chain`** (wording only; no number changes).
+  - **Goal:** every place a player reads a slot's name uses one form, eyes 76's default: the UX3 label form, "<Slot> slot (<key>)" (Attack Q, Area E, Utility F, Movement Ctrl, Recovery R), so "Movement cooldown +50%" never reads as "all cooldowns".
+  - **Acceptance:**
+    1. Sweep hand-written `rule_text` and descriptions in `data/` (relics, trees, Benefits, events, cards, statuses) for slot names ("Movement cooldown", "Attack: AoE cooldown", "Recovery base cooldown" and the like) and rewrite them in the label form. No number or effect changes; diff only text fields.
+    2. The slot tile/type display names ("Attack: Single", "Attack: AoE") are **out of scope** unless eyes 76 is answered otherwise; list where they show, for the director.
+    3. A test that fails if an authored text field names a slot without its key (a simple pattern list is enough), so new content keeps the rule.
+    4. HQ short labels stay at 20 characters or fewer; long text wraps without clipping at 1152x648 (captures: a relic screen and an HQ tooltip with a slot cooldown).
+    5. The four hashes unchanged.
+  - **Also (S3s from the smoke):** "As Per the Attached Document" touching the hex icon on give-up cards; an HQ short label overlapping a tree line. Fix if cheap; otherwise list them.
+  - **Then:** qa, docs (with SC1b's or alone). No playtest needed beyond qa's captures.
 - [ ] **SC1b, the subclass pick hook (game-lead brief 2026-12-09; BUILD_DEPTH §15.1 rules 3-5 and 9, §15.5; GDD §6 "Final selection", D61 = as proposed, D62 = C). One gameplay-dev sitting, under about 90 tool calls. `safe to chain`:** with no subclass data no pick appears, so nothing in a run changes.
   - **Goal:** after the act 1 and act 2 bosses, a run with subclass data offers a pick, grants it through `SubclassStart.grant`, and follows it with a card offer of 3 from the new pool. Built on SC1a (fd1242a).
   - **Acceptance:**

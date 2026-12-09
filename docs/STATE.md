@@ -6,7 +6,7 @@
 Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, default kept; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. TL7 and SC1a closed 2026-12-09 (docs a097a68); SC1b is briefed in the ROADMAP. The repo runs.
+- **UX3: ux-designer sitting started 2026-12-09** (ROADMAP brief). If cut off: check `git log` for UX3 commits and a `Remaining:` list in the last commit body, then start a fresh ux-designer with it. The repo ran at 744ccf4. (TL7 and SC1a closed, docs a097a68; SC1b briefed.)
 
 ## Exact next step
 1. **ux-designer: UX3** (the director's 2026-12-07 playtest bugs; ROADMAP brief, under about 60 tool calls), then qa, a playtester smoke check, docs. A new playtest tag after it.

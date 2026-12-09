@@ -1,0 +1,13 @@
+{
+	"id": "test_arcanist",
+	"display_name": "Test Arcanist",
+	"side": "class",
+	"parent": "wizard",
+	"concept": "Fixture (qa, SC1b): the Wizard's lone class-side subclass, so its pick has exactly one option and may be skipped.",
+	"passive": {
+		"rule_text": "+10% damage.",
+		"modifiers": [ { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.1 } ],
+		"triggers": []
+	},
+	"pool": "test_wizard_arcanist"
+}

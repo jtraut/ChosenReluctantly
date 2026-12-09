@@ -35,6 +35,6 @@
             ]
         }
     ],
-    "rule_text": "Three Fire cards cast within 4 s reset your Attack: AoE cooldown (8 s between resets).",
+    "rule_text": "Three Fire cards cast within 4 s reset your Area slot (E) cooldown (8 s between resets).",
     "flavor_text": "Three in a row. Management has noticed."
 }

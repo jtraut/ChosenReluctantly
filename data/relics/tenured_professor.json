@@ -48,6 +48,6 @@
             ]
         }
     ],
-    "rule_text": "Each light attack also fires 2 bolts at 15 degrees either side. Movement cooldown +50%.",
+    "rule_text": "Each light attack also fires 2 bolts at 15 degrees either side. Movement slot (Ctrl) cooldown +50%.",
     "flavor_text": "Cannot be fired. Cannot be hurried."
 }

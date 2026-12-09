@@ -7,6 +7,6 @@
     "keywords": [],
     "modifiers": [ { "stat": "slot_cooldown.movement", "modifier_type": "multiplicative", "value": -0.15 } ],
     "triggers": [],
-    "rule_text": "Your Movement slot recovers 15% faster.",
+    "rule_text": "Your Movement slot (Ctrl) recovers 15% faster.",
     "flavor_text": "Marked urgent. Everything is marked urgent."
 }

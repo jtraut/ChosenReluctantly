@@ -15,6 +15,6 @@
             "effects": [ { "template": "reduce_cooldown", "params": { "slot_type": "movement", "seconds": 1.0 } } ]
         }
     ],
-    "rule_text": "Killing a Burning or Bleeding enemy takes 1 s off your Movement cooldown.",
+    "rule_text": "Killing a Burning or Bleeding enemy takes 1 s off your Movement slot (Ctrl) cooldown.",
     "flavor_text": "You weren't tired. You were just being polite."
 }

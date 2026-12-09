@@ -25,6 +25,6 @@
         }
     ],
     "triggers": [],
-    "rule_text": "Attack: Single and AoE base cooldowns are 1 s shorter. Your Recovery base cooldown is 3 s longer.",
+    "rule_text": "Attack slot (Q) and Area slot (E) base cooldowns 1 s shorter. Recovery slot (R) base cooldown 3 s longer.",
     "flavor_text": "Nobody saw the invoice. Nobody will ask about the deductible."
 }

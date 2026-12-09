@@ -38,6 +38,6 @@
             ]
         }
     ],
-    "rule_text": "Attack: Single hits start Bleeding for 3 s if you cast a Primer in the last 6 s.",
+    "rule_text": "Attack slot (Q) card hits start Bleeding for 3 s if you cast a Primer in the last 6 s.",
     "flavor_text": "As previously stated. In writing. With a cut."
 }

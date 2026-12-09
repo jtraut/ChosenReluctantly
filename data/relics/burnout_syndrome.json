@@ -27,6 +27,6 @@
         }
     ],
     "triggers": [],
-    "rule_text": "Burn ticks twice as fast and stacks to 5. Your Recovery slot takes 50% longer.",
+    "rule_text": "Burn ticks twice as fast and stacks to 5. Your Recovery slot (R) takes 50% longer.",
     "flavor_text": "Running hot. Running out."
 }

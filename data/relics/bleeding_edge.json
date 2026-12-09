@@ -22,6 +22,6 @@
         }
     ],
     "triggers": [],
-    "rule_text": "Bleed can stack 2 higher. Your Recovery slot's base cooldown is 2 s longer.",
+    "rule_text": "Bleed can stack 2 higher. Your Recovery slot (R) base cooldown is 2 s longer.",
     "flavor_text": "Cutting-edge, in the literal sense."
 }

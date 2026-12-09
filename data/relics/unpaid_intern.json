@@ -20,6 +20,6 @@
         }
     ],
     "triggers": [],
-    "rule_text": "Your Utility slot's cooldown is 20% shorter. You move 5% slower.",
+    "rule_text": "Your Utility slot (F) cooldown is 20% shorter. You move 5% slower.",
     "flavor_text": "Eager. Underfed. Carrying six coffees."
 }

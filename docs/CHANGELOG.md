@@ -2,6 +2,27 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-09 (SC1a: subclass plumbing; D63 and D64)
+
+SC1a builds the engine side of subclasses. **No subclass ships**: `data/subclasses/` does not exist yet, so a normal run is exactly the run before. The four sim hashes are unchanged (wave 3172486861 / 916264160, `-Plan` 2427461800, bot sim `-Rooms 20 -Seed 3` 3476063471). Code fd1242a; qa PASS 10db409 (`docs/reviews/2026-12-09-sc1a-qa.md`); qa added `sc1a_qa` (12 cases). Suite after SC1a per qa: 3377 cases in 258 suites, 0 failures (taken when `sc1a_qa` had 10 cases; it now has 12). No new third-party assets.
+
+*Added*
+- **Subclass data and loader** (fd1242a): `src/run/SubclassDatabase.gd` loads and validates `data/subclasses/*.json` (a missing folder is fine; the passive is checked through `RelicSchema`). A new pool kind `subclass` in `data/pools.json` needs a `parent` (a class or element pool); only a subclass pool may have one.
+- **Run state:** `RunState.subclasses` and `subclass_passives`, saved only when non-empty (a run with no subclass saves exactly as before; an older save loads with none). `src/run/SubclassStart.gd` grants a subclass (`grant`), lists the pools it opens (`pools_for`) and snapshots its passive. The passive runs in the run's `PassiveRules` manager with the id `subclass_<id>`; it is not a relic and not a tree node.
+- **Pool gating:** a subclass pool is open to card offers and the merchant only while the run holds that subclass.
+- **`--subclass=<id>[+<id>]`** debug launch flag: the run starts holding those subclasses. Sticky for the launch, no save or profile write. An unknown id, an empty value or two ids on one side exits 2 with "Launch refused: ...". Every id is unknown until SC3 ships a real subclass.
+- **New data key** `data/run.json` `rewards.subclass_weight`: 1.5 (validated to [1, 100]). It multiplies the offer weight of subclass-pool cards and stacks with the D43 status lean and the D49 prune factor. A subclass card needs a held subclass to appear at all, so with none held it changes nothing.
+- **Tests:** `sc1a_subclass` (15 cases) and `sc1a_qa` (12), with fixtures in `tests/fixtures/subclasses_valid/` and `subclasses_bad/`. Run one with `powershell -File toolsun_tests.ps1 -Suite sc1a_subclass`.
+
+*Changed* (design)
+- **[Director decision] D63 = A (character stats and gear: a design pass first).** The director wants a PoE / Diablo / Grim Dawn style character sheet (crit, dodge, armour, HP and so on) tuned through gear and tree nodes between runs. game-lead writes the design doc (STAT0) before anything is built. Recorded in GDD section 8 and section 14 item 15.
+- **[Director decision] D64 = A (the "ambush" Rogue kit is Assassin content).** Enemies the player dashes through with a Movement card are marked and take extra damage for a few seconds; one card and one relic that stack, built in SC3. It supersedes BUILD_DEPTH 15.3's earlier "keep Assassin about the target, not the dash". Recorded in GDD section 6 and BUILD_DEPTH sections 15.3 and 15.6.
+- **[Director decision] Vision check round 2, Q1 (combat feel).** Combat has "a long way to go" next to PoE, Diablo, Grim Dawn and Torchlight (2026-12-07). What it misses most: "hit weight and impact, variety / behavior, and pace & density ... once graphics/art styles are going it may help" (2026-12-09). Recorded in GDD section 8 and fed into STAT0.
+
+*Docs and process*
+- The answered items (D61 to D64, the vision check answer, the 2026-12-07 playtest notes) moved to `docs/RESOLVED.md`.
+- README: `--subclass` row and the TL7 `--run-seed` wording; ARCHITECTURE: a "Subclasses (SC1a)" section and the TL7 sharp edge.
+
 ## 2026-12-07 (UX2: HQ readability)
 
 Display only: nothing in a run changes, and every sim hash is unchanged (wave 3172486861 / 916264160, `-Plan` 2427461800, bot sim `-Rooms 20 -Seed 3` 3476063471, map-on golden 3529191576). Commit range cc3b7c2..00b1a5f. Code 2ce9722 (ux build), e933d48 (qa tests and preset fix), 2015bbf (ux fixes). Reviews: qa re-check PASS 1bd8084 (`docs/reviews/2026-12-07-ux2-qa.md`); playtester smoke 8f7dfdc (no blocker, `docs/playtests/2026-12-07-ux2-smoke.md`). No new third-party assets, no director decisions.
@@ -26,6 +47,17 @@ Display only: nothing in a run changes, and every sim hash is unchanged (wave 31
 *Docs and process*
 - README: UX2 bullet, the older "Last verification" lines now name the bot-sim command (`-Rooms 20 -Seed 3`) next to its hash.
 - ARCHITECTURE: shared level bar, run-start note, `stale_kind` "budget".
+
+*TL7: `--run-seed` seeds the hand* (commits e562b40, fix 200a2d3, qa 285c864 FAIL then 6b89ac8 PASS, `docs/reviews/2026-12-07-tl7-qa.md`)
+
+*Fixed*
+- **`--run-seed=N` now also fixes the starting hand** (e562b40). Before, two launches with the same seed drew different hands, because card shuffles, status rolls and camera shake used an unseeded RNG. Now `RunController.begin` re-seeds them each room from the run seed and the room's stream index (`room_rng_seed`), so a room repeats and different rooms differ. Launches without `--run-seed`, Try again and the sims are unchanged (seeding only applies while `Player.default_rng_seed` is negative).
+- qa's first verdict was a FAIL: choosing a class or the start-screen option re-begins the run with the live seed and cleared the seeded flag. Fixed in 200a2d3 (the flag survives a re-begin on the live run's seed); re-check PASS (6b89ac8).
+- **Reload soak tool** (b57f3d9): `tools/reload_cycle.gd` looked up the Try again button by a path from before META3b, so the soak printed OK but exited 1. Path corrected.
+
+*Docs and process*
+- **[Director decision] D61 = as proposed, D62 = C** (2026-12-07). D61: Rogue gets Assassin + Thief (Shadow cut); Fire gets Destruction + Phoenix (Smoke cut); Wizard gets Battlemage + Elementalist, and until Water exists the Wizard's class-side pick offers Battlemage alone with a skip (option (a)); Water's two come with Water. D62: both picks follow an act boss; after act 1 the player picks any 1 of the 4, after act 2 one of the other side's 2. Recorded in GDD section 6 "Final selection" and BUILD_DEPTH section 15.
+- Director playtest notes of 2026-12-07 were triaged into UX3, D63, D64 and the MD1 inputs (see `docs/RESOLVED.md`).
 
 ## 2026-12-04 (META6: measuring an upgraded account)
 

@@ -2,6 +2,32 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-09 (D63, D64, vision check round 2 Q1)
+
+Answered by the director. The question text as asked is in `git show bfbc75c:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| D63 (2026-12-09) | Deep ARPG character stats (crit chance and multiplier, dodge, armour, HP, tuned through gear and tree nodes): how do we get there? Options: A a design pass first, B add crit and defence stats to the existing trees and Benefits now and design gear later, C leave it for a later equipment milestone. | A: a design pass first. Also answered the follow-up "what does combat miss most?" (see the next row). | `docs/GDD.md` section 8 and section 14 item 15; briefed as STAT0 in `docs/ROADMAP.md`. The "dodge rate against dodge skill" tension (Pillar 1) is left to the design pass. |
+| Vision check round 2, Q1 (2026-12-07 and 2026-12-09) | Does moment-to-moment combat feel good? | 2026-12-07: "a long way to go" next to PoE, Diablo, Grim Dawn and Torchlight. 2026-12-09, what it misses most: "hit weight and impact, variety / behavior, and pace & density ... once graphics/art styles are going it may help". | `docs/GDD.md` section 8; the gaps are slice candidates in STAT0. The remaining round 2 questions were renumbered 1 to 6 in OPEN_ITEMS. |
+| D64 (2026-12-09) | The "ambush" Rogue kit (enemies you dash through with a Movement card take extra damage for a few seconds; a card and a relic that stack): where does it go? Options: A Assassin subclass content, B base Rogue cards and a relic, C both. | A: Assassin subclass content, one card and one relic in SC3. "Dash through the target, then burst it" is the Assassin's identity. The mark needs a small new effect. | `docs/GDD.md` section 6 "Final selection"; `docs/BUILD_DEPTH.md` sections 15.3 and 15.6. |
+
+## 2026-12-07 (D61, D62, playtest notes)
+
+D61 and D62 answered by the director. The question text as asked is in `git show e6fbed0:docs/OPEN_ITEMS.md`. His playtest notes (empty account, 2026-12-07) are recorded below with where each went; the triage commit is bfbc75c.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| D61 (2026-12-07) | Which two subclasses per class and element? | As proposed: Rogue Assassin + Thief (Shadow cut); Fire Destruction + Phoenix (Smoke cut); Wizard Battlemage + Elementalist; Water's two come with Water. Includes option (a) for the Wizard: Battlemage alone, with a skip, until Water exists. | `docs/GDD.md` section 6 "Final selection" and section 14 item 7; `docs/BUILD_DEPTH.md` sections 15.3 and 15.4. |
+| D62 (2026-12-07) | When do you pick your subclasses in a run? Options: A class side after act 1 and element side after act 2, B both after act 1, C after act 1 any 1 of the 4, after act 2 one of the other side's 2, D class subclass mid-act 1 (a map change). | C. | `docs/GDD.md` section 6 and section 14 item 8; `docs/BUILD_DEPTH.md` section 15.5; the timing is data (`data/run.json` `subclass_picks`, built in SC1b). |
+| Playtest note: Complacency Trap wording | The card's wording. | Recorded. | UX3 brief in `docs/ROADMAP.md`. |
+| Playtest note: give-up modal scroll | The give-up modal needs scrolling. | Recorded. | UX3 brief. |
+| Playtest note: merchant cap note | A note about the merchant's cap. | Recorded. | UX3 brief. |
+| Playtest note: the ambush Rogue kit | The dash-through "mark" kit suggestion. | Recorded. | Became D64 (above). |
+| Playtest note: ARPG stat depth and combat engagement | You want deeper character stats and more engaging combat. | Recorded. | Became D63 (above) and vision check round 2 Q1 (above). |
+| Playtest note: "still easy, Bleed Rogue with some Burn felt strong" | An empty account: 91 shares unspent, 4 runs finished, 1 win. | Recorded. | An MD1 input: `docs/STATE.md` "Known issues" and DECISIONS 2026-12-04 "MD1 target". |
+| Playtest note: the give-up Cancel path | You found the give-up Cancel path. | Recorded; no change. | Nothing to change. |
+
 ## 2026-12-03 (META3c close; eyes 74)
 
 Expired, not answered. Defaults kept and built. The item text is in `git show fa7c494:docs/OPEN_ITEMS.md`.

@@ -697,6 +697,8 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 	var hint_key: String = "remove_list_hint" if _layout == "grid" else "list_hint"
 	var hint_count: int = CardSlotController.SLOT_TYPE_ORDER.size() if _layout == "grid" else numbered
 	keys_label.text = String(texts.get(hint_key, ""))
+	if _layout == "subclass" and footer_box.visible:
+		hint_count += footer_box.get_child_count()  # SC1c: a lone option plus its skip is still a list the arrows walk (Down reaches Skip)
 	if String(content.get("screen", "")) == "remove":
 		keys_label.text = String(merchant_texts.get(hint_key, keys_label.text))
 		hint_count = 2

@@ -212,3 +212,16 @@ func test_the_wizard_single_option_model_has_a_skip() -> void:
 	var options: Array[Dictionary] = _options(["test_arcanist"], "wizard")
 	assert_int(options.size()).is_equal(2)
 	assert_str(String(options[1]["kind"])).is_equal("subclass_skip")
+
+
+func test_a_click_picks_the_panel_and_the_skip_and_the_hint_mentions_the_arrows() -> void:
+	_load(VALID_DIR)
+	var screen: RunPromptScreen = await _open(_options(["test_assassin"]))
+	var picked: Array[String] = []
+	screen.option_chosen.connect(func(option_id: String) -> void: picked.append(option_id))
+	assert_bool(screen.keys_label.visible).is_true()  # one panel plus the skip: the arrows have somewhere to go
+	_tiles(screen)[0].pressed.emit()
+	(screen.footer_box.get_child(0) as RunOptionCard).pressed.emit()
+	assert_array(picked).is_equal(["subclass:test_assassin", "subclass_skip"])
+	var screen_three: RunPromptScreen = await _open(_options(["test_assassin", "test_cleric", "test_pyro"]))
+	assert_bool(screen_three.keys_label.visible).is_true()

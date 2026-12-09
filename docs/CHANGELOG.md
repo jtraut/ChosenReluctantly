@@ -4,6 +4,39 @@ A plain-language history of the project for the director, grouped by date (from 
 
 ## 2026-12-09 (SC1a: subclass plumbing; D63 and D64)
 
+**SC1c: the subclass pick screen.** Commits 3c2c875, a50b615, fix 3ef4eab. qa 4546eba FAIL (D1), re-check 851bdb0 PASS; playtester smoke 4a68be2, no blocker. Suite after SC1c: 3439 cases, 0 failures; the four sim hashes are unchanged.
+
+*Added*
+- **The pick screen** (3c2c875, a50b615): one panel per option with a side badge (Class filled, Element outlined), the name, the concept, the passive's rule text and a 3-card peek of the subclass's pool. Skip sits in the footer and shows only when it is allowed (declining a lone option). Works by keyboard, controller and mouse, with 2 to 4 options at 1152x648 and 1366x768. Code: `RunPromptScreen` "subclass" layout, `RunOptionCard` `Look.SUBCLASS`, `src/ui/SubclassPeek.gd`.
+- The peek is a fixed choice (rarity order, then id) and draws no random number, so it moves no stream.
+- The pick-time card offer names its subclass in its title and line.
+- New `data/run.json` `ui.subclass` keys `card_title_named`, `card_line_named`, `passive_label`, `peek_label`, `pick_hint`, `peek_count`; new `data/ui.json` `run_ui.option_subclass_width`.
+- Capture tool `tools/Sc1cCapture.tscn` (fixture subclasses, test-only; writes only the PNG). Tests: new suites `sc1c_subclass_screen` (11 cases) and `sc1c_qa` (7).
+
+*Fixed*
+- **D1: Down on the subclass screen with no skip moved focus to another panel** (qa 4546eba; fixed 3ef4eab). It now stays on the panel.
+
+**SC1b: the subclass pick after the act 1 and act 2 bosses.** Commits f86ffa3, fix ab9b00f. qa cbe24de FAIL (B1), re-check 8c4db64 PASS. The four sim hashes are unchanged.
+
+*Added*
+- **The pick hook** (f86ffa3): `src/run/SubclassPick.gd`. After the act 1 boss and again after the act 2 boss, the run opens a subclass pick before the next act. The rules are data in `data/run.json` `subclass_picks` (validated by `RunConfig`): both sides at act 1, and at act 2 a side already held is not offered again. This is D62 = C; options A and B are data-only changes. Skip is allowed only when there is one option. Taking a subclass grants it (`SubclassStart.grant`), then offers 3 cards from its pool as a normal reward. No subclass data ships yet (SC3), so a normal run still has no pick.
+- `RunState.PENDING_SUBCLASS` (the pick is a save point, as is its card offer) and the save field `subclass_hook_act` (written only when above 0; an older save loads 0). Words for the screen are in `data/run.json` `ui.subclass`.
+- The wave sim's bot draws its pick on its own seeded stream (`_subclass_rng`) and never skips. Test suites `sc1b_subclass_pick` (15 cases) and `sc1b_qa` (14).
+
+*Fixed*
+- **B1: a stale saved pick soft-locked the run** (qa cbe24de; fixed ab9b00f). Loading dropped the whole pick if any offered id was unknown, and on an act's last node nothing was reachable. Now unknown ids are filtered (logged by id) and the pick stays while any remain. If none remain, or a saved card offer's subclass is gone, the choice is dropped and the run resumes at the act end through the transient `resume_to_act_end` flag. The same flag fixes the same soft lock for any choice dropped from a save on an act's last node.
+- The pick-time card offer draws on its own stream (`stream_index() + 1000003`, `SubclassPick.OFFER_STREAM_SHIFT`), so it cannot collide with the room offers.
+
+**UX3b: one name per slot in relic and tree text.** Commit ef6c60a; qa 6a43ad5 PASS. Wording only.
+
+*Changed*
+- 38 `rule_text` fields in 16 files (`data/relics`, `data/trees`) now name a slot one way, "<Slot> slot (<key>)", as UX3's cooldown labels do (e.g. "Attack slot (Q)"). Nothing else in those files changed.
+- Off the Books' text was shortened to fit the 110-character tile limit.
+- New test `ux3b_slot_names` (2 cases) fails on a slot name without its key, so new content keeps to the form. Like the UX3 labels, the keys are static text for the default bindings.
+
+*Docs and process*
+- Smoke 4a68be2 (SC1b, SC1c and UX3b together): no blocker. No director decisions and no new third-party assets in these slices.
+
 **UX3: run-screen fixes (after SC1a, same date).** Commit range 850a147..27fff93. Build b02ff3e; qa PASS (5f161a9, b1cfe7a; `docs/reviews/2026-12-09-ux3-qa.md`); playtester smoke 27fff93, no blocker (`docs/playtests/2026-12-09-ux3-smoke.md`, screenshots only). The four sim hashes are unchanged. Suite per qa: 3385 cases in 259 suites, 0 failures; 3390 in 260 with qa's `ux3_qa`. No new commands or assets.
 
 *Fixed*
@@ -29,7 +62,8 @@ SC1a builds the engine side of subclasses. **No subclass ships**: `data/subclass
 - **Pool gating:** a subclass pool is open to card offers and the merchant only while the run holds that subclass.
 - **`--subclass=<id>[+<id>]`** debug launch flag: the run starts holding those subclasses. Sticky for the launch, no save or profile write. An unknown id, an empty value or two ids on one side exits 2 with "Launch refused: ...". Every id is unknown until SC3 ships a real subclass.
 - **New data key** `data/run.json` `rewards.subclass_weight`: 1.5 (validated to [1, 100]). It multiplies the offer weight of subclass-pool cards and stacks with the D43 status lean and the D49 prune factor. A subclass card needs a held subclass to appear at all, so with none held it changes nothing.
-- **Tests:** `sc1a_subclass` (15 cases) and `sc1a_qa` (12), with fixtures in `tests/fixtures/subclasses_valid/` and `subclasses_bad/`. Run one with `powershell -File toolsun_tests.ps1 -Suite sc1a_subclass`.
+- **Tests:** `sc1a_subclass` (15 cases) and `sc1a_qa` (12), with fixtures in `tests/fixtures/subclasses_valid/` and `subclasses_bad/`. Run one with `powershell -File tools
+un_tests.ps1 -Suite sc1a_subclass`.
 
 *Changed* (design)
 - **[Director decision] D63 = A (character stats and gear: a design pass first).** The director wants a PoE / Diablo / Grim Dawn style character sheet (crit, dodge, armour, HP and so on) tuned through gear and tree nodes between runs. game-lead writes the design doc (STAT0) before anything is built. Recorded in GDD section 8 and section 14 item 15.

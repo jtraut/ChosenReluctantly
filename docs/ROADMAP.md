@@ -2328,7 +2328,7 @@ Not started. Per GDD §13: Wizard + Water added, 2 subclasses each for Rogue/Wiz
     5. **Hashes:** all four and the map-on golden unchanged.
   - **Out of scope:** the pick after a boss (SC1b), the pick screen (SC1c), any real subclass, the cheat-death, money and cross-pool hooks (SC3/SC4).
   - **Files likely:** a `SubclassDatabase` loader and validator, `RunState`, `RewardOffer`, `Merchant`, the passive-apply path (`PassiveStart` or a sibling), `data/run.json`, `data/pools.json` validation, tests, a fixture.
-- [ ] **UX3, run-screen bugs from the director's 2026-12-07 playtest (ux-designer, one sitting, under about 60 tool calls). `safe to chain`** (display and input only; no feel or balance).
+- [ ] **UX3 (built b02ff3e; qa PASS b1cfe7a), run-screen bugs from the director's 2026-12-07 playtest (ux-designer, one sitting, under about 60 tool calls). `safe to chain`** (display and input only; no feel or balance).
   - **Goal:** the three things the director tripped on in his first play of the UX2 build read and behave right.
   - **Acceptance:**
     1. **Slot-cooldown wording.** The Complacency Trap's "Recovery cooldown -20%" made him ask whether it meant his healing cards or all cooldowns. It means the Recovery slot (R) only. Fix it at the shared label, not in this one event: every `slot_cooldown.<slot>` name in `data/run.json` (`event.stat_names` and the `ui.hq` names next to it, plus any relic or tree text built from them) names the slot and its key, for example "Recovery slot (R) card cooldowns". All five slots. Data only, if the labels allow it.

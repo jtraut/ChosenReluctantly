@@ -6,7 +6,7 @@
 Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, default kept; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX3 built (b02ff3e, ux-designer; no `Remaining:`).** qa review in progress, then a playtester smoke check. Captures in `docs/playtests/img/ux3/`. (TL7 and SC1a closed, docs a097a68; SC1b briefed.)
+- **UX3 qa PASS (5f161a9, b1cfe7a; suite 3385 in 259, 0 failures, +5 `ux3_qa`; hashes unchanged).** Playtester smoke check in progress, then the docs pass and a playtest tag. (TL7 and SC1a closed, docs a097a68; SC1b briefed.)
 
 ## Exact next step
 1. **ux-designer: UX3** (the director's 2026-12-07 playtest bugs; ROADMAP brief, under about 60 tool calls), then qa, a playtester smoke check, docs. A new playtest tag after it.
@@ -18,7 +18,7 @@ Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, de
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
-- **Suite after SC1a (qa 10db409): 3377 in 258, 0 failures** (plus 2 later `sc1a_qa` cases, 12 in all).
+- **Suite after UX3 (qa b1cfe7a): 3385 in 259, 0 failures; 3390 in 260 with `ux3_qa`.**
 
 ## Older baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.
@@ -76,6 +76,7 @@ Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, de
 - Windowed captures that open the class pick write `user://last_class.json` (the remembered class, not the profile; TL7 qa). Harmless, but a capture could use a scratch path for it.
 - Untracked `.uid` files for `tl7_qa_test`, `tl7_run_seed_hand_test`, `ux2_hq_test`, `ux2_qa_test` sit in the working tree; SC1b's brief commits them.
 - SC1a qa nits (10db409): the D43/D49 x subclass_weight stacking is checked by reading only (SC1b's brief adds the test); `subclass_weight` can't go below 1.0 (fine unless design wants de-weighting).
+- **UX3 qa nits (b1cfe7a):** hand-written relic and tree `rule_text` still names slots the old way ("Movement cooldown +50%", "Attack: AoE cooldown -3%"); a later data-only ux pass aligns them to "<Slot> slot (<key>)" (DECISIONS 2026-12-09 "UX3 qa triage"). The shop bot now buys below-cap sacrifice relics at full score (MD1 input). The "Show all N more stats" list with the long names wasn't captured. Short-label headroom: "-12.5% Recovery (R) CD" would be 22 characters (none exist).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
 **D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Next eyes number: 76.

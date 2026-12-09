@@ -3442,3 +3442,7 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The keys are static data (default bindings).** A rebind would leave them stale; there's no rebind screen yet, so live labels wait for one. Alternative rejected: read the input map in code now.
 - **A long give-up list hides its hint line** so the relics get the height (Cancel and the focus highlight stay). New `ui.json` key `run_ui.relic_min_rows` 2.
 - **ux-designer made the one-line `RunMerchant.gd` mapping fix itself** (the brief allowed a one-line key fix): `needs_swap = needs_giveup and RunRelics.needs_swap(state, ctx)`. `Merchant.gd`'s flag was right; the tile mapping was wrong. Alternative rejected: a separate gameplay-dev sitting for one line.
+
+### 2026-12-09 — UX3 qa triage (qa b1cfe7a; game-lead)
+- **One name per slot, a later data-only pass.** The player sees "Attack: AoE" on the tile, "Area slot (E)" in the new labels, and "Attack: AoE cooldown" in hand-written relic and tree text. game-lead's call: a later ux polish pass rewrites the authored `rule_text` to the label form (slot + key), with no change to numbers. Not a director question: it's wording, cheap to reverse. Alternative rejected: leave three names (the same ambiguity he hit).
+- **The shop bot now values below-cap sacrifice relics at full score** (`FormulatedShop.gd` reads `needs_swap`, which UX3 corrected). Player purchase is unchanged and the four hashes hold. Accepted; MD1's SIM rows will include it. Alternative rejected: pin the bot to the old (wrong) flag.

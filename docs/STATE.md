@@ -3,17 +3,18 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 briefed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-09 (TL7 and SC1a closed; SC1b briefed; eyes 75 expired, default kept; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **SC1a qa PASS (10db409);** the TL7 + SC1a docs pass (tech-writer) is in progress. Then game-lead closes both.
+- Nothing. TL7 and SC1a closed 2026-12-09 (docs a097a68); SC1b is briefed in the ROADMAP. The repo runs.
 
 ## Exact next step
-1. **tech-writer: the docs pass for TL7 + SC1a** (with every line under "Pending for the next docs pass"). Then game-lead closes TL7 and SC1a and writes SC1b's brief.
-2. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
-3. **ux-designer: UX3** (the director's playtest bugs; ROADMAP brief), then qa, smoke. Then SC1b -> SC1c -> SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
+1. **ux-designer: UX3** (the director's 2026-12-07 playtest bugs; ROADMAP brief, under about 60 tool calls), then qa, a playtester smoke check, docs. A new playtest tag after it.
+2. **gameplay-dev: SC1b** (the subclass pick hook; ROADMAP brief, under about 90 tool calls), then qa. Then SC1c (ux-designer, the pick screen), then the SC1b + SC1c docs pass.
+3. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
+4. Then SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
 
-**Next role:** tech-writer (TL7 + SC1a docs pass).
+**Next role:** ux-designer (UX3).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -33,12 +34,8 @@ Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 bri
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- **D63 = A, D64 = A** (director 2026-12-09; GDD §8 and §14 item 15, GDD §6 and BUILD_DEPTH §15.3/§15.6): RESOLVED entries with the answers (removed from OPEN_ITEMS in this commit; the text is in bfbc75c), CHANGELOG `[Director decision]`. Also to RESOLVED: vision check round 2 Q1 ("Does moment-to-moment combat feel good?"): "a long way to go" next to PoE, Diablo, Grim Dawn and Torchlight (2026-12-07), and what it misses most: "hit weight and impact, variety / behavior, and pace & density ... once graphics/art styles are going it may help" (2026-12-09, recorded in GDD §8). The remaining round 2 questions were renumbered 1-6.
-- **D61 = as proposed, D62 = C** (director 2026-12-07; GDD §6 "Final selection", BUILD_DEPTH §15): RESOLVED entries with the answers, CHANGELOG `[Director decision]`. D61 includes option (a): Battlemage alone with a skip until Water.
-- **Director playtest notes 2026-12-07** (RESOLVED, "recorded"): Complacency Trap wording, give-up modal scroll, merchant cap note -> UX3; the ambush Rogue kit -> D64; ARPG stat depth and combat engagement -> D63 (also a partial answer to vision check round 2, Q1); "still easy, Bleed Rogue with some Burn felt strong" on an empty account (91 shares unspent, 4 runs finished, 1 win) -> MD1 input; the give-up Cancel path he found (no change).
-- **TL7** (e562b40, fix 200a2d3, qa 285c864/6b89ac8): README `--run-seed` row, "Since TL7 the same seed also fixes the starting hand: card shuffles, status rolls and camera-shake jitter are re-seeded each room from the run seed and the room's stream index; launches without it, Try again and the sims are unchanged." CHANGELOG entry; the reload soak tool fix (b57f3d9, Try again's node path, broken since META3b).
-- **SC1a** (fd1242a, qa 10db409): README `--subclass=<id>[+<id>]` (debug launch flag, exit 2 on an unknown id or two on one side, no save or profile write; every id is unknown until SC3), suite `sc1a_subclass`, `run.json` `rewards.subclass_weight` 1.5; CHANGELOG entry; ARCHITECTURE: `SubclassDatabase`, `SubclassStart`, the `subclass` pool kind, RunState `subclasses`/`subclass_passives`.
-- (tech-writer note: `docs/ARCHITECTURE.md` is about 457 lines, over its ~400 target; trim in a later pass.)
+- **Eyes 75 expired, default kept** (added by UX2, unanswered at TL7's close; RESOLVED as "expired, default kept"): the HQ and start-screen level line stays "Difficulty modes will scale a little with your level (coming later)." The text is in `git show 6225b60:docs/OPEN_ITEMS.md`.
+- (tech-writer note: `docs/ARCHITECTURE.md` is about 470 lines, over its ~400 target; a dedicated trim pass with a full read.)
 
 ## Known issues
 - **Director 2026-12-07: a Bleed Rogue (with some Burn) won on an empty account and felt easy.** Profile: 4 runs finished, 1 win, 3 that didn't pass the act 1 boss, 0 shares spent. That's inside GDD §9a's 3-5 tries on paper, but he reads it as easy. MD1 input, with SIM's human Rogue (17/36 empty) and the Bleed share rows.
@@ -72,18 +69,17 @@ Last updated: 2026-12-09 (SC1a in progress; D63 = A, D64 = A recorded; STAT0 bri
 - **META6b N1:** the `max` preset's keystones ride on the Grudge Brawler and Kindling lines, so `max` likely understates a build-aware max account (a later SIM2 profile).
 - **The bot sim (`run_bot_sim.ps1`, a stub without RunSession) and watch mode don't take an account;** the wave sim does since META6a (`-Account`, `-Passives`, `-Benefits`). `-Account` with `-Run -Shots` is untried.
 - `src/combat/EffectTemplates.gd`'s header comment doesn't list the `buff` `refresh` option (tech-writer 47e9944). Next time gameplay-dev touches the file.
-- **`--run-seed` doesn't seed the card shuffle or status rolls** (UX2 qa): `Player.default_rng_seed` stays -1 outside the sims, so two runs with the same seed draw different hands. game-lead's call: seed it from the run seed (DECISIONS 2026-12-07). It's a small gameplay-dev item for the next sitting that touches Player or run start; the sims must keep their hashes.
 - **UX2 qa nits (1bd8084):** R1 the run-start note's near-opaque panel can hide a top-right enemy for its 9 s (lower alpha or move it); N3 the note draws undimmed above a map-on event modal, about 10 px clear.
 - **UX2 smoke S3s (8f7dfdc), next HQ ux polish:** "0 of 50" in the level label, or a minimum fill, so an empty bar at a level's start doesn't read as a bug; a keyboard refund hint ("Enter to refund") next to "Click to refund"; check the run-start note's fade at 8.5 s and 10 s against a top-right spawn (no preset captures it yet); the level line gives no reason to care until MD1. Not checked live: keyboard refund, the Benefits tab by keyboard, Show all by keyboard, the Fire tab, 1366x768.
 - **The reload soak was broken from META3b until TL7 qa (b57f3d9):** it printed "RELOAD CYCLE OK" and then exited 1 on Try again's old node path. Soak "OK" claims in that window weren't real passes. It's fixed now; read the exit code, not the line.
 - Windowed captures that open the class pick write `user://last_class.json` (the remembered class, not the profile; TL7 qa). Harmless, but a capture could use a scratch path for it.
-- Untracked `.uid` files for `tl7_qa_test`, `tl7_run_seed_hand_test`, `ux2_hq_test`, `ux2_qa_test` sit in the working tree; the next qa sitting commits them.
-- SC1a qa nits (10db409): the D43/D49 x subclass_weight stacking is checked by reading only (add a test in SC1b); `subclass_weight` can't go below 1.0 (fine unless design wants de-weighting).
+- Untracked `.uid` files for `tl7_qa_test`, `tl7_run_seed_hand_test`, `ux2_hq_test`, `ux2_qa_test` sit in the working tree; SC1b's brief commits them.
+- SC1a qa nits (10db409): the D43/D49 x subclass_weight stacking is checked by reading only (SC1b's brief adds the test); `subclass_weight` can't go below 1.0 (fine unless design wants de-weighting).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.
+**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Next eyes number: 76.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 75 (STAT0 will add D65+); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: none to decide or look at now (STAT0 will add D65+); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

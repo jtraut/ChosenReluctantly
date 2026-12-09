@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-09 (D63 = A and D64 = A recorded; latest tag `playtest-2026-12-07-UX2`)
-**Status:** **UX2 is done; the latest tag is `playtest-2026-12-07-UX2`: HQ readability on top of META5's Company Benefits and player level.** UX2 makes HQ clearer before your first play of the trees: a filled level bar with a line saying what level is for, a warning when a loadout's picks cost more than its budget, notables listed before plain stats, a Benefits legend, and a short note at run start listing the Benefits and passives that applied. Before it: HQ has a third tab, Company Benefits: account-wide ranks (Health plan, Performance bonus, Flexible hours, Lumbar support) bought from the same share wallet as the trees, for every class and loadout. HQ won't let a Benefit buy starve a saved loadout's tree picks; it tells you which loadout to trim. Your player level shows on HQ and the start screen (difficulty modes will use it later). META4 (the Wizard and Fire trees) is in this build too. Since then META6 closed: the sim can now play as an upgraded account (tooling only, no new tag). It shows upgrades lift the win rate fast; the difficulty work (MD1) will use it after you've played.
+Last updated: 2026-12-09 (TL7 and SC1a closed, behind the scenes; eyes 75 expired, default kept; latest tag `playtest-2026-12-07-UX2`)
+**Status:** **UX2 is done; the latest tag is `playtest-2026-12-07-UX2`: HQ readability on top of META5's Company Benefits and player level.** UX2 makes HQ clearer before your first play of the trees: a filled level bar with a line saying what level is for, a warning when a loadout's picks cost more than its budget, notables listed before plain stats, a Benefits legend, and a short note at run start listing the Benefits and passives that applied. Before it: HQ has a third tab, Company Benefits: account-wide ranks (Health plan, Performance bonus, Flexible hours, Lumbar support) bought from the same share wallet as the trees, for every class and loadout. HQ won't let a Benefit buy starve a saved loadout's tree picks; it tells you which loadout to trim. Your player level shows on HQ and the start screen (difficulty modes will use it later). META4 (the Wizard and Fire trees) is in this build too. Since then META6 closed: the sim can now play as an upgraded account (tooling only, no new tag). It shows upgrades lift the win rate fast; the difficulty work (MD1) will use it after you've played. Since then, two behind-the-scenes slices closed with no new tag: `--run-seed` now fixes the starting hand too (TL7), and the data plumbing for subclasses is in (SC1a; no subclass ships yet, so runs are unchanged). Next: fixes for the three things you tripped on (UX3), then the subclass pick after each boss.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -32,7 +32,7 @@ Nothing right now. Next up from me: STAT0, the stat and gear design pass you ask
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-**75. The level line on HQ and the start screen** (UX2) reads "Difficulty modes will scale a little with your level (coming later)." Default: keep it. Reword it any time; it's one line of data (`level_purpose` in `data/run.json`).
+Nothing right now. (75, the level line, expired with its default kept: the line stays as it is.)
 
 Next new number: 76.
 

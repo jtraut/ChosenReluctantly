@@ -3467,3 +3467,8 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The pick-time card reject keeps costing a reject** (BUILD_DEPTH §15.1 rule 5's "normal reward flow", taken literally). It's unseen until a subclass ships, so it goes to OPEN_ITEMS "Waiting for a later slice" with default keep, not to eyes now. Alternative rejected: make it free now, before the director has felt it.
 - **Skip whenever exactly one option is left, act 2's remaining side included** (rule 4, D61 (a)): no change.
 - **The pick-time card offer gets its own RNG stream** in the B1 fix sitting (qa: it reused the reward stream the boss offer had just used, so the two offers' rolls were correlated). It's cheap now and would shift seeds once content ships. Alternative rejected: leave it correlated.
+
+### 2026-12-09 — SC1b fix calls (gameplay-dev ab9b00f)
+- **A dropped choice on an act's last node (with a next act) resumes into the normal act-end flow** through a transient, unsaved `resume_to_act_end` flag read in `RunController.begin()`. It applies to any dropped choice there, not only subclass picks (the old path soft-locked for all of them). Alternative rejected: infer "room already won" from history in `begin()` (broke two qa flows).
+- **The pick-time card offer's stream is `stream_index() + 1000003`**, so no existing stream moves.
+- **"Stale card offer" means the held subclass id is gone from the data;** offered card ids aren't checked against `CardDatabase` (tests use ctx-only ids).

@@ -3,19 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC1b briefed; eyes 76 open). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-09 (UX3b, SC1b, SC1c closed; tag `playtest-2026-12-09-UX3b`; eyes 76 expired, default kept). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **UX3b qa PASS (6a43ad5; suite 3392 in 261, 0 failures; hashes unchanged).** Its docs pass rides with SC1b's; UX3b closes then.
-- **SC1b qa re-check PASS (8c4db64; suite 3421 in 263, 0 failures; hashes unchanged; reload soak exit 0).** Its docs pass rides with UX3b's and SC1c's.
-- **SC1c smoke: no blocker (4a68be2).** The UX3b + SC1b + SC1c docs pass (tech-writer) is in progress; then game-lead closes all three.
+- Nothing. UX3b, SC1b and SC1c closed 2026-12-09 (docs 97cd6f1, tag `playtest-2026-12-09-UX3b`). The subclass engine (SC1) is complete with no subclass shipped. The repo runs.
 
 ## Exact next step
-1. **ux-designer: SC1c** (the subclass pick screen; ROADMAP brief, under about 70 tool calls), then qa, a playtester smoke, then the UX3b + SC1b + SC1c docs pass and closes.
-2. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
-3. Then SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
+1. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own **fresh session**. Docs only. It gates SC3's Assassin and MD1, and brings D65+ to the director.
+2. **game-lead: SC2's brief** (Battlemage; BUILD_DEPTH §15.6: the bot's close-range mode and gate, the attack-override relic hook and "Hazard pay", cards and data, one tuning sitting), split into sittings smaller than MAP3b's. Fold in: `subclass_id` in the card-offer model and `concept` in the pick options (SC1c request), a subclass pick tally in the wave sim (SC1b qa), and the pick-screen polish (a one-line "what a subclass is", Skip wording by act; DECISIONS "SC1 smoke triage") for its ux part. SC2 can run before STAT0 is approved; SC3 can't.
+3. Then SC3-SC4, MD1 after SC4 and STAT0's approval; tree/Benefit tuning waits on his play with shares spent.
 
-**Next role:** ux-designer (SC1c).
+**Next role:** game-lead (STAT0, fresh session), then the SC2 brief.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -35,11 +33,8 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- **Reviews and smoke for the slices below:** UX3b qa 6a43ad5; SC1b qa cbe24de (FAIL) and 8c4db64 (PASS); SC1c qa 4546eba (FAIL, D1 fixed in 3ef4eab) and 851bdb0 (PASS); smoke 4a68be2 (no blocker). Suite after SC1c: 3439, 0 failures; hashes unchanged throughout.
-- **SC1c** (3c2c875, a50b615): CHANGELOG (the pick screen: side badges, concept, passive, a 3-card peek with no RNG, skip in the footer, keyboard/controller/mouse, 2-4 options at both sizes; the subclass card offer names its subclass); new `ui.subclass` keys `card_title_named`, `card_line_named`, `passive_label`, `peek_label`, `pick_hint`, `peek_count` and `run_ui.option_subclass_width` (256); README: the capture tool `godot --path . res://tools/Sc1cCapture.tscn -- --size=1152x648 --mode=three|one|four|offer --out=<png>`, suite `sc1c_subclass_screen`; ARCHITECTURE: `src/ui/SubclassPeek.gd`, `RunOptionCard` `Look.SUBCLASS`.
-- **SC1b** (f86ffa3, qa FAIL cbe24de, fix ab9b00f, qa PASS 8c4db64): CHANGELOG (B1 found and fixed; the act-end resume also fixes a soft lock for any choice dropped from a save on an act's last node); README suite `sc1b_subclass_pick`; `data/run.json` `subclass_picks` (D62 = C as data) and `ui.subclass`; ARCHITECTURE: `src/run/SubclassPick.gd`, `RunState.PENDING_SUBCLASS`, save field `subclass_hook_act`, the wave sim's `_subclass_rng` stream.
-- **UX3b** (ef6c60a): CHANGELOG: relic and tree text names slots one way, "<Slot> slot (<key>)" (38 `rule_text` fields, wording only); new test `ux3b_slot_names` keeps new content to it; Off the Books' text shortened to the 110-character tile limit. README suite mention `ux3b_slot_names`.
-- (tech-writer note: `docs/ARCHITECTURE.md` is 469 lines, over its ~400 target; a dedicated trim pass with a full read.)
+- **Eyes 76 expired, default kept** (added by UX3, unanswered at UX3b's close; RESOLVED as "expired, default kept"): relic and tree text uses "<Slot> slot (<key>)" (UX3b); the slot names "Attack: Single" / "Attack: AoE" stay on slot chips, deck-rule messages, the loadout editor and generated card text. The text is in `git show c396c41:docs/OPEN_ITEMS.md`.
+- (tech-writer note: `docs/ARCHITECTURE.md` is about 475 lines, over its ~400 target; a dedicated trim pass with a full read; the README's older docs-pass notes are candidates too.)
 
 ## Known issues
 - **Director 2026-12-07: a Bleed Rogue (with some Burn) won on an empty account and felt easy.** Profile: 4 runs finished, 1 win, 3 that didn't pass the act 1 boss, 0 shares spent. That's inside GDD §9a's 3-5 tries on paper, but he reads it as easy. MD1 input, with SIM's human Rogue (17/36 empty) and the Bleed share rows.
@@ -90,9 +85,9 @@ Last updated: 2026-12-09 (UX3 closed, tag `playtest-2026-12-09-UX3`; UX3b and SC
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 open (one name per slot; default the label form, UX3b). Next eyes number: 77.
+**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Next eyes number: 77.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 76 (STAT0 will add D65+); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: nothing to decide or look at now (STAT0 will add D65+); the pick-time card reject cost waits for SC2; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

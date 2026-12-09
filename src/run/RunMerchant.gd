@@ -128,7 +128,7 @@ static func _shop_options(state: RunState, ctx: Dictionary) -> Array[Dictionary]
 		match kind:
 			Merchant.KIND_RELIC:
 				option = RunRelics.relic_option(OPTION_BUY_RELIC + ":" + String(item["id"]), OPTION_BUY_RELIC, String(item["id"]), ctx)
-				option["needs_swap"] = bool(item["needs_giveup"])
+				option["needs_swap"] = bool(item["needs_giveup"]) and RunRelics.needs_swap(state, ctx)  # UX3: "at the relic limit" is only true at the cap; a sacrifice-cost relic below it says its cost (the tile's sacrifice line) instead
 				option["base_price"] = int(item["base_price"])
 				option["label"] = String(ui.get("item_format", "%s - %d")) % [String(option["label"]), int(item["price"])]
 			Merchant.KIND_CARD:

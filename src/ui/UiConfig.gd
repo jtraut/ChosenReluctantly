@@ -750,6 +750,7 @@ const DEFAULT_RUN_UI: Dictionary = {
 	"relic_cell_columns": 3,
 	"relic_cell_width": 290,
 	"relic_cells_scroll_above": 6,
+	"relic_min_rows": 2,
 	"shop_tile_width": 540,
 	"shop_service_width": 360,
 	"shop_fit_margin": 0.975,

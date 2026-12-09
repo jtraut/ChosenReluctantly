@@ -649,6 +649,26 @@ func _shop_state(held: Array, stocked: Array, gold: int) -> Array:
 	return [state, ctx]
 
 
+## UX3: the tile's "At the relic limit" note (needs_swap) is true only at the cap, for every buyable relic; below it a sacrifice-cost relic says its cost, not the limit.
+func test_the_merchant_cap_note_is_true_only_at_the_cap_for_every_buyable_relic() -> void:
+	var made: Array = _shop_state(["n1a", "n1b", "n2a"], ["sac2", "n1c", "n2b"], 900)
+	var state: RunState = made[0]
+	var ctx: Dictionary = made[1]
+	var cap: int = RunRelics.max_owned(ctx)
+	assert_int(state.relics.size()).is_less(cap)
+	for option: Dictionary in RunMerchant.options(state, ctx):
+		if String(option["kind"]) == "buy_relic":
+			assert_bool(bool(option["needs_swap"])).is_false()
+	assert_int(int(_option(RunMerchant.options(state, ctx), "buy_relic:sac2")["sacrifice_cost"])).is_equal(2)
+	(ctx["relics"] as Dictionary)["max_owned"] = 3  # now at the cap
+	var buyable: int = 0
+	for option: Dictionary in RunMerchant.options(state, ctx):
+		if String(option["kind"]) == "buy_relic" and bool(option["enabled"]):
+			buyable += 1
+			assert_bool(bool(option["needs_swap"])).is_true()
+	assert_int(buyable).is_greater(1)
+
+
 func test_buying_a_sacrifice_relic_charges_on_confirm_and_cancel_charges_nothing() -> void:
 	var made: Array = _shop_state(["n1a", "n1b", "n2a"], ["sac2", "n1c"], 400)
 	var state: RunState = made[0]
@@ -657,7 +677,7 @@ func test_buying_a_sacrifice_relic_charges_on_confirm_and_cancel_charges_nothing
 	var shop_option: Dictionary = _option(RunMerchant.options(state, ctx), "buy_relic:sac2")
 	assert_bool(bool(shop_option["enabled"])).is_true()
 	assert_int(int(shop_option["sacrifice_cost"])).is_equal(2)
-	assert_bool(bool(shop_option["needs_swap"])).is_true()
+	assert_bool(bool(shop_option["needs_swap"])).is_false()  # UX3: three held, below the cap: it costs two relics but "at the relic limit" would be false
 	var opened: Dictionary = RunMerchant.apply(state, "buy_relic:sac2", ctx)
 	assert_str(String(opened["kind"])).is_equal("merchant_swap_open")
 	assert_int(state.gold).is_equal(400)  # nothing charged yet
@@ -849,7 +869,7 @@ func test_every_b2_outcome_has_a_generated_line() -> void:
 	var ctx: Dictionary = _ctx()
 	var state: RunState = _state(1)
 	assert_array(_lines(state, ctx, [{"type": "stat_mod", "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.05}])).is_equal(["Move speed +5% for this run"])
-	assert_array(_lines(state, ctx, [{"type": "stat_mod", "stat": "slot_cooldown.recovery", "modifier_type": "multiplicative", "value": -0.2}])).is_equal(["Recovery cooldown -20% for this run"])
+	assert_array(_lines(state, ctx, [{"type": "stat_mod", "stat": "slot_cooldown.recovery", "modifier_type": "multiplicative", "value": -0.2}])).is_equal(["Recovery slot (R) card cooldowns -20% for this run"])
 	assert_array(_lines(state, ctx, [{"type": "stat_mod", "stat": "armor", "modifier_type": "additive", "value": 2}])).is_equal(["Armor +2 for this run"])
 	assert_array(_lines(state, ctx, [{"type": "stat_mod", "stat": "mystery_stat", "modifier_type": "additive", "value": 1}])).is_equal(["mystery_stat +1 for this run"])  # no name: the id shows
 	assert_array(_lines(state, ctx, [{"type": "merchant_discount", "fraction": 0.5}])).is_equal(["50% off at the next merchant, only if one is ahead on your route"])

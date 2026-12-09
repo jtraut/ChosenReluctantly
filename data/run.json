@@ -194,7 +194,10 @@
             "stat_words": { "movement": "movement", "attack_single": "single attack", "attack_aoe": "AoE attack", "recovery": "recovery", "light": "light", "heavy": "heavy", "bleed": "Bleed" },
             "stats": {
                 "max_hp": ["max HP", "HP"], "zone_duration_mult": ["zone duration", "zone time"], "zone_status_chance": ["zone status chance", "zone status"], "armor": ["armor", "armor"], "move_speed": ["move speed", "speed"], "damage_mult": ["damage", "dmg"],
-                "slot_cooldown.": ["%s cooldown", "%s CD"], "attack_cooldown.": ["%s attack cooldown", "%s CD"], "attack_interval.": ["%s attack delay", "%s delay"],
+                "slot_cooldown.": ["%s cooldown", "%s CD"],
+                "slot_cooldown.attack_single": ["Attack slot (Q) card cooldowns", "Attack (Q) CD"], "slot_cooldown.attack_aoe": ["Area slot (E) card cooldowns", "Area (E) CD"],
+                "slot_cooldown.utility": ["Utility slot (F) card cooldowns", "Utility (F) CD"], "slot_cooldown.movement": ["Movement slot (Ctrl) card cooldowns", "Move (Ctrl) CD"],
+                "slot_cooldown.recovery": ["Recovery slot (R) card cooldowns", "Recovery (R) CD"], "attack_cooldown.": ["%s attack cooldown", "%s CD"], "attack_interval.": ["%s attack delay", "%s delay"],
                 "attack_damage_mult.": ["%s attack damage", "%s dmg"], "card_damage_mult_vs_status.": ["card damage vs %s", "vs %s"], "status_damage_mult.": ["%s damage", "%s dmg"],
                 "status_max_stacks.": ["%s max stacks", "%s stacks"], "status_tick_rate.": ["%s tick rate", "%s tick"]
             },
@@ -297,8 +300,8 @@
                 "sacrifice_pick_tier": "Give up a tier %s relic you pick", "sacrifice_highest_tier": "Give up your highest-tier relic (tier %s only)", "after_fight": "If you win: %s"
             },
             "stat_names": {
-                "slot_cooldown.movement": "Movement cooldown", "slot_cooldown.utility": "Utility cooldown", "slot_cooldown.recovery": "Recovery cooldown",
-                "slot_cooldown.attack_single": "Attack: Single cooldown", "slot_cooldown.attack_aoe": "Attack: AoE cooldown", "move_speed": "Move speed", "damage_mult": "Damage",
+                "slot_cooldown.movement": "Movement slot (Ctrl) card cooldowns", "slot_cooldown.utility": "Utility slot (F) card cooldowns", "slot_cooldown.recovery": "Recovery slot (R) card cooldowns",
+                "slot_cooldown.attack_single": "Attack slot (Q) card cooldowns", "slot_cooldown.attack_aoe": "Area slot (E) card cooldowns", "move_speed": "Move speed", "damage_mult": "Damage",
                 "attack_damage_mult.light": "Light attack damage", "attack_damage_mult.heavy": "Heavy attack damage", "attack_interval.light": "Light attack interval",
                 "status_max_stacks.bleed": "Bleed max stacks", "status_max_stacks.burn": "Burn max stacks", "zone_duration_mult": "Zone duration", "armor": "Armor"
             },

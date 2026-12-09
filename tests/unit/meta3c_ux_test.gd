@@ -203,7 +203,7 @@ func test_a_small_node_label_is_its_modifier_in_a_few_characters_and_a_notable_h
 	var data: Dictionary = PassiveTree.nodes_by_id(TreeDatabase.get_tree("rogue"))
 	assert_str(HqView.short_label(data["hr_hit"], _texts())).is_equal("+4% dmg")
 	assert_str(HqView.short_label(data["sv1"], _texts())).is_equal("+2 HP")
-	assert_str(HqView.short_label(data["hr1"], _texts())).is_equal("-3% movement CD")
+	assert_str(HqView.short_label(data["hr1"], _texts())).is_equal("-3% Move (Ctrl) CD")
 	assert_str(HqView.short_label(data["hr_n_hit"], _texts())).is_empty()  # triggers only
 	for id: Variant in data:
 		if String((data[id] as Dictionary)["kind"]) == "small":

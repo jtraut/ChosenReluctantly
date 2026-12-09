@@ -244,7 +244,7 @@ func test_the_check_shape_stays_in_its_circle() -> void:
 
 func test_a_run_modifier_reads_as_stat_and_signed_amount() -> void:
 	var ctx: Dictionary = {"events": EventEngine.shipped_context()}
-	assert_str(EventEngine.mod_text({"stat": "slot_cooldown.recovery", "modifier_type": "multiplicative", "value": -0.2}, ctx)).is_equal("Recovery cooldown -20%")
+	assert_str(EventEngine.mod_text({"stat": "slot_cooldown.recovery", "modifier_type": "multiplicative", "value": -0.2}, ctx)).is_equal("Recovery slot (R) card cooldowns -20%")
 	assert_str(EventEngine.mod_text({"stat": "move_speed", "modifier_type": "multiplicative", "value": 0.05}, ctx)).is_equal("Move speed +5%")
 	assert_str(EventEngine.mod_text({"stat": "status_max_stacks.bleed", "modifier_type": "additive", "value": 1}, ctx)).is_equal("Bleed max stacks +1")
 

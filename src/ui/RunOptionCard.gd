@@ -965,8 +965,27 @@ func _on_focus_changed(focused: bool) -> void:
 
 ## Hover moves the one highlight (the keyboard focus) here, so mouse and keys never show two selections.
 func _on_hover() -> void:
-	if not disabled and is_visible_in_tree():
-		grab_focus()
+	if disabled or not is_visible_in_tree():
+		return
+	# UX3: the ScrollContainer's follow_focus scrolls a newly focused control fully into view. For the mouse that is a jump (hover a half-visible relic and the
+	# list moves under the pointer), so the hover takes the focus with follow_focus off. Keyboard and controller focus keep following.
+	var scroller: ScrollContainer = enclosing_scroll()
+	var was_following: bool = scroller != null and scroller.follow_focus
+	if was_following:
+		scroller.follow_focus = false
+	grab_focus()
+	if was_following:
+		scroller.follow_focus = true
+
+
+## The ScrollContainer this card sits in, or null.
+func enclosing_scroll() -> ScrollContainer:
+	var node: Node = get_parent()
+	while node != null:
+		if node is ScrollContainer:
+			return node as ScrollContainer
+		node = node.get_parent()
+	return null
 
 
 func _text_color(enabled: bool, color: Color) -> Color:

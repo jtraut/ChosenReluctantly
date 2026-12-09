@@ -298,6 +298,7 @@ func show_content(content: Dictionary) -> void:
 	var came_from: String = String(_shown.get("screen", "")) if was_open else ""
 	var old_ids: Array[String] = _option_ids()
 	var old_focus: int = _last_focus
+	var old_scroll: int = scroll.scroll_vertical
 	_shown = content
 	_fill(content)
 	visible = true
@@ -322,6 +323,9 @@ func show_content(content: Dictionary) -> void:
 			if kept >= 0 and bool(_options[kept].get("enabled", true)) and String(_options[kept].get("kind", "")) != "giveup_confirm":
 				_last_focus = kept
 		_focus_option(_last_focus)
+		if refresh and _scrolls():
+			# UX3: a refill (a pick toggled in a give-up step, a purchase) rebuilds the list; it keeps the scroll position instead of snapping to the top.
+			_restore_scroll(old_scroll)
 		_debug_auto_choose()
 
 
@@ -339,6 +343,13 @@ static func is_giveup_refill(fresh: Dictionary, old: Dictionary) -> bool:
 
 func is_open() -> bool:
 	return visible
+
+
+## Puts the list back where it was after a refill (deferred: the scroll range is only known once the new tiles are laid out).
+func _restore_scroll(value: int) -> void:
+	await get_tree().process_frame  # the new tiles are sorted by the end of this frame; before that the range is still the old, empty one and the value would clamp to 0
+	if visible and scroll != null:
+		scroll.scroll_vertical = value
 
 
 func _option_ids() -> Array[String]:
@@ -473,13 +484,14 @@ func _fill(content: Dictionary) -> void:
 	var shop: bool = String(content.get("screen", "")) == "shop"
 	var cfg_now := UiConfig.run_ui()
 	var scale_now: float = _scale(cfg_now)
-	# The shop gives its height to the stock: a smaller title and tighter spacing than the other prompts.
-	title_label.add_theme_font_size_override("font_size", roundi(float(cfg_now["prompt_title_font_size"]) * (0.72 if shop else 1.0) * scale_now))
-	column.add_theme_constant_override("separation", roundi((5.0 if shop else 12.0) * scale_now))
+	# The shop gives its height to the stock, and a long give-one-up list to its relics (UX3): a smaller title and tighter spacing than the other prompts.
+	var compact: bool = shop or (_layout == "cells" and _scrolls())
+	title_label.add_theme_font_size_override("font_size", roundi(float(cfg_now["prompt_title_font_size"]) * (0.72 if compact else 1.0) * scale_now))
+	column.add_theme_constant_override("separation", roundi((5.0 if compact else 12.0) * scale_now))
 	var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
 	if panel_style != null:
-		panel_style.set_content_margin_all(float(cfg_now["prompt_panel_padding"]) * (0.62 if shop else 1.0) * scale_now)
-	var tile_gap: int = roundi(float(cfg_now["option_gap"]) * (0.7 if shop else 1.0) * scale_now)
+		panel_style.set_content_margin_all(float(cfg_now["prompt_panel_padding"]) * (0.62 if compact else 1.0) * scale_now)
+	var tile_gap: int = roundi(float(cfg_now["option_gap"]) * (0.7 if compact else 1.0) * scale_now)
 	options_box.add_theme_constant_override("v_separation", tile_gap)
 	var gold: int = int(content.get("gold", -1))
 	gold_badge.visible = gold >= 0
@@ -672,7 +684,7 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 		if discount > 0.0:
 			keys_label.text = String(merchant_texts.get("discount_note", "")) % roundi(discount * 100.0)
 			hint_count = 2
-	keys_label.visible = keys_label.text != "" and hint_count > 1
+	keys_label.visible = keys_label.text != "" and hint_count > 1 and not (_layout == "cells" and _scrolls())  # UX3: a long give-up list gives the height to its relics (the Cancel button and the highlight say the rest)
 
 
 ## The width of one shop tile: two columns (relics left, cards right), at the data width or narrower when the window is too narrow for both.
@@ -1112,6 +1124,29 @@ func _apply_style() -> void:
 			label.add_theme_font_size_override("font_size", roundi(float(cfg["prompt_stat_font_size"]) * s))
 
 
+## The height of the first `rows` rows of a grid container, with its row gap (pure of everything but the node's children: tests use it too).
+static func min_rows_height(grid: GridContainer, rows: int) -> float:
+	var kids: Array[Control] = []
+	for child: Node in grid.get_children():
+		var control := child as Control
+		if control != null and control.visible:
+			kids.append(control)
+	var columns: int = maxi(grid.columns, 1)
+	var total: float = 0.0
+	var counted: int = 0
+	var row: int = 0
+	while row * columns < kids.size() and row < rows:
+		var tallest: float = 0.0
+		for c in range(columns):
+			var index: int = row * columns + c
+			if index < kids.size():
+				tallest = maxf(tallest, kids[index].get_combined_minimum_size().y)
+		total += tallest
+		counted += 1
+		row += 1
+	return total + float(maxi(counted - 1, 0)) * float(grid.get_theme_constant("v_separation"))
+
+
 ## Keeps the whole panel on screen: the layout is sized for 720p and scaled by height, and a long removal list can
 ## still be taller than the screen, so the panel shrinks (down to run_ui.option_min_fit_scale) rather than clip.
 func _fit_panel() -> void:
@@ -1124,6 +1159,9 @@ func _fit_panel() -> void:
 		var room: float = _avail_height(cfg) - rest_h
 		var content_h: float = options_box.get_combined_minimum_size().y + scroll.get_theme_stylebox("panel").get_minimum_size().y
 		var wanted: float = minf(content_h, maxf(room, 120.0 * _scale(cfg)))
+		if _layout == "cells":
+			# UX3: a long give-one-up list shows at least `relic_min_rows` whole rows however tall the header is; the panel fit scales the rest.
+			wanted = minf(content_h, maxf(wanted, min_rows_height(options_box, int(cfg.get("relic_min_rows", 2))) + scroll.get_theme_stylebox("panel").get_minimum_size().y))
 		if _layout == "shop" and wanted < content_h and content_h - wanted <= content_h * float(cfg.get("shop_scroll_slack", 0.0)):
 			wanted = content_h  # MAP3 ux: a few pixels over (1280x720, poor) is better shrunk by the panel fit than a scroll bar for the last tile
 		if not is_equal_approx(scroll.custom_minimum_size.y, wanted):

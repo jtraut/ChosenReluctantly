@@ -10,6 +10,8 @@ extends RefCounted
 
 const OPTION_PREFIX := "subclass:"
 const SKIP_ID := "subclass_skip"
+## The pick-time card offer's own random stream: the room's reward stream index shifted past any room index, so the boss's card offer (stream_index) and this one never share rolls and no existing stream moves.
+const OFFER_STREAM_SHIFT := 1000003
 
 
 ## The subclass ids a pick after act `state.act` would offer now: the configured sides, minus a side already held, class side first, in id order. `picks` overrides the shipped config (tests).
@@ -122,4 +124,4 @@ static func apply(state: RunState, option_id: String, ctx: Dictionary) -> Dictio
 
 ## The pick-time card offer: up to `rewards.offer_size` cards from the new subclass's pool alone, through the normal reward draw (so the unowned weight, the rarity roll and pruned cards apply). Fewer cards in the pool offer what there is.
 static func card_offer(state: RunState, subclass_id: String, ctx: Dictionary) -> Array[String]:
-	return RewardOffer.generate(state.seed_value, state.stream_index(), state.deck, ctx["cards"], [SubclassDatabase.pool_of(subclass_id)], ctx["pool_defs"], ctx["rewards"], CharacterDatabase.starting_deck(state.character_id), state.removed_cards, state.act, "", state.offer_weights)
+	return RewardOffer.generate(state.seed_value, state.stream_index() + OFFER_STREAM_SHIFT, state.deck, ctx["cards"], [SubclassDatabase.pool_of(subclass_id)], ctx["pool_defs"], ctx["rewards"], CharacterDatabase.starting_deck(state.character_id), state.removed_cards, state.act, "", state.offer_weights)

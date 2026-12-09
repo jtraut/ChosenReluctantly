@@ -238,6 +238,64 @@ func test_save_and_resume_at_the_pick_and_at_the_card_offer() -> void:
 	assert_str(RunState.from_dict(gone).pending).is_not_equal(RunState.PENDING_SUBCLASS)
 
 
+func test_a_partly_stale_pick_keeps_the_ids_the_data_still_has_and_recomputes_the_skip() -> void:
+	_load_valid()
+	var state: RunState = _at_act_end("rogue")
+	SubclassPick.open_at_act_end(state)
+	var data: Dictionary = state.to_dict()
+	data["offer"] = ["test_assassin", "gone_a", "gone_b"]
+	var one: RunState = RunState.from_dict(data)
+	assert_str(one.pending).is_equal(RunState.PENDING_SUBCLASS)
+	assert_array(one.offer).is_equal(["test_assassin"])
+	assert_bool(SubclassPick.skip_allowed(one)).is_true()  # exactly one option left: a skip exists
+	data["offer"] = ["test_assassin", "test_pyro", "gone_a"]
+	var two: RunState = RunState.from_dict(data)
+	assert_array(two.offer).is_equal(["test_assassin", "test_pyro"])
+	assert_bool(SubclassPick.skip_allowed(two)).is_false()
+
+
+func test_a_pick_with_no_stale_free_option_left_drops_and_does_not_reopen_a_node_pick_at_the_act_end() -> void:
+	_load_valid()
+	var state: RunState = _at_act_end("rogue")
+	SubclassPick.open_at_act_end(state)
+	var data: Dictionary = state.to_dict()
+	data["offer"] = ["gone_a", "gone_b"]
+	var back: RunState = RunState.from_dict(data)
+	assert_str(back.pending).is_equal(RunState.PENDING_NONE)
+	assert_bool(RunNodes.at_act_end(back) and RunNodes.has_next_act(back)).is_true()
+	assert_bool(back.resume_to_act_end).is_true()  # the controller goes on to the act-end flow
+	assert_int(back.subclass_hook_act).is_equal(1)  # the marker holds: the pick does not open a second time
+	assert_bool(SubclassPick.due(back)).is_false()
+
+
+func test_a_stale_subclass_in_a_pending_card_offer_drops_the_offer_and_the_run_moves_on() -> void:
+	_load_valid()
+	var state: RunState = _at_act_end("rogue")
+	SubclassPick.open_at_act_end(state)
+	SubclassPick.apply(state, "subclass:test_assassin", _ctx())
+	assert_str(state.pending).is_equal(RunState.PENDING_REWARD)
+	var saved: String = state.to_json()
+	SubclassDatabase.reset()  # the held subclass's data is gone
+	var back: RunState = RunState.from_json(saved)
+	assert_str(back.pending).is_equal(RunState.PENDING_NONE)
+	assert_array(back.offer).is_empty()
+	assert_str(back.offer_rarity).is_empty()
+
+
+func test_the_pick_time_card_offer_has_its_own_stream() -> void:
+	_load_valid()
+	var state: RunState = _at_act_end("rogue")
+	var ctx: Dictionary = _ctx()
+	var cards: Array = ctx["cards"]
+	for i: int in range(40):
+		cards.append({"id": "sub_x%d" % i, "pool": "test_rogue_assassin", "slot_type": "attack_single", "rarity": "common", "display_name": "X%d" % i})
+		(ctx["by_id"] as Dictionary)["sub_x%d" % i] = cards[cards.size() - 1]
+	var own: Array[String] = SubclassPick.card_offer(state, "test_assassin", ctx)
+	var shared: Array[String] = RewardOffer.generate(state.seed_value, state.stream_index(), state.deck, ctx["cards"], [SubclassDatabase.pool_of("test_assassin")], ctx["pool_defs"], ctx["rewards"], CharacterDatabase.starting_deck(state.character_id), state.removed_cards, state.act, "", state.offer_weights)
+	assert_array(own).is_not_equal(shared)  # not the boss offer's rolls
+	assert_array(SubclassPick.card_offer(state, "test_assassin", ctx)).is_equal(own)  # and repeatable
+
+
 func test_subclass_weight_multiplies_on_top_of_d43_and_d49() -> void:
 	# One unowned Assassin card against one unowned Rogue card, same status (burn) and the same prune factor; the lean and the prune factor are equal for both, so the subclass weight is
 	# the only difference, and it multiplies on top: the share of subclass cards in a 1-card offer is w*x / (w*x + x) with x the common weight.

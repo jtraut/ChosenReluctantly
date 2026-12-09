@@ -125,6 +125,13 @@ func begin(main: Main) -> void:
 		_cleared = true
 		player.health.damage_immune = true
 		_resume_choice.call_deferred()
+	elif _state.resume_to_act_end:
+		# SC1b: a save whose act-end choice was dropped on load (a subclass pick or card offer whose data is gone): the room is won, so go on to the act-end flow instead of replaying the boss.
+		spawner.process_mode = Node.PROCESS_MODE_DISABLED
+		_cleared = true
+		player.health.damage_immune = true
+		_state.resume_to_act_end = false
+		continue_to_next_room.call_deferred()
 	elif String(room["type"]) == "rest" or String(room["type"]) == RunConfig.RELIC_ROOM or String(room["type"]) == RunConfig.MERCHANT_ROOM or String(room["type"]) == RunConfig.EVENT_ROOM:
 		spawner.process_mode = Node.PROCESS_MODE_DISABLED  # no fight: the room is over at once and its choice opens
 		_start_rest.call_deferred()

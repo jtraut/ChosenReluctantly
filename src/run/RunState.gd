@@ -119,6 +119,8 @@ var subclasses: Dictionary = {}
 var subclass_passives: Array[Dictionary] = []
 ## SC1b: the last act whose subclass pick opened (0 = none yet). Keeps the pick from opening twice in one act. Saved only when set.
 var subclass_hook_act: int = 0
+## SC1b: set (not saved) by `from_dict` when it dropped a choice standing on an act's last node with a next act: the room is won and nothing is open, so the controller goes straight on to the act-end flow.
+var resume_to_act_end: bool = false
 ## MAP2-A: card removals bought at the merchant this run (each raises the next removal's price).
 var merchant_removals: int = 0
 ## MAP2-A: gold spent at the merchant this run (a later relic scales with it).
@@ -421,12 +423,19 @@ static func from_dict(data: Dictionary) -> RunState:
 		state.offer = []  # a stale offer with no choice open would only confuse the next reward
 	if shows and [PENDING_REWARD, PENDING_RELIC, PENDING_RELIC_SWAP].has(String(pending_value)) and state.offer.is_empty():
 		shows = false
+	var drop_reason: String = ""
 	if shows and String(pending_value) == PENDING_SUBCLASS:
+		# SC1b: a subclass the data no longer has is filtered out loudly; the pick stays while any option remains (the skip is recomputed from the count), and with none left it is dropped.
+		var kept: Array[String] = []
 		for offered_id: String in state.offer:
-			if not SubclassDatabase.has_subclass(offered_id):
-				shows = false  # a pick of a subclass the data no longer has cannot be shown
-	if shows and String(pending_value) == PENDING_SUBCLASS and state.offer.is_empty():
-		shows = false
+			if SubclassDatabase.has_subclass(offered_id):
+				kept.append(offered_id)
+			else:
+				push_error("RunState.from_dict: the saved subclass pick offers '%s', which the data no longer has; that option is removed" % offered_id)
+		state.offer = kept
+		if kept.is_empty():
+			shows = false
+			drop_reason = "its subclass pick has no subclass left in the data"
 	if shows and String(pending_value) == PENDING_RELIC_SWAP and (incoming_id.is_empty() or not state.offer.has(incoming_id)):
 		shows = false
 	if shows and String(pending_value) == PENDING_NODE and (typeof(data.get("map")) != TYPE_DICTIONARY or (data["map"] as Dictionary).is_empty()):
@@ -440,7 +449,7 @@ static func from_dict(data: Dictionary) -> RunState:
 		# An unknown (or non-string, or an empty reward) pending must not leave a screen that can never close.
 		# The choice is dropped. If the room it followed was already won and recorded (the history holds
 		# this room), the run moves on to the next room instead of replaying the won room.
-		push_error("RunState.from_dict: unknown pending value %s; no choice is open" % str(pending_value))
+		push_error("RunState.from_dict: pending value %s cannot be shown (%s); no choice is open" % [str(pending_value), drop_reason if not drop_reason.is_empty() else "unknown or empty"])
 		state.pending = PENDING_NONE
 		state.offer = []
 		dropped_choice = true
@@ -490,6 +499,16 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.subclass_passives = SubclassStart.entries_of(data.get("subclass_passives", []))  # SC1a: a missing key (an older save) is none
 	state.subclasses = SubclassStart.held_of(data.get("subclasses", {}))
 	_reconcile_subclasses(state)
+	if state.pending == PENDING_REWARD and state.offer_rarity == OFFER_SUBCLASS:
+		for held: String in state.subclasses.values():
+			if not SubclassDatabase.has_subclass(held):
+				# SC1b: the pick-time card offer of a subclass the data no longer has cannot be trusted; the offer is dropped and the run moves on.
+				push_error("RunState.from_dict: the saved subclass card offer belongs to '%s', which the data no longer has; no choice is open" % held)
+				state.pending = PENDING_NONE
+				state.offer = []
+				state.offer_rarity = ""
+				dropped_choice = true
+				break
 	state.subclass_hook_act = maxi(_int_of(data.get("subclass_hook_act", 0)), 0)  # SC1b: a missing key (an older save) is none
 	if state.pending == PENDING_EVENT and not _event_choice_fits(state):
 		push_error("RunState.from_dict: pending 'event' has no usable event ('%s'); no choice is open" % state.event_id)
@@ -546,7 +565,11 @@ static func from_dict(data: Dictionary) -> RunState:
 			state.pending = PENDING_NONE
 	elif dropped_choice and not state.map.is_empty():
 		# A map run that lost an unreadable choice reopens the pick-next-node choice instead of guessing the next room.
-		state.pending = PENDING_NODE
+		# SC1b: at an act's last node with a next act there is nothing to pick (a soft lock). The pending stays none and the controller's resume sends the won room on to the act-end flow.
+		if RunNodes.at_act_end(state) and RunNodes.has_next_act(state):
+			state.resume_to_act_end = true
+		else:
+			state.pending = PENDING_NODE
 	elif dropped_choice and not state.history.is_empty() and int((state.history[state.history.size() - 1] as Dictionary)["index"]) == state.room_index:
 		state.room_index += 1
 	return state

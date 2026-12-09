@@ -3,15 +3,16 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-07 (director playtest notes triaged; D61/D62 answered; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-09 (D63 = A, D64 = A recorded; STAT0 briefed; latest tag `playtest-2026-12-07-UX2`). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. D61 (as proposed) and D62 (C) are recorded in GDD §6 and BUILD_DEPTH §15. The director's 2026-12-07 playtest notes are triaged: bugs -> UX3 (ROADMAP brief), design asks -> D63 and D64. The repo runs.
+- Nothing. D63 = A (GDD §8, §14 item 15) and D64 = A (GDD §6, BUILD_DEPTH §15.3 and §15.6) are recorded; STAT0 is briefed in the ROADMAP. The repo runs.
 
 ## Exact next step
 1. **gameplay-dev: SC1a** (subclass data and run plumbing, no content; ROADMAP brief, under about 90 tool calls). Then qa.
-2. Then the docs pass for TL7 + SC1a together, and SC1b's brief.
-3. **ux-designer: UX3** (the director's playtest bugs; ROADMAP brief), then qa, smoke. Then SC1b -> SC1c -> SC2-SC4 (unblocked by D61/D62; SC3's Assassin list waits on D64). MD1 after SC4 (DECISIONS 2026-12-07 "Playtest triage"); tree/Benefit tuning waits on his play with shares spent.
+2. Then the docs pass for TL7 + SC1a together (with the D63/D64 lines below), and SC1b's brief.
+   - **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own fresh session, any time before SC3. Docs only, so it can run between role sittings.
+3. **ux-designer: UX3** (the director's playtest bugs; ROADMAP brief), then qa, smoke. Then SC1b -> SC1c -> SC2-SC4 (SC3's Assassin waits on STAT0's approval). MD1 after SC4 and STAT0's approval (DECISIONS 2026-12-07 "Playtest triage", 2026-12-09 "D63/D64"); tree/Benefit tuning waits on his play with shares spent.
 
 **Next role:** gameplay-dev (SC1a).
 
@@ -33,6 +34,7 @@ Last updated: 2026-12-07 (director playtest notes triaged; D61/D62 answered; lat
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **D63 = A, D64 = A** (director 2026-12-09; GDD §8 and §14 item 15, GDD §6 and BUILD_DEPTH §15.3/§15.6): RESOLVED entries with the answers (removed from OPEN_ITEMS in this commit; the text is in bfbc75c), CHANGELOG `[Director decision]`. Also to RESOLVED: vision check round 2 Q1 ("Does moment-to-moment combat feel good?"): "a long way to go" next to PoE, Diablo, Grim Dawn and Torchlight (2026-12-07), and what it misses most: "hit weight and impact, variety / behavior, and pace & density ... once graphics/art styles are going it may help" (2026-12-09, recorded in GDD §8). The remaining round 2 questions were renumbered 1-6.
 - **D61 = as proposed, D62 = C** (director 2026-12-07; GDD §6 "Final selection", BUILD_DEPTH §15): RESOLVED entries with the answers, CHANGELOG `[Director decision]`. D61 includes option (a): Battlemage alone with a skip until Water.
 - **Director playtest notes 2026-12-07** (RESOLVED, "recorded"): Complacency Trap wording, give-up modal scroll, merchant cap note -> UX3; the ambush Rogue kit -> D64; ARPG stat depth and combat engagement -> D63 (also a partial answer to vision check round 2, Q1); "still easy, Bleed Rogue with some Burn felt strong" on an empty account (91 shares unspent, 4 runs finished, 1 win) -> MD1 input; the give-up Cancel path he found (no change).
 - **TL7** (e562b40, fix 200a2d3, qa 285c864/6b89ac8): README `--run-seed` row, "Since TL7 the same seed also fixes the starting hand: card shuffles, status rolls and camera-shake jitter are re-seeded each room from the run seed and the room's stream index; launches without it, Try again and the sims are unchanged." CHANGELOG entry; the reload soak tool fix (b57f3d9, Try again's node path, broken since META3b).
@@ -77,9 +79,9 @@ Last updated: 2026-12-07 (director playtest notes triaged; D61/D62 answered; lat
 - Windowed captures that open the class pick write `user://last_class.json` (the remembered class, not the profile; TL7 qa). Harmless, but a capture could use a scratch path for it.
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D62 answered; D63 (ARPG stat depth) and D64 (ambush Rogue kit) open. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.
+**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 open (the level line; default keep). Next eyes number: 76.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D63, D64, eyes 75; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: eyes 75 (STAT0 will add D65+); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

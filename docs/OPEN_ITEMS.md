@@ -1,6 +1,6 @@
 # Director open items
 
-Last updated: 2026-12-07 (your playtest notes triaged; D61 and D62 recorded; latest tag `playtest-2026-12-07-UX2`)
+Last updated: 2026-12-09 (D63 = A and D64 = A recorded; latest tag `playtest-2026-12-07-UX2`)
 **Status:** **UX2 is done; the latest tag is `playtest-2026-12-07-UX2`: HQ readability on top of META5's Company Benefits and player level.** UX2 makes HQ clearer before your first play of the trees: a filled level bar with a line saying what level is for, a warning when a loadout's picks cost more than its budget, notables listed before plain stats, a Benefits legend, and a short note at run start listing the Benefits and passives that applied. Before it: HQ has a third tab, Company Benefits: account-wide ranks (Health plan, Performance bonus, Flexible hours, Lumbar support) bought from the same share wallet as the trees, for every class and loadout. HQ won't let a Benefit buy starve a saved loadout's tree picks; it tells you which loadout to trim. Your player level shows on HQ and the start screen (difficulty modes will use it later). META4 (the Wizard and Fire trees) is in this build too. Since then META6 closed: the sim can now play as an upgraded account (tooling only, no new tag). It shows upgrades lift the win rate fast; the difficulty work (MD1) will use it after you've played.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
@@ -26,23 +26,7 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D65.
 
-**D63. Deep ARPG character stats: how do we get there?** Your 2026-12-07 note: you want the PoE / Diablo / Grim Dawn style character sheet, crit chance, crit multiplier, dodge rate, armour, HP and so on, tuned through gear and tree nodes between runs. What exists today:
-- Gear is already in GDD §8 ("equipment and loot"), but nothing is built or designed yet.
-- Player armour works under the hood (GDD §7), but nothing grants it yet. Max HP exists (trees, Benefits, relics).
-- Crits don't exist at all. Neither does a passive dodge or evade chance.
-- One tension to settle: a passive "dodge rate" (random avoidance) pulls against Pillar 1's "dodge skill over chaotic hordes". Options there are a random evade stat, or "dodge" stats that improve the dodge roll (charges, recharge, distance, i-frames).
-
-Options:
-- **A (recommended): a design pass first.** I write a short doc like META0: the stat sheet (which stats, their caps, how they show), where each comes from (trees, Benefits, gear, relics), gear's shape, and what it does to the subclass list (Assassin could go back to crits, as GDD §6 first had it). You approve it, then it's built in slices.
-- B: add crit and defence stats to the existing trees and Benefits now, and design gear later.
-- C: leave it for a later equipment milestone.
-
-**Also, in a sentence or two: what does combat miss most next to those games?** For example: hit weight and impact, enemy variety and behaviour, build-defining skills, loot excitement, or pace and density. I'll take your answer into the D63 pass rather than guess from one line.
-
-**D64. The "ambush" Rogue kit you suggested: where does it go?** Enemies you dash through with a Movement card take extra damage for a few seconds; a card and a relic that stack. Close relatives already exist: the Rogue tree's Combo Meal (+25% damage for 2 s after a dash ends) and Landing Fee (a shove and 4 damage when a dash ends), and the Exit Strategy relic. None marks the enemies you pass through. Options:
-- **A (recommended): Assassin subclass content.** One Assassin card and one relic, in SC3. My design note had steered Assassin away from dash payoffs, to keep it about one target; this makes "dash through the target, then burst it" the Assassin's identity instead. The mark would need a small new effect.
-- B: base Rogue pool cards plus a relic, so every Rogue can draft it.
-- C: both: a base card, and an Assassin card and passive that make it stronger.
+Nothing right now. Next up from me: STAT0, the stat and gear design pass you asked for in D63. It will bring its questions here, starting with whether "pace and density" means faster fights or more enemies (GDD §1 says fewer, more impactful ones).
 
 ## Needs your eyes
 
@@ -62,10 +46,9 @@ Next new number: 76.
 
 Your round-1 answers are in `docs/RESOLVED.md`.
 
-1. Does moment-to-moment combat feel good? *(Partly answered 2026-12-07: "a long way to go" next to PoE, Diablo, Grim Dawn and Torchlight. The follow-up is under D63.)*
-2. Do the five card slots create interesting decisions in real time, or do you mostly ignore them?
-3. Does the same deck feel different from fight to fight, and from run to run? Which slots feel samey?
-4. Do you use the dead-card swap (Shift + the slot's key), and does it feel good or like a chore?
-5. Which cards are great, which are dull, and what is missing?
-6. Is the game fun enough to keep building on, or does something need to change first?
-7. Could you win with a deck you built on purpose in a different style from last run?
+1. Do the five card slots create interesting decisions in real time, or do you mostly ignore them?
+2. Does the same deck feel different from fight to fight, and from run to run? Which slots feel samey?
+3. Do you use the dead-card swap (Shift + the slot's key), and does it feel good or like a chore?
+4. Which cards are great, which are dull, and what is missing?
+5. Is the game fun enough to keep building on, or does something need to change first?
+6. Could you win with a deck you built on purpose in a different style from last run?

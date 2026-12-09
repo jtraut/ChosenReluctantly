@@ -286,6 +286,7 @@ Subclass lists above exceed 2 per source in some cases. They are brainstorm mate
 - **Wizard: Battlemage + Elementalist.** Elementalist ships with Water. Until then the Wizard's class-side pick offers Battlemage alone, with a skip.
 - **Water's two subclasses** are chosen when Water is built.
 - **Pick timing (D62 = C):** both picks follow an act boss. After act 1 the player picks any 1 of the 4 options (class or element side). After act 2 they pick 1 of the other side's 2.
+- **The Assassin's ambush kit [DIRECTOR DECISION, 2026-12-09] (D64 = A):** enemies the player dashes through with a Movement card are marked and take extra damage for a few seconds. It's Assassin content (one card and one relic that stack, in SC3), so "dash through the target, then burst it" is the Assassin's identity. The Assassin's passive (isolated target or crits) is settled by the stat design pass below (§8, D63).
 - Passives, card counts and the pick rules are in `docs/BUILD_DEPTH.md` §15.
 
 ---
@@ -323,6 +324,7 @@ Rather than a full strength/weakness wheel, elements apply status effects (for e
 
 - **Passive skill trees** in the style of Path of Exile: one tree per class and one per element. Players grow stronger in the classes and elements they play, and tune them to a playstyle. **[DECIDED, non-negotiable]** This is the main source of excitement between runs and anticipation for the next run.
 - **Equipment and loot** gathered between and during runs, with depth modeled loosely on Tower of Babel: Survivors of Chaos. Equipment can modify slot cooldowns and card behavior.
+- **Character stats and gear: design pass first [DIRECTOR DECISION, 2026-12-09] (D63 = A).** The director wants a PoE / Diablo / Grim Dawn style character sheet (crit chance and multiplier, dodge, armour, HP and so on) tuned through gear and tree nodes between runs. A game-lead design doc proposes the stat sheet, stat sources, gear's shape and the effect on subclasses. He approves it, and only then is it built, in slices. His answer on what combat misses most next to those games: "hit weight and impact, variety / behavior, and pace & density all hit on it well. Once graphics/art styles are going it may help make it feel better as well." Until the pass is approved, nothing here is decided.
 - **Company shares, the between-run currency [DIRECTOR DECISION, 2026-11-29]:** between-run upgrades are bought with **company shares**, never with run money (§4a, D57 = D). The player **wins shares for each mini-boss and the final boss they take down**: a terminated executive's shares are "redistributed back to the company employees". The player **allocates** shares to different upgrade paths (for example the class and element trees and the account-wide layer below).
 - **How shares work [DIRECTOR DECISION, 2026-12-02] (D58 = A, D59 = A, D60 = B):**
   - **One wallet, spend anywhere (D58 = A).** Every share goes into one account wallet, and any class or element tree can take it. Playing only the Rogue can still grow the Wizard tree.
@@ -495,6 +497,7 @@ The director provides top-level design direction only. Roles are defined as docu
 13. Branching map: node types, choices per step, layout, and the reward currencies (gold, XP, between-run points) (§9). Proposed in `docs/MAP.md` (MAP0, 2026-11-03); D31-D35 answered 2026-11-04. Between-run points resolved 2026-12-02 (company shares, §8; no XP layer earns passive points, D60 = B).
 
 14. Game modes and difficulty (§9a): whether tiers apply to endless mode; the player-level scaling formula and the global power layer (§8); endless curses (how they arrive, how cleanses are limited); endless rewards; where unlock and account state is saved. (Tier unlocks and the no-Easy rule: answered by D51, 2026-11-12.)
+15. Character stats and gear (§8, D63 = A): the stat sheet, stat sources, gear's shape, and how the combat gaps the director named are answered. Proposed in the STAT0 design pass.
 
 Resolved: engine (Godot), perspective (3D isometric), slice classes and elements (Rogue, Wizard, Fire, Water), card offer format (pick 1 of 3 or reject all).
 

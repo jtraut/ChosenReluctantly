@@ -3504,3 +3504,8 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **`damage_taken_mult` multiplies the final damage after armour.** STATS.md §3 names the key but not its order; after armour keeps the armour formula untouched and the two reductions easy to read. No -40% cap until STAT1. Hazard pay's -15% stays the [PROPOSED] BUILD_DEPTH §15.2 value. Alternative rejected: before armour (the same result for a pure multiplier, but it muddies a future flat reduction).
 - **SC2d (ux) runs after SC2c,** so its captures and the smoke use the real Battlemage, not a temporary fixture copy. It also adds gamepad A to `ui_accept` (STATE, SC1c qa N2).
 - **Tags:** SC2a-SC2d `safe to chain` (new engine work and new content; nothing the director has played is tuned). SC2e `needs your play first`.
+
+### 2026-12-09 — SC2a calls (gameplay-dev 881ad1a, be3bbfe)
+- **An explicit `-Stance kite` wins even for a melee light**, so SC2c can produce forced-kite Battlemage rows. A Rogue only kites if someone asks for it. Alternative rejected: a melee light always closes.
+- **The close stance closes beyond 2.0 m and backs off inside 1.5 m.** The brief said about 2.0 m and gave no back-off. Only `-Stance close` or the subclass hook uses them; `auto` with a melee light and `-WizardNoKite` keep the Rogue's 2.3 / 4.5 m, so no row moves. Alternative rejected: switching every close path to the tight numbers (it would move the Rogue rows).
+- **Proximity counts every living enemy, ranged ones included,** and a proc count is distinct physics frames per origin (one nova hitting three enemies counts once). Both are generic; no card id in the tool.

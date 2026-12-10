@@ -13,9 +13,11 @@ const TOP_KEYS: Array[String] = ["id", "name", "pool", "rarity", "sources", "key
 ## `condition` (BD3b-C2): one caster condition (EffectCondition) checked when the event matches. While false the trigger neither counts the match (every_nth)
 ## nor starts its internal cooldown, so "three Fire casts in 4 s, then 8 s quiet" is data.
 const TRIGGER_KEYS: Array[String] = ["event", "filter", "at", "internal_cooldown", "condition", "effects"]
-const MODIFIER_KEYS: Array[String] = ["stat", "modifier_type", "value", "per_run_stat", "per"]
+const MODIFIER_KEYS: Array[String] = ["stat", "modifier_type", "value", "per_run_stat", "per", "condition"]
 ## Run stats a modifier may scale by (MAP2-B): the modifier's value is multiplied by floor(stat / per). RunController feeds the values.
 const RUN_STATS: Array[String] = ["gold_spent_merchant"]
+## SC2b2: the event a manager raises itself every PROXIMITY_TICK_INTERVAL seconds, only while a trigger listens to it. Pair it with an `enemies_within` trigger `condition` and an `internal_cooldown`.
+const PROXIMITY_TICK := "proximity_tick"
 const AT_PLAYER := "player"
 const AT_EVENT_POSITION := "event_position"
 const AT_EVENT_TARGET := "event_target"
@@ -58,6 +60,7 @@ const EVENTS: Dictionary = {
 	"player_damaged": {"filter": ["origin", "min_amount", "melee"], "position": false, "target": false, "origin": true, "attacker": true, "amount": true},
 	"zone_started": {"filter": ["shape"], "position": true, "target": false, "origin": false},
 	"zone_ended": {"filter": ["shape"], "position": true, "target": false, "origin": false},
+	"proximity_tick": {"filter": [], "position": true, "target": false, "origin": false},  # SC2b2: not a relay signal; RelicManager raises it on a cheap tick
 	"room_started": {"filter": ["room_type"], "position": false, "target": false, "origin": false},
 	"room_cleared": {"filter": ["room_type"], "position": false, "target": false, "origin": false},
 }
@@ -226,6 +229,15 @@ static func _validate_modifiers(relic: Dictionary, errors: Array[String]) -> int
 				errors.append("modifiers[%d].per_run_stat must be one of %s" % [i, RUN_STATS])
 			if not _is_whole(modifier["per"]) or int(modifier["per"]) < 1:
 				errors.append("modifiers[%d].per must be a whole number from 1" % i)
+		if modifier.has("condition"):
+			var cond: Variant = modifier["condition"]
+			if typeof(cond) != TYPE_DICTIONARY or String((cond as Dictionary).get("type", "")) != EffectCondition.ENEMIES_WITHIN:
+				errors.append("modifiers[%d].condition must be an enemies_within condition {type, radius, count} (the only kind checked on a tick)" % i)
+			else:
+				for problem: String in EffectCondition.validate(cond, ""):
+					errors.append("modifiers[%d].condition: %s" % [i, problem])
+			if typeof(stat) == TYPE_STRING and String(stat) == RunMaxHp.STAT:
+				errors.append("modifiers[%d]: max_hp cannot be conditional" % i)
 		if typeof(stat) == TYPE_STRING and String(stat) == RunMaxHp.STAT:
 			# HP1: a run-level stat (RunMaxHp), added once when the relic is gained: whole, positive, additive, never scaled by a run stat.
 			if String(modifier.get("modifier_type", "")) != StatModifiers.ADDITIVE or modifier.has("per_run_stat"):

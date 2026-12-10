@@ -44,6 +44,8 @@ const MIN_PATH_LENGTH := 0.1
 ## How many relic-triggered effects may be on the stack when another relic trigger fires (0 = only top-level ones).
 const MAX_CHAIN_DEPTH := 1
 const ORIGIN_PREFIX := "relic:"
+## SC2b2: how often (seconds) the proximity tick runs. It runs only while a conditional modifier or a proximity_tick trigger exists; otherwise the manager does not process at all.
+const PROXIMITY_TICK_INTERVAL := 0.2
 
 ## Runs a trigger's effects: Callable(trigger: Dictionary, event: Dictionary). The default runs them through
 ## EffectTemplates; a test swaps it to count firings without a scene.
@@ -68,6 +70,13 @@ var _fired_total: int = 0
 ## Matched triggers waiting to run: {trigger, event, level}.
 var _pending: Array[Dictionary] = []
 var _flush_scheduled: bool = false
+## SC2b2: conditional modifiers (a relic modifier with a `condition`): modifier id -> {stat, modifier_type, value, condition, active}. Applied to the player's stack only while active.
+var _conditional: Dictionary = {}
+var _tick_elapsed: float = 0.0
+
+
+func _ready() -> void:
+	_refresh_tick()  # the engine turns processing on for a script that has _process; this turns it back off until something needs the tick
 
 
 ## Wires the manager to the room: the player (its StatModifiers and position), the node effects are spawned under, the
@@ -107,6 +116,7 @@ func add_relic(relic_id: String) -> bool:
 		_triggers.append(_compile_trigger(relic_id, ORIGIN_PREFIX + relic_id, i, spec))
 		_listen(String(spec["event"]))
 	_sync_attack_overrides()
+	_refresh_tick()
 	return true
 
 
@@ -130,6 +140,7 @@ func remove_relic(relic_id: String) -> bool:
 	_triggers = _triggers.filter(func(t: Dictionary) -> bool: return bool(t["buff"]) or String(t["relic_id"]) != relic_id)
 	_unlisten_unused()
 	_sync_attack_overrides()
+	_refresh_tick()
 	return true
 
 
@@ -194,6 +205,8 @@ func flush() -> void:
 
 
 func _exit_tree() -> void:
+	if _player != null and is_instance_valid(_player) and _player.has_method(&"set_attack_overrides"):
+		_player.call(&"set_attack_overrides", get_instance_id(), {})  # a manager freed on its own leaves no stale override entry
 	_end_all_buff_triggers("cleared")
 	_pending.clear()
 	_disconnect_all()
@@ -205,6 +218,7 @@ func _clear() -> void:
 		remove_relic(relic_id)
 	_end_all_buff_triggers("cleared")
 	_triggers.clear()
+	_refresh_tick()
 	_pending.clear()
 	_disconnect_all()
 
@@ -213,6 +227,56 @@ func _unlisten_unused() -> void:
 	for event_id: String in _connected.keys():
 		if not _triggers.any(func(t: Dictionary) -> bool: return String(t["event"]) == event_id):
 			_unlisten(event_id)
+
+
+# --- proximity tick (SC2b2) ----------------------------------------------------------------------
+
+## Whether anything needs the tick: a conditional modifier, or a trigger on proximity_tick.
+func _wants_tick() -> bool:
+	return not _conditional.is_empty() or _triggers.any(func(t: Dictionary) -> bool: return String(t["event"]) == RelicSchema.PROXIMITY_TICK)
+
+
+## Processing is on only while something needs the tick, so a run with no such relic or buff costs nothing per frame.
+func _refresh_tick() -> void:
+	set_process(_wants_tick())
+
+
+func _process(delta: float) -> void:
+	_tick_elapsed += delta
+	if _tick_elapsed < PROXIMITY_TICK_INTERVAL:
+		return
+	_tick_elapsed = 0.0
+	tick_proximity()
+
+
+## One proximity pass: switches each conditional modifier on or off to match its condition, then offers a proximity_tick event to the triggers.
+## Public so tests can drive it without waiting.
+func tick_proximity() -> void:
+	var mods := _player_modifiers()
+	if mods != null:
+		for id: String in _conditional.keys():
+			var held: Dictionary = _conditional[id]
+			var met: bool = EnemyProximity.condition_met(held["condition"], _player)
+			if met != bool(held["active"]):
+				held["active"] = met
+				_set_conditional_modifier(mods, id, held)
+	if _triggers.any(func(t: Dictionary) -> bool: return String(t["event"]) == RelicSchema.PROXIMITY_TICK):
+		var event: Dictionary = {"event": RelicSchema.PROXIMITY_TICK, "origin": ""}
+		if _player != null and is_instance_valid(_player) and _player is Node3D:
+			event["position"] = (_player as Node3D).global_position if _player.is_inside_tree() else (_player as Node3D).position
+		handle_event(event)
+
+
+## True while the conditional modifier `modifier_id` ("relic:<id>:<n>") is on the player's stack.
+func is_conditional_active(modifier_id: String) -> bool:
+	return _conditional.has(modifier_id) and bool((_conditional[modifier_id] as Dictionary)["active"])
+
+
+func _set_conditional_modifier(mods: StatModifiers, id: String, held: Dictionary) -> void:
+	if bool(held["active"]):
+		mods.add_modifier(String(held["stat"]), id, String(held["modifier_type"]), float(held["value"]))
+	else:
+		mods.remove_modifier(String(held["stat"]), id)
 
 
 # --- modifiers ---------------------------------------------------------------------------------
@@ -240,7 +304,16 @@ func _apply_relic_modifiers(relic: Dictionary) -> void:
 		var entry: Dictionary = list[i]
 		if String(entry["stat"]) == RunMaxHp.STAT:
 			continue  # HP1: a run-level stat, applied by RunState.add_relic, never a per-room modifier (it would compound each room)
-		mods.add_modifier(String(entry["stat"]), _modifier_id(String(relic["id"]), i), String(entry["modifier_type"]), scaled_value(entry, _run_stats))
+		var id: String = _modifier_id(String(relic["id"]), i)
+		if entry.has("condition"):
+			# SC2b2: on the stack only while the condition holds; the tick keeps it current. A re-apply keeps the id and re-reads the condition now.
+			var held: Dictionary = {"stat": String(entry["stat"]), "modifier_type": String(entry["modifier_type"]), "value": scaled_value(entry, _run_stats), "condition": entry["condition"], "active": false}
+			_conditional[id] = held
+			held["active"] = EnemyProximity.condition_met(held["condition"], _player)
+			_set_conditional_modifier(mods, id, held)
+			continue
+		mods.add_modifier(String(entry["stat"]), id, String(entry["modifier_type"]), scaled_value(entry, _run_stats))
+	_refresh_tick()
 
 
 ## A modifier's value for the run so far: `value`, or `value` x floor(run stat / per) when it names a `per_run_stat` (+1% per 50 gold spent).
@@ -259,12 +332,16 @@ func _remove_relic_modifiers(relic: Dictionary) -> void:
 	for i in range(list.size()):
 		if String((list[i] as Dictionary)["stat"]) == RunMaxHp.STAT:
 			continue
+		_conditional.erase(_modifier_id(String(relic["id"]), i))
 		mods.remove_modifier(String((list[i] as Dictionary)["stat"]), _modifier_id(String(relic["id"]), i))
+	_refresh_tick()
 
 
 # --- relay connections -------------------------------------------------------------------------
 
 func _listen(event_id: String) -> void:
+	if event_id == RelicSchema.PROXIMITY_TICK:
+		return  # raised by this manager's own tick, not by the relay
 	if _connected.has(event_id):
 		return
 	if _relay == null:
@@ -611,6 +688,7 @@ func add_buff_triggers(source: String, triggers: Array, duration: float) -> void
 			_triggers.append(trigger)
 			_listen(String(trigger["event"]))
 	_connect_reset()
+	_refresh_tick()
 	buff_triggers_started.emit(source, expires_at)
 	if is_inside_tree():
 		get_tree().create_timer(duration, false).timeout.connect(_expire_source.bind(source, expires_at))
@@ -648,6 +726,7 @@ func remove_buff_triggers(source: String, reason: String) -> void:
 	if removed:
 		_triggers = _triggers.filter(func(t: Dictionary) -> bool: return not bool(t["dead"]))
 		_unlisten_unused()
+		_refresh_tick()
 		buff_triggers_ended.emit(source, reason)
 
 

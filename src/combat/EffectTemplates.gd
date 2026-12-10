@@ -196,7 +196,7 @@ static func _number_in(value: Variant, minimum: float, maximum: float, inclusive
 
 ## True for a stat whose base is 1.0 and which must stay above zero (a "factor" stat).
 static func is_factor_stat(stat: String) -> bool:
-	return stat.begins_with(StatusEffectManager.STATUS_DAMAGE_MULT_PREFIX) or stat.begins_with(StatusEffectManager.STATUS_TICK_RATE_PREFIX) or stat.begins_with(CARD_DAMAGE_VS_STATUS_PREFIX) or stat == ZONE_DURATION_MULT_STAT or stat == DAMAGE_MULT_STAT or stat.begins_with(AttackController.ATTACK_DAMAGE_MULT_PREFIX)
+	return stat.begins_with(StatusEffectManager.STATUS_DAMAGE_MULT_PREFIX) or stat.begins_with(StatusEffectManager.STATUS_TICK_RATE_PREFIX) or stat.begins_with(CARD_DAMAGE_VS_STATUS_PREFIX) or stat == ZONE_DURATION_MULT_STAT or stat == DAMAGE_MULT_STAT or stat == Health.DAMAGE_TAKEN_STAT or stat.begins_with(AttackController.ATTACK_DAMAGE_MULT_PREFIX)
 
 
 static func _validate_buff(params: Dictionary, errors: Array[String]) -> void:

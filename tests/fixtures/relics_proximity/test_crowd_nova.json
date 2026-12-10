@@ -1,0 +1,17 @@
+{
+  "id": "test_crowd_nova",
+  "name": "Test Crowd Nova",
+  "pool": "neutral",
+  "rarity": "tier2",
+  "sources": ["relic_room"],
+  "triggers": [
+    {
+      "event": "proximity_tick",
+      "condition": { "type": "enemies_within", "radius": 4.0, "count": 3 },
+      "internal_cooldown": 5.0,
+      "effects": [ { "template": "heal", "params": { "amount": 1.0 } } ]
+    }
+  ],
+  "rule_text": "Fixture: with 3 or more enemies within 4 m, a pulse every 5 s.",
+  "flavor_text": "Fixture."
+}

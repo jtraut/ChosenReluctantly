@@ -14,6 +14,8 @@ extends RefCounted
 ##   self_stacks_at_least {status_id, count}  the caster holds at least `count` stacks of a status on itself (once per cast).
 ##   deck_count_at_least {tag, count}       the run deck holds at least `count` cards (copies count) with that tag (once per cast).
 ##   hp_below {fraction}                    the caster's HP fraction is strictly below `fraction` (once per cast).
+##   enemies_within {radius, count}         SC2b2: at least `count` live enemies within `radius` metres of the caster (flat distance, edge counts; EnemyProximity). Once per cast; a
+##                                          relic modifier's `condition` and a proximity_tick trigger re-check it on a tick.
 ##   has_bonus_armor {}                     the caster's armor is above its base (BD3b-C2; once per cast). No card wording: it is for relic triggers.
 
 const TARGET_HAS_STATUS := "target_has_status"
@@ -23,7 +25,9 @@ const SELF_STACKS_AT_LEAST := "self_stacks_at_least"
 const DECK_COUNT_AT_LEAST := "deck_count_at_least"
 const HP_BELOW := "hp_below"
 const HAS_BONUS_ARMOR := "has_bonus_armor"
-const TYPES: Array[String] = [TARGET_HAS_STATUS, CAST_WITHIN, ZONE_ACTIVE, SELF_STACKS_AT_LEAST, DECK_COUNT_AT_LEAST, HP_BELOW, HAS_BONUS_ARMOR]
+const ENEMIES_WITHIN := "enemies_within"
+const TYPES: Array[String] = [TARGET_HAS_STATUS, CAST_WITHIN, ZONE_ACTIVE, SELF_STACKS_AT_LEAST, DECK_COUNT_AT_LEAST, HP_BELOW, HAS_BONUS_ARMOR, ENEMIES_WITHIN]
+const MAX_PROXIMITY_RADIUS := 30.0
 const MAX_COUNT := 999
 ## Templates that have a target hit path, so a target condition means something there.
 const TARGET_TEMPLATES: Array[String] = ["cone", "aoe", "projectile", "zone", "apply_status", "detonate_status"]
@@ -56,6 +60,8 @@ static func caster_ok(condition: Dictionary, context: EffectContext) -> bool:
 			return CasterStats.hp_fraction(context.caster) < float(condition["fraction"])
 		HAS_BONUS_ARMOR:
 			return CasterStats.has_bonus_armor(context.caster)
+		ENEMIES_WITHIN:
+			return EnemyProximity.condition_met(condition, context.caster)
 	return true
 
 
@@ -125,6 +131,11 @@ static func validate(condition: Variant, template_id: String) -> Array[String]:
 			errors.append_array(_validate_count(dict, type))
 		HAS_BONUS_ARMOR:
 			pass
+		ENEMIES_WITHIN:
+			allowed.append_array(["radius", "count"])
+			if not EffectTemplates.number_in(dict.get("radius"), 0.0, MAX_PROXIMITY_RADIUS, false):
+				errors.append("enemies_within 'radius' must be a number above 0 and at most %s" % str(MAX_PROXIMITY_RADIUS))
+			errors.append_array(_validate_count(dict, type))
 		HP_BELOW:
 			allowed.append("fraction")
 			if not EffectTemplates.number_in(dict.get("fraction"), 0.0, 1.0, false):

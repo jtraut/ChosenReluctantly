@@ -1,0 +1,12 @@
+{
+  "id": "test_hazard_pay",
+  "name": "Test Hazard Pay",
+  "pool": "neutral",
+  "rarity": "tier2",
+  "sources": ["relic_room"],
+  "modifiers": [
+    { "stat": "damage_taken_mult", "modifier_type": "multiplicative", "value": -0.25, "condition": { "type": "enemies_within", "radius": 3.0, "count": 2 } }
+  ],
+  "rule_text": "Fixture: 25% less damage taken with 2 or more enemies within 3 m.",
+  "flavor_text": "Fixture."
+}

@@ -30,6 +30,8 @@ const CHANNEL_RESISTANCE := &"resistance"
 ## Base armor points (default 0). The effective value reads the `armor` stat through `stat_modifiers` when one is set
 ## (the player's own stack), so gear and passives can raise it later.
 @export var base_armor: float = 0.0
+## SC2b2: the `damage_taken_mult` stat (base 1.0; a multiplicative -0.25 modifier = 25% less damage). Applied to the final amount, after armor or resistance. No cap yet (STAT1).
+const DAMAGE_TAKEN_STAT := "damage_taken_mult"
 var stat_modifiers: StatModifiers = null
 
 ## HP the damage cannot take it below (default 0 = none). The boss raises it to the next phase threshold, so one big
@@ -81,6 +83,8 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 		final_amount = CombatMath.apply_resistance(amount, damage_type, resistance_fraction, resistance_cap)
 		if final_amount < amount:
 			channel = CHANNEL_RESISTANCE
+	if stat_modifiers != null and stat_modifiers.has_modifier(DAMAGE_TAKEN_STAT):
+		final_amount *= maxf(stat_modifiers.apply(DAMAGE_TAKEN_STAT, 1.0), 0.0)
 	if final_amount <= 0.0:
 		return
 	var lowest: float = minf(hp_floor, current_health)

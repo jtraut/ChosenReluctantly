@@ -3,19 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-10 (SC2c2 report 2606cfe: Wizard auto gates tripped, D69 asked; qa review of SC2c2 next; STAT0 waits on D65-D68). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-10 (SC2c2 qa PASS d870600: Wizard auto gates tripped, mostly the bot, D69 asked; SC2d next; STAT0 waits on D65-D68). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
 - **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1.
-- **SC2 (Battlemage):** SC2a, SC2b1, SC2b2 closed 2026-12-10 (docs pass 719f42c). SC2c1 done (qa PASS 176f7bd; suite 3520, 0 failures). **SC2c2 report committed e8168a8 + 2606cfe** (`docs/reviews/2026-12-10-sc2c2-sim.md`; two commits 17 s apart, the second a rewrite of the first; only the report file changed): Wizard auto (gate row, DECISIONS "SC2c2 gate row") human 5/72, off 43/72, **both gates tripped**; kite 39 / 62 pass; Rogue 38 / 63 identical to MER1-B; 0 boss timeouts; Wizard relic medians `relic` 13.0, `safe` 4.0 (1.0 under band). Not tuned (rule 11): **D69** asked. qa has not reviewed SC2c2 yet. Nothing is half done. The repo runs.
+- **SC2 (Battlemage):** SC2a, SC2b1, SC2b2 closed 2026-12-10 (docs pass 719f42c). SC2c1 done (qa PASS 176f7bd; suite 3520, 0 failures). **SC2c2 report committed e8168a8 + 2606cfe** (`docs/reviews/2026-12-10-sc2c2-sim.md`; two commits 17 s apart, the second a rewrite of the first; only the report file changed): Wizard auto (gate row, DECISIONS "SC2c2 gate row") human 5/72, off 43/72, **both gates tripped**; kite 39 / 62 pass; Rogue 38 / 63 identical to MER1-B; 0 boss timeouts; Wizard relic medians `relic` 13.0, `safe` 4.0 (1.0 under band). Not tuned (rule 11): **D69** asked. **qa PASS d870600** (`docs/reviews/2026-12-10-sc2c2-qa.md`): numbers match; Rogue logs identical to MER1-B; the trip is mostly the bot (barely drafts Battlemage cards, 2-5% of damage; never backs off a pack when close), though off still falls 62 -> 43. D69 updated with that; SC2e's first step is subclass drafting in the sim (ROADMAP). SC2c closes with the SC2 docs pass. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **qa (fresh): review SC2c2's report 2606cfe** (spot-check the parse against `logs/sc2c2/*.txt`, which are gitignored and local; confirm Rogue identical, gate numbers, 0 timeouts). Verdict PASS/FAIL on the measurement only; the tripped gates are D69, not a qa failure.
-2. Then SC2d (ux) -> qa, playtester smoke on real data, the SC2 docs pass, tag a playtest build. SC2e waits on D69 (default A: the director's play).
+1. **ux-designer (fresh): SC2d** (ROADMAP brief, pick-screen polish with the real Battlemage).
+2. Then -> qa, playtester smoke on real data, the SC2 docs pass, tag a playtest build. SC2e waits on D69 (default A: the director's play).
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** qa (fresh, SC2c2 report review), then ux-designer (SC2d).
+**Next role:** ux-designer (SC2d).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -41,7 +41,7 @@ Last updated: 2026-12-10 (SC2c2 report 2606cfe: Wizard auto gates tripped, D69 a
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 477 lines, over its ~400 target; a dedicated trim pass. README has stray CR control characters in old entries: the "TL7 + SC1a docs pass" Last-verification line and the "META6 account sims" block split `tools\run_...ps1`; fix next pass.)
 - SC2 plan change: SC2c split into SC2c1 / SC2c2 (ROADMAP).
 - SC2c1 (b5f1270, b637f6f): README `--subclass` row is stale (`battlemage` is now valid); 15-case `sc2c1_battlemage` suite; guard changes listed in the gameplay-dev hand-back (sc1a_subclass, sc1b_qa, loadout_data D52, m3b_rewards, bd2b_relics, card_damage_rule 38->43, map3b_content rare 9->12 legendary 8->9); new subclass key `bot_stance`; new relic `hands_on_approach`; 6 `battlemage_*` cards. Follow-up b765841: trigger key `cooldown_group` (shared internal cooldown per owner; needs `internal_cooldown`); `--subclass=` refuses a class-side subclass of another class (README flag row). BUILD_DEPTH §-schema notes `cooldown_group` (game-lead).
-- SC2c2 (e8168a8, 2606cfe): SIM1 rows with the Battlemage (CHANGELOG: numbers from the report; Rogue identical; two Wizard gates tripped on auto, reported, nothing tuned). No README change.
+- SC2c2 (e8168a8, 2606cfe; qa PASS d870600): SIM1 rows with the Battlemage (CHANGELOG: numbers from the report; Rogue identical; two Wizard gates tripped on auto, reported, nothing tuned). No README change.
 
 ## Known issues
 - **SC2c1 qa nits (3e342e5):** Closing Ward's and Spiteful Ward's summaries don't mention the nova (SC2d); a misnamed per-trigger test and a vacuous assert in `sc2c1_battlemage`; Battlemage bot loses `-Stance auto` wins 10/12 vs kite 11/12 (smoke, ungated).

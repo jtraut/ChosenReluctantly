@@ -3538,3 +3538,9 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **game-lead overrides gameplay-dev's per-trigger cooldown: Closing Ward's 0.5 s internal cooldown is shared across its three nova triggers.** BUILD_DEPTH §15.2 says the ward "keeps the 0.5 s internal cooldown" (one cooldown, Spiteful Ward's). Per-trigger allows up to three novas in 0.5 s. Fixed in a short SC2c1 follow-up before qa. Alternative rejected: leave it for SC2e (it's a spec deviation, not tuning).
 - **The map-on golden doesn't move with SC2c content** (MapGenerator reads no cards, relics or subclasses); the ROADMAP prediction was wrong and is corrected.
 - **SC2c1 balance table (cast, cycle, dps; unconditional damage only), for `slice3b_qa`:** battlemage_point_blank_review 12.1 / 1.8 / 6.72; battlemage_double_take 8.2 / 1.3 / 6.31; battlemage_personal_space_violated 12.1 / 2.0 / 6.05; battlemage_open_door_policy 15.0 / 2.5 / 6.00; battlemage_mandatory_hug 20.7 / 2.5 / 8.28 (qa 3e342e5).
+
+### 2026-12-10 — SC2c2 gate row (game-lead)
+- **Call:** SC2c's brief asked for the Wizard SIM1 rows "two ways" without naming the gate row. The gate row is `-Stance auto` (the bot closes in once Battlemage is held), because that is how the subclass is meant to be played. The kite row is a reference for the Wizard's ranged baseline.
+- **Result:** both Wizard gates trip on auto (human 5/72 against 20-40, off 43/72 against >= 60) and pass on kite (39, 62). Per BUILD_DEPTH §15.1 rule 11 nothing is tuned in SC2c; the trip goes to the director as D69.
+- **Rejected:** gating on kite. It would pass, but it measures a Wizard that ignores the subclass's whole point.
+- **SC2d goes ahead meanwhile** (pick-screen ux, `safe to chain`): it changes no numbers, and the Battlemage needs a playable tag for D69's default anyway.

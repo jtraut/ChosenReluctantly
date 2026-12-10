@@ -1,20 +1,21 @@
 # Director open items
 
-Last updated: 2026-12-10 (D69 added: the Battlemage sims; D65-D68 still open; latest tag `playtest-2026-12-09-UX3b`)
-**Status:** **The latest tag is `playtest-2026-12-09-UX3b`.** On top of UX3's fixes (slot-cooldown wording, the give-up list's scroll, the merchant's cap note), relic and tree text now names slots one way: "Movement slot (Ctrl) cooldown -3%", not "Movement cooldown" (UX3b). Behind the scenes, the subclass engine is finished: after the act 1 and act 2 bosses a run offers a subclass pick (your D62 = C), on a real pick screen with each option's passive and a peek at 3 of its cards, then 3 of its cards to choose from. No subclass ships yet, so you won't see it until SC2's Battlemage. **New: the stat and gear design you asked for (D63) is written, `docs/STATS.md`, and needs four answers below (D65-D68).** SC2 (Battlemage) goes ahead meanwhile; the stat, gear and enemy work waits for your answers. **New: the Battlemage's content is built and its sims came back weak when played up close (D69).**
+Last updated: 2026-12-10 (SC2 Battlemage playable, tag `playtest-2026-12-10-SC2`; D65-D69 open; eyes 77 added)
+**Status:** **The latest tag is `playtest-2026-12-10-SC2`: the Wizard's first subclass, the Battlemage, is playable.** After the act 1 boss, a Wizard run offers it on the subclass pick screen (passive: Hazard pay, 15% less damage while 2+ enemies are within 3 m), then 3 of its close-range cards (their text now says "up to 2.5 m"). Gamepad A now confirms menus. **The Battlemage's sims came back weak when the bot plays it up close (D69): your play decides.** The stat and gear design (`docs/STATS.md`) still needs your four answers (D65-D68); that work waits on them.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
 ## How to playtest
 
-- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-12-09-UX3b`, then `godot --path ../cr-play`.
+- **Play while no agent is running, or from a separate copy** (your run closed on its own on 2026-11-20 while bot sims ran from the same folder; the cause is unknown): `git worktree add ../cr-play playtest-2026-12-10-SC2`, then `godot --path ../cr-play`.
+- **New (SC2): try the Battlemage (that's D69's answer).** Play a Wizard, take Battlemage after the act 1 boss, and fight up close. Or jump in: `godot --path . -- --deck=wizard-battlemage --subclass=battlemage --full-deck` (add `--run-room=10` to start at the act 1 boss, or `--relics=hands_on_approach` for its boss relic, which swaps your Wizard attacks for a close arc and burst). Tell me: is the short range clear from the cards, is Closing Ward's shockwave too loud, do you feel Hazard pay, and is it fun up close or just risky?
 - **Next play (2026-12-07): spend your 91 shares.** Your win today was on an empty account (all 91 shares are still in the wallet). Buy some Rogue tree nodes or Benefits in HQ, then play the Wizard or a non-Bleed Rogue: that's the run that tells us how the upgrades feel and whether "easy" holds outside Bleed.
 - **What to try (MER1 + UX1e):** plan your route to the room-9 merchant in act 1 and see whether arriving with about $220 feels like a payoff, or whether money feels pointless before then.
 - **What to try (META5): Company Benefits.** In HQ, open the third tab and buy a few ranks. They apply to every class. Tell me whether they feel worth it next to tree nodes; five ranks of Performance bonus (+15% damage) may outshine a tree.
 - **What to try (META3-META4): HQ and the trees.** Play a normal run, then press "HQ: spend your shares" on the end screen and buy nodes in the class tree and the Fire tree. Your next run from that loadout gets them. Try a Wizard too: Thesis + Kindling is a good first build. All tree numbers are tuned only after you've played with them, so tell me what felt weak or harsh. Two we already suspect are strong: Charge has no cap (a full Thesis Defense can hit about 267), and the Spontaneous Combustion keystone with a Burn relic melts packs. To try it without earning first: `powershell -File tools\seed_hq_scratch.ps1` (400 shares on a test profile; your real save is untouched).
 - **Shares (META1):** only a normal launch (`godot --path .` with no extra flags) earns company shares. A launch with `--class=`, `--deck=`, `--run-room=` or another debug flag earns nothing and leaves your saved profile alone.
 - **Still useful when you next play:** time one full three-act run on a clock (the 15-20 minute target, GDD §9), and answer the vision check round 2 below.
-- **Latest known-good build:** `git checkout playtest-2026-12-09-UX3b`, play, then `git checkout main`. The one before it is `playtest-2026-12-09-UX3`, then `playtest-2026-12-07-UX2`, then `playtest-2026-12-04-META5`, then `playtest-2026-12-04-META4`, then `playtest-2026-12-03-META3c`, then `playtest-2026-12-03-META3`, then `playtest-2026-12-02-META2b`, then `playtest-2026-12-02-META1b`, then `playtest-2026-11-30-META1`, then `playtest-2026-11-30-UX1e`, then `playtest-2026-11-30-MER1`, then `playtest-2026-11-29-BAL1`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
+- **Latest known-good build:** `git checkout playtest-2026-12-10-SC2`, play, then `git checkout main`. The one before it is `playtest-2026-12-09-UX3b`, then `playtest-2026-12-09-UX3`, then `playtest-2026-12-07-UX2`, then `playtest-2026-12-04-META5`, then `playtest-2026-12-04-META4`, then `playtest-2026-12-03-META3c`, then `playtest-2026-12-03-META3`, then `playtest-2026-12-02-META2b`, then `playtest-2026-12-02-META1b`, then `playtest-2026-11-30-META1`, then `playtest-2026-11-30-UX1e`, then `playtest-2026-11-30-MER1`, then `playtest-2026-11-29-BAL1`. Try the new Wizard decks with `-- --class=wizard --deck=wizard-thesis --full-deck` or `--deck=wizard-ward-battlemage`. Older tags are in `docs/RESOLVED.md`.
 - **Relics:** `-- --relics=pyre_insurance+heavy_sigh` starts with relics; `-- --relic-cap=1` tries the give-one-up step.
 - **Normal run:** `godot --path .` (three acts of 10 rooms on a branching map; Continue on the class pick resumes a saved run). Extras: `-- --run-seed=5`, `-- --run-room=10` (act 1 mini-boss), `-- --run-room=30` (final boss), `-- --acts=1` (the old one-act run), `-- --no-map` (straight run), `-- --class=wizard`.
 - **Preset decks:** `godot --path . -- --list-decks`, then for example `-- --deck=fire-heavy-rogue --full-deck --run-room=10`.
@@ -54,13 +55,13 @@ Next new number: D70.
 
 Reply with the number and a word or two. **Each item has a default. If it's still unanswered when the slice after the one that added it closes, the default applies and it moves to `docs/RESOLVED.md` (your rule, 2026-11-12).**
 
-Nothing right now. (76, one name per slot, expired with its default kept: written relic and tree text says "Area slot (E)"; the slot names "Attack: Single" / "Attack: AoE" stay on cards and deck messages. Say "rename" any time to change those too.)
+- **77. Does rejecting the Battlemage's card offer cost one of your 3 rejects?** Right after you pick a subclass you're offered 3 of its cards; as built, rejecting them spends a reject, like any reward, right after the boss's own card offer. **Default: keep it.** Say "free" to make that one reject free.
 
-Next new number: 77.
+Next new number: 78.
 
 ## Waiting for a later slice
 
-- **When the first subclass ships (SC2-SC4): should rejecting the pick-time card offer cost a reject?** Right after a subclass pick you're offered up to 3 of its cards. As built, rejecting them spends one of the run's 3 rejects, like any reward, and it comes right after the boss's own card offer. Default: keep it. You'll see it first when SC2's Battlemage ships; tell me then if it stings.
+Nothing right now.
 
 ## Later, optional
 

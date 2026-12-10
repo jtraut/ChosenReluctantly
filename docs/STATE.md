@@ -3,19 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-10 (SC2d3 qa PASS c087fbb; SC2 docs pass next, then close and tag for D69; STAT0 waits on D65-D68). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-10 (SC2 closed through SC2d3, docs 5f7f490, tag playtest-2026-12-10-SC2; waiting on D65-D69, eyes 77). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
 - **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1.
-- **SC2 (Battlemage):** SC2a, SC2b1, SC2b2 closed 2026-12-10 (docs pass 719f42c). SC2c1 done (qa PASS 176f7bd; suite 3520, 0 failures). **SC2c2 report committed e8168a8 + 2606cfe** (`docs/reviews/2026-12-10-sc2c2-sim.md`; two commits 17 s apart, the second a rewrite of the first; only the report file changed): Wizard auto (gate row, DECISIONS "SC2c2 gate row") human 5/72, off 43/72, **both gates tripped**; kite 39 / 62 pass; Rogue 38 / 63 identical to MER1-B; 0 boss timeouts; Wizard relic medians `relic` 13.0, `safe` 4.0 (1.0 under band). Not tuned (rule 11): **D69** asked. **qa PASS d870600** (`docs/reviews/2026-12-10-sc2c2-qa.md`): numbers match; Rogue logs identical to MER1-B; the trip is mostly the bot (barely drafts Battlemage cards, 2-5% of damage; never backs off a pack when close), though off still falls 62 -> 43. D69 updated with that; SC2e's first step is subclass drafting in the sim (ROADMAP). SC2c closes with the SC2 docs pass. Nothing is half done. The repo runs.
+- **SC2 (Battlemage):** SC2a-SC2d3 closed 2026-12-10 (docs pass 5f7f490, tag `playtest-2026-12-10-SC2`). Only SC2e remains: `needs your play first`, waits on D69; its first step is subclass drafting in the sim (ROADMAP). Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **tech-writer: the SC2 docs pass** (719f42c..HEAD; SC2c1, SC2c2, SC2d, SC2d2, SC2d3, smoke). SC2d3 qa PASS c087fbb (suite 3535 in 276, 0 failures; hashes unchanged). Then game-lead closes SC2c, SC2d, SC2d2, SC2d3, turns the pick-time reject item into eyes 77, and tags `playtest-2026-12-10-SC2` for D69.
+1. **Wait for the director:** D65-D68 + "STATS ok" (STAT0 -> STAT1) and D69 (SC2e; default A: his Battlemage play on `playtest-2026-12-10-SC2`). Eyes 77 (pick-time reject cost; default keep) expires at the close of the next slice. **If nothing is answered and work should continue, the only `safe to chain` candidates are small:** the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and making `--subclass=` with another class's subclass a real "Launch refused" exit 2 (today it only `push_error`s at run start; docs pass 5f7f490). Bundle them into one gameplay-dev sitting if wanted.
 2. SC2e waits on D69 (default A: the director's play; its first step is subclass drafting in the sim).
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** tech-writer (SC2 docs pass), then game-lead close and tag.
+**Next role:** the director (D65-D69, eyes 77, Battlemage play). Optional: one small gameplay-dev cleanup sitting (above).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -38,13 +38,9 @@ Last updated: 2026-12-10 (SC2d3 qa PASS c087fbb; SC2 docs pass next, then close 
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- (tech-writer note: `docs/ARCHITECTURE.md` is about 477 lines, over its ~400 target; a dedicated trim pass. README has stray CR control characters in old entries: the "TL7 + SC1a docs pass" Last-verification line and the "META6 account sims" block split `tools\run_...ps1`; fix next pass.)
-- SC2 plan change: SC2c split into SC2c1 / SC2c2 (ROADMAP).
-- SC2c1 (b5f1270, b637f6f): README `--subclass` row is stale (`battlemage` is now valid); 15-case `sc2c1_battlemage` suite; guard changes listed in the gameplay-dev hand-back (sc1a_subclass, sc1b_qa, loadout_data D52, m3b_rewards, bd2b_relics, card_damage_rule 38->43, map3b_content rare 9->12 legendary 8->9); new subclass key `bot_stance`; new relic `hands_on_approach`; 6 `battlemage_*` cards. Follow-up b765841: trigger key `cooldown_group` (shared internal cooldown per owner; needs `internal_cooldown`); `--subclass=` refuses a class-side subclass of another class (README flag row). BUILD_DEPTH §-schema notes `cooldown_group` (game-lead).
-- SC2c2 (e8168a8, 2606cfe; qa PASS d870600): SIM1 rows with the Battlemage (CHANGELOG: numbers from the report; Rogue identical; two Wizard gates tripped on auto, reported, nothing tuned). No README change.
-- SC2d (f70aca0) + SC2d2 (1c5aa05), qa PASS 418ecc8: subclass explainer line, Skip wording by act (`skip_detail_again`/`skip_detail_final` in `data/run.json` ui.subclass, plus new `line`, `peek_label`), `subclass_id`/`concept` read from models, gamepad A confirms menus (`InputBindings.add_menu_gamepad_accept`), lone pick an 820-wide two-column panel, two options 440 (new `data/ui.json` run_ui keys `option_subclass_wide_widths`, `subclass_two_column_min_inner`, `option_subclass_skip_wide_width`). README: `godot --path . res://tools/Sc1cCapture.tscn -- --size=WxH --mode=real_act1|real_act2|real_offer|real_two --out=<png>`. Suite 3527 / 3531 with `sc2d_qa`.
-- SC2 smoke (738831a): no blocker; findings triaged (DECISIONS "SC2 smoke triage").
-- SC2d3 (032ad82, fix f3c0721), qa PASS c087fbb: pick-time subclass offer fills to 3 (`RewardOffer.generate(fill_up)`, next rarity up, legendary last); generated card text adds ", up to N m" for projectiles <= 3.0 m and caster-centred aoes r <= 2.5 (10 cards incl. 5 non-Battlemage); new preset `wizard-battlemage` (README: preset count 14 -> 15, the `--deck` refusal "holds <subclass> cards; add --subclass=<id>", `reward_screen` capture with it needs `-Class wizard`). Suite 3535 in 276, 0 failures.
+- (tech-writer note: `docs/ARCHITECTURE.md` is 477 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
+- RESOLVED at the next pass: the "pick-time reject cost" waiting item became eyes 77 at SC2's close (2026-12-10); record it when 77 is answered or expires.
+
 ## Known issues
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy); `CardSummary.effect_line` without a `text` dict errors on `enemies_within` (missing `DEFAULT_TEXT` entry, from SC2c1; the shipped UI passes text). Next gameplay-dev sitting that touches CardSummary.
 - **SC2 smoke (738831a), for the director's Battlemage play:** Closing Ward's nova disc is large and bright, and stacked numbers and tags hide the fight in a crowd; the boss HUD and card slots show through the pick and offer dim; Hands-On Approach shows as a bare "HA" tile. Not seen: the "at least N enemies within R m" wording live, Hazard pay felt.
@@ -95,7 +91,7 @@ Last updated: 2026-12-10 (SC2d3 qa PASS c087fbb; SC2 docs pass next, then close 
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D64 answered; D65-D68 asked (STAT0); D69 asked (SC2c2 gates). Next free: D70. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Next eyes number: 77.
+**D-numbers:** D21-D64 answered; D65-D68 asked (STAT0); D69 asked (SC2c2 gates). Next free: D70. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 asked (SC2 close). Next eyes number: 78.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 

@@ -3509,3 +3509,10 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **An explicit `-Stance kite` wins even for a melee light**, so SC2c can produce forced-kite Battlemage rows. A Rogue only kites if someone asks for it. Alternative rejected: a melee light always closes.
 - **The close stance closes beyond 2.0 m and backs off inside 1.5 m.** The brief said about 2.0 m and gave no back-off. Only `-Stance close` or the subclass hook uses them; `auto` with a melee light and `-WizardNoKite` keep the Rogue's 2.3 / 4.5 m, so no row moves. Alternative rejected: switching every close path to the tight numbers (it would move the Rogue rows).
 - **Proximity counts every living enemy, ranged ones included,** and a proc count is distinct physics frames per origin (one nova hitting three enemies counts once). Both are generic; no card id in the tool.
+
+### 2026-12-09 — SC2b1 calls (gameplay-dev e353f19)
+- **Attack overrides are partial entries in a new `attacks.json` `attack_overrides` block, merged over the class attack**, named by a relic's `attack_override: {light, heavy}`. Alternative rejected: reusing `light_variants` (whole entries picked at start; light only).
+- **When two held relics override the same slot, the first held wins.** A replaced heavy drops the old shape's fields and on-hit statuses (a Rogue heavy would lose its Stun). Hands-On Approach is Wizard-only, so this doesn't come up in shipped play yet.
+- **The burst around you is a `targeted_aoe` with `max_range` 0.1**, not a new shape. A swap rebuilds the attacks and resets their timers; relics are gained between rooms, so it's harmless.
+- **Subclass `relic_weights` factors must be above 0 and at most 100. They multiply every relic offer path, boss relics included.** `tools/offer_report.gd` ignores them (a qa or tools note).
+- **Hands-On's unspecified values are placeholders for SC2c:** light arc half-angle 60°, knockback 2.0 light and 5.0 heavy, colours.

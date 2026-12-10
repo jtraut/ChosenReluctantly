@@ -7,15 +7,15 @@ Last updated: 2026-12-09 (SC2 briefed; STAT0 waits on D65-D68). STATE holds only
 
 ## In progress
 - **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1.
-- **SC2 (Battlemage) is briefed** in ROADMAP ("SC2, Battlemage": SC2a, SC2b1, SC2b2, SC2c, SC2d, SC2e). SC2a built and qa PASS (50ba4ff); its docs pass rides with SC2b's. SC2b1 with gameplay-dev. Nothing is half done. The repo runs.
+- **SC2 (Battlemage) is briefed** in ROADMAP ("SC2, Battlemage": SC2a, SC2b1, SC2b2, SC2c, SC2d, SC2e). SC2a built and qa PASS (50ba4ff); its docs pass rides with SC2b's. SC2b1 built (e353f19, Remaining: none); qa next. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev: SC2b1** (attack-override relic hook, subclass relic weight; fixtures only). Then qa, then SC2b2. Docs pass after SC2b2 covers SC2a+SC2b: README `-Stance close|kite|auto`, the `proximity`/`PROXIMITY`/`HIT EVENTS BY CARD`/`SUBCLASS PICKS` lines, `-Suite sc2a_stance`, `src/debug/BotStance.gd` and `SubclassTally.gd` for ARCHITECTURE.
+1. **qa: SC2b1** (e353f19). Then gameplay-dev SC2b2. Docs notes for SC2b1: attacks.json `attack_overrides`, relic key `attack_override`, subclass key `relic_weights`, `RelicOffer` `relic_mult`, `BotStance.is_ranged_light`. Docs pass after SC2b2 covers SC2a+SC2b: README `-Stance close|kite|auto`, the `proximity`/`PROXIMITY`/`HIT EVENTS BY CARD`/`SUBCLASS PICKS` lines, `-Suite sc2a_stance`, `src/debug/BotStance.gd` and `SubclassTally.gd` for ARCHITECTURE.
 2. Then SC2b1 -> SC2b2 -> SC2c -> SC2d (ux) -> qa, smoke, the SC2 docs pass. SC2e waits for the director's play.
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** gameplay-dev (SC2b1).
+**Next role:** qa (SC2b1), then gameplay-dev (SC2b2).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

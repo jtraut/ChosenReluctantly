@@ -12,7 +12,7 @@ const BOSS_SOURCE := "mini_boss"
 const TOP_KEYS: Array[String] = ["id", "name", "pool", "rarity", "sources", "keywords", "modifiers", "triggers", "rule_text", "flavor_text", "sacrifice_cost", "attack_override"]
 ## `condition` (BD3b-C2): one caster condition (EffectCondition) checked when the event matches. While false the trigger neither counts the match (every_nth)
 ## nor starts its internal cooldown, so "three Fire casts in 4 s, then 8 s quiet" is data.
-const TRIGGER_KEYS: Array[String] = ["event", "filter", "at", "internal_cooldown", "condition", "effects"]
+const TRIGGER_KEYS: Array[String] = ["event", "filter", "at", "internal_cooldown", "cooldown_group", "condition", "effects"]
 const MODIFIER_KEYS: Array[String] = ["stat", "modifier_type", "value", "per_run_stat", "per", "condition"]
 ## Run stats a modifier may scale by (MAP2-B): the modifier's value is multiplied by floor(stat / per). RunController feeds the values.
 const RUN_STATS: Array[String] = ["gold_spent_merchant"]
@@ -323,6 +323,12 @@ static func _validate_trigger(trigger: Dictionary, index: int, errors: Array[Str
 		var cooldown: Variant = trigger["internal_cooldown"]
 		if not _is_number(cooldown) or float(cooldown) < 0.0 or float(cooldown) > MAX_INTERNAL_COOLDOWN:
 			errors.append("%s.internal_cooldown must be a number from 0 to %s" % [label, str(MAX_INTERNAL_COOLDOWN)])
+	if trigger.has("cooldown_group"):
+		var group: Variant = trigger["cooldown_group"]
+		if typeof(group) != TYPE_STRING or String(group).is_empty():
+			errors.append("%s.cooldown_group must be a non-empty string" % label)
+		elif not trigger.has("internal_cooldown"):
+			errors.append("%s.cooldown_group needs an internal_cooldown to share" % label)
 	var effects: Variant = trigger.get("effects")
 	if typeof(effects) != TYPE_ARRAY or (effects as Array).is_empty():
 		errors.append("%s.effects must be a non-empty array" % label)

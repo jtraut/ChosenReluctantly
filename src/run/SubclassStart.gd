@@ -13,6 +13,11 @@ static func grant_problem(state: RunState, subclass_id: String) -> String:
 	if not SubclassDatabase.has_subclass(subclass_id):
 		return "unknown subclass '%s' (known: %s)" % [subclass_id, ", ".join(SubclassDatabase.ids()) if not SubclassDatabase.ids().is_empty() else "none yet"]
 	var side: String = SubclassDatabase.side_of(subclass_id)
+	if side == "class":
+		var parent: String = String(SubclassDatabase.get_subclass(subclass_id).get("parent", ""))
+		var own: String = CharacterDatabase.class_pool(state.character_id)
+		if parent != own:
+			return "subclass '%s' belongs to the '%s' class, not this run's class '%s' (%s)" % [subclass_id, parent, state.character_id, own]
 	if state.subclasses.has(side):
 		return "'%s' and '%s' are both %s subclasses; a run holds one per side" % [String(state.subclasses[side]), subclass_id, side]
 	return ""

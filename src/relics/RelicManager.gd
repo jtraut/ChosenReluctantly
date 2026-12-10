@@ -126,6 +126,7 @@ func _compile_trigger(owner_id: String, origin: String, index: int, spec: Dictio
 	return {
 		"relic_id": owner_id, "origin": origin, "index": index, "event": String(spec["event"]), "filter": spec.get("filter", {}), "at": String(spec.get("at", RelicSchema.AT_PLAYER)),
 		"cooldown": float(spec.get("internal_cooldown", 0.0)), "condition": spec.get("condition", {}), "effects": spec["effects"], "next_ready": -1.0, "matches": 0, "buff": false, "dead": false,
+		"group": String(spec.get("cooldown_group", "")),
 	}
 
 
@@ -456,6 +457,12 @@ func handle_event(event: Dictionary) -> void:
 		if now < float(trigger["next_ready"]):
 			continue
 		trigger["next_ready"] = now + float(trigger["cooldown"])
+		var group: String = String(trigger.get("group", ""))
+		if not group.is_empty():
+			# A cooldown_group shares one internal cooldown: its siblings (same owner, same group) wait too.
+			for sibling: Dictionary in _triggers:
+				if String(sibling["relic_id"]) == String(trigger["relic_id"]) and String(sibling.get("group", "")) == group:
+					sibling["next_ready"] = trigger["next_ready"]
 		_pending.append({"trigger": trigger, "event": event, "level": base_depth + 1})
 		if not _flush_scheduled:
 			_flush_scheduled = true

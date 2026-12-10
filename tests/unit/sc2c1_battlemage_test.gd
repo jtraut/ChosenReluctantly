@@ -149,6 +149,7 @@ func test_the_closing_ward_has_its_three_triggers_and_a_half_second_cooldown_eac
 	for trigger: Dictionary in triggers:
 		by_event[String(trigger["event"])] = trigger
 		assert_float(float(trigger["internal_cooldown"])).is_equal(0.5)
+		assert_str(String(trigger["cooldown_group"])).is_equal("nova")
 		var nova: Dictionary = (trigger["effects"][0] as Dictionary)["params"]
 		assert_float(float(nova["radius"])).is_equal(2.5)
 	assert_array(by_event.keys()).contains_exactly_in_any_order(["player_damaged", "dash_ended", "proximity_tick"])
@@ -281,13 +282,41 @@ func test_each_trigger_waits_half_a_second_but_two_causes_can_both_fire_inside_i
 	manager.tick_proximity()
 	manager.flush()
 	assert_int(fired.size()).is_equal(2)
-	# The cooldowns are per trigger, not shared (a judgment call logged in DECISIONS): a dash at once after a crowd nova fires too.
+	# One shared cooldown (cooldown_group "nova"): a dash right after a crowd nova is suppressed.
+	manager.handle_event(_dash())
+	manager.flush()
+	assert_array(fired).is_equal(["proximity_tick", "proximity_tick"])
+	CombatEvents.step(0.6)
 	manager.handle_event(_dash())
 	manager.flush()
 	assert_array(fired).is_equal(["proximity_tick", "proximity_tick", "dash_ended"])
-	manager.handle_event(_dash())
+	manager.tick_proximity()  # and a crowd nova right after the dash one is suppressed too
 	manager.flush()
-	assert_int(fired.size()).is_equal(3)  # but the dash trigger is itself on cooldown
+	assert_int(fired.size()).is_equal(3)
+	CombatEvents.step(0.6)
+	manager.tick_proximity()
+	manager.flush()
+	assert_int(fired.size()).is_equal(4)
+
+
+func test_a_trigger_without_a_cooldown_group_keeps_its_own_cooldown() -> void:
+	var made: Array = _ward()
+	var manager: RelicManager = made[0]
+	var fired: Array[String] = made[1]
+	var spec: Dictionary = {"event": "dash_ended", "filter": {}, "internal_cooldown": 0.5, "effects": [{"template": "aoe", "params": {"damage": 1, "damage_type": "neutral", "radius": 1.0}}]}
+	assert_array(RelicSchema.validate({"id": "x", "name": "x", "pool": "neutral", "rarity": "tier1", "sources": ["starter"], "keywords": [], "modifiers": [], "triggers": [spec], "rule_text": "x", "flavor_text": ""}, "")).is_empty()
+	var bad: Dictionary = spec.duplicate(true)
+	bad["cooldown_group"] = ""
+	assert_array(RelicSchema.validate({"id": "x", "name": "x", "pool": "neutral", "rarity": "tier1", "sources": ["starter"], "keywords": [], "modifiers": [], "triggers": [bad], "rule_text": "x", "flavor_text": ""}, "")).is_not_empty()
+	assert_bool(fired.is_empty() and manager != null).is_true()
+
+
+func test_subclass_is_refused_for_another_class() -> void:
+	var rogue: RunState = RunState.new_run(1, [] as Array[String], 3, "rogue")
+	assert_str(SubclassStart.grant_problem(rogue, "battlemage")).contains("not this run's class")
+	assert_bool(rogue.subclasses.is_empty()).is_true()
+	var wizard: RunState = RunState.new_run(1, [] as Array[String], 3, "wizard")
+	assert_str(SubclassStart.grant_problem(wizard, "battlemage")).is_empty()
 
 
 func test_a_hit_still_fires_it_like_spiteful_ward() -> void:

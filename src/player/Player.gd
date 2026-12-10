@@ -76,6 +76,7 @@ var stat_modifiers := StatModifiers.new()
 var card_slots: CardSlotController
 var attacks: AttackController
 var _attack_overrides: Dictionary = {}
+var _attack_override_sources: Dictionary = {}  # source id -> that source's overrides
 ## Card slot key model (press / hold / release). Fed from _unhandled_input only, so a UI
 ## screen that consumes input blocks casting; read by the cast preview.
 var cast_input := CastInput.new()
@@ -697,11 +698,22 @@ func _set_pass_through(active: bool) -> void:
 	pass_through_changed.emit(active)
 
 
-## SC2b1: the attack replacements held relics ask for ({light: name, heavy: name}, RelicManager.attack_overrides). Rebuilds the attacks only when the answer changes.
-func set_attack_overrides(overrides: Dictionary) -> void:
-	if overrides == _attack_overrides:
+## SC2b1: the attack replacements held relics ask for ({light: name, heavy: name}, RelicManager.attack_overrides), keyed by `source` (the asking manager's id) so
+## one manager with no override never wipes another's. Per-source dicts merge (first source to claim a slot wins); attacks rebuild only when the merged result changes.
+func set_attack_overrides(source: int, overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		_attack_override_sources.erase(source)
+	else:
+		_attack_override_sources[source] = overrides.duplicate()
+	var merged: Dictionary = {}
+	for src: Variant in _attack_override_sources.keys():
+		var block: Dictionary = _attack_override_sources[src]
+		for slot: Variant in block.keys():
+			if not merged.has(slot):
+				merged[slot] = block[slot]
+	if merged == _attack_overrides:
 		return
-	_attack_overrides = overrides.duplicate()
+	_attack_overrides = merged
 	if attacks != null:
 		_teardown_attacks()
 		_setup_attacks()

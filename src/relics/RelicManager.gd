@@ -163,7 +163,7 @@ func attack_overrides() -> Dictionary:
 ## Tells the player which attacks the held relics replace. The player rebuilds its attacks only when the answer changed, so a run with no such relic is untouched.
 func _sync_attack_overrides() -> void:
 	if _player != null and is_instance_valid(_player) and _player.has_method(&"set_attack_overrides"):
-		_player.call(&"set_attack_overrides", attack_overrides())
+		_player.call(&"set_attack_overrides", get_instance_id(), attack_overrides())
 
 
 func relic_ids() -> Array[String]:

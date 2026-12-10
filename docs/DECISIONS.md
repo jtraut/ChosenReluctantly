@@ -3485,3 +3485,13 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Skip's wording follows the rules:** a skip at act 1 leaves that side for act 2 ("Not now: you'll be offered it again after act 2"); a skip at act 2 is final ("Take no subclass this run"). Built behaviour is unchanged (qa cbe24de: the Wizard's act 2 offers the option again after an act 1 skip); only the text was ambiguous.
 - **Gamepad A confirms menus:** game-lead keeps the earlier call (STATE known issues, SC1c qa N2) to add it in the next ux sitting that touches input, after checking A isn't a combat binding. Alternative rejected: the playtester's default of keyboard and mouse only; the briefs promise controller navigation.
 - **The HUD slot tiles never say "Movement"** (they show Ctrl and a Dash tag), so the UX3b wording needs a link. Folds into eyes 76's answer; no separate item.
+
+### 2026-12-09 — STAT0 defaults (game-lead; `docs/STATS.md`, all [PROPOSED] until the director approves the doc)
+- **Base crit chance is 0% for every class, and the roll draws nothing at 0%**, so no hash or SIM row moves until content gives crit. Alternative rejected: PoE's 5% base, which moves every row for a stat nothing builds into yet.
+- **Generic crit applies to card hits only; light and heavy attacks crit only through `crit_chance.light/.heavy`**, so a Benefit or gear roll can't feed the no-card path (GDD §3, §4a). Alternative rejected: one crit stat for every hit.
+- **Status ticks don't crit.** That keeps DoT and burst as separate build paths, and keeps tick damage deterministic. Alternative rejected: ticks crit at the caster's chance.
+- **No player elemental resistance stat for now:** every enemy and boss attack is `physical` (code check 2026-12-09), so it would be a dead stat. Revisit when an enemy deals elemental damage.
+- **Company Benefits get no crit, armour or dodge stat,** so the account layer can't flatten class identity, and §3's level-up rule on charges holds. Alternative rejected: one Benefit per sheet stat.
+- **Three gear slots (Weapon, Outfit, Accessory), with per-slot affix lists, classless items equipped per loadout, a 40-item stash and no salvage** (the share economy stays untouched). Alternative rejected: PoE's many slots, too many items for 15-20 minute runs.
+- **MD1 waits for FEEL1 and ENM1, not for gear,** in the proposed order. Gear never reaches the empty-account rows MD1 tunes, but new enemies and knockback do. Alternative rejected: MD1 straight after SC4 (the earlier ROADMAP order), whose tuning ENM1 would undo. The director can reorder this at his approval.
+- **Dodge distance and i-frames aren't stats** under D66 = A: §3 keeps the roll modest, and it's already invulnerable for its whole 0.25 s.

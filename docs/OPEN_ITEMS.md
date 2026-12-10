@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-09 (UX3b, SC1b, SC1c closed; eyes 76 expired, default kept; latest tag `playtest-2026-12-09-UX3b`)
-**Status:** **The latest tag is `playtest-2026-12-09-UX3b`.** On top of UX3's fixes (slot-cooldown wording, the give-up list's scroll, the merchant's cap note), relic and tree text now names slots one way: "Movement slot (Ctrl) cooldown -3%", not "Movement cooldown" (UX3b). Behind the scenes, the subclass engine is finished: after the act 1 and act 2 bosses a run offers a subclass pick (your D62 = C), on a real pick screen with each option's passive and a peek at 3 of its cards, then 3 of its cards to choose from. No subclass ships yet, so you won't see it until SC2's Battlemage. Next from me: STAT0 (the stat and gear design pass you asked for in D63), then SC2.
+Last updated: 2026-12-09 (STAT0 written: `docs/STATS.md`, D65-D68 below; latest tag `playtest-2026-12-09-UX3b`)
+**Status:** **The latest tag is `playtest-2026-12-09-UX3b`.** On top of UX3's fixes (slot-cooldown wording, the give-up list's scroll, the merchant's cap note), relic and tree text now names slots one way: "Movement slot (Ctrl) cooldown -3%", not "Movement cooldown" (UX3b). Behind the scenes, the subclass engine is finished: after the act 1 and act 2 bosses a run offers a subclass pick (your D62 = C), on a real pick screen with each option's passive and a peek at 3 of its cards, then 3 of its cards to choose from. No subclass ships yet, so you won't see it until SC2's Battlemage. **New: the stat and gear design you asked for (D63) is written, `docs/STATS.md`, and needs four answers below (D65-D68).** SC2 (Battlemage) goes ahead meanwhile; the stat, gear and enemy work waits for your answers.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -24,9 +24,26 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D65.
+Next new number: D69.
 
-Nothing right now. Next up from me: STAT0, the stat and gear design pass you asked for in D63. It will bring its questions here, starting with whether "pace and density" means faster fights or more enemies (GDD §1 says fewer, more impactful ones).
+**The stat and gear design (`docs/STATS.md`, about a 10-minute read).** Short version: crit chance and crit damage join the sheet (from trees, gear, relics and the Assassin, not from Company Benefits); a character sheet on HQ and the pause screen; three gear slots (Weapon, Outfit, Accessory) with common/rare/legendary items, where legendaries change how a card or slot behaves; and enemy and hit-feel work for the gaps you named. Reply "STATS ok" (with any changes) to approve it. Nothing in it is built before that, except SC2.
+
+- **D65. What does "pace and density" mean to you?** Your GDD rule says "fewer, more impactful enemies".
+  - **A (recommended): faster fights.** Shorter rooms, enemies that attack sooner and die a bit faster, about the same number of them. Keeps your rule.
+  - B: more bodies. Bigger waves with weak fodder among the dangerous enemies. This changes your rule.
+  - C: a bit of both. A, plus one "dies in one hit" fodder enemy in a few rooms.
+- **D66. Dodge as a stat.**
+  - **A (recommended): no random evade.** "Dodge" stats make your roll better: a faster recharge, and charges (still 0-4) from trees and gear. Getting hit always means you missed a dodge.
+  - B: a random evade chance (up to 20%) that ignores a hit, like PoE or Grim Dawn. Telegraphs and dodging matter less.
+  - C: both, with evade capped at 10%.
+- **D67. Where gear comes from.**
+  - **A (recommended): drops in runs, equipped at HQ.** Each act boss drops an item and elites sometimes do. You keep it whether you win or lose, and equip it between runs per loadout. A run's power stays your deck, relics and subclass.
+  - B: bought at HQ with shares. Simpler, but HQ becomes more of a shop.
+  - C: found and equipped mid-run, then kept. The most ARPG-like, but it adds a mid-run menu and stacks gear on top of the run.
+- **D68. The Assassin's passive** (your ambush mark from D64 ships with it either way).
+  - A: +30% damage to an enemy with no other enemy near it.
+  - **B (recommended): crits.** +15% crit chance and +50% crit damage on card hits, the GDD's first idea. It makes crit gear and crit tree nodes a real Assassin build.
+  - C: +25% crit chance against isolated enemies only.
 
 ## Needs your eyes
 

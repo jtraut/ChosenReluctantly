@@ -3,17 +3,16 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-09 (UX3b, SC1b, SC1c closed; tag `playtest-2026-12-09-UX3b`; eyes 76 expired, default kept). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-09 (STAT0 written: `docs/STATS.md` 4edd91d, D65-D68 to the director). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing. UX3b, SC1b and SC1c closed 2026-12-09 (docs 97cd6f1, tag `playtest-2026-12-09-UX3b`). The subclass engine (SC1) is complete with no subclass shipped. The repo runs.
+- **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1. Nothing else is half done. The repo runs.
 
 ## Exact next step
-1. **game-lead: STAT0** (the stat, gear and combat-gaps design pass; ROADMAP brief) in its own **fresh session**. Docs only. It gates SC3's Assassin and MD1, and brings D65+ to the director.
-2. **game-lead: SC2's brief** (Battlemage; BUILD_DEPTH §15.6: the bot's close-range mode and gate, the attack-override relic hook and "Hazard pay", cards and data, one tuning sitting), split into sittings smaller than MAP3b's. Fold in: `subclass_id` in the card-offer model and `concept` in the pick options (SC1c request), a subclass pick tally in the wave sim (SC1b qa), and the pick-screen polish (a one-line "what a subclass is", Skip wording by act; DECISIONS "SC1 smoke triage") for its ux part. SC2 can run before STAT0 is approved; SC3 can't.
-3. Then SC3-SC4, MD1 after SC4 and STAT0's approval; tree/Benefit tuning waits on his play with shares spent.
+1. **game-lead: SC2's brief** (Battlemage; BUILD_DEPTH §15.6: the bot's close-range mode and gate, the attack-override relic hook and "Hazard pay", cards and data, one tuning sitting), split into sittings smaller than MAP3b's. Fold in: `subclass_id` in the card-offer model and `concept` in the pick options (SC1c request), a subclass pick tally in the wave sim (SC1b qa), and the pick-screen polish (a one-line "what a subclass is", Skip wording by act; DECISIONS "SC1 smoke triage") for its ux part. Hazard pay's "damage taken -15%" can be a local modifier now; STAT1 later moves it to `damage_taken_mult` (STATS.md §3), so name that key in the brief to avoid a rename.
+2. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 
-**Next role:** game-lead (STAT0, fresh session), then the SC2 brief.
+**Next role:** game-lead (the SC2 brief), then gameplay-dev (SC2 sitting 1).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -33,6 +32,7 @@ Last updated: 2026-12-09 (UX3b, SC1b, SC1c closed; tag `playtest-2026-12-09-UX3b
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **STAT0 (4edd91d and the next commit):** new game-lead-owned design doc `docs/STATS.md` (proposed; D65-D68 to the director). CLAUDE.md's ownership list now includes `docs/STATS.md` (process change). ARCHITECTURE/README may list it beside META.md. No code changed.
 - **Eyes 76 expired, default kept** (added by UX3, unanswered at UX3b's close; RESOLVED as "expired, default kept"): relic and tree text uses "<Slot> slot (<key>)" (UX3b); the slot names "Attack: Single" / "Attack: AoE" stay on slot chips, deck-rule messages, the loadout editor and generated card text. The text is in `git show c396c41:docs/OPEN_ITEMS.md`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 475 lines, over its ~400 target; a dedicated trim pass with a full read; the README's older docs-pass notes are candidates too.)
 
@@ -85,9 +85,9 @@ Last updated: 2026-12-09 (UX3b, SC1b, SC1c closed; tag `playtest-2026-12-09-UX3b
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D64 answered. Next free: D65. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Next eyes number: 77.
+**D-numbers:** D21-D64 answered; D65-D68 asked (STAT0). Next free: D69. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Next eyes number: 77.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: nothing to decide or look at now (STAT0 will add D65+); the pick-time card reject cost waits for SC2; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: D65-D68 and the STATS.md approval to decide; the pick-time card reject cost waits for SC2; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

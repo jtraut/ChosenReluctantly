@@ -1357,7 +1357,7 @@ func _run_whole(run_seed: int) -> void:
 	print("    damage by source (HP removed from enemies): %s" % _damage_line(_damage_run))
 	_add_prox_to_total()
 	print("    proximity (stance %s): %s" % [_stance(), _prox_text(_prox)])
-	print("    hit events by card (distinct frames; a proc-only source such as Spiteful Ward counts its procs): %s" % _hit_frames_text(_hit_frames_run))
+	print("    hit events by card and buff trigger (distinct frames; Spiteful Ward's nova counts its procs as relic:buff_wizard_spiteful_ward): %s" % _hit_frames_text(_hit_frames_run))
 	if not _trigger_run.is_empty():
 		print("    relic triggers fired: %s" % str(_trigger_run))
 	if result.has("route_summary"):
@@ -2311,7 +2311,7 @@ func _on_hit_for_tally(target: Node, amount: float, _damage_type: String, _kind:
 func _hit_frames_text(counts: Dictionary) -> String:
 	var keys: Array = []
 	for key: Variant in counts.keys():
-		if String(key).begins_with("card:"):
+		if String(key).begins_with("card:") or String(key).begins_with("relic:buff_"):  # a buff's trigger (Spiteful Ward's nova) is credited as "relic:buff_<card id>"
 			keys.append(key)
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return int(counts[a]) > int(counts[b]))
 	var parts: Array[String] = []

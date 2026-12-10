@@ -307,7 +307,7 @@ func test_each_card_is_close_to_fifteen_percent_over_its_comparable_not_just_abo
 
 func test_enemies_within_condition_has_card_text() -> void:
 	var run_text: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/run.json")) as Dictionary)["ui"]["effect"]
-	assert_str(CardSummary.condition_text({"type": "enemies_within", "radius": 2.5, "count": 2}, run_text)).is_equal("With 2+ enemies within 2.5 m")
+	assert_str(CardSummary.condition_text({"type": "enemies_within", "radius": 2.5, "count": 2}, run_text)).is_equal("With at least 2 enemies within 2.5 m")
 	for id: String in ["battlemage_open_door_policy", "battlemage_mandatory_hug"]:
 		var card: Dictionary = CardDatabase.get_card(id)
 		var conditioned: int = 0

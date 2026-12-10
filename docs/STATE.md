@@ -3,16 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-09 (STAT0 written: `docs/STATS.md` 4edd91d, D65-D68 to the director). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-09 (SC2 briefed; STAT0 waits on D65-D68). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1. Nothing else is half done. The repo runs.
+- **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1.
+- **SC2 (Battlemage) is briefed** in ROADMAP ("SC2, Battlemage": SC2a, SC2b1, SC2b2, SC2c, SC2d, SC2e). SC2a goes to gameplay-dev next. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **game-lead: SC2's brief** (Battlemage; BUILD_DEPTH §15.6: the bot's close-range mode and gate, the attack-override relic hook and "Hazard pay", cards and data, one tuning sitting), split into sittings smaller than MAP3b's. Fold in: `subclass_id` in the card-offer model and `concept` in the pick options (SC1c request), a subclass pick tally in the wave sim (SC1b qa), and the pick-screen polish (a one-line "what a subclass is", Skip wording by act; DECISIONS "SC1 smoke triage") for its ux part. Hazard pay's "damage taken -15%" can be a local modifier now; STAT1 later moves it to `damage_taken_mult` (STATS.md §3), so name that key in the brief to avoid a rename.
-2. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
+1. **gameplay-dev: SC2a** (the bot's close stance, `subclass_id`/`concept` model fields, the pick tally). Then qa. No playtest. Docs pass with SC2b's.
+2. Then SC2b1 -> SC2b2 -> SC2c -> SC2d (ux) -> qa, smoke, the SC2 docs pass. SC2e waits for the director's play.
+3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
+4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** game-lead (the SC2 brief), then gameplay-dev (SC2 sitting 1).
+**Next role:** gameplay-dev (SC2a).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

@@ -11,7 +11,7 @@ Last updated: 2026-12-10 (SC2c2 qa PASS d870600: Wizard auto gates tripped, most
 
 ## Exact next step
 1. **playtester (fresh): SC2 smoke on real data** (SC2d f70aca0, SC2d2 1c5aa05, qa PASS 418ecc8: suite 3527 in 274, 0 failures; 3531 with `sc2d_qa`; hashes unchanged; captures `docs/playtests/img/sc2d/` incl. `real_two`). Then the SC2 docs pass (SC2c1, SC2c2, SC2d, SC2d2), close SC2c/SC2d/SC2d2, tag a playtest build for D69.
-2. Then -> qa, playtester smoke on real data, the SC2 docs pass, tag a playtest build. SC2e waits on D69 (default A: the director's play).
+2. SC2e waits on D69 (default A: the director's play; its first step is subclass drafting in the sim).
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 

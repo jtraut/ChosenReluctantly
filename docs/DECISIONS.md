@@ -3519,3 +3519,10 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 
 ### 2026-12-10 — SC2b1 B1 fix (gameplay-dev ea6e37e)
 - **The player keys attack overrides by source (each RelicManager's instance id) and merges them, first source wins on a slot conflict; it rebuilds only when the merged result changes.** An empty push erases only that manager's own entry, so the run's passive manager can no longer wipe the relic manager's override. Alternatives rejected: let only the run's relic manager sync (a hidden flag that a future third manager could trip), or push only on change (still wipes when the passive manager's first push lands after the relic's).
+
+### 2026-12-10 — SC2b2 calls (gameplay-dev 7467b24)
+- **Proximity is a synthetic trigger event `proximity_tick` every 0.2 s, raised only while something listens, and it's level-based.** "When 2 enemies come close" = `proximity_tick` + an `enemies_within` condition + an `internal_cooldown`. Alternative rejected: an edge event ("entered the radius"); it can be added later if a card needs it.
+- **The conditional modifier lives on relic `modifiers` only** (an optional `condition`, `enemies_within` only, not on `max_hp`), because no passive-tree modifier loader exists yet. Subclass passives reuse the same shape when they get one.
+- **`enemies_within` counts flat (XZ) distance, and a point exactly at the radius counts.**
+- **`damage_taken_mult` is a factor stat (base 1.0) applied after armour and resistance on both damage paths, clamped at 0, no cap until STAT1.**
+- **Blinks fire `dash_ended`** (Sideways Blink goes through `start_forced_move`), so SC2c's ward uses `event: dash_ended`. A relic- or buff-origin dash fires none; the boss blink is separate. Unchanged.

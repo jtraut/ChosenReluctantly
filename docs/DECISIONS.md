@@ -3544,3 +3544,7 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **Result:** both Wizard gates trip on auto (human 5/72 against 20-40, off 43/72 against >= 60) and pass on kite (39, 62). Per BUILD_DEPTH §15.1 rule 11 nothing is tuned in SC2c; the trip goes to the director as D69.
 - **Rejected:** gating on kite. It would pass, but it measures a Wizard that ignores the subclass's whole point.
 - **SC2d goes ahead meanwhile** (pick-screen ux, `safe to chain`): it changes no numbers, and the Battlemage needs a playable tag for D69's default anyway.
+
+### 2026-12-10 — SC2d qa triage (game-lead)
+- **Accept the two-option subclass pick at 8.9 px (fit 0.68) at 1152x648 for now** (qa 418ecc8 N1, against SC2d2's ~11 px). Shipped data can't produce a two-option pick while Battlemage is the only subclass; the fix (wider two-option panel or a lower `subclass_two_column_min_inner`) rides with the first ux sitting after a second subclass ships (SC3), re-captured with real data. Alternative rejected: another ux sitting now for a screen no player can reach.
+- **N2 (the three new `run_ui` keys lack `DEFAULT_RUN_UI` entries and a schema check)** goes to the same ux sitting; missing keys already fall back.

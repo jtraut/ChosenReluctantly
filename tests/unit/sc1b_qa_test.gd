@@ -324,7 +324,7 @@ func test_no_pick_after_the_act_3_boss() -> void:
 
 
 func test_zero_options_the_act_screen_comes_exactly_as_before_and_the_save_has_no_new_key() -> void:
-	SubclassDatabase.reset()
+	SubclassDatabase.load_all("res://tests/fixtures/__none__", {})  # SC2c: shipped data holds Battlemage now, so "no subclass data" is an empty directory
 	assert_array(SubclassDatabase.ids()).is_empty()
 	var state: RunState = _start_at_act_end(1)
 	var main: Main = await _spawn()

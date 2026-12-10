@@ -1,0 +1,17 @@
+{
+    "id": "battlemage",
+    "display_name": "Battlemage",
+    "side": "class",
+    "parent": "wizard",
+    "concept": "A Wizard who fights up close: short, hard bursts and a ward that bites back, tougher in a crowd.",
+    "passive": {
+        "rule_text": "Hazard pay: you take 15% less damage while 2 or more enemies are within 3 m.",
+        "modifiers": [
+            { "stat": "damage_taken_mult", "modifier_type": "multiplicative", "value": -0.15, "condition": { "type": "enemies_within", "radius": 3.0, "count": 2 } }
+        ],
+        "triggers": []
+    },
+    "pool": "wizard_battlemage",
+    "bot_stance": "close",
+    "relic_weights": { "hands_on_approach": 2.0 }
+}

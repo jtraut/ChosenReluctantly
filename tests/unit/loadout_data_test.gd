@@ -35,6 +35,8 @@ func test_d52_default_common_is_starter_rare_and_legendary_are_reward() -> void:
 		if CardSchema.is_curse(card):
 			continue
 		var expected: String = "starter" if CardSchema.rarity_of(card) == "common" else "reward"
+		if String(PoolDatabase.get_definition(String((card as Dictionary).get("pool", ""))).get("kind", "")) == "subclass":
+			expected = "reward"  # SC2c: a subclass pool's cards are all `reward`, common ones included (BUILD_DEPTH 15.1 rule 6: picked mid-run, never in a starting deck)
 		assert_str(CardSchema.availability_of(card)).override_failure_message(str((card as Dictionary)["id"])).is_equal(expected)
 
 

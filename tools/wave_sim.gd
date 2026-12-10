@@ -1054,9 +1054,10 @@ func _stance() -> String:
 	return BotStance.stance(_is_ranged_class(), _no_kite, _stance_flag, _subclass_asks_close())
 
 
-## SC2a stub: true when the run holds a subclass whose data asks for the close stance. No subclass data has the field yet (SC2b/SC2c add it), so this is false.
+## SC2c: true when the run holds a subclass whose data asks for the close stance (`bot_stance` "close"; Battlemage). False in the arena (no run) and in a run with none.
 func _subclass_asks_close() -> bool:
-	return false
+	var state: RunState = RunSession.current
+	return state != null and SubclassDatabase.asks_close(state.subclasses)
 
 
 ## True when the played character's light attack is a projectile (it can hit from far away).

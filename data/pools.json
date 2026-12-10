@@ -1,6 +1,7 @@
 {
     "rogue": { "kind": "class", "display_name": "Rogue", "frame_color": "#d9b48a" },
     "wizard": { "kind": "class", "display_name": "Wizard", "frame_color": "#d9b48a" },
+    "wizard_battlemage": { "kind": "subclass", "parent": "wizard", "display_name": "Battlemage", "frame_color": "#d9b48a" },
     "fire": {
         "kind": "element",
         "display_name": "Fire",

@@ -1,0 +1,29 @@
+{
+    "id": "battlemage_closing_ward",
+    "name": "Closing Ward",
+    "slot_type": "utility",
+    "pool": "wizard_battlemage",
+    "availability": "reward",
+    "rarity": "rare",
+    "cooldown_modifier": 0.5,
+    "keywords": ["Keystone"],
+    "flavor_text": "Hit me, crowd me, or walk right up. The ward has opinions about all three.",
+    "effects": [
+        {
+            "template": "buff",
+            "params": {
+                "stat": "armor", "modifier_type": "additive", "value": 25.0, "duration": 4.0,
+                "triggers": [
+                    { "event": "player_damaged", "filter": { "origin": "enemy" }, "at": "player", "internal_cooldown": 0.5,
+                      "effects": [ { "template": "aoe", "params": { "damage": 7, "damage_type": "neutral", "radius": 2.5 } } ] },
+                    { "event": "dash_ended", "filter": {}, "at": "player", "internal_cooldown": 0.5,
+                      "condition": { "type": "enemies_within", "radius": 2.5, "count": 1 },
+                      "effects": [ { "template": "aoe", "params": { "damage": 7, "damage_type": "neutral", "radius": 2.5 } } ] },
+                    { "event": "proximity_tick", "filter": {}, "at": "player", "internal_cooldown": 0.5,
+                      "condition": { "type": "enemies_within", "radius": 2.5, "count": 2 },
+                      "effects": [ { "template": "aoe", "params": { "damage": 7, "damage_type": "neutral", "radius": 2.5 } } ] }
+                ]
+            }
+        }
+    ]
+}

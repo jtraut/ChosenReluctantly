@@ -26,9 +26,10 @@ func _load_valid() -> void:
 	assert_array(SubclassDatabase.load_all(VALID_DIR, _pools())).is_empty()
 
 
-func test_shipped_data_has_no_subclasses_and_no_problems() -> void:
+func test_shipped_data_has_only_battlemage_and_no_problems() -> void:
+	# SC2c: this guard said "no subclass ships" until Battlemage (the first one). Changed on purpose; the other subclass guards load an empty directory instead of the shipped one.
 	SubclassDatabase.reset()
-	assert_array(SubclassDatabase.ids()).is_empty()
+	assert_array(SubclassDatabase.ids()).is_equal(["battlemage"])
 	assert_array(SubclassDatabase.problems()).is_empty()
 	assert_array(PoolDatabase.validate_all()).is_empty()
 

@@ -1,0 +1,15 @@
+{
+    "id": "hands_on_approach",
+    "name": "Hands-On Approach",
+    "pool": "wizard",
+    "rarity": "boss",
+    "sources": [
+        "mini_boss"
+    ],
+    "keywords": [],
+    "modifiers": [],
+    "triggers": [],
+    "attack_override": { "light": "hands_on_light", "heavy": "hands_on_heavy" },
+    "rule_text": "Your light attack is a short arc (2 m, 1.8 damage) and your heavy a burst around you (2.5 m, 6.5 damage). No more bolts.",
+    "flavor_text": "Management by walking around. Aggressively."
+}

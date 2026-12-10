@@ -8,9 +8,11 @@ extends RefCounted
 
 const DEFAULT_DIR := "res://data/subclasses"
 const SIDES: Array[String] = ["class", "element"]
-const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool", "relic_weights"]
+const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool", "relic_weights", "bot_stance"]
 ## SC2b1: `relic_weights` (optional) is {relic id: factor}: the held subclass multiplies those relics' offer weight (Battlemage x2 on Hands-On Approach). Ids must be shipped relics; 0 < factor <= MAX_RELIC_WEIGHT.
 const MAX_RELIC_WEIGHT := 100.0
+## SC2c: `bot_stance` (optional) tells the wave sim's bot how to fight while the subclass is held: "close" (walk in, BotStance) or "kite". Only the sim reads it; no player-facing effect.
+const BOT_STANCES: Array[String] = ["close", "kite"]
 const PASSIVE_KEYS: Array[String] = ["rule_text", "modifiers", "triggers"]
 ## The pool kind a subclass pool must have (data/pools.json).
 const POOL_KIND := "subclass"
@@ -103,6 +105,14 @@ static func relic_weight_mults(held: Dictionary) -> Dictionary:
 	return result
 
 
+## SC2c: true when a held subclass's data asks the bot for the close stance ({side: id} as RunState.subclasses). The sim's `_subclass_asks_close()` hook.
+static func asks_close(held: Dictionary) -> bool:
+	for held_id: Variant in held.values():
+		if String(get_subclass(String(held_id)).get("bot_stance", "")) == "close":
+			return true
+	return false
+
+
 static func shipped_pools() -> Dictionary:
 	var table: Dictionary = {}
 	for pool_id: Variant in PoolDatabase.known_ids():
@@ -154,6 +164,8 @@ static func validate(data: Variant, expected_id: String, pools: Dictionary) -> A
 		elif String((pool_def as Dictionary).get("parent", "")) != String(sub.get("parent", "")):
 			errors.append("pool '%s' has parent '%s', not this subclass's parent '%s'" % [String(sub["pool"]), String((pool_def as Dictionary).get("parent", "")), String(sub.get("parent", ""))])
 	errors.append_array(_validate_passive(sub.get("passive")))
+	if sub.has("bot_stance") and (typeof(sub["bot_stance"]) != TYPE_STRING or not BOT_STANCES.has(String(sub["bot_stance"]))):
+		errors.append("'bot_stance' must be one of %s" % [BOT_STANCES])
 	if sub.has("relic_weights"):
 		errors.append_array(_validate_relic_weights(sub["relic_weights"]))
 	return errors

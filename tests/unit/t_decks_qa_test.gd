@@ -88,6 +88,8 @@ func test_shipped_presets_use_only_the_characters_pools_and_one_line_description
 	for preset_name: String in _presets():
 		var preset: Dictionary = _presets()[preset_name]
 		var pools: Array = RunConfig.character_pools(String(preset.get("class", CharacterDatabase.DEFAULT_ID)))
+		for subclass_id: String in DebugDecks.subclass_ids_of_class(String(preset.get("class", CharacterDatabase.DEFAULT_ID))):
+			pools.append(SubclassDatabase.pool_of(subclass_id))  # SC2d3: a subclass pool of the class is allowed (--deck then needs --subclass)
 		assert_bool(String(preset["description"]).contains("\n")).is_false()
 		for key in ["starter", "full"]:
 			for card_id: String in preset[key]:

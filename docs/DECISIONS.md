@@ -3529,3 +3529,11 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 
 ### 2026-12-10 — SC2c split (game-lead)
 - **SC2c is split into SC2c1 (Battlemage data, cards, Hands-On Approach, guard updates, tests, hashes) and SC2c2 (SIM1 at 72 runs, both Wizard stances, tally, proximity shares, Rogue byte-identical).** Content plus a 72-run two-stance SIM is more than one sitting under the cost controls. Alternative rejected: one sitting with a `Remaining:` fallback, which risks a half-measured gate.
+
+### 2026-12-10 — SC2c1 calls (gameplay-dev b5f1270, b637f6f; game-lead review)
+- **Close-stance field is the optional subclass key `bot_stance` ("close" | "kite"),** read only by the wave sim. Alternative rejected: a boolean `asks_close` (less room for a later stance).
+- **Subclass-pool commons are `reward` cards,** so the D52 loadout test exempts subclass pools (BUILD_DEPTH §15.1 rule 6).
+- **The +15% check compares unconditional damage only;** Open Door Policy's and Mandatory Hug's crowd bonuses are conditional, which `CardDamageRule` ignores. Comparables: Overqualified Bolt, Thesis Defense, Arcane Nova, Hostile Feedback, Peer Review.
+- **"Dash or blink into enemies" = 1+ enemy within 2.5 m at dash end.** Ward values: armour +25 for 4 s, nova 7 (Spiteful Ward's 6 x 1.15), cooldown +0.5.
+- **game-lead overrides gameplay-dev's per-trigger cooldown: Closing Ward's 0.5 s internal cooldown is shared across its three nova triggers.** BUILD_DEPTH §15.2 says the ward "keeps the 0.5 s internal cooldown" (one cooldown, Spiteful Ward's). Per-trigger allows up to three novas in 0.5 s. Fixed in a short SC2c1 follow-up before qa. Alternative rejected: leave it for SC2e (it's a spec deviation, not tuning).
+- **The map-on golden doesn't move with SC2c content** (MapGenerator reads no cards, relics or subclasses); the ROADMAP prediction was wrong and is corrected.

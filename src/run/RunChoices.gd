@@ -229,6 +229,8 @@ static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 				offered_option["owned"] = state.deck.count(card_id)
 				offered_option["on_plan"] = state.is_on_plan(card_id)
 				offered_option["slot_contents"] = slot_contents(state, String(offered_option["slot_type"]), ctx)
+				if state.offer_rarity == RunState.OFFER_SUBCLASS:
+					offered_option["subclass_id"] = SubclassPick.subclass_of_pool(String(((ctx["by_id"] as Dictionary).get(card_id, {}) as Dictionary).get("pool", "")))  # SC2a (SC1c's request): the subclass this offer comes from
 				out.append(offered_option)
 			var r: Dictionary = ui["reward"]
 			var skip: Dictionary = _blank("skip", "skip")

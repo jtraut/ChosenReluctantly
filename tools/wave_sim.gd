@@ -103,6 +103,19 @@ var _sim_class: String = ""
 ## `--wizard-no-kite` (wave sim -WizardNoKite): a ranged class does not back off to a stand-off; it uses the melee bot's numbers (backs off
 ## inside 2.3 m, closes in beyond 4.5 m, crowd radius 3 m), i.e. it walks in like the Rogue bot. A bot movement policy only; the Rogue is untouched.
 var _no_kite: bool = false
+## SC2a `--sim-stance=close|kite|auto` (wave sim -Stance): the bot's stance (BotStance). auto = today's behaviour exactly; close walks in to about 2.0 m (a 2.5 m burst lands); kite = the ranged stand-off.
+var _stance_flag: String = BotStance.AUTO
+## SC2a proximity report: sim seconds with an enemy alive and the player alive (fight time), of which the nearest enemy was within 2.5 m, and with 2+ enemies within 3 m. Per run (reset with the run) and over all runs.
+const PROX_NEAR := 2.5
+const PROX_PACK := 3.0
+var _prox: Dictionary = {"fight": 0.0, "near": 0.0, "pack": 0.0}
+var _prox_all: Dictionary = {"fight": 0.0, "near": 0.0, "pack": 0.0}
+## SC2a: hit events (distinct sim frames) per damage origin, so a proc-only source (Spiteful Ward's nova) is counted once per proc, not once per target. Per run and over all runs.
+var _hit_frames_run: Dictionary = {}
+var _hit_frames_all: Dictionary = {}
+var _hit_frame_seen: Dictionary = {}
+## SC2a / SC1b qa: subclass picks by id (SubclassTally), over all runs.
+var _subclass_tally: Dictionary = {}
 ## `--boss-log` (wave sim -BossLog): in a boss room, record every boss attack and every hit the player takes from it (see _boss_hit).
 var _boss_log: bool = false
 ## `--dodge-pellets` (wave sim -DodgePellets, run mode): the bot also reacts to enemy projectiles already in flight. Without it the bot only
@@ -222,6 +235,12 @@ func _ready() -> void:
 			_light_heavy_only = true
 		elif arg == "--wizard-no-kite":
 			_no_kite = true
+		elif arg.begins_with("--sim-stance="):
+			_stance_flag = arg.substr(13)
+			if not BotStance.is_valid_flag(_stance_flag):
+				push_error("wave sim: -Stance must be one of %s, got '%s'" % [", ".join(BotStance.FLAGS), _stance_flag])
+				get_tree().quit(2)
+				return
 		elif arg == "--boss-log":
 			_boss_log = true
 		elif arg == "--dodge-pellets":
@@ -508,6 +527,9 @@ func _reset_run_state(run_seed: int) -> void:
 	_perf_samples = 0
 	_died_at = -1.0
 	_pair_frames = 0
+	_prox = {"fight": 0.0, "near": 0.0, "pack": 0.0}
+	_hit_frames_run = {}
+	_hit_frame_seen = {}
 	_pin_want = Vector3.ZERO
 	_pin_prev_pos = Vector3.ZERO
 	_pin_frames = 0
@@ -579,6 +601,7 @@ func _run_one(run_seed: int) -> void:
 			_profile_attack_query()  # keeps the busiest sample of the run
 		_count_kills(enemies, prev_enemies)
 		_sample_spacing(enemies)
+		_sample_proximity(enemies, dt)
 		_sample_pin(dt)
 		_bot_step(enemies)
 		_track_progress()
@@ -640,6 +663,36 @@ func _sample_pin(dt: float) -> void:
 	else:
 		_pin_streak = 0
 	_pin_prev_pos = here
+
+
+## SC2a: fight time (an enemy and the player alive), the share with the nearest enemy within PROX_NEAR, and the share with 2+ within PROX_PACK. Read-only: no bot or game state changes.
+func _sample_proximity(enemies: Array[Enemy], dt: float) -> void:
+	if _player.is_dead() or enemies.is_empty() or dt <= 0.0:
+		return
+	var me := _player.global_position
+	var nearest: float = INF
+	var within_pack: int = 0
+	for enemy in enemies:
+		var d: float = me.distance_to(enemy.global_position)
+		nearest = minf(nearest, d)
+		if d <= PROX_PACK:
+			within_pack += 1
+	_prox["fight"] = float(_prox["fight"]) + dt
+	if nearest <= PROX_NEAR:
+		_prox["near"] = float(_prox["near"]) + dt
+	if within_pack >= 2:
+		_prox["pack"] = float(_prox["pack"]) + dt
+
+
+## "within 2.5 m of an enemy 41.2% of 120 s of fight time; 2+ enemies within 3 m 12.0%".
+func _prox_text(prox: Dictionary) -> String:
+	var fight: float = maxf(float(prox["fight"]), 0.001)
+	return "nearest enemy within %.1f m %.1f%% of %.0f s of fight time | 2+ enemies within %.1f m %.1f%%" % [PROX_NEAR, 100.0 * float(prox["near"]) / fight, float(prox["fight"]), PROX_PACK, 100.0 * float(prox["pack"]) / fight]
+
+
+func _add_prox_to_total() -> void:
+	for key: String in ["fight", "near", "pack"]:
+		_prox_all[key] = float(_prox_all[key]) + float(_prox[key])
 
 
 func _sample_spacing(enemies: Array[Enemy]) -> void:
@@ -832,6 +885,9 @@ func _bot_step(enemies: Array[Enemy]) -> void:
 	var ranged: bool = _kites()
 	var back_off: float = RANGED_BACK_OFF if ranged else 2.3
 	var close_in: float = RANGED_CLOSE_IN if ranged else 4.5
+	if not ranged and BotStance.tight(_stance_flag, _subclass_asks_close()):
+		back_off = BotStance.CLOSE_BACK_OFF  # SC2a: the close stance asked for (not the Rogue's legacy walk-in): in to about 2.0 m
+		close_in = BotStance.CLOSE_IN
 	if nearest_d < back_off:
 		want = away
 	elif _run_mode and _hunting(enemies) and nearest_d > (close_in if ranged else 2.0):
@@ -988,9 +1044,19 @@ func _scan_pellets(me: Vector3) -> bool:
 	return _pellet_sidestep != Vector3.ZERO
 
 
-## True when the bot should kite: a ranged class, unless `--wizard-no-kite`.
+## True when the bot should kite (BotStance): a ranged class under `auto`, unless `--wizard-no-kite` or a close subclass; `-Stance` overrides.
 func _kites() -> bool:
-	return _is_ranged_class() and not _no_kite
+	return _stance() == BotStance.KITE
+
+
+## SC2a: "kite" or "close", from the ranged check, `-WizardNoKite`, `-Stance` and the subclass hook.
+func _stance() -> String:
+	return BotStance.stance(_is_ranged_class(), _no_kite, _stance_flag, _subclass_asks_close())
+
+
+## SC2a stub: true when the run holds a subclass whose data asks for the close stance. No subclass data has the field yet (SC2b/SC2c add it), so this is false.
+func _subclass_asks_close() -> bool:
+	return false
 
 
 ## True when the played character's light attack is a projectile (it can hit from far away).
@@ -1075,6 +1141,8 @@ func _report(run_seed: int, wall_ms: int) -> void:
 		run_seed, _damage_taken, _kills, _casts, _max_alive, _main.enemy_spawner.plan.stages_started(), _sim_time, _state_hash()])
 	if _plan:
 		print("    plan policy: %d card casts (%d with the condition live, %d held payoff casts), %d dead-card swaps%s" % [int(_plan_stats["casts"]), int(_plan_stats["live_casts"]), int(_plan_stats["held_casts"]), int(_plan_stats["swaps"]), _spender_note()])
+	_add_prox_to_total()
+	print("    proximity (stance %s): %s" % [_stance(), _prox_text(_prox)])
 	print("    pinned: %d of %d move-commanded frames (%.1f%%), longest stretch %d frames (%.2f s)" % [
 		_pin_frames, _pin_frames_total, 100.0 * float(_pin_frames) / maxf(float(_pin_frames_total), 1.0), _pin_streak_max, float(_pin_streak_max) / 60.0])
 	print("    climb: player feet max y %.3f m, %d frames above %.1f m" % [_max_player_y, _climb_frames, CLIMB_Y])
@@ -1220,6 +1288,8 @@ func _run_whole(run_seed: int) -> void:
 					(result["merchant_arrivals"] as Array).append({"act": run_state.act, "money": run_state.gold})
 				elif run_state.pending == RunState.PENDING_NODE:
 					merchant_seen = false
+				if run_state.pending == RunState.PENDING_SUBCLASS:
+					SubclassTally.record(_subclass_tally, choice_id)  # SC2a: the pick tally (picks per subclass id, skips)
 				var outcome: Dictionary = controller.choose(choice_id)
 				if not bool(outcome["ok"]):
 					_fail("run %d room %d: the bot choice '%s' was refused: %s" % [run_seed, room_index + 1, choice_id, str(outcome.get("reason", ""))])
@@ -1285,6 +1355,9 @@ func _run_whole(run_seed: int) -> void:
 	print("    run stat: seed %d outcome %s rooms_reached %d damage_taken %.1f" % [run_seed, String(result["outcome"]), int(result["rooms_reached"]), _damage_taken])
 	print("    relics: held %s | given up %s | offers taken %d, skipped %d, swapped %d" % [str(RunSession.current.relics if RunSession.current != null else []), str(RunSession.current.relics_given_up if RunSession.current != null else []), int(result["relic_picks"]), int(result["relic_skips"]), int(result["relic_swaps"])])
 	print("    damage by source (HP removed from enemies): %s" % _damage_line(_damage_run))
+	_add_prox_to_total()
+	print("    proximity (stance %s): %s" % [_stance(), _prox_text(_prox)])
+	print("    hit events by card (distinct frames; a proc-only source such as Spiteful Ward counts its procs): %s" % _hit_frames_text(_hit_frames_run))
 	if not _trigger_run.is_empty():
 		print("    relic triggers fired: %s" % str(_trigger_run))
 	if result.has("route_summary"):
@@ -1681,6 +1754,7 @@ func _play_room(run_seed: int, controller: RunController, room: Dictionary) -> S
 		var enemies := _enemies()
 		_check_world(enemies, cap, dt)
 		_check_cooldowns(run_seed, room)
+		_sample_proximity(enemies, dt)
 		_count_kills(enemies, prev_enemies)
 		_track_boss(enemies)
 		if _watch != null:
@@ -1880,6 +1954,7 @@ func _run_summary() -> void:
 			played_types[t] = int(played_types.get(t, 0)) + 1
 	print("RUN SUMMARY over %d run(s): outcomes %s | rooms reached (rooms: runs) %s" % [_run_results.size(), str(outcomes), str(reached)])
 	print("  room types in the played runs: %s" % str(played_types))
+	print("  SUBCLASS PICKS over %d run(s): %s" % [_run_results.size(), SubclassTally.line(_subclass_tally)])
 	_print_attrition()
 	_print_boss_times()
 	_print_damage_summary()
@@ -2225,6 +2300,24 @@ func _on_hit_for_tally(target: Node, amount: float, _damage_type: String, _kind:
 		return
 	var key: String = origin if origin != "" else "unknown"
 	_damage_run[key] = float(_damage_run.get(key, 0.0)) + amount
+	var frame_key: String = "%s@%d" % [key, Engine.get_physics_frames()]  # SC2a: one event per origin per physics frame
+	if not _hit_frame_seen.has(frame_key):
+		_hit_frame_seen[frame_key] = true
+		_hit_frames_run[key] = int(_hit_frames_run.get(key, 0)) + 1
+		_hit_frames_all[key] = int(_hit_frames_all.get(key, 0)) + 1
+
+
+## "card:wizard_spiteful_ward 14, card:wizard_arcane_nova 9", card origins only, biggest first ("none" when empty).
+func _hit_frames_text(counts: Dictionary) -> String:
+	var keys: Array = []
+	for key: Variant in counts.keys():
+		if String(key).begins_with("card:"):
+			keys.append(key)
+	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return int(counts[a]) > int(counts[b]))
+	var parts: Array[String] = []
+	for key: Variant in keys:
+		parts.append("%s %d" % [str(key), int(counts[key])])
+	return ", ".join(parts) if not parts.is_empty() else "none"
 
 
 ## Origins grouped for the fingerprint: light, heavy, each card by its slot type ("slot:attack_single"), each status ("status:burn"), each relic ("relic:<id>").
@@ -2256,6 +2349,8 @@ func _print_damage_summary() -> void:
 	if _damage_by_run.is_empty():
 		return
 	print("  DAMAGE BY SOURCE over %d run(s): %s" % [_damage_by_run.size(), _damage_line(_damage_all)])
+	print("  PROXIMITY over %d run(s) (-Stance %s%s): %s" % [_damage_by_run.size(), _stance_flag, ", -WizardNoKite" if _no_kite else "", _prox_text(_prox_all)])
+	print("  HIT EVENTS BY CARD over %d run(s): %s" % [_damage_by_run.size(), _hit_frames_text(_hit_frames_all)])
 	var cards: Array[String] = []
 	var keys: Array = _damage_all.keys()
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return float(_damage_all[a]) > float(_damage_all[b]))

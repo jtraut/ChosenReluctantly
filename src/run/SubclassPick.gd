@@ -52,7 +52,7 @@ static func skip_allowed(state: RunState) -> bool:
 	return state.pending == RunState.PENDING_SUBCLASS and state.offer.size() == 1
 
 
-## The pick's option dicts (RunChoices option shape plus `subclass_id`, `side`, `side_name`, `pool`): one per offered subclass, then the skip when allowed.
+## The pick's option dicts (RunChoices option shape plus `subclass_id`, `side`, `side_name`, `pool`, `concept`): one per offered subclass, then the skip when allowed.
 static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var texts: Dictionary = (ctx["ui"] as Dictionary).get("subclass", {})
@@ -67,6 +67,7 @@ static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 		option["side"] = String(sub.get("side", ""))
 		option["side_name"] = String(side_names.get(String(sub.get("side", "")), String(sub.get("side", ""))))
 		option["pool"] = String(sub.get("pool", ""))
+		option["concept"] = String(sub.get("concept", ""))  # SC2a (SC1c's request): the screen reads it from the model; it used to look it up
 		out.append(option)
 	if skip_allowed(state):
 		var skip: Dictionary = RunChoices.blank_option(SKIP_ID, "subclass_skip")
@@ -120,6 +121,15 @@ static func apply(state: RunState, option_id: String, ctx: Dictionary) -> Dictio
 	state.offer_rarity = RunState.OFFER_SUBCLASS
 	state.pending = RunState.PENDING_REWARD
 	return result
+
+
+## The subclass whose own pool is `pool_id` ("" when none): the model's `subclass_id` on a subclass card offer.
+static func subclass_of_pool(pool_id: String) -> String:
+	if pool_id != "":
+		for id: String in SubclassDatabase.ids():
+			if SubclassDatabase.pool_of(id) == pool_id:
+				return id
+	return ""
 
 
 ## The pick-time card offer: up to `rewards.offer_size` cards from the new subclass's pool alone, through the normal reward draw (so the unowned weight, the rarity roll and pruned cards apply). Fewer cards in the pool offer what there is.

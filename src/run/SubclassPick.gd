@@ -157,4 +157,4 @@ static func subclass_of_pool(pool_id: String) -> String:
 
 ## The pick-time card offer: up to `rewards.offer_size` cards from the new subclass's pool alone, through the normal reward draw (so the unowned weight, the rarity roll and pruned cards apply). Fewer cards in the pool offer what there is.
 static func card_offer(state: RunState, subclass_id: String, ctx: Dictionary) -> Array[String]:
-	return RewardOffer.generate(state.seed_value, state.stream_index() + OFFER_STREAM_SHIFT, state.deck, ctx["cards"], [SubclassDatabase.pool_of(subclass_id)], ctx["pool_defs"], ctx["rewards"], CharacterDatabase.starting_deck(state.character_id), state.removed_cards, state.act, "", state.offer_weights)
+	return RewardOffer.generate(state.seed_value, state.stream_index() + OFFER_STREAM_SHIFT, state.deck, ctx["cards"], [SubclassDatabase.pool_of(subclass_id)], ctx["pool_defs"], ctx["rewards"], CharacterDatabase.starting_deck(state.character_id), state.removed_cards, state.act, "", state.offer_weights, true)

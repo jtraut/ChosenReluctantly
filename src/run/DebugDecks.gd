@@ -99,6 +99,8 @@ static func validate_preset(file_name: String, data: Variant, slot_of: Dictionar
 		return errors
 	if class_id != "" and not pool_of.is_empty():
 		var allowed: Array[String] = CharacterDatabase.pools(class_id)
+		for subclass_id: String in subclass_ids_of_class(class_id):
+			allowed.append(SubclassDatabase.pool_of(subclass_id))  # SC2d3: a subclass pool of the class is legal here; resolve_launch then needs --subclass to name it
 		for key: String in ["full", "starter"]:
 			for card_id: Variant in (preset[key] as Array):
 				var pool: String = str(pool_of.get(String(card_id), ""))
@@ -111,6 +113,26 @@ static func validate_preset(file_name: String, data: Variant, slot_of: Dictionar
 			errors.append("%s breaks the deck rules: %s" % [key, problem])
 	errors.append_array(subset_problems(preset["starter"] as Array, preset["full"] as Array))
 	return errors
+
+
+## SC2d3: the subclasses whose `parent` is `class_id` (a class-side subclass).
+static func subclass_ids_of_class(class_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for subclass_id: String in SubclassDatabase.ids():
+		if String(SubclassDatabase.get_subclass(subclass_id).get("parent", "")) == class_id:
+			out.append(subclass_id)
+	return out
+
+
+## SC2d3: the subclass ids a deck needs held (one per subclass-pool card in `card_ids`, sorted, no repeats), read through `pool_of` (card id -> pool id) and SubclassDatabase.
+static func needed_subclasses(card_ids: Array, pool_of: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for card_id: Variant in card_ids:
+		var subclass_id: String = SubclassPick.subclass_of_pool(str(pool_of.get(String(card_id), "")))
+		if subclass_id != "" and not out.has(subclass_id):
+			out.append(subclass_id)
+	out.sort()
+	return out
 
 
 ## Cards that `starter` has more copies of than `full` (empty = starter is a sub-multiset of full).
@@ -221,6 +243,18 @@ static func resolve_launch(args: PackedStringArray, directory: Dictionary) -> Di
 			errors.append("--deck=%s is a %s deck but --class=%s was given; they must agree (drop one of them)" % [requested[0], preset_class, chosen_class])
 		else:
 			chosen_class = preset_class
+			var pool_of: Dictionary = {}
+			for card: Variant in CardDatabase.all_cards():
+				pool_of[(card as Dictionary)["id"]] = (card as Dictionary).get("pool", "")
+			var held: Array[String] = []
+			for arg: String in args:
+				if arg.begins_with("--subclass="):
+					held.append_array(RelicArgs.parse_ids(arg.substr(11)))
+			var preset_data: Dictionary = presets[requested[0]]
+			var needed: Array[String] = needed_subclasses((preset_data["full"] as Array) + (preset_data["starter"] as Array), pool_of)
+			for subclass_id: String in needed:
+				if not held.has(subclass_id):
+					errors.append("--deck=%s holds %s cards; add --subclass=%s (a subclass pool's cards need the subclass held)" % [requested[0], subclass_id, subclass_id])
 	result["character"] = chosen_class
 	if not errors.is_empty():
 		result["exit"] = EXIT_REFUSED

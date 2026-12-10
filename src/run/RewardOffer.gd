@@ -33,7 +33,7 @@ static func offer_seed(run_seed: int, room_index: int) -> int:
 ## MAP3b: each slot first rolls a rarity from `rewards.rarity_weights[act]` (its own seeded stream, so a config with no weight above common never
 ## touches the card draw), then draws among the candidates of that rarity; an empty rarity falls down (legendary -> rare -> common), never up. A non-empty
 ## `fixed_rarity` (the mini-boss's offer) skips the roll and starts every slot at that rarity, with the same fall-down.
-static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, pools: Array, pool_defs: Dictionary, rewards: Dictionary, starter: Array = [], removed: Array = [], act: int = 1, fixed_rarity: String = "", status_weights: Dictionary = {}) -> Array[String]:
+static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, pools: Array, pool_defs: Dictionary, rewards: Dictionary, starter: Array = [], removed: Array = [], act: int = 1, fixed_rarity: String = "", status_weights: Dictionary = {}, fill_up: bool = false) -> Array[String]:
 	var by_id: Dictionary = {}
 	for card: Variant in cards:
 		by_id[String((card as Dictionary).get("id", ""))] = card
@@ -102,6 +102,28 @@ static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, 
 				break
 		out.append(slot_candidates[picked])
 		candidates.erase(slot_candidates[picked])
+	# SC2d3 `fill_up`: a short offer is topped up from the lowest rarity left above the rolled one (rare, then legendary last), same weights, no duplicates.
+	while fill_up and out.size() < size and not candidates.is_empty():
+		var rank: int = 99
+		for id: String in candidates:
+			rank = mini(rank, maxi(CardSchema.RARITIES.find(CardSchema.rarity_of(by_id.get(id, {}))), 0))
+		var tier: Array[String] = []
+		var tier_total: float = 0.0
+		for id: String in candidates:
+			if maxi(CardSchema.RARITIES.find(CardSchema.rarity_of(by_id.get(id, {}))), 0) == rank:
+				tier.append(id)
+				tier_total += maxf(owned_weight if deck.has(id) else unowned_weight, 0.0) * float(lean_factor.get(id, 1.0)) * float(prune_factor.get(id, 1.0)) * float(subclass_factor.get(id, 1.0))
+		if tier.is_empty() or tier_total <= 0.0:
+			break
+		var fill_roll: float = rng.randf() * tier_total
+		var fill_pick: String = tier[tier.size() - 1]
+		for id: String in tier:
+			fill_roll -= maxf(owned_weight if deck.has(id) else unowned_weight, 0.0) * float(lean_factor.get(id, 1.0)) * float(prune_factor.get(id, 1.0)) * float(subclass_factor.get(id, 1.0))
+			if fill_roll < 0.0:
+				fill_pick = id
+				break
+		out.append(fill_pick)
+		candidates.erase(fill_pick)
 	return out
 
 

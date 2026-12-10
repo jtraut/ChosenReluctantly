@@ -112,6 +112,7 @@ const DEFAULT_TEXT: Dictionary = {
 	"repeat": "%d times: %s",
 	"dash_status": "enemies you pass through get %s",
 	"shot_status": "each hit applies %s",
+	"reach": ", up to %s m",
 	"pass_through": "Walk through enemies for %s s",
 	"detonate": "Detonate %s: %s%% of its remaining damage at once",
 	"reduce_cooldown": "Take %s s off your %s cooldown",
@@ -153,6 +154,20 @@ static func _word(text: Dictionary, key: String) -> Variant:
 	return text.get(key, DEFAULT_TEXT[key])
 
 
+## SC2d3: attacks that only reach this far say so ("up to 2.5 m"). Applies to a projectile's max_range and to an aoe centred on the caster (no max_range) by its radius;
+## a thrown aoe (has max_range) and a cone keep the old text. Returns 0.0 when the effect is not short.
+const SHORT_REACH_MAX := 3.0
+const SHORT_AOE_MAX := 2.5
+
+
+static func short_reach(template: String, params: Dictionary) -> float:
+	if template == "projectile" and params.has("max_range") and float(params["max_range"]) <= SHORT_REACH_MAX:
+		return float(params["max_range"])
+	if template == "aoe" and not params.has("max_range") and params.has("radius") and float(params["radius"]) <= SHORT_AOE_MAX:
+		return float(params["radius"])
+	return 0.0
+
+
 static func _effect_part(template: String, params: Dictionary, text: Dictionary = {}) -> String:
 	var hits: int = int(params.get("hits", 1))
 	var damage: String = ""
@@ -166,6 +181,9 @@ static func _effect_part(template: String, params: Dictionary, text: Dictionary 
 			var shape_line: String = String(_word(text, "shape")) % [damage, _shape_name(template, text)]
 			if template == "projectile" and params.has("status_id"):
 				shape_line += ", " + String(_word(text, "shot_status")) % status_text(String(params["status_id"]), float(params.get("status_duration", 0.0)), text)
+			var reach: float = short_reach(template, params)
+			if reach > 0.0:
+				shape_line += String(_word(text, "reach")) % _num(reach)
 			return shape_line
 		"zone":
 			var zone: String = String(_word(text, "zone")) % [damage, _num(float(params.get("tick_interval", 0.0))), _num(float(params.get("duration", 0.0))), _shape_name(template, text)]

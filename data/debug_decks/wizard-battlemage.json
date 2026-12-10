@@ -1,0 +1,41 @@
+{
+    "name": "wizard-battlemage",
+    "class": "wizard",
+    "description": "SC2d3 Battlemage test deck (needs --subclass=battlemage): close-range bursts, Closing Ward and Wizard staples. Legal 16-card deck, no Fire card; starter and full are the same list.",
+    "starter": [
+        "battlemage_point_blank_review",
+        "battlemage_personal_space_violated",
+        "battlemage_open_door_policy",
+        "battlemage_double_take",
+        "battlemage_mandatory_hug",
+        "battlemage_closing_ward",
+        "wizard_overqualified_bolt",
+        "wizard_arcane_nova",
+        "wizard_tactical_hover",
+        "wizard_ward",
+        "wizard_spiteful_ward",
+        "wizard_sideways_blink",
+        "neutral_regeneration",
+        "neutral_backward_leap",
+        "neutral_leech",
+        "neutral_healing_potion"
+    ],
+    "full": [
+        "battlemage_point_blank_review",
+        "battlemage_personal_space_violated",
+        "battlemage_open_door_policy",
+        "battlemage_double_take",
+        "battlemage_mandatory_hug",
+        "battlemage_closing_ward",
+        "wizard_overqualified_bolt",
+        "wizard_arcane_nova",
+        "wizard_tactical_hover",
+        "wizard_ward",
+        "wizard_spiteful_ward",
+        "wizard_sideways_blink",
+        "neutral_regeneration",
+        "neutral_backward_leap",
+        "neutral_leech",
+        "neutral_healing_potion"
+    ]
+}

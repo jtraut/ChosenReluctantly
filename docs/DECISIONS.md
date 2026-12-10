@@ -3516,3 +3516,6 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **The burst around you is a `targeted_aoe` with `max_range` 0.1**, not a new shape. A swap rebuilds the attacks and resets their timers; relics are gained between rooms, so it's harmless.
 - **Subclass `relic_weights` factors must be above 0 and at most 100. They multiply every relic offer path, boss relics included.** `tools/offer_report.gd` ignores them (a qa or tools note).
 - **Hands-On's unspecified values are placeholders for SC2c:** light arc half-angle 60°, knockback 2.0 light and 5.0 heavy, colours.
+
+### 2026-12-10 — SC2b1 B1 fix (gameplay-dev ea6e37e)
+- **The player keys attack overrides by source (each RelicManager's instance id) and merges them, first source wins on a slot conflict; it rebuilds only when the merged result changes.** An empty push erases only that manager's own entry, so the run's passive manager can no longer wipe the relic manager's override. Alternatives rejected: let only the run's relic manager sync (a hidden flag that a future third manager could trip), or push only on change (still wipes when the passive manager's first push lands after the relic's).

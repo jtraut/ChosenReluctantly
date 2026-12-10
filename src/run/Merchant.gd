@@ -108,10 +108,10 @@ static func _draw_relics(state: RunState, node_id: int, reroll_index: int, ctx: 
 	var needed: int = maxi(total - kept.size(), 0)
 	var shop_slots: int = mini(maxi(int(cfg.get("shop_only_slots", 1)) - kept_shop_only, 0), needed)
 	var can_give: int = RunRelics.giveable_count(state, ctx)  # MAP4-B2: a sacrifice_cost relic is not stocked while you can't pay its cost
-	var shop_picks: Array[String] = RelicOffer.offer("merchant", shop_slots, rng, weights, excluded, state.relics_given_up, pools, shop_only_catalog, RelicOffer.DEFAULT_RARITIES, can_give)
+	var shop_picks: Array[String] = RelicOffer.offer("merchant", shop_slots, rng, weights, excluded, state.relics_given_up, pools, shop_only_catalog, RelicOffer.DEFAULT_RARITIES, can_give, SubclassDatabase.relic_weight_mults(state.subclasses))
 	var taken: Array[String] = excluded.duplicate()
 	taken.append_array(shop_picks)
-	var normal_picks: Array[String] = RelicOffer.offer("merchant", needed - shop_picks.size(), rng, weights, taken, state.relics_given_up, pools, catalog, RelicOffer.DEFAULT_RARITIES, can_give)
+	var normal_picks: Array[String] = RelicOffer.offer("merchant", needed - shop_picks.size(), rng, weights, taken, state.relics_given_up, pools, catalog, RelicOffer.DEFAULT_RARITIES, can_give, SubclassDatabase.relic_weight_mults(state.subclasses))
 	var result: Array[String] = normal_picks.duplicate()
 	result.append_array(shop_picks)
 	return result

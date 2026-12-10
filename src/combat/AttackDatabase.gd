@@ -12,8 +12,20 @@ extends RefCounted
 ## name a character picks in data/characters.json attacks.light ("default" = "light"). A variant may be a
 ## "projectile": an auto-firing bolt through the shared projectile template (W1a, the Wizard's light).
 
+## SC2b1: "attack_overrides" (optional) is an object name -> PARTIAL attack entry that a relic's `attack_override` swaps in for the class's light or heavy ("slot": "light" | "heavy").
+## Unlike a light variant (a whole entry a character picks at start), an override is merged over the class's own definition: it must give slot, shape, its shape's fields, damage,
+## damage_type, color and knockback, and every other field (interval, wind_up, wind_up_move_slow, stat, auto, hit-stop, shake, flash, status fields) is the class's unless the entry sets it.
+## A "burst around you" is a targeted_aoe with a tiny max_range (the aim point is clamped to it, so it lands on the player).
 const SHAPES: Array[String] = ["arc", "targeted_aoe", "projectile"]
 const DEFAULT_LIGHT := "default"
+const OVERRIDES_KEY := "attack_overrides"
+const SLOTS: Array[String] = ["light", "heavy"]
+const OVERRIDE_REQUIRED: Array[String] = ["slot", "shape", "damage", "damage_type", "color", "knockback"]
+## Stand-in base an override entry is checked against on its own (the real check merges over the class's attack too).
+const OVERRIDE_BASE: Dictionary = {
+	"auto": false, "stat": "attack_cooldown.heavy", "interval": 1.0, "manual_click_max_rate_ratio": 0.0, "wind_up": 0.0, "hit_stop_duration": 0.0, "hit_stop_scale": 1.0,
+	"shake_strength": 0.0, "shake_duration": 0.0, "flash_duration": 0.0,
+}
 
 ## Fields every shape needs. field -> [min, max, min_inclusive]. All are numbers.
 const COMMON_NUMBER_RULES: Dictionary = {
@@ -104,6 +116,82 @@ static func has_light(variant: String) -> bool:
 
 static func light_variant_ids() -> Array:
 	return _light_variants().keys()
+
+
+## The override table (name -> entry); {} when the file has none.
+static func _overrides() -> Dictionary:
+	var block: Variant = _table.get_entry(OVERRIDES_KEY)
+	return block if typeof(block) == TYPE_DICTIONARY else {}
+
+
+static func has_override(override_name: String) -> bool:
+	return _overrides().has(override_name)
+
+
+static func override_ids() -> Array:
+	return _overrides().keys()
+
+
+## The slot ("light" or "heavy") an override entry replaces, or "" when the name is unknown.
+static func override_slot(override_name: String) -> String:
+	var entry: Variant = _overrides().get(override_name)
+	return String((entry as Dictionary).get("slot", "")) if typeof(entry) == TYPE_DICTIONARY else ""
+
+
+## `base` (the class's attack) with the named override laid over it, or {} (and a push_error) when the name is unknown, its slot is not `slot`, or the result is not a valid attack.
+## Fields the base has and the override lacks stay, so wind-up and cooldown are the class's unless the entry sets them. Fields tied to the base's shape and absent from the new one are dropped.
+static func apply_override(base: Dictionary, override_name: String, slot: String) -> Dictionary:
+	var entry: Variant = _overrides().get(override_name)
+	if typeof(entry) != TYPE_DICTIONARY:
+		push_error("AttackDatabase: no attack override '%s'" % override_name)
+		return {}
+	var over: Dictionary = entry
+	if String(over.get("slot", "")) != slot:
+		push_error("AttackDatabase: override '%s' is for the '%s' slot, not '%s'" % [override_name, String(over.get("slot", "")), slot])
+		return {}
+	var merged: Dictionary = base.duplicate(true)
+	for key: String in ["range", "half_angle_degrees", "radius", "max_range", "speed", "hit_radius", "bolt_look", "on_hit_statuses"]:
+		merged.erase(key)
+	for key: Variant in over.keys():
+		if String(key) != "slot":
+			merged[key] = over[key]
+	var problems: Array[String] = validate_entry(merged)
+	if String(merged.get("shape", "")) == "targeted_aoe" and bool(merged.get("auto", false)):
+		merged["auto"] = false  # a burst is aimed, never automatic, whatever the replaced light was
+		problems = validate_entry(merged)
+	if slot == "light" and String(merged.get("shape", "")) == "targeted_aoe":
+		problems.append("a light attack cannot be a targeted_aoe")
+	if not problems.is_empty():
+		push_error("AttackDatabase: override '%s' on the %s is invalid: %s" % [override_name, slot, "; ".join(problems)])
+		return {}
+	return merged
+
+
+## Problems with one override entry on its own (empty = valid).
+static func validate_override(entry: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if typeof(entry) != TYPE_DICTIONARY:
+		errors.append("entry must be an object")
+		return errors
+	var over: Dictionary = entry
+	for key: String in OVERRIDE_REQUIRED:
+		if not over.has(key):
+			errors.append("missing '%s'" % key)
+	if over.has("slot") and (typeof(over["slot"]) != TYPE_STRING or not SLOTS.has(String(over["slot"]))):
+		errors.append("'slot' must be one of %s" % str(SLOTS))
+		return errors
+	if not errors.is_empty():
+		return errors
+	var merged: Dictionary = OVERRIDE_BASE.duplicate(true)
+	for key: Variant in over.keys():
+		if String(key) != "slot":
+			merged[key] = over[key]
+	if String(merged.get("shape", "")) == "targeted_aoe":
+		merged["auto"] = false
+	errors.append_array(validate_entry(merged))
+	if String(over["slot"]) == "light" and String(over.get("shape", "")) == "targeted_aoe":
+		errors.append("a light attack cannot be a targeted_aoe")
+	return errors
 
 
 static func _light_variants() -> Dictionary:
@@ -228,6 +316,13 @@ static func validate_table(table: Dictionary) -> Array[String]:
 					errors.append("light_variants.%s: %s" % [variant_id, problem])
 				if String((variant as Dictionary).get("shape", "arc")) == "targeted_aoe":
 					errors.append("light_variants.%s: shape must be 'arc' or 'projectile'" % variant_id)
+	if table.has(OVERRIDES_KEY):
+		if typeof(table[OVERRIDES_KEY]) != TYPE_DICTIONARY:
+			errors.append("%s: must be an object keyed by override name" % OVERRIDES_KEY)
+		else:
+			for override_name: String in (table[OVERRIDES_KEY] as Dictionary).keys():
+				for problem: String in validate_override((table[OVERRIDES_KEY] as Dictionary)[override_name]):
+					errors.append("%s.%s: %s" % [OVERRIDES_KEY, override_name, problem])
 	if not table.has("heavy"):
 		errors.append("missing required attack 'heavy' (an object keyed by class id)")
 	elif typeof(table["heavy"]) != TYPE_DICTIONARY or (table["heavy"] as Dictionary).is_empty():
@@ -248,7 +343,8 @@ static func validate_table(table: Dictionary) -> Array[String]:
 ## The attacks one character uses: {&"light": that character's light, &"heavy": that class's heavy}.
 ## Every problem is push_error'd. A class with no valid heavy is an error and
 ## falls back to the first valid heavy so the game still runs.
-static func load_valid(class_id: String, light_variant: String = DEFAULT_LIGHT) -> Dictionary:
+## `overrides` (SC2b1) is {light: override name, heavy: override name} from the held relics (RelicManager.attack_overrides); a name that cannot be applied is push_error'd and the class's attack stays.
+static func load_valid(class_id: String, light_variant: String = DEFAULT_LIGHT, overrides: Dictionary = {}) -> Dictionary:
 	var table: Dictionary = {}
 	for attack_id: String in _table.ids():
 		table[attack_id] = _table.get_raw(attack_id)
@@ -271,4 +367,9 @@ static func load_valid(class_id: String, light_variant: String = DEFAULT_LIGHT) 
 				break
 	if not heavy_entry.is_empty():
 		valid[&"heavy"] = heavy_entry
+	for slot: String in SLOTS:
+		if overrides.has(slot) and valid.has(StringName(slot)):
+			var replaced: Dictionary = apply_override(valid[StringName(slot)], String(overrides[slot]), slot)
+			if not replaced.is_empty():
+				valid[StringName(slot)] = replaced
 	return valid

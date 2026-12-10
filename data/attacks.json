@@ -97,5 +97,27 @@
             "bolt_look": { "color": "#3fd9ff", "scale": 1.6 },
             "flash_duration": 0.1
         }
+    },
+    "attack_overrides": {
+        "hands_on_light": {
+            "slot": "light",
+            "shape": "arc",
+            "damage": 1.8,
+            "damage_type": "neutral",
+            "range": 2.0,
+            "half_angle_degrees": 60.0,
+            "knockback": 2.0,
+            "color": "#c9a8ff"
+        },
+        "hands_on_heavy": {
+            "slot": "heavy",
+            "shape": "targeted_aoe",
+            "damage": 6.5,
+            "damage_type": "neutral",
+            "radius": 2.5,
+            "max_range": 0.1,
+            "knockback": 5.0,
+            "color": "#a070ff"
+        }
     }
 }

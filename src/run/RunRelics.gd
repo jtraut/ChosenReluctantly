@@ -91,7 +91,7 @@ static func open_for_room(state: RunState, room_type: String, is_last_room: bool
 		# the run's pools. With none left (or none in the data yet) it falls back to the interim elite-tier offer below, skip allowed.
 		var boss_rarities: Array[String] = [RelicOffer.BOSS_RARITY]
 		ids = RelicOffer.offer(RelicSchema.BOSS_SOURCE, int(relics["offer_count"]), offer_rng(state.seed_value, state.stream_index()), {}, state.relics,
-				state.relics_given_up, pools, relics["catalog"], boss_rarities, giveable_count(state, ctx))
+				state.relics_given_up, pools, relics["catalog"], boss_rarities, giveable_count(state, ctx), SubclassDatabase.relic_weight_mults(state.subclasses))
 		boss_offer = not ids.is_empty()
 	if not RunSession.forced_relic_offer.is_empty():
 		# --relic-offer (capture tooling): replaces the ids for this one offer only. The mini-boss branch above still ran, so a forced offer
@@ -106,7 +106,7 @@ static func open_for_room(state: RunState, room_type: String, is_last_room: bool
 		if not chest_weights.is_empty():
 			weights = chest_weights
 		ids = RelicOffer.offer(String(SOURCE_BY_ROOM[room_type]), int(relics["offer_count"]), offer_rng(state.seed_value, state.stream_index()),
-				weights, state.relics, state.relics_given_up, pools, relics["catalog"], RelicOffer.DEFAULT_RARITIES, giveable_count(state, ctx))
+				weights, state.relics, state.relics_given_up, pools, relics["catalog"], RelicOffer.DEFAULT_RARITIES, giveable_count(state, ctx), SubclassDatabase.relic_weight_mults(state.subclasses))
 	state.pending = RunState.PENDING_NONE
 	state.offer = []
 	state.relic_incoming = ""

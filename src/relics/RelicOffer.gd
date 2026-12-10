@@ -19,17 +19,19 @@ const DEFAULT_RARITIES: Array[String] = ["tier1", "tier2", "tier3"]
 const BOSS_RARITY := "boss"
 
 
+## SC2b1: `relic_mult` (optional, relic id -> factor, from SubclassDatabase.relic_weight_mults) multiplies a named relic's draw weight on top of its tier weight. Absent ids weigh x1,
+## and an empty dictionary draws exactly as before. Every offer path passes the held subclasses' table (RunRelics, Merchant, EventEngine, RunChoices, for_run).
 ## The pure core. `catalog` is an array of relic dictionaries (RelicDatabase.all_relics()), `weights` the act's
 ## {tier1, tier2, tier3} row (RelicConfig.tier_weights_for_act). Returns up to `count` relic ids in the order drawn.
 static func offer(source: String, count: int, rng: RandomNumberGenerator, weights: Dictionary, owned: Array[String], given_up: Array[String],
-		pools: Array[String], catalog: Array, rarities: Array[String] = DEFAULT_RARITIES, giveable_count: int = -1) -> Array[String]:
+		pools: Array[String], catalog: Array, rarities: Array[String] = DEFAULT_RARITIES, giveable_count: int = -1, relic_mult: Dictionary = {}) -> Array[String]:
 	var result: Array[String] = []
 	if count <= 0:
 		return result
-	var candidates: Array[Dictionary] = eligible(source, weights, owned, given_up, pools, catalog, rarities, giveable_count)
+	var candidates: Array[Dictionary] = eligible(source, weights, owned, given_up, pools, catalog, rarities, giveable_count, relic_mult)
 	var pool_weights: Array[float] = []
 	for relic: Dictionary in candidates:
-		pool_weights.append(_weight_of(relic, weights))
+		pool_weights.append(_weight_of(relic, weights) * float(relic_mult.get(String(relic["id"]), 1.0)))
 	while result.size() < count and not candidates.is_empty():
 		var total: float = 0.0
 		for w: float in pool_weights:
@@ -50,7 +52,7 @@ static func offer(source: String, count: int, rng: RandomNumberGenerator, weight
 
 ## The relics `offer` may draw from, sorted by id. Exposed so tests and the UI can ask "is anything left to offer".
 static func eligible(source: String, weights: Dictionary, owned: Array[String], given_up: Array[String], pools: Array[String],
-		catalog: Array, rarities: Array[String] = DEFAULT_RARITIES, giveable_count: int = -1) -> Array[Dictionary]:
+		catalog: Array, rarities: Array[String] = DEFAULT_RARITIES, giveable_count: int = -1, relic_mult: Dictionary = {}) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for entry: Variant in catalog:
 		var relic: Dictionary = entry
@@ -64,7 +66,7 @@ static func eligible(source: String, weights: Dictionary, owned: Array[String], 
 		var rarity: String = String(relic.get("rarity", ""))
 		if not rarities.has(rarity):
 			continue
-		if _weight_of(relic, weights) <= 0.0:
+		if _weight_of(relic, weights) * float(relic_mult.get(id, 1.0)) <= 0.0:
 			continue
 		# MAP4-B2 (BUILD_DEPTH 13.5): a relic that asks you to give up N relics is left out while you hold fewer than N you may give up. -1 = not checked.
 		if giveable_count >= 0 and int(relic.get("sacrifice_cost", 0)) > giveable_count:
@@ -77,7 +79,7 @@ static func eligible(source: String, weights: Dictionary, owned: Array[String], 
 ## Offer for a run: the pools of its character, its owned and given-up relics, the act's weights and the shipped relics.
 static func for_run(source: String, count: int, rng: RandomNumberGenerator, act: int, state: RunState, rarities: Array[String] = DEFAULT_RARITIES) -> Array[String]:
 	return offer(source, count, rng, RelicConfig.tier_weights_for_act(act), state.relics, state.relics_given_up,
-			CharacterDatabase.pools(state.character_id), RelicDatabase.all_relics(), rarities)
+			CharacterDatabase.pools(state.character_id), RelicDatabase.all_relics(), rarities, -1, SubclassDatabase.relic_weight_mults(state.subclasses))
 
 
 static func _weight_of(relic: Dictionary, weights: Dictionary) -> float:

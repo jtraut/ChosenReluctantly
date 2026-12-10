@@ -8,7 +8,9 @@ extends RefCounted
 
 const DEFAULT_DIR := "res://data/subclasses"
 const SIDES: Array[String] = ["class", "element"]
-const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool"]
+const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool", "relic_weights"]
+## SC2b1: `relic_weights` (optional) is {relic id: factor}: the held subclass multiplies those relics' offer weight (Battlemage x2 on Hands-On Approach). Ids must be shipped relics; 0 < factor <= MAX_RELIC_WEIGHT.
+const MAX_RELIC_WEIGHT := 100.0
 const PASSIVE_KEYS: Array[String] = ["rule_text", "modifiers", "triggers"]
 ## The pool kind a subclass pool must have (data/pools.json).
 const POOL_KIND := "subclass"
@@ -89,6 +91,18 @@ static func side_of(subclass_id: String) -> String:
 	return String(get_subclass(subclass_id).get("side", ""))
 
 
+## The offer-weight factors of the held subclasses ({side: id} as RunState.subclasses): relic id -> product of the factors every held subclass names. {} when none do.
+static func relic_weight_mults(held: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for held_id: Variant in held.values():
+		var block: Variant = get_subclass(String(held_id)).get("relic_weights", {})
+		if typeof(block) != TYPE_DICTIONARY:
+			continue
+		for relic_id: Variant in (block as Dictionary).keys():
+			result[String(relic_id)] = float(result.get(String(relic_id), 1.0)) * float((block as Dictionary)[relic_id])
+	return result
+
+
 static func shipped_pools() -> Dictionary:
 	var table: Dictionary = {}
 	for pool_id: Variant in PoolDatabase.known_ids():
@@ -140,6 +154,22 @@ static func validate(data: Variant, expected_id: String, pools: Dictionary) -> A
 		elif String((pool_def as Dictionary).get("parent", "")) != String(sub.get("parent", "")):
 			errors.append("pool '%s' has parent '%s', not this subclass's parent '%s'" % [String(sub["pool"]), String((pool_def as Dictionary).get("parent", "")), String(sub.get("parent", ""))])
 	errors.append_array(_validate_passive(sub.get("passive")))
+	if sub.has("relic_weights"):
+		errors.append_array(_validate_relic_weights(sub["relic_weights"]))
+	return errors
+
+
+static func _validate_relic_weights(block: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if typeof(block) != TYPE_DICTIONARY or (block as Dictionary).is_empty():
+		errors.append("'relic_weights' must be a non-empty object {relic id: factor}")
+		return errors
+	for relic_id: Variant in (block as Dictionary).keys():
+		var factor: Variant = (block as Dictionary)[relic_id]
+		if not RelicDatabase.has_relic(String(relic_id)):
+			errors.append("relic_weights: unknown relic '%s'" % str(relic_id))
+		if (typeof(factor) != TYPE_FLOAT and typeof(factor) != TYPE_INT) or is_nan(float(factor)) or float(factor) <= 0.0 or float(factor) > MAX_RELIC_WEIGHT:
+			errors.append("relic_weights.%s: factor must be a number above 0 and at most %s" % [str(relic_id), str(MAX_RELIC_WEIGHT)])
 	return errors
 
 

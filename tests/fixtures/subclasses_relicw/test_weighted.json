@@ -1,0 +1,14 @@
+{
+	"id": "test_weighted",
+	"display_name": "Test Weighted",
+	"side": "class",
+	"parent": "rogue",
+	"concept": "Fixture subclass that makes two relics likelier.",
+	"passive": {
+		"rule_text": "+10% damage.",
+		"modifiers": [ { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.1 } ],
+		"triggers": []
+	},
+	"pool": "test_rogue_assassin",
+	"relic_weights": { "action_item": 2.0, "adrenaline_vial": 3 }
+}

@@ -469,7 +469,7 @@ static func dig_offer_ids(state: RunState, ctx: Dictionary) -> Array[String]:
 	for pool_id: Variant in (ctx.get("pools", []) as Array):
 		pools.append(String(pool_id))
 	return RelicOffer.offer("relic_room", int(relics["offer_count"]), RunRelics.offer_rng(state.seed_value ^ DIG_SALT, state.stream_index()), RunRelics.weights_for(state, relics, 0),
-			state.relics, state.relics_given_up, pools, relics["catalog"], RelicOffer.DEFAULT_RARITIES, RunRelics.giveable_count(state, ctx))
+			state.relics, state.relics_given_up, pools, relics["catalog"], RelicOffer.DEFAULT_RARITIES, RunRelics.giveable_count(state, ctx), SubclassDatabase.relic_weight_mults(state.subclasses))
 
 
 ## MAP4-C: true when the card is a curse (`curse` flag in the context's card data).

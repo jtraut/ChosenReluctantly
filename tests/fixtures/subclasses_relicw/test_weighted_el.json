@@ -1,0 +1,14 @@
+{
+	"id": "test_weighted_el",
+	"display_name": "Test Weighted Element",
+	"side": "element",
+	"parent": "fire",
+	"concept": "Fixture element subclass that also weights action_item.",
+	"passive": {
+		"rule_text": "+5% move speed.",
+		"modifiers": [ { "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.05 } ],
+		"triggers": []
+	},
+	"pool": "test_fire_pyro",
+	"relic_weights": { "action_item": 1.5 }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "test_hands_on",
+  "name": "Test Hands-On",
+  "pool": "neutral",
+  "rarity": "tier2",
+  "sources": ["relic_room", "merchant"],
+  "attack_override": { "light": "hands_on_light", "heavy": "hands_on_heavy" },
+  "rule_text": "Fixture: your light is a short arc and your heavy a burst around you.",
+  "flavor_text": "Fixture."
+}

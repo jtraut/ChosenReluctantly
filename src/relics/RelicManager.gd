@@ -106,6 +106,7 @@ func add_relic(relic_id: String) -> bool:
 		var spec: Dictionary = triggers[i]
 		_triggers.append(_compile_trigger(relic_id, ORIGIN_PREFIX + relic_id, i, spec))
 		_listen(String(spec["event"]))
+	_sync_attack_overrides()
 	return true
 
 
@@ -128,6 +129,7 @@ func remove_relic(relic_id: String) -> bool:
 	_remove_relic_modifiers(relic)
 	_triggers = _triggers.filter(func(t: Dictionary) -> bool: return bool(t["buff"]) or String(t["relic_id"]) != relic_id)
 	_unlisten_unused()
+	_sync_attack_overrides()
 	return true
 
 
@@ -142,6 +144,26 @@ func set_run_stats(stats: Dictionary) -> void:
 func apply_modifiers() -> void:
 	for relic_id: String in _relic_ids:
 		_apply_relic_modifiers(_catalog[relic_id])
+
+
+## SC2b1: the attack replacements the held relics ask for, {light: override name, heavy: override name} (a key only when held). Derived from the held relics, never stored:
+## the first-held relic wins a slot two relics both replace. Removing the relic drops the key, which restores the class's attack.
+func attack_overrides() -> Dictionary:
+	var result: Dictionary = {}
+	for relic_id: String in _relic_ids:
+		var block: Variant = (_catalog.get(relic_id, {}) as Dictionary).get("attack_override", {})
+		if typeof(block) != TYPE_DICTIONARY:
+			continue
+		for slot: Variant in (block as Dictionary).keys():
+			if not result.has(slot):
+				result[slot] = String((block as Dictionary)[slot])
+	return result
+
+
+## Tells the player which attacks the held relics replace. The player rebuilds its attacks only when the answer changed, so a run with no such relic is untouched.
+func _sync_attack_overrides() -> void:
+	if _player != null and is_instance_valid(_player) and _player.has_method(&"set_attack_overrides"):
+		_player.call(&"set_attack_overrides", attack_overrides())
 
 
 func relic_ids() -> Array[String]:

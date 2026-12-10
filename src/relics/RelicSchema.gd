@@ -9,7 +9,7 @@ extends RefCounted
 const RARITIES: Array[String] = ["tier1", "tier2", "tier3", "boss"]
 const SOURCES: Array[String] = ["elite", "relic_room", "merchant", "mini_boss", "curse_room", "buff_room", "boss", "starter", "event", "altar"]
 const BOSS_SOURCE := "mini_boss"
-const TOP_KEYS: Array[String] = ["id", "name", "pool", "rarity", "sources", "keywords", "modifiers", "triggers", "rule_text", "flavor_text", "sacrifice_cost"]
+const TOP_KEYS: Array[String] = ["id", "name", "pool", "rarity", "sources", "keywords", "modifiers", "triggers", "rule_text", "flavor_text", "sacrifice_cost", "attack_override"]
 ## `condition` (BD3b-C2): one caster condition (EffectCondition) checked when the event matches. While false the trigger neither counts the match (every_nth)
 ## nor starts its internal cooldown, so "three Fire casts in 4 s, then 8 s quiet" is data.
 const TRIGGER_KEYS: Array[String] = ["event", "filter", "at", "internal_cooldown", "condition", "effects"]
@@ -95,9 +95,10 @@ static func validate(data: Variant, expected_id: String = "") -> Array[String]:
 		if not _is_whole(cost) or int(cost) < MIN_SACRIFICE_COST or int(cost) > MAX_SACRIFICE_COST:
 			errors.append("sacrifice_cost must be a whole number from %d to %d" % [MIN_SACRIFICE_COST, MAX_SACRIFICE_COST])
 	_validate_keywords(relic, errors)
+	var override_count: int = _validate_attack_override(relic, errors)
 	var modifiers_count: int = _validate_modifiers(relic, errors)
 	var triggers_count: int = _validate_triggers(relic, errors)
-	if modifiers_count == 0 and triggers_count == 0 and not _has_problem_in(errors, "modifiers") and not _has_problem_in(errors, "triggers"):
+	if modifiers_count == 0 and triggers_count == 0 and override_count == 0 and not _has_problem_in(errors, "modifiers") and not _has_problem_in(errors, "triggers"):
 		errors.append("a relic needs at least one modifier or trigger")
 	return errors
 
@@ -128,6 +129,25 @@ static func _validate_identity(relic: Dictionary, expected_id: String, errors: A
 		errors.append("'rule_text' must be a non-empty string (the rule in one plain line)")
 	elif String(rule).contains("\n") or String(rule).length() > MAX_RULE_TEXT_LENGTH:
 		errors.append("'rule_text' must be one line of at most %d characters" % MAX_RULE_TEXT_LENGTH)
+
+
+## SC2b1: optional `attack_override` {light: <name>, heavy: <name>}: names in data/attacks.json "attack_overrides" whose "slot" matches the key. At least one key. Returns how many keys it has.
+static func _validate_attack_override(relic: Dictionary, errors: Array[String]) -> int:
+	if not relic.has("attack_override"):
+		return 0
+	if typeof(relic["attack_override"]) != TYPE_DICTIONARY or (relic["attack_override"] as Dictionary).is_empty():
+		errors.append("attack_override must be an object {light, heavy} with at least one key")
+		return 0
+	var block: Dictionary = relic["attack_override"]
+	for key: Variant in block.keys():
+		var slot: String = String(key)
+		if not AttackDatabase.SLOTS.has(slot):
+			errors.append("attack_override: unknown key '%s' (use light or heavy)" % slot)
+		elif typeof(block[key]) != TYPE_STRING or not AttackDatabase.has_override(String(block[key])):
+			errors.append("attack_override.%s: '%s' is not an entry in attacks.json attack_overrides" % [slot, str(block[key])])
+		elif AttackDatabase.override_slot(String(block[key])) != slot:
+			errors.append("attack_override.%s: '%s' is an override for the %s slot" % [slot, String(block[key]), AttackDatabase.override_slot(String(block[key]))])
+	return block.size()
 
 
 static func _validate_pool(relic: Dictionary, errors: Array[String]) -> void:

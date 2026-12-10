@@ -1,0 +1,11 @@
+{
+  "id": "test_hands_on_light",
+  "name": "Test Hands-On (light only)",
+  "pool": "neutral",
+  "rarity": "tier2",
+  "sources": ["relic_room"],
+  "attack_override": { "light": "hands_on_light" },
+  "modifiers": [ { "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.05 } ],
+  "rule_text": "Fixture: only the light changes.",
+  "flavor_text": "Fixture."
+}

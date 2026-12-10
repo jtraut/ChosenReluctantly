@@ -910,10 +910,10 @@ static func _offer_from(state: RunState, ctx: Dictionary, weights: Dictionary, c
 	var can_give: int = RunRelics.giveable_count(state, ctx)  # MAP4-B2: a sacrifice_cost relic is left out while you can't pay its cost
 	var reserved: Array[String] = []
 	if count >= 2:
-		reserved = RelicOffer.offer(EVENT_SOURCE, 1, rng, weights, state.relics, state.relics_given_up, pools, event_catalog, RelicOffer.DEFAULT_RARITIES, can_give)
+		reserved = RelicOffer.offer(EVENT_SOURCE, 1, rng, weights, state.relics, state.relics_given_up, pools, event_catalog, RelicOffer.DEFAULT_RARITIES, can_give, SubclassDatabase.relic_weight_mults(state.subclasses))
 	var excluded: Array[String] = state.relics.duplicate()
 	excluded.append_array(reserved)
-	var ids: Array[String] = RelicOffer.offer(NORMAL_SOURCE, count - reserved.size(), rng, weights, excluded, state.relics_given_up, pools, normal_catalog, RelicOffer.DEFAULT_RARITIES, can_give)
+	var ids: Array[String] = RelicOffer.offer(NORMAL_SOURCE, count - reserved.size(), rng, weights, excluded, state.relics_given_up, pools, normal_catalog, RelicOffer.DEFAULT_RARITIES, can_give, SubclassDatabase.relic_weight_mults(state.subclasses))
 	for reserved_id: String in reserved:
 		ids.insert(rng.randi_range(0, ids.size()), reserved_id)
 	return ids

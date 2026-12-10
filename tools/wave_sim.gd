@@ -1063,7 +1063,7 @@ func _subclass_asks_close() -> bool:
 func _is_ranged_class() -> bool:
 	if _player == null or _player.attacks == null:
 		return false
-	return String(_player.attacks.get_def(&"light").get("shape", "arc")) == "projectile"
+	return BotStance.is_ranged_light(_player.attacks.get_def(&"light"))
 
 
 ## Run mode only: true when the room is down to 2 enemies or fewer, or only ranged ones, so waiting for them to

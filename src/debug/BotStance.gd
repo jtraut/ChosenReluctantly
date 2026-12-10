@@ -17,6 +17,11 @@ const CLOSE_BACK_OFF := 1.5
 const CLOSE_IN := 2.0
 
 
+## SC2b1: whether a light attack definition is ranged (a projectile). A held melee-light override swaps the def, so the answer follows the relics the player holds.
+static func is_ranged_light(light_def: Dictionary) -> bool:
+	return String(light_def.get("shape", "arc")) == "projectile"
+
+
 static func stance(ranged_light: bool, no_kite: bool, flag: String, subclass_asks_close: bool) -> String:
 	if flag == CLOSE:
 		return CLOSE

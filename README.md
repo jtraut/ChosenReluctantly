@@ -11,6 +11,7 @@ A 3D isometric action RPG where your skills are cards: real-time combat driven b
 | `docs/GDD.md` | Game design (source of truth). |
 | `docs/BUILD_DEPTH.md` | [PROPOSED] plan for build depth (GDD §4a): synergies, relics, archetypes, slices BD1 to BD3. |
 | `docs/META.md` | [PROPOSED] plan for the between-run layer: company shares, passive trees, Company Benefits, slices META1 to META6 (owner: game-lead). META1 and META1b (earning shares, elite severance), META2a (tree format and legality rules), META2b (the first tree, Rogue) and META3 (the HQ screen, where shares are spent) are built. |
+| `docs/STATS.md` | [PROPOSED] design pass on character stats, gear and combat gaps (STAT0; owner: game-lead). Design only: no code has changed for it. The crit caps (69% chance, 420% damage) are a director decision recorded there (section 3). |
 | `docs/MAP.md` | [PROPOSED] plan for the branching run map, gold and merchant (owner: game-lead). Slices MAP1 to MAP4. |
 | `docs/DECISIONS.md` | Agents' own judgment calls and defaults. |
 | `docs/ROADMAP.md`, `docs/STATE.md`, `docs/OPEN_ITEMS.md` | Plan, handoff state, and what is waiting on the director. |
@@ -406,6 +407,7 @@ powershell -File tools\run_wave_sim.ps1 -Seed 1 -Seconds 120 -God
 powershell -File tools\run_wave_sim.ps1 -Seed 20 -Seconds 60 -Runs 3 -Idle -Scale 1
 powershell -File tools\run_wave_sim.ps1 -Seed 1 -Seconds 20 -God -Deck fire-heavy-rogue    # verified: WAVE SIM OK, exit 0
 powershell -File tools\run_wave_sim.ps1 -Seed 1 -Seconds 20 -God -Deck physical-rogue -LightHeavyOnly    # verified: WAVE SIM OK, exit 0
+powershell -File tools\run_wave_sim.ps1 -Seed 1 -Seconds 10 -God -Class wizard -Stance close    # SC2a; verified: prints a `proximity (stance close)` line, WAVE SIM OK, exit 0
 ```
 ```
 powershell -File tools\run_wave_sim.ps1 -Run -Seed 1 -Runs 2    # whole runs; verified in the 3b pass: both runs WON, prints WAVE SIM OK
@@ -443,6 +445,11 @@ Presets live in `data/sim_accounts.json` (read by `src/loadouts/SimAccounts.gd`)
 All forms run and end with `WAVE SIM OK` (verified with shorter `-Seconds`; the 150 s and 120 s forms use the same code path). The wave table and the simultaneous-enemy cap live in `data/waves.json` (validated by `src/enemies/WaveConfig.gd`; enemy ids and scenes in `data/enemies.json`). Headless frame times exclude rendering.
 
 **Seeds repeat exactly** on the same machine and build. The same `-Seed` (at `-Scale` 1) gives the same `result:` line: HP lost, kills, casts and a `state_hash` of final positions (BD3a: `-Seed 1 -Seconds 30` gives `state_hash` 3172486861 and the 90 s run 916264160; `-Plan -Seed 1 -Seconds 30` gives 2427461800 (BAL1-C's `attack_damage` retune moved it; was 1317880580) (bare `-Plan` defaults to 90 s and is not pinned). They moved in BD3a because the 8 new Rogue cards fill the arena slots and the sim bot's aim fix (a9d56fc, below) changed where it stands (were 1897787086, 4207041509 and 1160207333). In BD1 they moved because the 8 new cards fill the arena slots (were 2333565009 and 1212800). The 90 s baseline moved in PL3 (was 819020947). Baselines moved in H3 (speed-up, dodge on; were 2816045921 and 3667433295), in H1 (enemy `pressure.speed_scale` 1.0 -> 1.25, were 2484586390 and 3255493562) and earlier in P-dodge, see `docs/CHANGELOG.md`). A windowed run, a `-Scale` above 1, or another machine or Godot version can differ. Besides the `result:` line the sim prints a `pinned:` line (frames where the bot was commanded to move but the player barely moved, and the longest stretch) and a `climb:` line (the player's maximum feet height), which watch for solid enemies pinning or lifting the player.
+
+### Bot stance and report lines (SC2a, SC2b)
+- `-Stance close|kite|auto` (`--sim-stance=`; wave sim only; anything else exits 2). `auto` (default) is the old behaviour: a ranged light kites, a melee light closes. `close` walks in to about 2.0 m and backs off inside 1.5 m, so a short burst lands; `kite` is the ranged stand-off, even for a melee light. `-WizardNoKite` is the older close and is unchanged. Code: `src/debug/BotStance.gd`.
+- Every run prints a `proximity` line: the share of fight time with the nearest enemy within 2.5 m, and with 2+ within 3 m. `-Run` also prints `PROXIMITY` (pooled), `HIT EVENTS BY CARD` (hit events per card id; it also counts a buff's trigger source) and `SUBCLASS PICKS` (picks per subclass id and skips; `src/debug/SubclassTally.gd`).
+- Tests: `run_tests.ps1 -Suite sc2a_stance` and `-Suite sc2a_qa`. The four sim hashes are unchanged.
 
 ### Formulated bot (SIM2a, bot tooling only)
 A build-aware bot for balance work. It changes no game data and is off unless asked.
@@ -509,6 +516,8 @@ powershell -File tools\run_reload_cycle.ps1 -Cycles 2 -Class wizard    # verifie
 **Exit-code checks on a run launch.** A plain headless `--run-room=N` launch waits for input by design, so it never exits by itself. For an exit-code check add `--quit-after N` (frames); `--run-clear-after=1` alone does not exit. (`godot --headless --path . --quit-after 120 -- --class=rogue --run-seed=1 --run-room=30 --run-clear-after=1` returned in about 3 s; exit code 0, measured by qa and re-run in the BAL1 docs pass.)
 
 ## Last verification
+SC2a + SC2b docs pass, 2026-12-10 (HEAD 78355f8). Run in this pass: `run_tests.ps1 -Suite` `sc2a_stance`, `sc2a_qa` (5 cases), `sc2b1_override` (15), `sc2b2_proximity` (11), each 0 failures, exit 0; `run_wave_sim.ps1 -Seed 1 -Seconds 10 -God -Class wizard -Stance close` (proximity line printed, WAVE SIM OK). Carried from qa (SC2b2, 01e8fd2 PASS): the full suite 3492 cases in 271 suites, 0 failures; the four sim hashes and the map-on golden unchanged. Not re-run: the full suite.
+
 UX3b + SC1b + SC1c docs pass, 2026-12-09 (HEAD c396c41). Run in this pass: `run_tests.ps1 -Suite` `ux3b_slot_names` (2 cases), `sc1b_subclass_pick` (15), `sc1b_qa` (14), `sc1c_subclass_screen` (11), `sc1c_qa` (7), each 0 failures, exit 0; `Sc1cCapture.tscn --mode=three` (saved a PNG, exit 0). Carried from qa (6a43ad5, 8c4db64, 851bdb0, all PASS) and the smoke (4a68be2), not re-run: the full suite 3439 cases, 0 failures, and the four sim hashes unchanged. Not run: capture modes `one`, `four`, `offer`. The older passes below are superseded where they differ.
 
 UX3 docs pass, 2026-12-09 (HEAD 27fff93). Run in this pass: nothing re-run (docs only; commands unchanged). Carried from qa (b1cfe7a, PASS) and the smoke (27fff93): the full suite 3385 cases in 259 suites, 0 failures, and 3390 in 260 with `ux3_qa`; the four sim hashes unchanged (3172486861 / 916264160 / 2427461800 / bot sim `-Rooms 20 -Seed 3` 3476063471); `ux3_run_screens` 5 and `ux3_qa` 5 cases by `func test_` count. Not run: the capture presets. The older passes below are superseded where they differ.

@@ -2,6 +2,52 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-10 (SC2a, SC2b1, SC2b2: Battlemage engine hooks; STAT0)
+
+Commit range 97cd6f1..78355f8. Everything here is tooling, engine hooks and test fixtures: no shipped content and nothing the player sees changed. The four sim hashes (3172486861 / 916264160 / 2427461800 / 3476063471) and the map-on golden (3529191576) are unchanged. Suite after SC2b2: 3492 cases in 271 suites, 0 failures (qa 01e8fd2). No new third-party assets. The SC2 brief splits Battlemage into SC2a, SC2b1, SC2b2, then SC2c content, SC2d ux, SC2e tuning (DECISIONS "SC2 brief").
+
+**SC2b2: proximity.** Commit 7467b24; qa 01e8fd2 PASS (`docs/reviews/2026-12-10-sc2b2-qa.md`).
+
+*Added*
+- `src/combat/EnemyProximity.gd` (new class; counts enemies near a point; `positions_override` is a test seam). Adding a `class_name` means rebuilding the class cache once: `godot --headless --path . --import`.
+- A relic modifier can carry an optional `condition`. Only `enemies_within` is allowed, and not on `max_hp`. New `EffectCondition` type `enemies_within` {radius above 0 up to 30, count 1 to 999}; distance is flat and a point exactly at the radius counts.
+- Trigger event `proximity_tick`: raised by `RelicManager` every 0.2 s, only while a listener exists. It is not a relay signal and it is level-based, so pair it with `enemies_within` and an `internal_cooldown`.
+- Stat `damage_taken_mult`: a factor (base 1.0) applied after armour and resistance on both damage paths, floored at 0. No cap until STAT1.
+- Suites `sc2b2_proximity` (11) and `sc2b2_qa` (9).
+
+*Changed*
+- Blinks now fire `dash_ended` (Sideways Blink goes through `start_forced_move`); a relic- or buff-origin dash and the boss blink still fire none.
+
+*Fixed*
+- `RelicManager._exit_tree` now clears its own attack-override entry.
+
+**SC2b1: attack overrides and relic weights.** Commits e353f19, fix ea6e37e; qa 8e32b53 FAIL (B1), re-check 901c460 PASS.
+
+*Added*
+- `data/attacks.json` `attack_overrides`: partial attack entries merged over the class attack. A relic names them with the new key `attack_override {light, heavy}`. Two held relics on one slot: the first held wins. No shipped relic uses it.
+- Subclass key `relic_weights` {relic id: factor, above 0 to 100}; `RelicOffer` takes `relic_mult` and applies it on every relic offer path. `tools/offer_report.gd` ignores it.
+- `BotStance.is_ranged_light`. Suites `sc2b1_override` (15) and `sc2b1_qa` (3).
+
+*Fixed*
+- **B1: the run's second RelicManager (the passive manager) wiped the relic's attack override** (qa 8e32b53; fixed ea6e37e). The player now keys overrides by source (the manager's instance id) and merges them, first source wins on a conflict, and rebuilds only when the merged result changes. Latent: no shipped relic overrides.
+
+**SC2a: the bot's close stance.** Commits 881ad1a, 7bdead4, be3bbfe; qa 50ba4ff PASS.
+
+*Added*
+- `run_wave_sim.ps1 -Stance close|kite|auto` (`--sim-stance=`; an unknown value exits 2). `auto` is today's behaviour. `close` walks in to about 2.0 m and backs off inside 1.5 m; `kite` is the ranged stand-off, even for a melee light. Code: `src/debug/BotStance.gd`.
+- Report lines: `proximity` (every run), and with `-Run` `PROXIMITY`, `HIT EVENTS BY CARD` (counts a buff's trigger source too) and `SUBCLASS PICKS` (`src/debug/SubclassTally.gd`).
+- `subclass_id` and `concept` on the subclass pick models. Suites `sc2a_stance` and `sc2a_qa` (5).
+
+**STAT0: stats and gear design pass.** Commits 4edd91d, aa7b5f0, 1f660fd. Design only; no code changed.
+
+*Added*
+- `docs/STATS.md` (game-lead owned, proposed): stats, gear and combat gaps. D65 to D68 are with the director.
+- **[Director decision] Crit caps at 69% chance and 420% damage** (df14db2), an easter egg for maxed builds. Replaces STAT0's proposed 60% and 300%. Recorded in GDD section 8 and STATS.md section 3. Not built yet (STAT1).
+
+*Docs and process*
+- CLAUDE.md's doc ownership list now includes `docs/STATS.md` under game-lead.
+- Docs pass for these slices: `README.md` (docs table, `-Stance`, last verification), `docs/ARCHITECTURE.md`, `docs/RESOLVED.md` (Eyes 76).
+
 ## 2026-12-09 (SC1a: subclass plumbing; D63 and D64)
 
 **SC1c: the subclass pick screen.** Commits 3c2c875, a50b615, fix 3ef4eab. qa 4546eba FAIL (D1), re-check 851bdb0 PASS; playtester smoke 4a68be2, no blocker. Suite after SC1c: 3439 cases, 0 failures; the four sim hashes are unchanged.

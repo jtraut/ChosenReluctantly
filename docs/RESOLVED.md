@@ -2,6 +2,12 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-10 (Eyes 76, expired)
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| Eyes 76 (UX3, UX3b) | One name per card slot. Relic and tree text now says "Area slot (E)" and "Movement slot (Ctrl)" (UX3b). The slot names "Attack: Single" / "Attack: AoE" still show on a card's slot chip in rewards and the shop, in deck-rule messages, in the loadout editor's counts and in generated card text, so the two forms can sit on one screen. Default: keep "Attack: Single" / "Attack: AoE" as the slot names there; say "rename" to change them (one data field plus test updates). | Unanswered by the close of the slice after the one that added it (UX3b): expired, default kept (CLAUDE.md cost controls, 2026-11-12). | No change. Question text as asked is in `git show c396c41:docs/OPEN_ITEMS.md`. |
+
 ## 2026-12-09 (Eyes 75, expired)
 
 | ID | Question | Your answer | Where it went |

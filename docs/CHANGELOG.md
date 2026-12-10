@@ -2,7 +2,56 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
-## 2026-12-10 (SC2a, SC2b1, SC2b2: Battlemage engine hooks; STAT0)
+## 2026-12-10 (SC2a to SC2d3: the Battlemage subclass ships; STAT0)
+
+**SC2 second half, SC2c1 to SC2d3** (commit range 719f42c..e0d9707). The Battlemage is the first shipped subclass (`data/subclasses/battlemage.json`). Suite after SC2d3: 3535 cases in 276 suites, 0 failures (qa c087fbb, `docs/reviews/2026-12-10-sc2d3-qa.md`). The four sim hashes and the map-on golden are unchanged, and the Rogue is byte-identical. No new third-party assets. Smoke: `docs/playtests/2026-12-10-sc2-smoke.md`, no blocker (738831a).
+
+**SC2d3: offer fill, reach text, `--deck` with `--subclass`.** Commits 032ad82, fix f3c0721; qa c087fbb PASS.
+
+*Added*
+- Preset deck `wizard-battlemage` (`data/debug_decks/wizard-battlemage.json`); it needs `--subclass=battlemage`. Presets 14 -> 15.
+
+*Changed*
+- The card offer opened by a subclass pick now fills to 3 cards (it had 2): `RewardOffer.generate(..., fill_up)` takes the next rarity up when a rarity runs short, legendary last. Other offers are unchanged.
+- Generated card text adds ", up to N m" for a projectile whose max range is 3.0 m or less and for a caster-centred area with radius 2.5 m or less (10 cards, 5 of them not Battlemage). Wording: `data/run.json` ui.effect `reach`.
+- `--deck=<preset>` now refuses a preset that holds a subclass pool's cards unless `--subclass=<id>` names it ("holds <subclass> cards; add --subclass=<id>"). A preset may hold its own class's subclass pool.
+
+*Fixed*
+- Two full-suite regressions from the build: a preset starter must be common-only, and the deck-pool guard now allows a class's subclass pools (f3c0721).
+
+**SC2d + SC2d2: subclass pick polish.** Commits f70aca0, 1c5aa05; qa 418ecc8 PASS (`docs/reviews/2026-12-10-sc2d-qa.md`; 3527 cases, 3531 with `sc2d_qa`).
+
+*Added*
+- Pick screen: a one-line explainer (`line` in `data/run.json` ui.subclass, plus the subclass `concept`), a `peek_label`, and Skip wording by act (`skip_detail_again` in act 1, `skip_detail_final` in act 2). `subclass_id` and `concept` are read from the pick models.
+- Gamepad A confirms menus (`InputBindings.add_menu_gamepad_accept`; it refuses to add the binding if another action holds the button). A real gamepad press was not verified.
+- `Sc1cCapture` modes `real_act1`, `real_act2`, `real_offer` (real Battlemage data) and `real_two` (a duplicated second panel, for the two-option layout).
+
+*Changed*
+- Layout: a lone option is an 820-wide two-column panel; two options are 440 wide each. New `data/ui.json` run_ui keys `option_subclass_wide_widths`, `subclass_two_column_min_inner`, `option_subclass_skip_wide_width`.
+
+**SC2c2: SIM1 rows with the Battlemage (report only; nothing tuned).** Commits e8168a8, 2606cfe; qa d870600 PASS (`docs/reviews/2026-12-10-sc2c2-sim.md`, `-sc2c2-qa.md`). 72 runs a row, seeds 1/13/25/37/49/61.
+- Wizard wins of 72: human auto stance 5, off auto 43, human kite 39, off kite 62. Rogue 38 (human) and 63 (off), identical to MER1-B.
+- The two Wizard auto-stance gates tripped (human 5 against a 20-40 gate; off 43 against a gate of 60 or more). Both rows pass on kite. Reported to the director as D69; SC2e decides. qa's diagnosis is the bot's close stance, not the content.
+- Wizard relic medians: `relic` 13.0, `safe` 4.0, `first` 8.0. The first two are 1.0 under their bands.
+
+**SC2c1: the Battlemage.** Commits b5f1270, b637f6f, follow-up b765841; qa 3e342e5 FAIL (three red guard tests, blank `enemies_within` card text), fixes 78cfd69 and 95c6844, re-check 176f7bd PASS (`docs/reviews/2026-12-10-sc2c1-qa.md`).
+
+*Added*
+- Subclass `battlemage` (class side, parent Wizard, pool `wizard_battlemage`, `bot_stance` "close", `relic_weights` favouring Hands-On Approach). Passive "Hazard pay": 15% less damage taken while 2 or more enemies are within 3 m.
+- Six cards, `data/cards/battlemage_*.json`: Point-Blank Review, Double Take, Personal Space Violated, Open Door Policy, Mandatory Team Hug (legendary) and Closing Ward. The five damage cards are +15% over their comparable cards (qa measured 1.150 to 1.171).
+- Wizard boss relic Hands-On Approach (`data/relics/hands_on_approach.json`): swaps the Wizard's light and heavy attacks for a short arc and a burst around the caster (`data/attacks.json` `attack_overrides`).
+- Subclass key `bot_stance`. Trigger key `cooldown_group`: triggers of one owner in the same group share one internal cooldown (needs `internal_cooldown`). Closing Ward's three nova triggers share one 0.5 s cooldown (game-lead's call, DECISIONS "SC2c1").
+- Card text for the `enemies_within` condition ("With at least N enemies within R m").
+- Suites `sc2c1_battlemage` (15) and `sc2c1_qa` (10).
+
+*Changed*
+- Counts guarded by tests: shipped attack cards 38 -> 43, rare cards 9 -> 12, legendary 8 -> 9 (`card_damage_rule`, `map3b_content`).
+- `--subclass=<id>` with a class-side subclass of another class is refused at run start (`SubclassStart.grant_problem`): an error is logged and the run starts without it. It is not a "Launch refused" exit.
+
+*Docs and process*
+- SC2c was split into SC2c1 (content, guards, tests, hashes) and SC2c2 (the 72-run SIM rows) to fit the cost controls (DECISIONS "SC2c split", 9de37c2).
+
+**Earlier on this day: SC2a, SC2b1, SC2b2, STAT0.**
 
 Commit range 97cd6f1..78355f8. Everything here is tooling, engine hooks and test fixtures: no shipped content and nothing the player sees changed. The four sim hashes (3172486861 / 916264160 / 2427461800 / 3476063471) and the map-on golden (3529191576) are unchanged. Suite after SC2b2: 3492 cases in 271 suites, 0 failures (qa 01e8fd2). No new third-party assets. The SC2 brief splits Battlemage into SC2a, SC2b1, SC2b2, then SC2c content, SC2d ux, SC2e tuning (DECISIONS "SC2 brief").
 

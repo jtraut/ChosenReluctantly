@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-09 (STAT0 written: `docs/STATS.md`, D65-D68 below; latest tag `playtest-2026-12-09-UX3b`)
-**Status:** **The latest tag is `playtest-2026-12-09-UX3b`.** On top of UX3's fixes (slot-cooldown wording, the give-up list's scroll, the merchant's cap note), relic and tree text now names slots one way: "Movement slot (Ctrl) cooldown -3%", not "Movement cooldown" (UX3b). Behind the scenes, the subclass engine is finished: after the act 1 and act 2 bosses a run offers a subclass pick (your D62 = C), on a real pick screen with each option's passive and a peek at 3 of its cards, then 3 of its cards to choose from. No subclass ships yet, so you won't see it until SC2's Battlemage. **New: the stat and gear design you asked for (D63) is written, `docs/STATS.md`, and needs four answers below (D65-D68).** SC2 (Battlemage) goes ahead meanwhile; the stat, gear and enemy work waits for your answers.
+Last updated: 2026-12-10 (D69 added: the Battlemage sims; D65-D68 still open; latest tag `playtest-2026-12-09-UX3b`)
+**Status:** **The latest tag is `playtest-2026-12-09-UX3b`.** On top of UX3's fixes (slot-cooldown wording, the give-up list's scroll, the merchant's cap note), relic and tree text now names slots one way: "Movement slot (Ctrl) cooldown -3%", not "Movement cooldown" (UX3b). Behind the scenes, the subclass engine is finished: after the act 1 and act 2 bosses a run offers a subclass pick (your D62 = C), on a real pick screen with each option's passive and a peek at 3 of its cards, then 3 of its cards to choose from. No subclass ships yet, so you won't see it until SC2's Battlemage. **New: the stat and gear design you asked for (D63) is written, `docs/STATS.md`, and needs four answers below (D65-D68).** SC2 (Battlemage) goes ahead meanwhile; the stat, gear and enemy work waits for your answers. **New: the Battlemage's content is built and its sims came back weak when played up close (D69).**
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -24,7 +24,12 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D69.
+Next new number: D70.
+
+- **D69. The Battlemage makes the Wizard much weaker in the bot sims** (`docs/reviews/2026-12-10-sc2c2-sim.md`). When the bot takes Battlemage and closes in, as the subclass intends, the human-like Wizard bot wins 5 of 72 runs (target 20-40) and the strong bot 43 of 72 (target 60+). The same bots kiting with the same subclass win 39 and 62. Most losses come early in act 2, right after the pick. Your rule is that a tripped gate isn't tuned until you decide. The bot may be the weak part: its close mode only reaches "2+ enemies within 3 m", where Hazard pay protects you, about 11% of the time.
+  - **A (recommended): play it first.** After SC2d, I tag a build. You play a Wizard, take Battlemage after the act 1 boss and fight up close. SC2e then tunes from your feel plus the sims (first checking whether the bot or the subclass is the weak part).
+  - B: tune now, without your play. SC2e checks the bot's close mode, then buffs the Battlemage (Hazard pay, range, ward) until the close-in rows are back inside the targets.
+  - C: leave it. The Battlemage is a risky pick and the targets apply to the kiting rows only.
 
 **The stat and gear design (`docs/STATS.md`, about a 10-minute read).** Short version: crit chance and crit damage join the sheet (from trees, gear, relics and the Assassin, not from Company Benefits); a character sheet on HQ and the pause screen; three gear slots (Weapon, Outfit, Accessory) with common/rare/legendary items, where legendaries change how a card or slot behaves; and enemy and hit-feel work for the gaps you named. Reply "STATS ok" (with any changes) to approve it. Nothing in it is built before that, except SC2. **One ordering call inside it:** the fix for "it felt easy" (MD1) now comes after the new enemies and hit-feel work, so the new enemies don't undo the difficulty tuning. That's later than planned. Say if you want MD1 sooner.
 

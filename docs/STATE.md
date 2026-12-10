@@ -32,6 +32,7 @@ Last updated: 2026-12-09 (STAT0 written: `docs/STATS.md` 4edd91d, D65-D68 to the
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- **[Director decision] 2026-12-09: crit caps 69% chance and 420% damage** (an easter egg for maxed builds; replaces STAT0's proposed 60% / 300%). Recorded in GDD §8 and STATS.md §3. Not built yet (STAT1).
 - **STAT0 (4edd91d and the next commit):** new game-lead-owned design doc `docs/STATS.md` (proposed; D65-D68 to the director). CLAUDE.md's ownership list now includes `docs/STATS.md` (process change). ARCHITECTURE/README may list it beside META.md. No code changed.
 - **Eyes 76 expired, default kept** (added by UX3, unanswered at UX3b's close; RESOLVED as "expired, default kept"): relic and tree text uses "<Slot> slot (<key>)" (UX3b); the slot names "Attack: Single" / "Attack: AoE" stay on slot chips, deck-rule messages, the loadout editor and generated card text. The text is in `git show c396c41:docs/OPEN_ITEMS.md`.
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 475 lines, over its ~400 target; a dedicated trim pass with a full read; the README's older docs-pass notes are candidates too.)

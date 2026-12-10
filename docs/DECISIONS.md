@@ -3548,3 +3548,7 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 ### 2026-12-10 — SC2d qa triage (game-lead)
 - **Accept the two-option subclass pick at 8.9 px (fit 0.68) at 1152x648 for now** (qa 418ecc8 N1, against SC2d2's ~11 px). Shipped data can't produce a two-option pick while Battlemage is the only subclass; the fix (wider two-option panel or a lower `subclass_two_column_min_inner`) rides with the first ux sitting after a second subclass ships (SC3), re-captured with real data. Alternative rejected: another ux sitting now for a screen no player can reach.
 - **N2 (the three new `run_ui` keys lack `DEFAULT_RUN_UI` entries and a schema check)** goes to the same ux sitting; missing keys already fall back.
+
+### 2026-12-10 — SC2 smoke triage (game-lead)
+- **SC2d3 offer fill:** the pick-time subclass offer must show 3 cards (BUILD_DEPTH §15); when the act's rarity table leaves fewer eligible cards, fill from the next rarity up, legendary last. Alternative rejected: ignore rarity at the pick (a legendary at act 1 too often); or add a third Battlemage common (content change, and every future subclass would need the same care).
+- **Fixed before the playtest tag:** the 2-card offer (spec deviation), short-range reach missing from card text (the director judges discoverability in D69's play, so the text should be honest), and `--deck=` refusing subclass cards (he needs a way to try them directly). **Left for his play:** Closing Ward's loud nova and number stacking, the boss HUD showing through the pick dim, the bare "HA" relic tile.

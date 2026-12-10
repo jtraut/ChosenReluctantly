@@ -10,12 +10,12 @@ Last updated: 2026-12-10 (SC2c2 qa PASS d870600: Wizard auto gates tripped, most
 - **SC2 (Battlemage):** SC2a, SC2b1, SC2b2 closed 2026-12-10 (docs pass 719f42c). SC2c1 done (qa PASS 176f7bd; suite 3520, 0 failures). **SC2c2 report committed e8168a8 + 2606cfe** (`docs/reviews/2026-12-10-sc2c2-sim.md`; two commits 17 s apart, the second a rewrite of the first; only the report file changed): Wizard auto (gate row, DECISIONS "SC2c2 gate row") human 5/72, off 43/72, **both gates tripped**; kite 39 / 62 pass; Rogue 38 / 63 identical to MER1-B; 0 boss timeouts; Wizard relic medians `relic` 13.0, `safe` 4.0 (1.0 under band). Not tuned (rule 11): **D69** asked. **qa PASS d870600** (`docs/reviews/2026-12-10-sc2c2-qa.md`): numbers match; Rogue logs identical to MER1-B; the trip is mostly the bot (barely drafts Battlemage cards, 2-5% of damage; never backs off a pack when close), though off still falls 62 -> 43. D69 updated with that; SC2e's first step is subclass drafting in the sim (ROADMAP). SC2c closes with the SC2 docs pass. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **playtester (fresh): SC2 smoke on real data** (SC2d f70aca0, SC2d2 1c5aa05, qa PASS 418ecc8: suite 3527 in 274, 0 failures; 3531 with `sc2d_qa`; hashes unchanged; captures `docs/playtests/img/sc2d/` incl. `real_two`). Then the SC2 docs pass (SC2c1, SC2c2, SC2d, SC2d2), close SC2c/SC2d/SC2d2, tag a playtest build for D69.
+1. **gameplay-dev (fresh): SC2d3** (ROADMAP brief: 3-card pick-time offer fill, reach in short-range card text, `--deck=` with `--subclass=`). Playtester SC2 smoke 738831a: no blocker. Then qa SC2d3, the SC2 docs pass (SC2c1, SC2c2, SC2d, SC2d2, SC2d3, smoke), close SC2c/SC2d*, tag a playtest build for D69.
 2. SC2e waits on D69 (default A: the director's play; its first step is subclass drafting in the sim).
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** playtester (SC2 smoke), then tech-writer (SC2 docs pass).
+**Next role:** gameplay-dev (SC2d3), then qa, then tech-writer (SC2 docs pass).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -44,6 +44,7 @@ Last updated: 2026-12-10 (SC2c2 qa PASS d870600: Wizard auto gates tripped, most
 - SC2c2 (e8168a8, 2606cfe; qa PASS d870600): SIM1 rows with the Battlemage (CHANGELOG: numbers from the report; Rogue identical; two Wizard gates tripped on auto, reported, nothing tuned). No README change.
 
 ## Known issues
+- **SC2 smoke (738831a), for the director's Battlemage play:** Closing Ward's nova disc is large and bright, and stacked numbers and tags hide the fight in a crowd; the boss HUD and card slots show through the pick and offer dim; Hands-On Approach shows as a bare "HA" tile. Not seen: the "at least N enemies within R m" wording live, Hazard pay felt.
 - **SC2d qa nits (418ecc8), for the first ux sitting after SC3 ships a second subclass:** two-option pick peek 8.9 px at 1152x648 (target ~11; DECISIONS "SC2d qa triage"); new `run_ui` keys not in `DEFAULT_RUN_UI`/schema; pick panel sits low with an empty band above (playtester to judge). Offer model derives `subclass_id` from the pool (`RunChoices.gd:233`; gameplay-dev one-liner). Not verified: a real gamepad A press.
 - **SC2c1 qa nits (3e342e5):** Closing Ward's and Spiteful Ward's summaries don't mention the nova (SC2d); a misnamed per-trigger test and a vacuous assert in `sc2c1_battlemage`; Battlemage bot loses `-Stance auto` wins 10/12 vs kite 11/12 (smoke, ungated).
 - **SC2b2 qa nits (01e8fd2), for SC2c:** N1 `RelicManager._exit_tree` doesn't strip modifiers from a surviving player (harmless while the player is rebuilt each room); N2 a modifier `condition` accepts only `enemies_within`; N3 a freed caster can't be passed to `EnemyProximity.condition_met` (RelicManager guards it). Roster-scan cost with many enemies unmeasured.

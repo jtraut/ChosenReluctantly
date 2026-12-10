@@ -370,28 +370,47 @@ func _build_subclass(opt: Dictionary, extra: Dictionary, enabled: bool, inner_wi
 	var small_size: int = int(sizes[2])
 	var body_color: Color = _text_color(enabled, Color.html(String(_cfg["prompt_text_color"])))
 	var title_color: Color = Color.html(String(_cfg["prompt_title_color"]))
+	# SC2d2: a wide panel (a lone pick) is two columns, the passive on the left and the card peek on the right, so it is half as tall and the screen does not
+	# have to shrink it. A narrow one (2 to 4 panels) stays a single column.
+	var two_columns: bool = is_two_column(inner_width / maxf(_scale, 0.01), _cfg)
+	var gap: float = 14.0 * _scale
+	var left_width: float = inner_width
+	var right_width: float = inner_width
+	var left: VBoxContainer = _inner
+	var right: VBoxContainer = _inner
+	if two_columns:
+		left_width = (inner_width - gap) * 0.5
+		right_width = left_width
+		var columns := HBoxContainer.new()
+		columns.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		columns.add_theme_constant_override("separation", roundi(gap))
+		_inner.add_child(columns)
+		left = _column_box(left_width, 4.0 * _scale)
+		right = _column_box(right_width, 4.0 * _scale)
+		columns.add_child(left)
+		columns.add_child(right)
 	var side_name: String = String(opt.get("side_name", ""))
 	side_tag = _badge(side_name, small_size, enabled) if String(opt.get("side", "")) == "class" else _outlined_tag(side_name, small_size, enabled)
 	side_tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_inner.add_child(side_tag)
+	left.add_child(side_tag)
 	title_label = _label(String(opt.get("name", opt.get("label", ""))), title_size, _text_color(enabled, Color.html("#ffffff")), true)
-	title_label.custom_minimum_size.x = inner_width
-	_inner.add_child(title_label)
+	title_label.custom_minimum_size.x = left_width
+	left.add_child(title_label)
 	var concept: String = String(opt.get("concept", ""))
 	if concept != "":
 		concept_label = _label(concept, small_size, _text_color(enabled, Color.html(String(_cfg["option_flavor_color"]))), true)
-		concept_label.custom_minimum_size.x = inner_width
-		_inner.add_child(concept_label)
+		concept_label.custom_minimum_size.x = left_width
+		left.add_child(concept_label)
 	var passive_head: Label = _label(String(texts.get("passive_label", "")), small_size, title_color, false)
-	_inner.add_child(passive_head)
+	left.add_child(passive_head)
 	detail_label = _label(keep_units(String(opt.get("detail", ""))), body_size, body_color, true)
-	detail_label.custom_minimum_size.x = inner_width
-	_inner.add_child(detail_label)
+	detail_label.custom_minimum_size.x = left_width
+	left.add_child(detail_label)
 	var peek: Array = opt.get("peek", [])
 	if not peek.is_empty():
 		var peek_head: Label = _label(String(texts.get("peek_label", "")), small_size, title_color, true)  # SC2d: wraps (the wording is a sentence now)
-		peek_head.custom_minimum_size.x = inner_width
-		_inner.add_child(peek_head)
+		peek_head.custom_minimum_size.x = right_width
+		right.add_child(peek_head)
 		for entry: Variant in peek:
 			var card_opt: Dictionary = entry
 			var row := VBoxContainer.new()
@@ -402,21 +421,37 @@ func _build_subclass(opt: Dictionary, extra: Dictionary, enabled: bool, inner_wi
 			head.add_theme_constant_override("separation", roundi(6.0 * _scale))
 			var name_label: Label = _label(String(card_opt.get("label", "")), small_size, body_color, true)
 			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			name_label.custom_minimum_size.x = inner_width * 0.5
+			name_label.custom_minimum_size.x = right_width * 0.5
 			head.add_child(name_label)
 			var slot_label: Label = _label(String(card_opt.get("slot_name", "")), small_size - 2, title_color, false)
 			slot_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			head.add_child(slot_label)
 			row.add_child(head)
 			var line: Label = _label(keep_units(String(card_opt.get("detail", ""))), small_size - 1, _text_color(enabled, Color.html(String(_cfg["option_flavor_color"]))), true)
-			line.custom_minimum_size.x = inner_width
+			line.custom_minimum_size.x = right_width
 			row.add_child(line)
-			_inner.add_child(row)
+			right.add_child(row)
 			peek_rows.append(row)
 	if enabled:
 		hint_label = _label(String(texts.get("pick_hint", "Enter")), small_size, Color.html(String(_cfg["option_focus_color"])), false)
 		hint_label.modulate.a = 0.0
-		_inner.add_child(hint_label)
+		left.add_child(hint_label)
+
+
+## SC2d2 (pure): true when a subclass panel's inner width (at the 720p reference, before the UI scale) is wide enough for two columns
+## (data run_ui.subclass_two_column_min_inner). 0 or no key means never.
+static func is_two_column(inner_width_ref: float, cfg: Dictionary) -> bool:
+	var min_inner: float = float(cfg.get("subclass_two_column_min_inner", 0.0))
+	return min_inner > 0.0 and inner_width_ref >= min_inner
+
+
+func _column_box(width: float, separation: float) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.custom_minimum_size.x = width
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", roundi(separation))
+	return box
 
 
 # --- MAP4 ux: the event choice's outcome lines --------------------------------------------------------------

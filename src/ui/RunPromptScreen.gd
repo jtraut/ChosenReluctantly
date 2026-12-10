@@ -609,6 +609,10 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 	options_box.add_theme_constant_override("v_separation", gap)
 	footer_box.add_theme_constant_override("separation", gap)
 	var numbered: int = 0
+	var subclass_count: int = 0
+	for counted: Variant in options:
+		if String((counted as Dictionary).get("kind", "")) == "subclass":
+			subclass_count += 1
 	var subclass_ctx: Dictionary = {}
 	var subclass_texts: Dictionary = RunConfig.ui().get("subclass", {})
 	var shop_width: float = _shop_tile_width(options, cfg, s) if _layout == "shop" else 0.0
@@ -634,10 +638,12 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 				width = float(cfg["option_card_width"])
 			RunOptionCard.Look.SKIP_FREE:
 				width = float(cfg["option_reject_width"])
+				if kind == "subclass_skip" and subclass_count >= 1 and subclass_count <= 2:
+					width = float(cfg.get("option_subclass_skip_wide_width", width))  # SC2d2: a lone or paired pick has the room, and its skip text fits on fewer lines
 			RunOptionCard.Look.RELIC_CELL:
 				width = float(cfg.get("relic_cell_width", cfg["option_cell_width"]))
 			RunOptionCard.Look.SUBCLASS:
-				width = float(cfg.get("option_subclass_width", cfg["option_card_width"]))
+				width = subclass_width(cfg, subclass_count)
 			RunOptionCard.Look.SHOP:
 				width = shop_width if shop_row_of(kind) != "service" else float(cfg.get("shop_service_width", 360))
 		var index: int = -1  # no number badge on an option any more
@@ -710,6 +716,15 @@ func _fill_options(options: Array, content: Dictionary = {}) -> void:
 			keys_label.text = String(merchant_texts.get("discount_note", "")) % roundi(discount * 100.0)
 			hint_count = 2
 	keys_label.visible = keys_label.text != "" and hint_count > 1 and not (_layout == "cells" and _scrolls())  # UX3: a long give-up list gives the height to its relics (the Cancel button and the highlight say the rest)
+
+
+## SC2d2: the width of a subclass panel (pure). One or two panels are wider (data run_ui.option_subclass_wide_widths, by count - 1) so the long text wraps in
+## fewer lines and the panel does not shrink to fit the height; three or more keep option_subclass_width.
+static func subclass_width(cfg: Dictionary, count: int) -> float:
+	var wide: Array = cfg.get("option_subclass_wide_widths", [])
+	if count >= 1 and count <= wide.size():
+		return float(wide[count - 1])
+	return float(cfg.get("option_subclass_width", cfg["option_card_width"]))
 
 
 ## The width of one shop tile: two columns (relics left, cards right), at the data width or narrower when the window is too narrow for both.

@@ -2405,6 +2405,7 @@ Five sittings, run in order, each smaller than MAP3b's. SC2a-SC2c ship engine wo
 - **The Rogue rows stay byte-identical through SC2c.** The Rogue holds no subclass yet, and Hands-On Approach is Wizard-only. If a Rogue row or the Rogue's boss-relic draw moves, class gating leaks: that's a defect, not a balance change.
 
 - [ ] **SC2a, the bot's close stance (gameplay-dev, one sitting, under about 60 tool calls). No content. `safe to chain`** (bot tooling and two model fields; nothing a player sees changes).
+  - **Status 2026-12-09: built 881ad1a, 7bdead4, be3bbfe; qa PASS 50ba4ff** (`docs/reviews/2026-12-09-sc2a-qa.md`; suite 3449 in 266, 0 failures, 3454 in 267 with `sc2a_qa`; hashes unchanged; gate 54.1% in range, close 9/12 wins vs kite 11/12, the baseline for SC2c). Done at the docs pass with SC2b's.
   - **Goal:** the sim can measure a Wizard that fights up close, so SC2c's Battlemage rows mean something. BUILD_DEPTH W-D "Bot": the kiting bot can't measure a melee build.
   - **Starting point:** `tools/wave_sim.gd` already has `-WizardNoKite` (`--wizard-no-kite`, W1b): a ranged class uses the Rogue bot's numbers (back off inside 2.3 m, close in beyond 4.5 m, crowd radius 3 m). `PlanPolicy` already casts an attack card only when an enemy is inside its preview area (`SlotSynergy.enemy_in_area`), so short-range bursts should need no policy change: **confirm that, don't rewrite it.** `_is_ranged_class()` reads the player's light attack shape, so a melee light (SC2b's override relic) drops kiting by itself.
   - **Acceptance:**

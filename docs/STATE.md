@@ -7,19 +7,19 @@ Last updated: 2026-12-09 (SC2 briefed; STAT0 waits on D65-D68). STATE holds only
 
 ## In progress
 - **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1.
-- **SC2 (Battlemage) is briefed** in ROADMAP ("SC2, Battlemage": SC2a, SC2b1, SC2b2, SC2c, SC2d, SC2e). SC2a built (881ad1a, 7bdead4, be3bbfe; Remaining: none; gate 54.1% in range, pass); qa next. Nothing is half done. The repo runs.
+- **SC2 (Battlemage) is briefed** in ROADMAP ("SC2, Battlemage": SC2a, SC2b1, SC2b2, SC2c, SC2d, SC2e). SC2a built and qa PASS (50ba4ff); its docs pass rides with SC2b's. SC2b1 with gameplay-dev. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **qa: SC2a review** (built 881ad1a..be3bbfe). No playtest. Docs pass with SC2b's: README `-Stance close|kite|auto`, the `proximity`/`PROXIMITY`/`HIT EVENTS BY CARD`/`SUBCLASS PICKS` lines, `-Suite sc2a_stance`, `src/debug/BotStance.gd` and `SubclassTally.gd` for ARCHITECTURE.
+1. **gameplay-dev: SC2b1** (attack-override relic hook, subclass relic weight; fixtures only). Then qa, then SC2b2. Docs pass after SC2b2 covers SC2a+SC2b: README `-Stance close|kite|auto`, the `proximity`/`PROXIMITY`/`HIT EVENTS BY CARD`/`SUBCLASS PICKS` lines, `-Suite sc2a_stance`, `src/debug/BotStance.gd` and `SubclassTally.gd` for ARCHITECTURE.
 2. Then SC2b1 -> SC2b2 -> SC2c -> SC2d (ux) -> qa, smoke, the SC2 docs pass. SC2e waits for the director's play.
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** qa (SC2a), then gameplay-dev (SC2b1).
+**Next role:** gameplay-dev (SC2b1).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
-- **Suite after SC1c (qa 851bdb0): 3439, 0 failures.**
+- **Suite after SC2a (qa 50ba4ff): 3449 in 266, 0 failures; 3454 in 267 with `sc2a_qa`.** SC2a stance gate (`wizard-ward-battlemage -Plan`, seeds 1-12): close 54.1% in range, 13.3% 2+ within 3 m, 9/12 wins; kite 10.4% / 6.2% / 11/12.
 
 ## Older baselines (BAL1 qa 434f492, 2026-11-29; MER1-B rows below supersede SIM1 and the medians)
 - **After MER1-A (MER1-B, 72 runs):** SIM1 human Rogue 38, Wizard 32; off Rogue 63 (floor 62), Wizard 61 (floor 60). Relic medians `relic` 15.0 / 14.0, `safe` 5.0 / 5.0, `first` 8.5 / 9.0 (Rogue / Wizard). Leftover money (off): `relic` 24 / 24, `first` 419 / 431, `safe` 332 / 356. Map sweep 1001-4000 worst attempts 275 / 313 / 486. Map-on golden 3529191576.

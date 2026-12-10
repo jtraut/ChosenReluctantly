@@ -10,12 +10,12 @@ Last updated: 2026-12-10 (SC2c2 qa PASS d870600: Wizard auto gates tripped, most
 - **SC2 (Battlemage):** SC2a, SC2b1, SC2b2 closed 2026-12-10 (docs pass 719f42c). SC2c1 done (qa PASS 176f7bd; suite 3520, 0 failures). **SC2c2 report committed e8168a8 + 2606cfe** (`docs/reviews/2026-12-10-sc2c2-sim.md`; two commits 17 s apart, the second a rewrite of the first; only the report file changed): Wizard auto (gate row, DECISIONS "SC2c2 gate row") human 5/72, off 43/72, **both gates tripped**; kite 39 / 62 pass; Rogue 38 / 63 identical to MER1-B; 0 boss timeouts; Wizard relic medians `relic` 13.0, `safe` 4.0 (1.0 under band). Not tuned (rule 11): **D69** asked. **qa PASS d870600** (`docs/reviews/2026-12-10-sc2c2-qa.md`): numbers match; Rogue logs identical to MER1-B; the trip is mostly the bot (barely drafts Battlemage cards, 2-5% of damage; never backs off a pack when close), though off still falls 62 -> 43. D69 updated with that; SC2e's first step is subclass drafting in the sim (ROADMAP). SC2c closes with the SC2 docs pass. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **ux-designer (fresh): SC2d** (ROADMAP brief, pick-screen polish with the real Battlemage).
-2. Then -> qa, playtester smoke on real data, the SC2 docs pass, tag a playtest build. SC2e waits on D69 (default A: the director's play).
+1. **qa (fresh): SC2d review** (built f70aca0: subclass line, skip wording by act, peek label, `subclass_id`/`concept` read from models, gamepad A on `ui_accept`; captures `docs/playtests/img/sc2d/`; suites sc2d_pick_polish 5, sc1c_qa 7, sc1c_subclass_screen 11, sc1b_qa 14, sc1b_subclass_pick 15; full suite not run). **SC2d Remaining (f70aca0):** peek text about 7-8 px at 1152x648 on a one-option pick (panel scales to ~0.58): a wider one/two-option layout in `RunPromptScreen.gd`/`RunOptionCard.gd`, re-capture; game-lead schedules it as SC2d2 (ux, small) before the playtest tag. Gameplay gap: the offer model still derives `subclass_id` from the pool (`RunChoices.gd:233`, shared pools misname); later gameplay-dev one-liner.
+2. Then SC2d2 (ux) -> -> qa, playtester smoke on real data, the SC2 docs pass, tag a playtest build. SC2e waits on D69 (default A: the director's play).
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** ux-designer (SC2d).
+**Next role:** qa (SC2d review), then ux-designer (SC2d2, peek text).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

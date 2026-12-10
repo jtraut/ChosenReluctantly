@@ -184,6 +184,7 @@ There's no event bus today (§1). BD1 adds a **`CombatEvents` autoload** (its ca
 - **`RelicManager`** (a child of the run, not an autoload) holds the run's relics, adds their `modifiers` at room start, and connects their triggers to the relay.
 - **Recursion guard:** relic-triggered damage has `origin = relic:<id>`. Triggers ignore events whose origin is a relic unless the filter says `"allow_relic_origin": true`, and the chain depth is capped at 1. So a burn explosion that applies Burn can't loop forever.
 - `internal_cooldown` per trigger stops a relic from firing 30 times in one frame when it doesn't need to.
+- `cooldown_group` (optional string, SC2c1 b765841): triggers on the same relic or buff with the same group share one `internal_cooldown` timer (Closing Ward's three novas). Technical schema note, no design change.
 - **Cards can use triggers too** (later): the same block on a buff ("for 6 s, when an enemy dies...") so one mechanic serves both.
 
 ### 4.4 Reset, saving, HUD

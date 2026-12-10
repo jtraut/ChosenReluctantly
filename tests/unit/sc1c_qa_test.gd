@@ -175,7 +175,9 @@ func test_showing_the_pick_and_the_named_offer_draws_no_global_random_number() -
 	var model: Dictionary = {"choice": "reward", "offer_rarity": "subclass", "title": "x", "line": "y", "options": [], "rejects_remaining": 3, "rejects_max": 3}
 	var card_options: Array = []
 	for suffix: String in ["a", "b", "c"]:
-		card_options.append(RunChoices.card_option("card:test_long_rogue_a_%s" % suffix, "card", "test_long_rogue_a_%s" % suffix, RunChoices.shipped_context([])))
+		var card_option: Dictionary = RunChoices.card_option("card:test_long_rogue_a_%s" % suffix, "card", "test_long_rogue_a_%s" % suffix, RunChoices.shipped_context([]))
+		card_option["subclass_id"] = SubclassDatabase.ids()[0]
+		card_options.append(card_option)
 	model["options"] = card_options
 	var named: Dictionary = SubclassPeek.named_offer_texts(model, RunConfig.ui()["subclass"])
 	assert_bool(named.is_empty()).is_false()
@@ -183,15 +185,12 @@ func test_showing_the_pick_and_the_named_offer_draws_no_global_random_number() -
 	assert_array(actual).is_equal(expected)
 
 
-func test_the_card_offer_name_inference_in_ambiguous_cases() -> void:
-	# Characterisation (not a defect on shipped data, which has no subclass): the name comes from the FIRST offered card's pool, matched to the FIRST subclass id owning that pool.
-	# VALID_DIR has test_assassin and test_cleric on one pool, so a pick of the cleric would be named "Test Assassin". And a first card from a pool no subclass owns ends the search with no name.
-	var template: Dictionary = CardDatabase.get_card("rogue_quick_slash").duplicate(true)
-	template["id"] = "test_rogue_assassin_a"
-	template["pool"] = "test_rogue_assassin"
-	CardDatabase._cards["test_rogue_assassin_a"] = template
+func test_the_card_offer_name_reads_subclass_id_from_the_model() -> void:
+	# SC2d: the name comes from the model's `subclass_id` (SC2a), so two subclasses on one pool no longer name the wrong one, and a card with no subclass id keeps the model's words.
 	assert_array(SubclassDatabase.load_all(VALID_DIR, _pools())).is_empty()
 	assert_str(SubclassDatabase.pool_of("test_cleric")).is_equal(SubclassDatabase.pool_of("test_assassin"))
-	assert_str(SubclassPeek.subclass_of_card("test_rogue_assassin_a")).is_equal("test_assassin")  # also what a cleric pick's offer would resolve to
-	var model: Dictionary = {"choice": "reward", "offer_rarity": "subclass", "options": [{"card_id": "rogue_quick_slash"}, {"card_id": "test_rogue_assassin_a"}]}
-	assert_dict(SubclassPeek.named_offer_texts(model, RunConfig.ui()["subclass"])).is_empty()  # first card unowned by any subclass: later cards are not tried
+	var texts: Dictionary = RunConfig.ui()["subclass"]
+	var model: Dictionary = {"choice": "reward", "offer_rarity": "subclass", "options": [{"card_id": "x", "subclass_id": "test_cleric"}]}
+	assert_str(String(SubclassPeek.named_offer_texts(model, texts)["title"])).contains("Test Cleric")
+	model["options"] = [{"card_id": "x", "subclass_id": ""}]
+	assert_dict(SubclassPeek.named_offer_texts(model, texts)).is_empty()

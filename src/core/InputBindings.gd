@@ -14,6 +14,29 @@ var last_conflicts: Array[String] = []
 
 func _enter_tree() -> void:
 	load_bindings(BINDINGS_PATH)
+	add_menu_gamepad_accept()
+
+
+## SC2d: the gamepad's A (bottom face button) confirms menus through the built-in `ui_accept`, which keeps its keys. data/input_bindings.json binds no gamepad button, so A is free of combat actions;
+## `add_menu_gamepad_accept` refuses to add it if any other action ever holds it. Safe to call twice.
+func add_menu_gamepad_accept() -> bool:
+	if not InputMap.has_action(&"ui_accept"):
+		return false
+	for action: StringName in InputMap.get_actions():
+		if action == &"ui_accept":
+			continue
+		for event: InputEvent in InputMap.action_get_events(action):
+			if event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == JOY_BUTTON_A:
+				if not String(action).begins_with("ui_"):
+					push_warning("InputBindings: gamepad A is bound to '%s'; not adding it to ui_accept" % action)
+					return false
+	for event: InputEvent in InputMap.action_get_events(&"ui_accept"):
+		if event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == JOY_BUTTON_A:
+			return true
+	var accept := InputEventJoypadButton.new()
+	accept.button_index = JOY_BUTTON_A
+	InputMap.action_add_event(&"ui_accept", accept)
+	return true
 
 
 func load_bindings(path: String) -> void:

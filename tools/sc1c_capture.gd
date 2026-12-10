@@ -2,6 +2,7 @@ extends Node
 ## SC1c capture: the subclass pick and its card offer from the SC1a/SC1b test fixtures, injected test-only (no shipped data is touched, nothing is written).
 ## Needs a renderer. Run:
 ##   godot --path . res://tools/Sc1cCapture.tscn -- --size=1152x648 --mode=three --out=docs/playtests/img/sc1c/three_1152x648.png
+## SC2d real-data modes (shipped Battlemage, nothing injected): real_act1, real_act2 (the pick with its skip at that act), real_offer (the card offer after picking it).
 ## Modes: three (act 1, three options, no skip), one (the Wizard's single option plus the skip), four (three plus a fabricated fourth, layout check), offer (the pick-time card offer).
 
 const VALID_DIR := "res://tests/fixtures/subclasses_valid"
@@ -22,18 +23,20 @@ func _ready() -> void:
 		elif arg.begins_with("--out="):
 			out = arg.substr(6)
 	var pools: Dictionary = SubclassDatabase.shipped_pools()
-	pools["test_rogue_assassin"] = {"kind": "subclass", "parent": "rogue", "display_name": "Test Assassin", "frame_color": "#d9b48a"}
-	pools["test_fire_pyro"] = {"kind": "subclass", "parent": "fire", "display_name": "Test Pyro", "frame_color": "#ff6a1f"}
-	pools["test_wizard_arcanist"] = {"kind": "subclass", "parent": "wizard", "display_name": "Test Arcanist", "frame_color": "#8a9ad9"}
-	var template: Dictionary = CardDatabase.get_card("rogue_quick_slash").duplicate(true)
-	for pool: String in FIXTURE_POOLS:
-		for suffix: String in ["a", "b", "c", "d"]:
-			var card: Dictionary = template.duplicate(true)
-			card["id"] = "%s_%s" % [pool, suffix]
-			card["name"] = "%s %s" % [String(pools[pool]["display_name"]), suffix.to_upper()]
-			card["pool"] = pool
-			CardDatabase._cards[String(card["id"])] = card
-	SubclassDatabase.load_all(WIZARD_DIR if mode == "one" else VALID_DIR, pools)
+	var real: bool = mode.begins_with("real")
+	if not real:
+		pools["test_rogue_assassin"] = {"kind": "subclass", "parent": "rogue", "display_name": "Test Assassin", "frame_color": "#d9b48a"}
+		pools["test_fire_pyro"] = {"kind": "subclass", "parent": "fire", "display_name": "Test Pyro", "frame_color": "#ff6a1f"}
+		pools["test_wizard_arcanist"] = {"kind": "subclass", "parent": "wizard", "display_name": "Test Arcanist", "frame_color": "#8a9ad9"}
+		var template: Dictionary = CardDatabase.get_card("rogue_quick_slash").duplicate(true)
+		for pool: String in FIXTURE_POOLS:
+			for suffix: String in ["a", "b", "c", "d"]:
+				var card: Dictionary = template.duplicate(true)
+				card["id"] = "%s_%s" % [pool, suffix]
+				card["name"] = "%s %s" % [String(pools[pool]["display_name"]), suffix.to_upper()]
+				card["pool"] = pool
+				CardDatabase._cards[String(card["id"])] = card
+		SubclassDatabase.load_all(WIZARD_DIR if mode == "one" else VALID_DIR, pools)
 	var container := SubViewportContainer.new()
 	container.stretch = false
 	add_child(container)
@@ -45,10 +48,21 @@ func _ready() -> void:
 	sub.add_child(screen)
 	await _wait(0.3)
 	var deck: Array[String] = []
-	var state: RunState = RunState.new_run(1, deck, 3, "wizard" if mode == "one" else "rogue")
+	var state: RunState = RunState.new_run(1, deck, 3, "wizard" if (mode == "one" or real) else "rogue")
 	var ctx: Dictionary = RunChoices.shipped_context([])
-	ctx["pool_defs"] = pools
-	if mode == "offer":
+	if not real:
+		ctx["pool_defs"] = pools
+	if mode == "real_act2":
+		state.act = 2
+	if mode == "real_offer":
+		var cards: Array[String] = SubclassPeek.peek_ids(SubclassDatabase.pool_of("battlemage"), 3)
+		state.offer = cards
+		state.offer_rarity = RunState.OFFER_SUBCLASS
+		state.pending = RunState.PENDING_REWARD
+	elif real:
+		state.offer = ["battlemage"]
+		state.pending = RunState.PENDING_SUBCLASS
+	elif mode == "offer":
 		state.offer = ["test_rogue_assassin_a", "test_rogue_assassin_b", "test_rogue_assassin_c"]
 		state.offer_rarity = RunState.OFFER_SUBCLASS
 		state.pending = RunState.PENDING_REWARD

@@ -189,21 +189,22 @@ func test_the_peek_is_fixed_by_rarity_then_id_and_draws_no_rng() -> void:
 	assert_int(randi()).is_equal(next_expected)  # the global generator did not move
 	assert_int(state.stream_index()).is_equal(stream_before)
 	assert_int((enriched["peek"] as Array).size()).is_equal(3)
-	assert_str(String(enriched["concept"])).is_not_empty()  # read from SubclassDatabase: the model has none
+	assert_str(String(enriched["concept"])).is_equal(String(option["concept"]))  # SC2d: read from the model, not looked up
+	assert_str(String(enriched["concept"])).is_not_empty()
 	assert_str(String(enriched["name"])).is_equal("Test Assassin")
 
 
 func test_the_card_offer_names_the_new_subclass() -> void:
 	_load(VALID_DIR)
 	var texts: Dictionary = RunConfig.ui()["subclass"]
-	var model: Dictionary = {"choice": "reward", "offer_rarity": "subclass", "options": [{"card_id": "test_rogue_assassin_a"}, {"card_id": ""}]}
+	var model: Dictionary = {"choice": "reward", "offer_rarity": "subclass", "options": [{"card_id": "test_rogue_assassin_a", "subclass_id": "test_assassin"}, {"card_id": ""}]}
 	var named: Dictionary = SubclassPeek.named_offer_texts(model, texts)
 	assert_str(String(named["title"])).contains("Test Assassin")
 	assert_str(String(named["line"])).contains("Test Assassin")
 	model["offer_rarity"] = "rare"
 	assert_dict(SubclassPeek.named_offer_texts(model, texts)).is_empty()  # an ordinary reward keeps its words
 	model["offer_rarity"] = "subclass"
-	model["options"] = [{"card_id": "rogue_quick_slash"}]
+	model["options"] = [{"card_id": "rogue_quick_slash", "subclass_id": ""}]
 	assert_dict(SubclassPeek.named_offer_texts(model, texts)).is_empty()  # no subclass holds the card: the model's words stand
 
 

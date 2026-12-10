@@ -389,7 +389,9 @@ func _build_subclass(opt: Dictionary, extra: Dictionary, enabled: bool, inner_wi
 	_inner.add_child(detail_label)
 	var peek: Array = opt.get("peek", [])
 	if not peek.is_empty():
-		_inner.add_child(_label(String(texts.get("peek_label", "")), small_size, title_color, false))
+		var peek_head: Label = _label(String(texts.get("peek_label", "")), small_size, title_color, true)  # SC2d: wraps (the wording is a sentence now)
+		peek_head.custom_minimum_size.x = inner_width
+		_inner.add_child(peek_head)
 		for entry: Variant in peek:
 			var card_opt: Dictionary = entry
 			var row := VBoxContainer.new()

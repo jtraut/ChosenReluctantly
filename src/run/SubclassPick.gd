@@ -72,9 +72,32 @@ static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 	if skip_allowed(state):
 		var skip: Dictionary = RunChoices.blank_option(SKIP_ID, "subclass_skip")
 		skip["label"] = String(texts.get("skip_label", "Skip"))
-		skip["detail"] = String(texts.get("skip_detail", ""))
+		skip["detail"] = skip_detail(state, texts)
 		out.append(skip)
 	return out
+
+
+## SC2d: the act of the next configured pick after `act` (0 when this is the last one). `picks` overrides the shipped config (tests).
+static func next_pick_act(act: int, picks: Array = []) -> int:
+	var table: Array = picks if not picks.is_empty() else RunConfig.get_config().get("subclass_picks", [])
+	var best: int = 0
+	for entry: Variant in table:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var after: int = int((entry as Dictionary).get("after_act", 0))
+		if after > act and (best == 0 or after < best):
+			best = after
+	return best
+
+
+## SC2d: the skip's wording by act, from data (ui.subclass skip_detail_again / skip_detail_final): "offered again after act N" while a later pick is configured, else "this run". Falls back to `skip_detail`.
+static func skip_detail(state: RunState, texts: Dictionary, picks: Array = []) -> String:
+	var next_act: int = next_pick_act(state.act, picks)
+	if next_act > 0 and texts.has("skip_detail_again"):
+		return String(texts["skip_detail_again"]) % next_act
+	if next_act == 0 and texts.has("skip_detail_final"):
+		return String(texts["skip_detail_final"])
+	return String(texts.get("skip_detail", ""))
 
 
 ## The pick's title and line (data: ui.subclass).

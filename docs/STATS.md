@@ -82,7 +82,8 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 3. **Status ticks don't crit** (Bleed, Burn). DoT builds scale through their own status stats, which keeps the two build styles apart.
 4. **No draw at 0%.** The crit roll uses its own Player RNG (`crit_rng`, seeded like `status_rng`) and **draws nothing when the chance is 0**, so every hash holds until content gives crit.
 5. **Base crit is 0% for every class.** PoE's 5% base would move every SIM row and hash for a stat nothing builds into yet.
-6. **A crit reads:** a bigger, yellow damage number with a "!" and a short extra hit-stop (§7.1). It never uses colour alone.
+6. **Crit damage adds in points:** +50% crit damage takes `crit_mult` from 150% to 200%, not x1.5.
+7. **A crit reads:** a bigger, yellow damage number with a "!" and a short extra hit-stop (§7.1). It never uses colour alone.
 
 **No player elemental resistance** until an enemy deals elemental damage. Every enemy attack is physical today, so it would be a dead stat.
 
@@ -164,7 +165,10 @@ Rules:
 
 **RNG:** drop and affix rolls use a new stream (the run seed and `stream_index()`, with its own salt), so no existing stream moves.
 
-**Power budget (the gear gate):** a full set of three act-2 rares (a "geared" preset) may lift the sims' off rows by no more than the META6 `mid` account does over `empty`. That keeps gear about as strong as a mid-game tree spend, not on top of it.
+**Power budget (the gear gate):**
+- A full set of three act-2 rares on an otherwise empty account (a "geared" preset) **may not beat the META6 `early` account's human rows** (Rogue 34, Wizard 30 of 36 today), measured the same way (36 runs, `-Route first`, seeds 1/13/25).
+- That keeps a decent gear set about as strong as an early tree spend, not on top of it.
+- The `mid` and off rows can't serve as the gate: they already sit at or near 36/36.
 
 Options for D67:
 - **A (recommended):** drops in a run, kept win or lose, equipped at HQ.
@@ -178,7 +182,7 @@ D64 = A already gives the Assassin its kit: a Movement-card dash marks the enemi
 | Option | Passive | For | Against |
 |---|---|---|---|
 | A | +30% damage to an isolated enemy (no other enemy within 4 m), as BUILD_DEPTH §15.3 sketched | No crit dependency; cheap. | Unused by the new crit stat; "isolated" is rare in a pack. |
-| **B (recommended)** | **+15% crit chance and +50% crit damage on card hits** | GDD §6's first version; makes the crit stat a build path; works on every target and with any gear; no bot cost. | Adds variance to a burst kit (by design). |
+| **B (recommended)** | **+15% crit chance and +50 points of crit damage (150% -> 200%) on card hits** | GDD §6's first version; makes the crit stat a build path; works on every target and with any gear; no bot cost. | Adds variance to a burst kit (by design). |
 | C | +25% crit chance against isolated enemies | Keeps the identity. | Both A's and B's downsides at once. |
 
 **How the mark reads beside crits (under B):**

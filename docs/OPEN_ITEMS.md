@@ -26,7 +26,7 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D69.
 
-**The stat and gear design (`docs/STATS.md`, about a 10-minute read).** Short version: crit chance and crit damage join the sheet (from trees, gear, relics and the Assassin, not from Company Benefits); a character sheet on HQ and the pause screen; three gear slots (Weapon, Outfit, Accessory) with common/rare/legendary items, where legendaries change how a card or slot behaves; and enemy and hit-feel work for the gaps you named. Reply "STATS ok" (with any changes) to approve it. Nothing in it is built before that, except SC2.
+**The stat and gear design (`docs/STATS.md`, about a 10-minute read).** Short version: crit chance and crit damage join the sheet (from trees, gear, relics and the Assassin, not from Company Benefits); a character sheet on HQ and the pause screen; three gear slots (Weapon, Outfit, Accessory) with common/rare/legendary items, where legendaries change how a card or slot behaves; and enemy and hit-feel work for the gaps you named. Reply "STATS ok" (with any changes) to approve it. Nothing in it is built before that, except SC2. **One ordering call inside it:** the fix for "it felt easy" (MD1) now comes after the new enemies and hit-feel work, so the new enemies don't undo the difficulty tuning. That's later than planned. Say if you want MD1 sooner.
 
 - **D65. What does "pace and density" mean to you?** Your GDD rule says "fewer, more impactful enemies".
   - **A (recommended): faster fights.** Shorter rooms, enemies that attack sooner and die a bit faster, about the same number of them. Keeps your rule.
@@ -42,7 +42,7 @@ Next new number: D69.
   - C: found and equipped mid-run, then kept. The most ARPG-like, but it adds a mid-run menu and stacks gear on top of the run.
 - **D68. The Assassin's passive** (your ambush mark from D64 ships with it either way).
   - A: +30% damage to an enemy with no other enemy near it.
-  - **B (recommended): crits.** +15% crit chance and +50% crit damage on card hits, the GDD's first idea. It makes crit gear and crit tree nodes a real Assassin build.
+  - **B (recommended): crits.** +15% crit chance, and crits deal 200% instead of 150%, on card hits. That's the GDD's first idea. It makes crit gear and crit tree nodes a real Assassin build.
   - C: +25% crit chance against isolated enemies only.
 
 ## Needs your eyes

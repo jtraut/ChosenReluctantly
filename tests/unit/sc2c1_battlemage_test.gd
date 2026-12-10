@@ -141,7 +141,7 @@ func test_each_damage_card_is_fifteen_percent_over_its_ranged_comparable() -> vo
 		assert_float(_cast(id)).override_failure_message("%s vs %s" % [id, COMPARABLE[id]]).is_greater_equal(comparable * 1.15 - 0.000001)
 
 
-func test_the_closing_ward_has_its_three_triggers_and_a_half_second_cooldown_each() -> void:
+func test_the_closing_ward_has_three_triggers_sharing_one_half_second_nova_cooldown_group() -> void:
 	var buff: Dictionary = (_card("battlemage_closing_ward")["effects"][0] as Dictionary)["params"]
 	var triggers: Array = buff["triggers"]
 	assert_int(triggers.size()).is_equal(3)
@@ -299,16 +299,14 @@ func test_each_trigger_waits_half_a_second_but_two_causes_can_both_fire_inside_i
 	assert_int(fired.size()).is_equal(4)
 
 
-func test_a_trigger_without_a_cooldown_group_keeps_its_own_cooldown() -> void:
-	var made: Array = _ward()
-	var manager: RelicManager = made[0]
-	var fired: Array[String] = made[1]
+func test_cooldown_group_is_optional_and_must_be_a_non_empty_string() -> void:
 	var spec: Dictionary = {"event": "dash_ended", "filter": {}, "internal_cooldown": 0.5, "effects": [{"template": "aoe", "params": {"damage": 1, "damage_type": "neutral", "radius": 1.0}}]}
-	assert_array(RelicSchema.validate({"id": "x", "name": "x", "pool": "neutral", "rarity": "tier1", "sources": ["starter"], "keywords": [], "modifiers": [], "triggers": [spec], "rule_text": "x", "flavor_text": ""}, "")).is_empty()
+	var relic: Dictionary = {"id": "x", "name": "x", "pool": "neutral", "rarity": "tier1", "sources": ["starter"], "keywords": [], "modifiers": [], "triggers": [spec], "rule_text": "x", "flavor_text": ""}
+	assert_array(RelicSchema.validate(relic, "")).is_empty()
 	var bad: Dictionary = spec.duplicate(true)
 	bad["cooldown_group"] = ""
-	assert_array(RelicSchema.validate({"id": "x", "name": "x", "pool": "neutral", "rarity": "tier1", "sources": ["starter"], "keywords": [], "modifiers": [], "triggers": [bad], "rule_text": "x", "flavor_text": ""}, "")).is_not_empty()
-	assert_bool(fired.is_empty() and manager != null).is_true()
+	relic["triggers"] = [bad]
+	assert_array(RelicSchema.validate(relic, "")).is_not_empty()
 
 
 func test_subclass_is_refused_for_another_class() -> void:

@@ -288,6 +288,9 @@ func test_projectile_lane_half_width_is_where_a_real_shot_stops_hitting() -> voi
 			var part: Dictionary = CastPreviewShapes.parts_for_card({"effects": [effect]}, CastPreviewConfig.get_config())[0]
 			var half_width: float = part["half_width"]
 			var along: float = float(part["start_offset"]) + 4.0
+			if params.has("max_range"):
+				# A short-range shot (Double Take, 2.5 m) expires before 4 m: test inside its reach.
+				along = minf(along, float(params["max_range"]) - 0.3)
 			for case: Array in [[half_width - 0.05, true], [half_width + 0.1, false]]:
 				# A fanned shot (yaw_degrees, BD3a) flies along a turned lane: turn the offsets with it.
 				var turned: Vector3 = Vector3(float(case[0]), 0.0, -along).rotated(Vector3.UP, deg_to_rad(float(params.get("yaw_degrees", 0.0))))

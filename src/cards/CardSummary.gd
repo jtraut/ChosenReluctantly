@@ -90,6 +90,8 @@ static func condition_text(condition: Variant, text: Dictionary = {}) -> String:
 			return String(words["hp_below"]) % _num(roundf(float(c.get("fraction", 0.0)) * 100.0))
 		"has_bonus_armor":
 			return String(words.get("has_bonus_armor", ""))
+		"enemies_within":
+			return String(words["enemies_within"]) % [int(c.get("count", 1)), _num(float(c.get("radius", 0.0)))]
 	return ""
 
 

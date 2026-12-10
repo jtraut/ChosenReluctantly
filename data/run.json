@@ -165,7 +165,8 @@
                 "hp_below": "While below %s%% HP",
                 "has_bonus_armor": "While you have bonus armor",
                 "cast_within_slot_count": "If you cast %d cards from your %s slot in the last %s s",
-                "cast_within_tag_count": "If you cast %d %s cards in the last %s s"
+                "cast_within_tag_count": "If you cast %d %s cards in the last %s s",
+                "enemies_within": "With %d+ enemies within %s m"
             },
             "scale": { "self_stacks": "+%s per %s", "deck_count": "+%s per %s card in your deck", "max": "(up to +%s)", "consume": "uses up your %s" },
             "condition_line": "%s: %s"

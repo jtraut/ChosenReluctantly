@@ -303,3 +303,16 @@ func test_each_card_is_close_to_fifteen_percent_over_its_comparable_not_just_abo
 		var ratio: float = values[0] / values[1]
 		print("RATIO %s vs %s: dps %.3f / %.3f = %.3f" % [id, cards[id], values[0], values[1], ratio])
 		assert_float(ratio).override_failure_message("%s is %.1f%% over %s" % [id, (ratio - 1.0) * 100.0, cards[id]]).is_between(1.15 - 0.000001, 1.20)
+
+
+func test_enemies_within_condition_has_card_text() -> void:
+	var run_text: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/run.json")) as Dictionary)["ui"]["effect"]
+	assert_str(CardSummary.condition_text({"type": "enemies_within", "radius": 2.5, "count": 2}, run_text)).is_equal("With 2+ enemies within 2.5 m")
+	for id: String in ["battlemage_open_door_policy", "battlemage_mandatory_hug"]:
+		var card: Dictionary = CardDatabase.get_card(id)
+		var conditioned: int = 0
+		for effect: Dictionary in card["effects"]:
+			if effect.has("condition"):
+				conditioned += 1
+				assert_str(CardSummary.condition_text(effect["condition"], run_text)).is_not_empty()
+		assert_int(conditioned).is_greater_equal(1)

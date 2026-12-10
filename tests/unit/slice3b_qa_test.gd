@@ -205,6 +205,12 @@ func test_decisions_balance_table_matches_the_data_files() -> void:
 		"wizard_office_hours": [30.0, 2.5, 12.00],
 		"wizard_peer_review": [18.0, 2.5, 7.20],
 		"wizard_reply_all": [15.0, 1.0, 15.00],
+		# SC2c1 (DECISIONS 2026-12-10 "SC2c1 calls")
+		"battlemage_point_blank_review": [12.1, 1.8, 6.72],
+		"battlemage_double_take": [8.2, 1.3, 6.31],
+		"battlemage_personal_space_violated": [12.1, 2.0, 6.05],
+		"battlemage_open_door_policy": [15.0, 2.5, 6.00],
+		"battlemage_mandatory_hug": [20.7, 2.5, 8.28],
 	}
 	var statuses: Dictionary = {}
 	for status_id: String in ["burn", "bleed"]:

@@ -3,19 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-10 (SC2b2 qa PASS 01e8fd2; SC2a+b docs pass next; STAT0 waits on D65-D68). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-10 (SC2a, SC2b1, SC2b2 closed, docs pass 719f42c; SC2c1 next; STAT0 waits on D65-D68). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
 - **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1.
-- **SC2 (Battlemage) is briefed** in ROADMAP ("SC2, Battlemage": SC2a, SC2b1, SC2b2, SC2c, SC2d, SC2e). SC2a built and qa PASS (50ba4ff); its docs pass rides with SC2b's. SC2b1 built (e353f19); **qa FAIL 8e32b53, B1:** the run's second RelicManager (`_passive_rules`) pushes `{}` and wipes the relic manager's attack override. Latent (no shipped relic overrides), but it blocks SC2c. `sc2b1_qa` has 2 failing-by-design tests on main until the fix. **B1 fixed in ea6e37e; qa re-check PASS (901c460).** Its docs pass rides with SC2b2's. **SC2b2 built (7467b24):** `enemies_within`, `proximity_tick`, `damage_taken_mult`, the `_exit_tree` nit; new suite `sc2b2_proximity` (11); hashes unchanged; blinks fire `dash_ended`. **qa PASS 01e8fd2.** Docs pass for SC2a+SC2b next. Nothing is half done. The repo runs.
+- **SC2 (Battlemage):** SC2a, SC2b1, SC2b2 closed 2026-12-10 (docs pass 719f42c). SC2c split into SC2c1 (content) and SC2c2 (SIM1 rows); ROADMAP. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **tech-writer: SC2a+SC2b docs pass** (commits 7457791..01e8fd2), then game-lead closes SC2a/SC2b1/SC2b2 in ROADMAP, then gameplay-dev SC2c. Docs notes for SC2b1: attacks.json `attack_overrides`, relic key `attack_override`, subclass key `relic_weights`, `RelicOffer` `relic_mult`, `BotStance.is_ranged_light`. Docs pass after SC2b2 covers SC2a+SC2b: README `-Stance close|kite|auto`, the `proximity`/`PROXIMITY`/`HIT EVENTS BY CARD`/`SUBCLASS PICKS` lines, `-Suite sc2a_stance`, `src/debug/BotStance.gd` and `SubclassTally.gd` for ARCHITECTURE. SC2b2: `src/combat/EnemyProximity.gd`, the relic modifier `condition`, `EffectCondition` `enemies_within`, trigger event `proximity_tick`, stat `damage_taken_mult`, the source-keyed attack overrides (ea6e37e).
-2. Then SC2b1 -> SC2b2 -> SC2c -> SC2d (ux) -> qa, smoke, the SC2 docs pass. SC2e waits for the director's play.
+1. **gameplay-dev: SC2c1** (ROADMAP SC2c acceptance and the split note), then qa, then gameplay-dev SC2c2 (SIM1 rows), qa.
+2. Then SC2c1 -> SC2c2 -> SC2d (ux) -> qa, smoke, the SC2 docs pass. SC2e waits for the director's play.
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** tech-writer (SC2a+b docs pass), then gameplay-dev SC2c.
+**Next role:** gameplay-dev (SC2c1), then qa.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -37,10 +37,8 @@ Last updated: 2026-12-10 (SC2b2 qa PASS 01e8fd2; SC2a+b docs pass next; STAT0 wa
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- **[Director decision] 2026-12-09: crit caps 69% chance and 420% damage** (an easter egg for maxed builds; replaces STAT0's proposed 60% / 300%). Recorded in GDD §8 and STATS.md §3. Not built yet (STAT1).
-- **STAT0 (4edd91d and the next commit):** new game-lead-owned design doc `docs/STATS.md` (proposed; D65-D68 to the director). CLAUDE.md's ownership list now includes `docs/STATS.md` (process change). ARCHITECTURE/README may list it beside META.md. No code changed.
-- **Eyes 76 expired, default kept** (added by UX3, unanswered at UX3b's close; RESOLVED as "expired, default kept"): relic and tree text uses "<Slot> slot (<key>)" (UX3b); the slot names "Attack: Single" / "Attack: AoE" stay on slot chips, deck-rule messages, the loadout editor and generated card text. The text is in `git show c396c41:docs/OPEN_ITEMS.md`.
-- (tech-writer note: `docs/ARCHITECTURE.md` is about 475 lines, over its ~400 target; a dedicated trim pass with a full read; the README's older docs-pass notes are candidates too.)
+- (tech-writer note: `docs/ARCHITECTURE.md` is about 477 lines, over its ~400 target; a dedicated trim pass. README has stray CR control characters in old entries: the "TL7 + SC1a docs pass" Last-verification line and the "META6 account sims" block split `tools\run_...ps1`; fix next pass.)
+- SC2 plan change: SC2c split into SC2c1 / SC2c2 (ROADMAP).
 
 ## Known issues
 - **SC2b2 qa nits (01e8fd2), for SC2c:** N1 `RelicManager._exit_tree` doesn't strip modifiers from a surviving player (harmless while the player is rebuilt each room); N2 a modifier `condition` accepts only `enemies_within`; N3 a freed caster can't be passed to `EnemyProximity.condition_met` (RelicManager guards it). Roster-scan cost with many enemies unmeasured.

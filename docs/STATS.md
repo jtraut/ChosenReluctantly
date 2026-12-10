@@ -61,8 +61,8 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 | Group | Stat (key) | Base | Cap or floor | New? |
 |---|---|---|---|---|
 | Offence | Damage (`damage_mult`) | 0% | none (watched by the sims) | exists |
-| Offence | **Crit chance** (`crit_chance`) | **0%** | 60% | new |
-| Offence | **Crit damage** (`crit_mult`) | 150% | 300% | new |
+| Offence | **Crit chance** (`crit_chance`) | **0%** | **69%** (director, 2026-12-09) | new |
+| Offence | **Crit damage** (`crit_mult`) | 150% | **420%** (director, 2026-12-09) | new |
 | Offence | Light / heavy attack damage | 0% | none | exists |
 | Offence | Status damage, stacks, tick rate (per status) | per status | the existing status caps | exists |
 | Offence | Armour penetration (`armor_penetration`) | 0 | floored at the target's 0 | plumbing exists |
@@ -75,6 +75,8 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 | Defence | Dodge charges | class data | 0-4 (GDD §3) | exists |
 | Defence | **Dodge recharge** (`dodge_cooldown`) | 1.2 s | floor 0.6 s | new key |
 | Utility | **Money found** (`money_mult`) | 0% | +50% | new (Thief) |
+
+**Crit caps [DIRECTOR DECISION, 2026-12-09]:** crit chance caps at **69%** and crit damage at **420%**, "a little easter egg for anyone that pushes their build(s) to the limits". They replace the proposed 60% / 300%. The caps are data, and the character sheet shows them with "(cap)" like any other.
 
 **Crit rules:**
 1. **A crit multiplies the hit by `crit_mult`.** It's rolled once per hit, after the damage rules and before armour or resistance. Elemental and non-elemental hits crit the same way (§7 parity).

@@ -10,12 +10,12 @@ Last updated: 2026-12-10 (SC2c2 qa PASS d870600: Wizard auto gates tripped, most
 - **SC2 (Battlemage):** SC2a, SC2b1, SC2b2 closed 2026-12-10 (docs pass 719f42c). SC2c1 done (qa PASS 176f7bd; suite 3520, 0 failures). **SC2c2 report committed e8168a8 + 2606cfe** (`docs/reviews/2026-12-10-sc2c2-sim.md`; two commits 17 s apart, the second a rewrite of the first; only the report file changed): Wizard auto (gate row, DECISIONS "SC2c2 gate row") human 5/72, off 43/72, **both gates tripped**; kite 39 / 62 pass; Rogue 38 / 63 identical to MER1-B; 0 boss timeouts; Wizard relic medians `relic` 13.0, `safe` 4.0 (1.0 under band). Not tuned (rule 11): **D69** asked. **qa PASS d870600** (`docs/reviews/2026-12-10-sc2c2-qa.md`): numbers match; Rogue logs identical to MER1-B; the trip is mostly the bot (barely drafts Battlemage cards, 2-5% of damage; never backs off a pack when close), though off still falls 62 -> 43. D69 updated with that; SC2e's first step is subclass drafting in the sim (ROADMAP). SC2c closes with the SC2 docs pass. Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **gameplay-dev (fresh): SC2d3** (ROADMAP brief: 3-card pick-time offer fill, reach in short-range card text, `--deck=` with `--subclass=`). Playtester SC2 smoke 738831a: no blocker. Then qa SC2d3, the SC2 docs pass (SC2c1, SC2c2, SC2d, SC2d2, SC2d3, smoke), close SC2c/SC2d*, tag a playtest build for D69.
+1. **SC2d3 built 032ad82** (offer fill via `RewardOffer.generate(fill_up)`; ", up to N m" on projectiles <= 3.0 m and caster-centred aoes r <= 2.5, 10 cards' text changed incl. 5 non-Battlemage close bursts; `--deck=wizard-battlemage --subclass=battlemage`; sc2d3 4/4; hashes unchanged). **Remaining (032ad82): the full suite (map-on golden, text-length guards) wasn't read by gameplay-dev; qa runs it.** Next: qa SC2d3. Playtester SC2 smoke 738831a: no blocker. Then qa SC2d3, the SC2 docs pass (SC2c1, SC2c2, SC2d, SC2d2, SC2d3, smoke), close SC2c/SC2d*, tag a playtest build for D69.
 2. SC2e waits on D69 (default A: the director's play; its first step is subclass drafting in the sim).
 3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
 4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
 
-**Next role:** gameplay-dev (SC2d3), then qa, then tech-writer (SC2 docs pass).
+**Next role:** qa (SC2d3, full suite), then tech-writer (SC2 docs pass).
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

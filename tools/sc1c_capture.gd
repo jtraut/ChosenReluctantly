@@ -3,6 +3,7 @@ extends Node
 ## Needs a renderer. Run:
 ##   godot --path . res://tools/Sc1cCapture.tscn -- --size=1152x648 --mode=three --out=docs/playtests/img/sc1c/three_1152x648.png
 ## SC2d real-data modes (shipped Battlemage, nothing injected): real_act1, real_act2 (the pick with its skip at that act), real_offer (the card offer after picking it).
+## qa (SC2d) mode real_two: the real Battlemage plus a duplicated second panel (the two-option layout, which no shipped data produces yet).
 ## Modes: three (act 1, three options, no skip), one (the Wizard's single option plus the skip), four (three plus a fabricated fourth, layout check), offer (the pick-time card offer).
 
 const VALID_DIR := "res://tests/fixtures/subclasses_valid"
@@ -70,7 +71,7 @@ func _ready() -> void:
 		state.offer = SubclassDatabase.ids()
 		state.pending = RunState.PENDING_SUBCLASS
 	var model: Dictionary = RunChoices.model(state, ctx)
-	if mode == "four":
+	if mode == "four" or mode == "real_two":  # real_two (qa SC2d): the real Battlemage plus a duplicated second panel, the two-option layout at real data
 		var extra: Dictionary = (model["options"] as Array)[0].duplicate()
 		extra["id"] = "subclass:fake"
 		(model["options"] as Array).append(extra)

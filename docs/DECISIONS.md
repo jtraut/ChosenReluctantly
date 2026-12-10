@@ -3526,3 +3526,6 @@ The director's answers and his trade-off rule are in GDD §8. These are my own f
 - **`enemies_within` counts flat (XZ) distance, and a point exactly at the radius counts.**
 - **`damage_taken_mult` is a factor stat (base 1.0) applied after armour and resistance on both damage paths, clamped at 0, no cap until STAT1.**
 - **Blinks fire `dash_ended`** (Sideways Blink goes through `start_forced_move`), so SC2c's ward uses `event: dash_ended`. A relic- or buff-origin dash fires none; the boss blink is separate. Unchanged.
+
+### 2026-12-10 — SC2c split (game-lead)
+- **SC2c is split into SC2c1 (Battlemage data, cards, Hands-On Approach, guard updates, tests, hashes) and SC2c2 (SIM1 at 72 runs, both Wizard stances, tally, proximity shares, Rogue byte-identical).** Content plus a 72-run two-stance SIM is more than one sitting under the cost controls. Alternative rejected: one sitting with a `Remaining:` fallback, which risks a half-measured gate.

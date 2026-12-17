@@ -6,7 +6,7 @@
 Last updated: 2026-12-17 (STATS approved with changes, STAT0 closed; D70-D71 asked; SC2e1 with gameplay-dev). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **SC2e1 built (3ca0738, 65fdcb7; `docs/reviews/2026-12-17-sc2e1-sim.md`); qa review running.** Auto rows still out of band (human 5 vs 20-40, off 37 vs >= 60); kite 38 / 64 in band; Rogue 38 / 63 identical; four hashes unchanged. Drafting fires (+30% pool picks) but the pool's damage share stays 3.7-5.4%; the back-off didn't help (off by default, `-Draft full`). So SC2e2 runs after qa PASS.
+- **SC2e1: qa PASS ae10f23** (built 3ca0738, 65fdcb7; suite 3542, 0 failures; hashes unchanged). Auto rows out of band (human 5, off 37), so **SC2e2 is with gameplay-dev** (brief ROADMAP SC2e2, item 7 has qa's carry-overs). If it stops with a `Remaining:` list, copy it here with its hash and commit first.
 - **STAT0 closed 2026-12-17** ("STATS ok with changes"; GDD §3, §7, §8; STATS.md revised). STAT1 split into STAT1a (stats.json, caps incl. the evade soft cap, crit and evade RNGs, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order). Briefs come when each is next.
 
 ## Exact next step
@@ -15,10 +15,11 @@ Last updated: 2026-12-17 (STATS approved with changes, STAT0 closed; D70-D71 ask
 3. Fold the small cleanups into SC2e1 or SC2e2 only if they're in the files touched: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 4. **After SC2e: brief STAT1a**, then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10). D70 and D71 answered, so nothing in the gear line waits on the director.
 
-**Next role:** qa (SC2e1 review), then gameplay-dev SC2e2. The director: the MD1 ordering call.
+**Next role:** gameplay-dev (SC2e2), then qa. The director: the MD1 ordering call.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
+- **Suite after SC2e1 (qa ae10f23): 3542, 0 failures, one full run.**
 - **Suite after SC2c1 fixes (gameplay-dev 95c6844): 3520, 0 failures, run alone** (qa checked the named suites only).
 - **Suite after SC2b2 (qa 01e8fd2): 3492 in 271, 0 failures, one clean run.**
 - **Suite after SC2b1 (qa 901c460): 3472 in 269; 1 failure in the full run, `w1a_test` auto-fire timing under concurrent sim load, 31/31 on two reruns of the suite alone.** Not shown clean in one full run.

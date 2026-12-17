@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-17 (stats doc approved with your changes; D70-D71 new; SC2e1 running)
-**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** You approved `docs/STATS.md` with changes on 2026-12-17: evade up to 95%, three defence archetypes (armour, evasion, energy shield), resistances capped at 75%, and a bank account for gear separate from your shares. **SC2e1 is running:** the bot learns to draft Battlemage cards, then the win rates are measured again. After SC2e, the stat work starts (STAT1a). Two new questions below (D70, D71).
+Last updated: 2026-12-17 (stats doc approved; D70 = A, D71 = A recorded; SC2e1 running)
+**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** You approved `docs/STATS.md` with changes on 2026-12-17: evade up to 95%, three defence archetypes (armour, evasion, energy shield), resistances capped at 75%, and a bank account for gear separate from your shares. **SC2e1 is running:** the bot learns to draft Battlemage cards, then the win rates are measured again. After SC2e, the stat work starts (STAT1a). D70 = A and D71 = A recorded.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -27,16 +27,6 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D72.
 
-- **D70. What pays into the bank account?** Your bank account (the "debit") holds the cash for gear, separate from mid-run cash and from your shares. Something has to fill it besides selling.
-  - **A (recommended): selling loot, plus a small payout** from each act boss and elite, paid straight into the bank.
-  - B: selling loot only. You'd need drops to sell before you can buy anything.
-  - C: A, plus part of your leftover run cash goes to the bank at the end of a run. That reverses your D57 rule that leftover money stays in the run, but it gives run money a use late in a run.
-  - The gear store slice (GEAR3) waits on this; nothing before it does.
-- **D71. Armour.** You said armour gives "flat damage reduction of physical hits". Today armour cuts physical hits by a percentage that grows more slowly as armour rises (GDD §7, your formula), with a 50% cap. With evade reaching 95% and resistances 75%, a 50% cap would make armour the weakest archetype.
-  - **A (recommended): keep the formula and raise the player's armour cap to 75%**, level with resistances. "Flat" then just means armour handles physical hits.
-  - B: keep the formula and the 50% cap.
-  - C: truly flat: each physical hit loses a fixed number of points (at least 1 damage gets through). Strong against swarms of small hits, weak against big ones.
-  - Nothing waits on this until gear and tree content (GEAR5).
 - **The ordering call:** with more bodies, the bigger-waves slice (PACE1) changes difficulty a lot, so I moved it **before** MD1 (the fix for "it felt easy"). That puts MD1 later: after FEEL1, the new enemies, and your play of them. **Default: keep that order.** Say "MD1 sooner" if you'd rather tune difficulty first, knowing the bigger waves would move it again.
 
 ## Needs your eyes

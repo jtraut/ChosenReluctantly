@@ -1,6 +1,6 @@
 # Character stats, gear and combat gaps (STAT0)
 
-Owner: game-lead. Status: written 2026-12-09 as **[PROPOSED]**; **revised 2026-12-17 from the director's answers D65 = B, D66 = B, D67 = A + B (extended), D68 = B** (recorded in GDD §1, §3, §6, §8). **Approved by the director 2026-12-17, "STATS ok with changes"** (GDD §3, §7 "Player defences", §8): evade capped at 95% with diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield) any class can build; player resistances capped at 75% each; shares become the "investment portfolio" and a separate bank account pays for gear. This doc is revised to match and is the design for the stat and gear slices. The GDD stays the source of truth. Values marked [PROPOSED] are game-lead defaults (DECISIONS 2026-12-17 "STATS revision" and "STATS approval"). Open: D70 (what pays into the bank account), D71 (armour's formula and cap).
+Owner: game-lead. Status: written 2026-12-09 as **[PROPOSED]**; **revised 2026-12-17 from the director's answers D65 = B, D66 = B, D67 = A + B (extended), D68 = B** (recorded in GDD §1, §3, §6, §8). **Approved by the director 2026-12-17, "STATS ok with changes"** (GDD §3, §7 "Player defences", §8): evade capped at 95% with diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield) any class can build; player resistances capped at 75% each; shares become the "investment portfolio" and a separate bank account pays for gear. This doc is revised to match and is the design for the stat and gear slices. The GDD stays the source of truth. Values marked [PROPOSED] are game-lead defaults (DECISIONS 2026-12-17 "STATS revision" and "STATS approval"). D70 = A (bank: selling plus boss and elite payouts) and D71 = A (armour keeps its formula; the player's cap is 75%) answered the same day.
 
 **What the answers changed (2026-12-17):**
 - D65 = B: more bodies, with weak fodder, replacing GDD §1's "fewer, more impactful enemies" (§8.3).
@@ -76,7 +76,7 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 | Speed | Light attack rate, heavy cooldown | class data | existing limits | exists |
 | Speed | Move speed (`move_speed`) | class data | +40% | exists; cap new |
 | Defence | Max HP (`max_hp`) | class data | none | exists |
-| Defence | Armour (`armor`) | 0 | 50% reduction (50 armour at K = 50); raising the player's cap is D71 | exists |
+| Defence | Armour (`armor`) | 0 | **75% reduction for the player** (150 armour at K = 50; D71 = A); enemies keep 50% | exists |
 | Defence | **Energy shield** (`energy_shield`) | 0 | none (watched by the sims) | new |
 | Defence | **ES recharge delay** (`energy_shield_delay`) | 2.0 s | floor 0.8 s | new |
 | Defence | **ES recharge rate** (`energy_shield_regen`) | 25% of max per second | none | new |
@@ -107,7 +107,7 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 ## 4. Defences: armour, evasion, energy shield (D66 = B; approval 2026-12-17)
 
 **Decided (director):** three defence mechanisms, and every class can build into any of them through passives and gear. Resistances (§3) are needed whatever the choice.
-- **Armour:** reduces physical (non-elemental) hits, through GDD §7's formula. D71 asks whether "flat" means a new formula, and whether the player's cap rises from 50%.
+- **Armour:** reduces physical (non-elemental) hits, through GDD §7's formula, with the player's cap at 75% (D71 = A).
 - **Evasion:** a random evade chance, hard-capped at **95%**, very hard to reach, with **diminishing returns past 75%**.
 - **Energy shield (ES):** an extra pool that takes damage before HP. After any hit, it waits a recharge delay with no hits taken, then regenerates.
 
@@ -188,7 +188,7 @@ Rules:
 
 **2. The HQ store [PROPOSED values, all data]:**
 - **Currency: the bank account** (director, 2026-12-17): cash saved for equipment, the "debit" account, separate from the mid-run cash and from the share "investment portfolio" (GDD §8). Shown in HQ as "Bank: $N".
-- **What pays into the bank** is D70. Until he answers: selling loot, plus a small payout from act bosses and elites [PROPOSED, D70 = A]. GEAR3 waits on D70.
+- **What pays into the bank (D70 = A):** selling loot, plus a small payout from each act boss and elite. Payout values are set in GEAR3 [PROPOSED].
 - **Stock:** 6 items, at least one per slot, rarity weighted like an act 2 boss drop, tier 2. Legendaries can appear but are rare.
 - **Refresh:** a new stock after every finished normal run (win or loss). Debug launches don't refresh it. No paid reroll at first; a later slice can add one.
 - **Prices:** set in GEAR3 once D70 fixes the income, so that a rare costs about two to three runs of selling and payouts. Data.
@@ -298,7 +298,7 @@ Rules:
 | PACE1 | gameplay-dev | Bigger waves as data, Fodder readability, the performance gate, SIM wall time (§8.3). | `needs your play first` | his play of FEEL1 and ENM1 |
 | GEAR1 | gameplay-dev | Gear data, affix tables, the save, the 1000-item stash with its load-time check, per-loadout equip, stat application. Fixtures only, no drops. | `safe to chain` | approval |
 | GEAR2 | gameplay-dev | Drops from bosses and elites, reward rows and the end-screen line, the drop stream, auto-sell at the cap, the debug-launch rule. | `safe to chain` | GEAR1 |
-| GEAR3 | gameplay-dev | The bank account, the store and selling: stock, refresh after a run, prices, the sell rate, the store stream, save. Logic and data, no screen. | `safe to chain` | GEAR1; D70 |
+| GEAR3 | gameplay-dev | The bank account, the store and selling: stock, refresh after a run, prices, the sell rate, the store stream, save. Logic and data, no screen. | `safe to chain` | GEAR1 |
 | GEAR4 | ux-designer | HQ's gear screens: the stash list (sort by slot and rarity), equip, compare, sell, and the store. Measures the stash screen at 1000 items. | `safe to chain` | GEAR2, GEAR3 |
 | GEAR5 | gameplay-dev | The affix content (incl. resistances and the three defences), about 6 legendaries, the "geared" sim presets (one per defence), the gear gate and the bank-cash-per-run report. | `safe to chain` (first gear content) | GEAR4 |
 | GEAR6 | gameplay-dev | Tuning gear, prices and the sell rate. | `needs your play first` | his play of GEAR5 |
@@ -314,6 +314,5 @@ STAT2 can move earlier if he wants to see the sheet first. The change from the 2
 ## 11. Questions for the director (OPEN_ITEMS)
 
 - D65-D68 answered and the doc approved with changes, 2026-12-17.
-- **D70: what pays into the bank account?** A (recommended): selling loot, plus a small payout from act bosses and elites. B: selling loot only. C: A, plus part of the leftover run cash at the end of a run (this would reverse D57, "leftover money stays in the run"). GEAR3 waits on it.
-- **D71: armour.** A (recommended): keep GDD §7's formula (armour reduces physical hits by a percentage that grows more slowly as armour rises) and raise the player's armour cap from 50% to 75%, level with resistances and evasion's soft cap. B: keep the formula and the 50% cap. C: truly flat: each physical hit loses a fixed number of points (minimum 1 damage). Nothing waits on it until gear and tree content (GEAR5).
+- D70 = A and D71 = A answered 2026-12-17.
 - **The ordering call:** MD1 now waits for PACE1 too. Default: keep that order.

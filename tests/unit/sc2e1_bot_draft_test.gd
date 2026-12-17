@@ -81,3 +81,16 @@ func test_the_gates_keep_the_rogue_and_the_kite_stance_out() -> void:
 	assert_bool(BotStance.tight("auto", false)).is_false()
 	assert_bool(BotStance.tight("kite", true)).is_false()
 	assert_bool(BotStance.tight("auto", true)).is_true()
+
+
+func test_any_pool_is_preferred_not_just_the_battlemage_one() -> void:
+	# The weighted pick takes pool ids, so a fixture or element pool works the same way.
+	var fire_ids: Array[String] = [String((CardDatabase.cards_for_pool("fire")[0] as Dictionary)["id"])]
+	var wiz_id: String = String((CardDatabase.cards_for_pool("wizard_battlemage")[0] as Dictionary)["id"])
+	var offer: Array[String] = [wiz_id, fire_ids[0]]
+	var fire_pool: Array[String] = ["fire"]
+	var hits: int = 0
+	for i: int in 1000:
+		if BotDraft.pick_index(offer, fire_pool, (float(i) + 0.5) / 1000.0) == 1:
+			hits += 1
+	assert_float(float(hits)).is_equal_approx(1000.0 * BotDraft.POOL_DRAFT_WEIGHT / (BotDraft.POOL_DRAFT_WEIGHT + 1.0), 1.0)

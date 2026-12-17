@@ -4,6 +4,7 @@
 # -Class rogue|wizard plays the whole runs (-Run) as that character (passed as --sim-class=).
 # -WizardNoKite: a ranged class (the Wizard) walks in like the Rogue bot instead of kiting at a stand-off (--wizard-no-kite).
 # -Stance close|kite|auto (SC2a; --sim-stance=): the bot's stance. auto (the default) = today's behaviour exactly (a ranged light kites, a melee light closes); close walks in to about 2.0 m so a 2.5 m burst lands; kite = the ranged stand-off. -WizardNoKite stays as an older close. An unknown value exits 2. Every run prints a proximity line (share of fight time with the nearest enemy within 2.5 m, and with 2+ within 3 m), and -Run prints a SUBCLASS PICKS tally.
+# -Draft full|draft|none (SC2e1; --sim-draft=): the bot on the tight close path (a held subclass that asks for close, or -Stance close) drafts the held subclass's pool and backs off a pack (3+ enemies within 2.5 m, HP under 50%: hold at about 4 m until a pool card is ready). draft (the default) = drafting only; full = drafting and the pack back-off (off by default: it did not help in the SC2e1 A/B); none = neither (the SC2d3 bot). The kite stance and the Rogue are never affected. Prints SUBCLASS DRAFT and SUBCLASS DAMAGE SHARE lines.
 # -BossLog (needs -Run): per boss attack, how often it was thrown, how often it hit and the HP it cost (--boss-log); prints a line per run and a summary.
 # -DodgePellets (needs -Run): the bot also steps out of and rolls through enemy projectiles in flight (--dodge-pellets, default off: it changes run results).
 # -Plan: the plan-aware card policy (PlanPolicy, BD1): casts a payoff when its condition is live or after a 1.5 s hold, swaps a card that cannot pay off soon, spends Movement offensively; off = the standard random card presses (hashes unchanged). Works in the arena and with -Run.
@@ -35,7 +36,7 @@
 # -Benefits "<id>:<rank>+<id>:<rank>" (needs -Run; --sim-benefits=): every run starts with those Company Benefit ranks. Prints "Benefits applied" per run.
 # -Account early|mid|max (needs -Run; --sim-account=): the whole account preset for the -Class (data/sim_accounts.json: about 150 / 500 / 1200 shares of trees and Benefits, an average player's picks). Refused with -Passives or -Benefits (exit 2). Never touches a profile.
 # Fails on a failed check OR any ERROR / SCRIPT ERROR / WARNING line in the engine output.
-param([int]$Seed = 1, [int]$Seconds = 90, [int]$Runs = 1, [double]$Scale = 1, [switch]$God, [switch]$Idle, [switch]$Run, [int]$RoomTimeout = 240, [string]$Deck = "", [switch]$LightHeavyOnly, [string]$Class = "", [switch]$WizardNoKite, [string]$Stance = "", [switch]$BossLog, [switch]$DodgePellets, [int]$StartRoom = 0, [switch]$Plan, [string]$Relics = "", [int]$RelicCap = 0, [string]$Swap = "", [switch]$NoRelics, [string]$Route = "", [switch]$Map, [switch]$NoMap, [switch]$Merchant, [int]$Acts = 0, [string]$BotPreset = "", [double]$BotDelay = -1, [double]$BotAimError = -1, [double]$BotHesitation = -1, [string]$Shots = "", [string]$BotProfile = "", [string]$FormulatedOff = "", [switch]$DecisionLog, [switch]$NoVsync, [switch]$LegacyCadence, [string]$Passives = "", [string]$Benefits = "", [string]$Account = "")
+param([int]$Seed = 1, [int]$Seconds = 90, [int]$Runs = 1, [double]$Scale = 1, [switch]$God, [switch]$Idle, [switch]$Run, [int]$RoomTimeout = 240, [string]$Deck = "", [switch]$LightHeavyOnly, [string]$Class = "", [switch]$WizardNoKite, [string]$Stance = "", [string]$Draft = "", [switch]$BossLog, [switch]$DodgePellets, [int]$StartRoom = 0, [switch]$Plan, [string]$Relics = "", [int]$RelicCap = 0, [string]$Swap = "", [switch]$NoRelics, [string]$Route = "", [switch]$Map, [switch]$NoMap, [switch]$Merchant, [int]$Acts = 0, [string]$BotPreset = "", [double]$BotDelay = -1, [double]$BotAimError = -1, [double]$BotHesitation = -1, [string]$Shots = "", [string]$BotProfile = "", [string]$FormulatedOff = "", [switch]$DecisionLog, [switch]$NoVsync, [switch]$LegacyCadence, [string]$Passives = "", [string]$Benefits = "", [string]$Account = "")
 
 . "$PSScriptRoot/sim_log.ps1"
 . "$PSScriptRoot/job_guard.ps1"
@@ -77,6 +78,10 @@ if ($WizardNoKite) { $extra += "--wizard-no-kite" }
 if ($Stance) {
     if (@("close", "kite", "auto") -notcontains $Stance) { Write-Error "-Stance must be close, kite or auto, got '$Stance'"; exit 2 }
     $extra += "--sim-stance=$Stance"
+}
+if ($Draft) {
+    if (@("full", "draft", "none") -notcontains $Draft) { Write-Error "-Draft must be full, draft or none, got '$Draft'"; exit 2 }
+    $extra += "--sim-draft=$Draft"
 }
 if ($BossLog) { $extra += "--boss-log" }
 if ($DodgePellets) { $extra += "--dodge-pellets" }

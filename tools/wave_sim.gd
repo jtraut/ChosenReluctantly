@@ -187,6 +187,14 @@ var _sac_seen_run: Dictionary = {}
 var _event_tally: Dictionary = {}
 var _event_stats: Array[Dictionary] = []
 var _damage_all: Dictionary = {}
+## SC2e1 `--sim-draft=full|draft|none` (wave sim -Draft): draft (the default) = the tight close path drafts the held subclass pool; full = drafting and the pack back-off; none = neither (the SC2d3 bot).
+## The back-off is off by default: the 72-run A/B (docs/reviews/2026-12-17-sc2e1-sim.md) showed it does not help (Wizard auto human 5 -> 6, off 37 -> 37).
+var _draft_on: bool = true
+var _backoff_on: bool = false
+## SC2e1: reward screens that held a held-pool card among their options, reward screens read while a subclass pool was held, and held-pool cards taken, over all runs (output only).
+var _draft_screens: int = 0
+var _draft_screens_with_pool: int = 0
+var _draft_pool_taken: int = 0
 var _backoff_until: float = -1.0  # SC2e1: sim time the current pack back-off ends, -1 = not backing off
 var _damage_by_run: Array[Dictionary] = []
 ## 3b: the reward bot's own stream (seeded per run, so the picks repeat from --seed and never touch the combat bot).
@@ -238,6 +246,14 @@ func _ready() -> void:
 			_light_heavy_only = true
 		elif arg == "--wizard-no-kite":
 			_no_kite = true
+		elif arg.begins_with("--sim-draft="):
+			var draft_mode: String = arg.substr(12)
+			if not ["full", "draft", "none"].has(draft_mode):
+				push_error("wave sim: -Draft must be one of full, draft, none, got '%s'" % draft_mode)
+				get_tree().quit(2)
+				return
+			_draft_on = draft_mode != "none"
+			_backoff_on = draft_mode == "full"
 		elif arg.begins_with("--sim-stance="):
 			_stance_flag = arg.substr(13)
 			if not BotStance.is_valid_flag(_stance_flag):
@@ -1081,7 +1097,7 @@ func _held_pool_ids() -> Array[String]:
 ## card from that pool is ready or BACK_OFF_MAX_S has passed. Returns whether the bot is backing off now.
 func _pack_back_off(enemies: Array[Enemy], me: Vector3) -> bool:
 	var pool_ids: Array[String] = _held_pool_ids()
-	if pool_ids.is_empty():
+	if pool_ids.is_empty() or not _backoff_on:
 		_backoff_until = -1.0
 		return false
 	if _backoff_until >= 0.0:
@@ -1566,14 +1582,25 @@ func _policy_choose(controller: RunController) -> String:
 			if skip_id != "" and (_policy_rng.randf() < REJECT_CHANCE or cards.is_empty()):
 				return skip_id
 			var pool: Array[Dictionary] = unowned if not unowned.is_empty() else cards
-			if _tight_close():  # SC2e1: a bot that fights close drafts the held subclass's pool (weight BotDraft.POOL_DRAFT_WEIGHT); the kite stance and the Rogue draw as before
+			var held_pools: Array[String] = _held_pool_ids()
+			if not held_pools.is_empty():  # SC2e1: output only (no random draw): how often a held-pool card is on offer and taken
+				var all_ids: Array[String] = []
+				for entry: Dictionary in cards:
+					all_ids.append(String(entry["card_id"]))
+				_draft_screens += 1
+				_draft_screens_with_pool += 1 if BotDraft.has_preferred(all_ids, held_pools) else 0
+			if _draft_on and _tight_close():  # SC2e1: a bot that fights close drafts the held subclass's pool (weight BotDraft.POOL_DRAFT_WEIGHT); the kite stance and the Rogue draw as before
 				var pool_ids: Array[String] = _held_pool_ids()
 				var offered_ids: Array[String] = []
 				for entry: Dictionary in pool:
 					offered_ids.append(String(entry["card_id"]))
 				if BotDraft.has_preferred(offered_ids, pool_ids):
-					return String(pool[BotDraft.pick_index(offered_ids, pool_ids, _policy_rng.randf())]["id"])
-			return String(pool[_policy_rng.randi_range(0, pool.size() - 1)]["id"])
+					var drafted: Dictionary = pool[BotDraft.pick_index(offered_ids, pool_ids, _policy_rng.randf())]
+					_draft_pool_taken += 1 if BotDraft.in_held_pool(String(drafted["card_id"]), pool_ids) else 0
+					return String(drafted["id"])
+			var plain: Dictionary = pool[_policy_rng.randi_range(0, pool.size() - 1)]
+			_draft_pool_taken += 1 if BotDraft.in_held_pool(String(plain["card_id"]), held_pools) else 0
+			return String(plain["id"])
 		RunState.PENDING_RELIC:
 			return RelicPolicy.offer_choice(options, state.deck)
 		RunState.PENDING_RELIC_SWAP:
@@ -2002,6 +2029,7 @@ func _run_summary() -> void:
 			played_types[t] = int(played_types.get(t, 0)) + 1
 	print("RUN SUMMARY over %d run(s): outcomes %s | rooms reached (rooms: runs) %s" % [_run_results.size(), str(outcomes), str(reached)])
 	print("  room types in the played runs: %s" % str(played_types))
+	print("  SUBCLASS DRAFT over %d run(s): %d reward screens while a subclass was held, %d offered a card from its pool, %d such cards taken" % [_run_results.size(), _draft_screens, _draft_screens_with_pool, _draft_pool_taken])
 	print("  SUBCLASS PICKS over %d run(s): %s" % [_run_results.size(), SubclassTally.line(_subclass_tally)])
 	_print_attrition()
 	_print_boss_times()

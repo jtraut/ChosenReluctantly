@@ -1,11 +1,11 @@
 # Character stats, gear and combat gaps (STAT0)
 
-Owner: game-lead. Status: written 2026-12-09 as **[PROPOSED]**; **revised 2026-12-17 from the director's answers D65 = B, D66 = B, D67 = A + B (extended), D68 = B** (recorded in GDD §1, §3, §6, §8). The doc as a whole still waits for his approval ("STATS ok"); nothing here is built before that. The GDD stays the source of truth. Values marked [PROPOSED] are game-lead defaults (DECISIONS 2026-12-17 "STATS revision").
+Owner: game-lead. Status: written 2026-12-09 as **[PROPOSED]**; **revised 2026-12-17 from the director's answers D65 = B, D66 = B, D67 = A + B (extended), D68 = B** (recorded in GDD §1, §3, §6, §8). **Approved by the director 2026-12-17, "STATS ok with changes"** (GDD §3, §7 "Player defences", §8): evade capped at 95% with diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield) any class can build; player resistances capped at 75% each; shares become the "investment portfolio" and a separate bank account pays for gear. This doc is revised to match and is the design for the stat and gear slices. The GDD stays the source of truth. Values marked [PROPOSED] are game-lead defaults (DECISIONS 2026-12-17 "STATS revision" and "STATS approval"). Open: D70 (what pays into the bank account), D71 (armour's formula and cap).
 
 **What the answers changed (2026-12-17):**
 - D65 = B: more bodies, with weak fodder, replacing GDD §1's "fewer, more impactful enemies" (§8.3).
-- D66 = B: a random evade chance, capped at 20%. The roll-recharge stat (`dodge_cooldown`) is dropped (§3, §4, §5).
-- D67 = A + B, extended: gear drops in runs **and** an HQ store that sells gear for shares with a refreshing stock; unwanted loot sells back for shares; a large stash (§6). The old "no salvage, the share economy doesn't move" rule is gone.
+- D66 = B: a random evade chance (cap 20% at first, then 95% with the approval). The roll-recharge stat (`dodge_cooldown`) is dropped (§3, §4, §5).
+- D67 = A + B, extended: gear drops in runs **and** an HQ store with a refreshing stock; unwanted loot sells back; a large stash (§6). The store's currency became the bank account with the approval.
 - D68 = B: the Assassin's crit passive (§7).
 
 ## 1. Scope
@@ -76,10 +76,14 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 | Speed | Light attack rate, heavy cooldown | class data | existing limits | exists |
 | Speed | Move speed (`move_speed`) | class data | +40% | exists; cap new |
 | Defence | Max HP (`max_hp`) | class data | none | exists |
-| Defence | Armour (`armor`) | 0 | 50% reduction (50 armour at K = 50) | exists |
+| Defence | Armour (`armor`) | 0 | 50% reduction (50 armour at K = 50); raising the player's cap is D71 | exists |
+| Defence | **Energy shield** (`energy_shield`) | 0 | none (watched by the sims) | new |
+| Defence | **ES recharge delay** (`energy_shield_delay`) | 2.0 s | floor 0.8 s | new |
+| Defence | **ES recharge rate** (`energy_shield_regen`) | 25% of max per second | none | new |
+| Defence | **Resistances** (`resist.fire`, `resist.cold`, `resist.lightning`, `resist.poison`; the list is data) | 0% | **75% each** (director, 2026-12-17) | new |
 | Defence | **Damage taken** (`damage_taken_mult`) | 0% | -40% | new (Battlemage's Hazard pay) |
 | Defence | Dodge charges | class data | 0-4 (GDD §3) | exists |
-| Defence | **Evade chance** (`evade_chance`) | 0% | **20%** (D66 = B) | new |
+| Defence | **Evade chance** (`evade_chance`) | 0% | **95%**, with diminishing returns past 75% (director, 2026-12-17) | new |
 | Utility | **Money found** (`money_mult`) | 0% | +50% | new (Thief) |
 
 **Crit caps [DIRECTOR DECISION, 2026-12-09]:** crit chance caps at **69%** and crit damage at **420%**, "a little easter egg for anyone that pushes their build(s) to the limits". They replace the proposed 60% / 300%. The caps are data, and the character sheet shows them with "(cap)" like any other.
@@ -93,28 +97,43 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 6. **Crit damage adds in points:** +50% crit damage takes `crit_mult` from 150% to 200%, not x1.5.
 7. **A crit reads:** a bigger, yellow damage number with a "!" and a short extra hit-stop (§7.1). It never uses colour alone.
 
-**No player elemental resistance** until an enemy deals elemental damage. Every enemy attack is physical today, so it would be a dead stat.
+**Player resistances (director, 2026-12-17):** fire, cold, lightning and poison, each capped at 75%, the list in data so later elements add a key. A little comes from passives, most from gear (§5). **Every enemy attack is physical today**, so resistances are dead stats until enemies deal elemental damage: ENM1 and ENM2 give some attacks an element (§8.2), and STAT1b adds the `damage_type` field on enemy hits (default `physical`, so hashes hold).
 
 **How the player sees it:**
 - **The character sheet**, a tab beside HQ's "Your build", shows the final numbers for the selected loadout: base plus tree, Benefits and gear. A capped stat shows "(cap)". Only stats that differ from base show by default, with "Show all".
 - **In a run**, the pause screen shows the same sheet live, with relics, the subclass passive and buffs.
 - Both read one `StatSheet` helper, so the two screens and the sims can't disagree.
 
-## 4. Dodge: evade chance (D66 = B, director 2026-12-17)
+## 4. Defences: armour, evasion, energy shield (D66 = B; approval 2026-12-17)
 
-**Decided:** a random **evade chance** (`evade_chance`) that ignores an enemy hit, **capped at 20%**, like PoE or Grim Dawn. Option C (evade plus roll stats) was not chosen, so the roll's recharge, distance and i-frames stay class data, not sheet stats.
+**Decided (director):** three defence mechanisms, and every class can build into any of them through passives and gear. Resistances (§3) are needed whatever the choice.
+- **Armour:** reduces physical (non-elemental) hits, through GDD §7's formula. D71 asks whether "flat" means a new formula, and whether the player's cap rises from 50%.
+- **Evasion:** a random evade chance, hard-capped at **95%**, very hard to reach, with **diminishing returns past 75%**.
+- **Energy shield (ES):** an extra pool that takes damage before HP. After any hit, it waits a recharge delay with no hits taken, then regenerates.
 
-Rules [PROPOSED, game-lead defaults]:
-1. **Base 0% for every class.** It comes from class trees, Outfit gear and relics (§5), **never from Company Benefits or a subclass**, so the account layer can't flatten class identity.
-2. **What it applies to:** every enemy and boss hit that deals damage directly (melee, projectile, cone, AoE, charge). **Not** to damage-over-time ticks or standing ground hazards, which would make lingering in a hazard a dice roll.
-3. **Rolled once per hit**, before armour and `damage_taken_mult`. An evaded hit deals nothing and applies none of its on-hit effects (knockback, statuses).
+**The order a hit goes through [PROPOSED]:**
+1. Evade roll (direct hits only). An evaded hit deals nothing and applies no on-hit effects (knockback, statuses).
+2. Armour for physical damage, or the matching resistance for elemental damage.
+3. `damage_taken_mult` (Battlemage's Hazard pay).
+4. Energy shield absorbs what's left. Anything over the shield goes to HP.
+5. HP.
+
+**Evasion [PROPOSED rules]:**
+1. **The soft cap, as data:** up to 75% the chance counts in full. Above 75%, each extra point counts half, so a raw 115% is needed to reach the 95% hard cap. The sheet shows both the raw and the effective number.
+2. **Base 0% for every class.** It comes from class trees, Outfit gear and relics (§5), **never from Company Benefits or a subclass**.
+3. **What it applies to:** every enemy and boss hit that deals damage directly (melee, projectile, cone, AoE, charge). **Not** to damage-over-time ticks or standing ground hazards, which would make standing in a telegraphed zone a dice roll.
 4. **Its own RNG (`evade_rng`, seeded like `status_rng`) that draws nothing at 0%**, as crit rule 4, so every hash holds until content gives evade.
-5. **It reads:** a short grey "Evaded" word over the player and a faint whoosh flash, never colour alone. The player can tell an evade from a miss of the enemy's attack.
-6. **The human bot doesn't count on it:** it still dodges telegraphs as before. Evade is measured by SIM rows like any defensive stat.
+5. **It reads:** a short grey "Evaded" word over the player and a faint whoosh flash, never colour alone.
+6. **The human bot doesn't count on it:** it still dodges telegraphs. Evade is measured by SIM rows like any defensive stat.
 
-Unchanged from GDD §3:
-- **Company Benefits never touch charges.** Trees may trade charges.
-- **Gear may add or remove a charge only on a legendary's unique line**, and the 0-4 limit still holds.
+**Energy shield [PROPOSED rules]:**
+1. Base 0. From class and element trees, Outfit and Accessory gear, and relics; not Benefits.
+2. Every hit that reaches it, including a damage-over-time tick, restarts the recharge delay (2.0 s, floor 0.8 s). Then it refills at 25% of its maximum per second.
+3. It starts each room full. Healing restores HP only; nothing heals ES except its recharge (a later card or relic may).
+4. The HUD shows ES as a second bar over the HP bar (STAT2).
+5. At 0 ES nothing changes: no draw, no timer, so hashes hold.
+
+**Unchanged from GDD §3:** Company Benefits never touch dodge charges; trees may trade charges; gear may add or remove a charge only on a legendary's unique line, within 0-4.
 
 ## 5. Where each stat comes from [PROPOSED]
 
@@ -127,6 +146,8 @@ Unchanged from GDD §3:
 | Move speed | yes | yes (exists) | outfit | yes | - |
 | Max HP | yes | yes (exists) | outfit | yes | - |
 | Armour | yes | no | outfit | yes | - |
+| Energy shield, ES recharge | yes | no | outfit, accessory | yes | - |
+| Resistances | yes, small (class and element trees) | no | **most of it**: every slot, incl. "all resistances" and two-resistance affixes | yes | - |
 | Damage taken | no | no | no | no | Battlemage only |
 | Evade chance | yes (class trees) | **no** | outfit | yes | - |
 | Dodge charges | yes (trade-offs) | **never** (§3) | legendary line only | no | - |
@@ -134,7 +155,8 @@ Unchanged from GDD §3:
 | Status stats | element trees | no | legendary lines | yes | Fire subclasses |
 
 Rules:
-- **Benefits stay broad and capped by rank.** No crit, armour, evade or dodge, so the account layer can't flatten class identity.
+- **Benefits stay broad and capped by rank.** No crit, armour, evade, energy shield, resistances or dodge, so the account layer can't flatten class identity.
+- **Resistances need gear room.** With 3 slots at 1-2 affixes, four resistances at 75% don't fit unless every slot can roll "all resistances" or two-resistance affixes. GEAR5 measures whether a geared build can reach the caps; if 3 slots are too few, more slots come back as a proposal.
 - **Damage taken is subclass-only.** It's the strongest defensive stat (it multiplies with armour), so it stays rare.
 - **Gear can't hold everything.** Each slot has its own affix list (§6), so no single item stacks offence and defence.
 
@@ -142,8 +164,9 @@ Rules:
 
 **Three slots**, named plainly now and renamed in a later story pass:
 - **Weapon:** damage, crit, attack stats;
-- **Outfit:** max HP, armour, move speed, evade chance;
-- **Accessory:** slot cooldowns, crit, money found.
+- **Outfit:** max HP, armour, evade chance, energy shield, move speed;
+- **Accessory:** slot cooldowns, crit, energy shield, money found;
+- **Every slot:** single, two-resistance and "all resistances" affixes (resistances come mostly from gear, §5).
 
 **Rarity, as cards use it:**
 - **Common:** 1 affix.
@@ -164,12 +187,13 @@ Rules:
 - **Debug launches drop nothing into the profile** (the META1 rule), and tests use the scratch profile.
 
 **2. The HQ store [PROPOSED values, all data]:**
-- **Currency: shares**, from the one wallet (GDD §8). Run money never reaches HQ (D57).
+- **Currency: the bank account** (director, 2026-12-17): cash saved for equipment, the "debit" account, separate from the mid-run cash and from the share "investment portfolio" (GDD §8). Shown in HQ as "Bank: $N".
+- **What pays into the bank** is D70. Until he answers: selling loot, plus a small payout from act bosses and elites [PROPOSED, D70 = A]. GEAR3 waits on D70.
 - **Stock:** 6 items, at least one per slot, rarity weighted like an act 2 boss drop, tier 2. Legendaries can appear but are rare.
 - **Refresh:** a new stock after every finished normal run (win or loss). Debug launches don't refresh it. No paid reroll at first; a later slice can add one.
-- **Prices:** common 15, rare 40, legendary 100 shares (next to tree nodes at 10 / 30 / 60).
-- **Selling:** any stash item sells for **25% of its rarity's store price** (common 3, rare 10, legendary 25 shares), rounded down. Equipped items must be unequipped first. Selling is instant, with no confirm for commons and a confirm for legendaries.
-- **Why 25%:** selling is a new share source. Shares came only from bosses and elites (D60), and drops come from the same fights, so a low sell rate keeps the tree pace close to today's. GEAR5 reports shares per run with and without selling (§9).
+- **Prices:** set in GEAR3 once D70 fixes the income, so that a rare costs about two to three runs of selling and payouts. Data.
+- **Selling:** any stash item sells into the bank for a fraction of its rarity's store price, about 25% [PROPOSED], rounded down. Equipped items must be unequipped first. No confirm for commons; a confirm for legendaries.
+- **Shares don't move:** the store and selling never touch the share portfolio, so the tree and Benefit pace stays META's.
 
 **3. Stash and loadouts:**
 - Gear is **classless**, in the spirit of one wallet.
@@ -180,7 +204,7 @@ Rules:
 
 **Save format:**
 - `profile.json` gets a version bump:
-  - `gear: { next_uid, stash: [ { uid, slot, rarity, tier, affixes: [ { stat, type, value } ], unique: id or null } ], store: { stock: [ ... ], refreshed_at_run: n } }`;
+  - `gear: { next_uid, stash: [ { uid, slot, rarity, tier, affixes: [ { stat, type, value } ], unique: id or null } ], store: { stock: [ ... ], refreshed_at_run: n } }` and a top-level `bank: n` (cash);
   - each loadout gets `gear: { weapon: uid, outfit: uid, accessory: uid }`.
 - Older saves load with an empty stash and a fresh store.
 - The loader drops an unknown stat with a warning, as tree data does.
@@ -249,9 +273,10 @@ Rules:
 
 - **Empty-account rows don't move from gear or Benefits,** since an empty account has neither. MD1 (the "it felt easy" fix) tunes the empty account, as the director's own 2026-12-07 win was.
 - **MD1 waits for FEEL1, ENM1 and now PACE1** [PROPOSED order change]. Under D65 = B, PACE1 roughly doubles the bodies in a room, which moves difficulty far more than a pace tweak would. Tuning difficulty before it would be undone. This pushes MD1 later still, so it's an ordering call for the director (§11).
-- **Selling moves the share economy:** a run that drops gear now pays shares when the loot is sold. GEAR5 reports shares per run (median, off and human bots) with and without selling. A rise above 25% goes to the director as a proposal, not a tune.
+- **The bank is its own economy:** gear money never touches shares, so META6's account rows don't move from selling. GEAR5 reports bank cash per run (median, off and human bots) and how many runs a rare and a legendary cost.
+- **Defences need sim coverage:** the "geared" preset gets one variant per defence archetype (armour, evasion, ES), each with capped resistances, once enemies deal elemental damage. No archetype should trivially beat the others on the human rows; a gap goes to the director.
 - **What the sims need:**
-  1. crit and evade rolls on their own RNGs, drawing nothing at 0% (STAT1);
+  1. crit and evade rolls on their own RNGs, drawing nothing at 0% (STAT1a); ES and resistances doing nothing at 0 (STAT1b);
   2. a `gear` field in `data/sim_accounts.json` and a "geared" preset for the gear gate (§6), plus `-Gear` on the wave sim;
   3. the human bot dodging the new telegraphs (ENM1 and ENM2), and handling bigger waves (PACE1);
   4. the subclass pick tally (built in SC2a).
@@ -264,31 +289,31 @@ Rules:
 
 | Slice | Role | What | Tag | Waits on |
 |---|---|---|---|---|
-| STAT1 | gameplay-dev | `data/stats.json` and one place that applies caps; `crit_chance`, `crit_mult` (+ `.light`/`.heavy`), `damage_taken_mult`, `evade_chance`, `money_mult` keys; `crit_rng` and `evade_rng` that draw nothing at 0%; crit numbers and the "Evaded" word; a `StatSheet` helper. No content, so every hash holds. | `safe to chain` | approval |
-| STAT2 | ux-designer | The character sheet: an HQ tab and the pause screen. | `safe to chain` | STAT1 |
+| STAT1a | gameplay-dev | `data/stats.json` and one place that applies caps, including the evade soft cap; `crit_chance`, `crit_mult` (+ `.light`/`.heavy`), `damage_taken_mult`, `evade_chance`, `money_mult` keys; `crit_rng` and `evade_rng` that draw nothing at 0%; crit numbers and the "Evaded" word; a `StatSheet` helper. No content, so every hash holds. | `safe to chain` | approval (given) |
+| STAT1b | gameplay-dev | The defence layers: `damage_type` on enemy hits (default `physical`), player resistances (data list, 75% cap), energy shield with its delay and regen, the damage order (§4). No content: at 0 ES and 0 resistance every hash holds. | `safe to chain` | STAT1a |
+| STAT2 | ux-designer | The character sheet (an HQ tab and the pause screen, defences and resistances included) and the ES bar on the HUD. | `safe to chain` | STAT1b |
 | FEEL1 | gameplay-dev | Card `impact` tiers, hit flash, stagger, kill pop, one hit-stop per frame (§8.1). | `safe to chain` | approval |
-| ENM1 | gameplay-dev | Move kinds for normals, Lunger, Volatile and Fodder, per-act rosters, bot dodge check. | `safe to chain` | approval |
-| ENM2 | gameplay-dev | Zoner and Supervisor. | `safe to chain` | ENM1 |
+| ENM1 | gameplay-dev | Move kinds for normals, Lunger, Volatile and Fodder, per-act rosters, bot dodge check; the first elemental enemy attacks (e.g. a fire Volatile blast). | `safe to chain` | approval; STAT1b for elemental hits |
+| ENM2 | gameplay-dev | Zoner and Supervisor, with cold, lightning or poison attacks so each resistance has a source. | `safe to chain` | ENM1 |
 | PACE1 | gameplay-dev | Bigger waves as data, Fodder readability, the performance gate, SIM wall time (§8.3). | `needs your play first` | his play of FEEL1 and ENM1 |
 | GEAR1 | gameplay-dev | Gear data, affix tables, the save, the 1000-item stash with its load-time check, per-loadout equip, stat application. Fixtures only, no drops. | `safe to chain` | approval |
 | GEAR2 | gameplay-dev | Drops from bosses and elites, reward rows and the end-screen line, the drop stream, auto-sell at the cap, the debug-launch rule. | `safe to chain` | GEAR1 |
-| GEAR3 | gameplay-dev | The store and selling: stock, refresh after a run, prices, the sell rate, the store stream, save. Logic and data, no screen. | `safe to chain` | GEAR1 |
+| GEAR3 | gameplay-dev | The bank account, the store and selling: stock, refresh after a run, prices, the sell rate, the store stream, save. Logic and data, no screen. | `safe to chain` | GEAR1; D70 |
 | GEAR4 | ux-designer | HQ's gear screens: the stash list (sort by slot and rarity), equip, compare, sell, and the store. Measures the stash screen at 1000 items. | `safe to chain` | GEAR2, GEAR3 |
-| GEAR5 | gameplay-dev | The affix content, about 6 legendaries, the "geared" sim preset, the gear gate and the shares-per-run report. | `safe to chain` (first gear content) | GEAR4 |
+| GEAR5 | gameplay-dev | The affix content (incl. resistances and the three defences), about 6 legendaries, the "geared" sim presets (one per defence), the gear gate and the bank-cash-per-run report. | `safe to chain` (first gear content) | GEAR4 |
 | GEAR6 | gameplay-dev | Tuning gear, prices and the sell rate. | `needs your play first` | his play of GEAR5 |
 | STASH1 | ux-designer | Stash tabs, categories and auto-placing by affinity (GDD §15). | not scheduled | GEAR6 and his ask |
 
 GEAR4 may split into a stash sitting and a store sitting when it's briefed.
 
 **Proposed order:**
-SC2e (D69 = B) -> STAT1 -> SC3 (the Assassin uses crit, D68 = B) -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (after his play of FEEL1 and ENM1) -> MD1 -> STAT2 -> GEAR1-GEAR5.
+SC2e (D69 = B) -> STAT1a -> STAT1b -> SC3 (the Assassin uses crit, D68 = B) -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (after his play of FEEL1 and ENM1) -> MD1 -> STAT2 -> GEAR1-GEAR5.
 
 STAT2 can move earlier if he wants to see the sheet first. The change from the 2026-12-09 order: PACE1 now comes before MD1 (§9).
 
 ## 11. Questions for the director (OPEN_ITEMS)
 
-- D65-D68 answered 2026-12-17 (GDD §1, §3, §6, §8).
-- **Approve the revised doc** as a whole: "STATS ok" (with any changes). The values marked [PROPOSED] (store prices, the 25% sell rate, the 1000-item cap, the wave-size target) are defaults he can change now or after play.
-- **The ordering call:** MD1 (the "it felt easy" fix) now waits for PACE1 too, so it's later than planned. Say if you want MD1 sooner, knowing PACE1 would then move the difficulty again.
-
-Until he approves, the slices that wait on approval don't start. SC2e continues (D69 = B).
+- D65-D68 answered and the doc approved with changes, 2026-12-17.
+- **D70: what pays into the bank account?** A (recommended): selling loot, plus a small payout from act bosses and elites. B: selling loot only. C: A, plus part of the leftover run cash at the end of a run (this would reverse D57, "leftover money stays in the run"). GEAR3 waits on it.
+- **D71: armour.** A (recommended): keep GDD §7's formula (armour reduces physical hits by a percentage that grows more slowly as armour rises) and raise the player's armour cap from 50% to 75%, level with resistances and evasion's soft cap. B: keep the formula and the 50% cap. C: truly flat: each physical hit loses a fixed number of points (minimum 1 damage). Nothing waits on it until gear and tree content (GEAR5).
+- **The ordering call:** MD1 now waits for PACE1 too. Default: keep that order.

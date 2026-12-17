@@ -3573,3 +3573,13 @@ The answers themselves are recorded in GDD §1, §3, §6, §8 and §15. These ar
 - **The Wizard relic medians** (1.0 under band since SC2c) are reported in SC2e, not gated; they go to MD1 with the other thin margins.
 - **Two tuning rounds at most** in SC2e2; a miss after that goes back to the director.
 - **SC2e1 drafts the subclass pool only on the tight close path,** so the kite rows stay comparable to SC2c2 and a kite-row move can't trigger SC2e2. The back-off rule is gated on the same path (`BotStance.tight`), not on `_stance() == "close"`, which the Rogue also returns. [Rejected: drafting in both stances, which could push off kite (62, floor 60) under its floor from a bot artefact.]
+
+### 2026-12-17 — STATS approval (game-lead; the director's "STATS ok with changes")
+His changes are recorded in GDD §3, §7 "Player defences" and §8. These are game-lead's own calls around them, all [PROPOSED] in `docs/STATS.md`.
+- **Evade soft cap:** up to 75% counts in full; above it each point counts half; hard cap 95% (a raw 115% reaches it). Data. [Rejected: an exponential curve, harder to read on the sheet for the same effect.]
+- **Damage order:** evade (direct hits only), then armour or resistance, then `damage_taken_mult`, then energy shield, then HP.
+- **Energy shield:** base 0; recharge delay 2.0 s (floor 0.8 s) restarted by any hit including a DoT tick; regen 25% of max per second; full at each room's start; heals restore HP only. Not from Benefits. [Rejected: DoT ticks not resetting the delay, which lets a shield ignore Burn and Bleed.]
+- **Resistances:** fire, cold, lightning, poison as a data list, 75% cap, base 0, not from Benefits. Enemy hits get a `damage_type` (default `physical`) in STAT1b; ENM1 and ENM2 add elemental enemy attacks so the stat isn't dead. Every gear slot can roll single, two-resistance and "all resistances" affixes, since 3 slots can't otherwise reach four caps; GEAR5 measures it. [Rejected: resistances only on the Outfit, which can't reach four caps.]
+- **The store uses the bank account, not shares** (his "debit" account), so the earlier "25% sell rate to protect the share pace" reasoning no longer applies; the sell rate stays about 25% of store price as a default, and prices are set in GEAR3 once D70 fixes the income.
+- **D71 offered with a recommendation to raise the player armour cap to 75%,** because a 50% cap beside 95% evade and 75% resistances looks like the weak archetype. Not changed without his answer: §7's formula and cap are his.
+- **STAT1 split into STAT1a and STAT1b,** and the ES bar joins STAT2. [Rejected: one STAT1 sitting, now too big under the sitting-size rule.]

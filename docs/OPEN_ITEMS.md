@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-17 (D65-D69 answered; the revised stats doc and one ordering call are open; SC2e, the Battlemage tuning, is next)
-**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** You answered D65-D69 on 2026-12-17. **Next work: SC2e tunes the Battlemage without your play (D69 = B):** first the bot learns to draft Battlemage cards and is re-measured, then the Battlemage is buffed only if it's still weak. **The stats and gear doc (`docs/STATS.md`) is revised from your answers and needs a "STATS ok"** before STAT1 and the gear work start.
+Last updated: 2026-12-17 (stats doc approved with your changes; D70-D71 new; SC2e1 running)
+**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** You approved `docs/STATS.md` with changes on 2026-12-17: evade up to 95%, three defence archetypes (armour, evasion, energy shield), resistances capped at 75%, and a bank account for gear separate from your shares. **SC2e1 is running:** the bot learns to draft Battlemage cards, then the win rates are measured again. After SC2e, the stat work starts (STAT1a). Two new questions below (D70, D71).
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -25,17 +25,19 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D70.
+Next new number: D72.
 
-**The revised stat and gear design (`docs/STATS.md`).** Your D65-D68 answers are in. What changed in the doc because of them:
-- **More bodies (D65 = B):** a new Fodder enemy (dies in one or two hits) comes with the new enemies, and a later PACE1 slice makes waves bigger (first target about 12-25 at once, mostly Fodder, with a 60 fps check).
-- **Evade (D66 = B):** a random evade chance, capped at 20%, from class trees, Outfit gear and relics (not Company Benefits). It works on direct hits, not on damage over time or ground hazards. An evaded hit shows "Evaded". The roll-recharge stat is dropped, since you didn't pick "both".
-- **Gear (D67 = A + B + selling):** drops from bosses and elites, plus an HQ store with 6 items that refreshes after every run. Prices are 15 / 40 / 100 shares by rarity, and you sell unwanted loot for 25% of that. The stash holds 1000 items to start, raised if performance allows; tabs and auto-sorting come later.
-- **The Assassin (D68 = B):** +15% crit chance, crits at 200%, on card hits.
-
-Reply **"STATS ok"** (with any changes) to approve it. The store prices, the 25% sell rate, the 1000-item cap and the wave-size target are my defaults; change any of them now or after you play.
-
-- **The ordering call:** with more bodies, the bigger-waves slice (PACE1) changes difficulty a lot, so I moved it **before** MD1 (the fix for "it felt easy"). That puts MD1 later still: after FEEL1, the new enemies, and your play of them. **Default: keep that order.** Say "MD1 sooner" if you'd rather tune difficulty first, knowing the bigger waves would move it again.
+- **D70. What pays into the bank account?** Your bank account (the "debit") holds the cash for gear, separate from mid-run cash and from your shares. Something has to fill it besides selling.
+  - **A (recommended): selling loot, plus a small payout** from each act boss and elite, paid straight into the bank.
+  - B: selling loot only. You'd need drops to sell before you can buy anything.
+  - C: A, plus part of your leftover run cash goes to the bank at the end of a run. That reverses your D57 rule that leftover money stays in the run, but it gives run money a use late in a run.
+  - The gear store slice (GEAR3) waits on this; nothing before it does.
+- **D71. Armour.** You said armour gives "flat damage reduction of physical hits". Today armour cuts physical hits by a percentage that grows more slowly as armour rises (GDD §7, your formula), with a 50% cap. With evade reaching 95% and resistances 75%, a 50% cap would make armour the weakest archetype.
+  - **A (recommended): keep the formula and raise the player's armour cap to 75%**, level with resistances. "Flat" then just means armour handles physical hits.
+  - B: keep the formula and the 50% cap.
+  - C: truly flat: each physical hit loses a fixed number of points (at least 1 damage gets through). Strong against swarms of small hits, weak against big ones.
+  - Nothing waits on this until gear and tree content (GEAR5).
+- **The ordering call:** with more bodies, the bigger-waves slice (PACE1) changes difficulty a lot, so I moved it **before** MD1 (the fix for "it felt easy"). That puts MD1 later: after FEEL1, the new enemies, and your play of them. **Default: keep that order.** Say "MD1 sooner" if you'd rather tune difficulty first, knowing the bigger waves would move it again.
 
 ## Needs your eyes
 

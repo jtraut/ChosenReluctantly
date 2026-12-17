@@ -72,7 +72,8 @@ Story and lore are the lowest priority. Light flavor only until everything else 
   - **[DIRECTOR DECISION, 2026-10-30]** The starting charge count is per class: ~~Rogue 3, Wizard 2~~ **Rogue 2, Wizard 1** since 2026-11-02 (D29 = B; see §5).
   - **[DIRECTOR DECISION, 2026-10-30]** The dodge **does not pass through enemies** (enemy bodies are solid). **Movement cards do** pass through enemies during their move.
   - **[DIRECTOR DECISION, 2026-10-29]** Passives (class and element trees, possibly subclass passives) may raise or lower the baseline dodge charges as a trade-off (for example a tankier Knight, Guardian or Paladin build with fewer charges). Level-up boosts must never change dodge charges, because a repeatable pick could stack them. **Hard limits: minimum 0, maximum 4 charges** after all modifiers.
-  - **Evade [DIRECTOR DECISION, 2026-12-17] (D66 = B):** the character sheet gets a random **evade chance** that ignores an enemy hit, like PoE or Grim Dawn, **capped at 20%**. The dodge roll itself doesn't become a stat (no recharge or distance stats); charges still follow the rule above. Details in `docs/STATS.md` §4.
+  - **Evade [DIRECTOR DECISION, 2026-12-17] (D66 = B):** the character sheet gets a random **evade chance** that ignores an enemy hit, like PoE or Grim Dawn. The dodge roll itself doesn't become a stat (no recharge or distance stats); charges still follow the rule above. Details in `docs/STATS.md` §4.
+  - **Evade cap [DIRECTOR DECISION, 2026-12-17, "STATS ok with changes"]:** the cap is **95%** (it was 20%), and it should be very hard to reach, with **diminishing returns past 75%**, similar to PoE2. Evasion is one of three defence archetypes (§7 "Player defences").
 - **Controller:** late stretch goal, not in scope.
 
 ---
@@ -321,16 +322,27 @@ Rather than a full strength/weakness wheel, elements apply status effects (for e
 9. **Player armor (plumbing only):** the player has the same armor stat (default 0) so gear and passives can grant it later; enemy non-elemental attacks go through it.
 10. **Damage over time:** non-elemental ticks (Bleed) are mitigated by armor on each tick; Burn is elemental and goes through resistance. [PROPOSED] No minimum-damage floor beyond the existing behaviour, unless tiny ticks round to zero (then a minimum goes in data and is logged).
 
+### Player defences **[DIRECTOR DECISION, 2026-12-17] ("STATS ok with changes")**
+- **Three defence mechanisms.** Every class can build into any of them, and each scales with passives and gear:
+  - **Armour:** damage reduction on physical hits (non-elemental damage, the channel above). Whether "flat" means a new formula is asked (D71); until then the formula above holds.
+  - **Evasion:** the evade chance (§3), capped at 95% with diminishing returns past 75%.
+  - **Energy shield:** an extra health pool that takes damage before health. After a hit it waits an internal cooldown with no hits taken, then regenerates.
+- **Player resistances:** fire, cold, lightning, poison and any later element, **each capped at 75%**. Some come from passives, most from gear, and every build needs them whatever defence it builds into. These are the player's caps; enemy resistance caps above are unchanged.
+- Values and the order damage goes through the layers are in `docs/STATS.md` §3-§4.
+
 ---
 
 ## 8. Meta-Progression (between runs)
 
 - **Passive skill trees** in the style of Path of Exile: one tree per class and one per element. Players grow stronger in the classes and elements they play, and tune them to a playstyle. **[DECIDED, non-negotiable]** This is the main source of excitement between runs and anticipation for the next run.
 - **Equipment and loot** gathered between and during runs, with depth modeled loosely on Tower of Babel: Survivors of Chaos. Equipment can modify slot cooldowns and card behavior.
-- **Character stats and gear: design pass first [DIRECTOR DECISION, 2026-12-09] (D63 = A).** The director wants a PoE / Diablo / Grim Dawn style character sheet (crit chance and multiplier, dodge, armour, HP and so on) tuned through gear and tree nodes between runs. A game-lead design doc proposes the stat sheet, stat sources, gear's shape and the effect on subclasses. He approves it, and only then is it built, in slices. **Crit caps [DIRECTOR DECISION, 2026-12-09]:** crit chance caps at 69% and crit damage at 420%, an easter egg for players who push a build to its limits. His answer on what combat misses most next to those games: "hit weight and impact, variety / behavior, and pace & density all hit on it well. Once graphics/art styles are going it may help make it feel better as well." Until the pass is approved, nothing here is decided. His answers so far (2026-12-17): more bodies (D65 = B, §1), evade capped at 20% (D66 = B, §3), the Assassin's crit passive (D68 = B, §6) and gear below (D67). The revised `docs/STATS.md` still waits for his approval.
+- **Character stats and gear: design pass first [DIRECTOR DECISION, 2026-12-09] (D63 = A).** The director wants a PoE / Diablo / Grim Dawn style character sheet (crit chance and multiplier, dodge, armour, HP and so on) tuned through gear and tree nodes between runs. A game-lead design doc proposes the stat sheet, stat sources, gear's shape and the effect on subclasses. He approves it, and only then is it built, in slices. **Crit caps [DIRECTOR DECISION, 2026-12-09]:** crit chance caps at 69% and crit damage at 420%, an easter egg for players who push a build to its limits. His answer on what combat misses most next to those games: "hit weight and impact, variety / behavior, and pace & density all hit on it well. Once graphics/art styles are going it may help make it feel better as well." His answers (2026-12-17): more bodies (D65 = B, §1), evade capped at 20% (D66 = B, §3), the Assassin's crit passive (D68 = B, §6) and gear below (D67). **He approved the revised `docs/STATS.md` on 2026-12-17 with changes** (evade cap, three defence archetypes, player resistances, a bank account for gear); it's the design for the stat and gear slices.
+- **Two between-run accounts [DIRECTOR DECISION, 2026-12-17] ("STATS ok with changes"):**
+  - **An "investment portfolio"** holds the earned company shares, spent on passive allocations (the trees and Company Benefits).
+  - **A bank account** holds cash the player saves for equipment: the "debit" account. It's separate from the mid-run cash. What pays into it is asked (D70).
 - **Where gear comes from [DIRECTOR DECISION, 2026-12-17] (D67 = A + B, extended):**
   - **Drops in runs** (act bosses, sometimes elites). The player keeps them whether the run is won or lost, and equips them between runs at HQ.
-  - **A store at HQ** sells gear for shares, and its stock **refreshes**. The player can also **sell** the loot they haul back from runs, so unwanted drops turn into shares for the items they want.
+  - **A store at HQ** sells gear, and its stock **refreshes**. The player can also **sell** the loot they haul back from runs, so unwanted drops pay for the items they want. **The store uses the bank account, not shares** (director, 2026-12-17; it was shares under D67's option text).
   - **A large stash** for hoarding: unlimited, or a very high item limit if performance needs one.
   - Later (§15): stash organisation like PoE's, with tabs, categories, sorting, and auto-placing items into the right tab by affinity.
 - **Company shares, the between-run currency [DIRECTOR DECISION, 2026-11-29]:** between-run upgrades are bought with **company shares**, never with run money (§4a, D57 = D). The player **wins shares for each mini-boss and the final boss they take down**: a terminated executive's shares are "redistributed back to the company employees". The player **allocates** shares to different upgrade paths (for example the class and element trees and the account-wide layer below).
@@ -505,7 +517,7 @@ The director provides top-level design direction only. Roles are defined as docu
 13. Branching map: node types, choices per step, layout, and the reward currencies (gold, XP, between-run points) (§9). Proposed in `docs/MAP.md` (MAP0, 2026-11-03); D31-D35 answered 2026-11-04. Between-run points resolved 2026-12-02 (company shares, §8; no XP layer earns passive points, D60 = B).
 
 14. Game modes and difficulty (§9a): whether tiers apply to endless mode; the player-level scaling formula and the global power layer (§8); endless curses (how they arrive, how cleanses are limited); endless rewards; where unlock and account state is saved. (Tier unlocks and the no-Easy rule: answered by D51, 2026-11-12.)
-15. Character stats and gear (§8, D63 = A): the stat sheet, stat sources, gear's shape, and how the combat gaps the director named are answered. Proposed in the STAT0 design pass. D65-D68 answered 2026-12-17 (§1, §3, §6, §8); the revised `docs/STATS.md` waits for his approval.
+15. Character stats and gear (§8, D63 = A): the stat sheet, stat sources, gear's shape, and how the combat gaps the director named are answered. Proposed in the STAT0 design pass. D65-D68 answered and `docs/STATS.md` approved with changes, 2026-12-17 (§1, §3, §6, §7, §8). Open: D70 (what pays into the bank account), D71 (armour's formula).
 
 Resolved: engine (Godot), perspective (3D isometric), slice classes and elements (Rogue, Wizard, Fire, Water), card offer format (pick 1 of 3 or reject all).
 

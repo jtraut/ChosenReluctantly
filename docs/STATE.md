@@ -3,19 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-17 (director answered D65-D69; STATS.md revised, awaiting "STATS ok"; SC2e1 next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-17 (STATS approved with changes, STAT0 closed; D70-D71 asked; SC2e1 with gameplay-dev). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **STAT0 waits on "STATS ok" for the revised doc** (D65-D68 answered 2026-12-17 and recorded in GDD §1, §3, §6, §8, §14 item 15, §15; `docs/STATS.md` revised; DECISIONS 2026-12-17 "STATS revision"). Also open: the MD1 ordering call (default: PACE1 before MD1). When approved: mark STAT0 done in ROADMAP, then brief STAT1.
-- **SC2e (Battlemage tuning) is unblocked by D69 = B** and split into SC2e1 (sim drafts the subclass pool, re-measure) and SC2e2 (Battlemage-only buffs, only if still out of band). Briefs in ROADMAP (DECISIONS 2026-12-17 "SC2e split"). Nothing is half done. The repo runs.
+- **SC2e1 is with gameplay-dev** (started 2026-12-17, brief in ROADMAP "SC2e1", commits cd60f88 and 10b35cd for the brief). It writes `docs/reviews/2026-12-17-sc2e1-sim.md`. If it stops with a `Remaining:` list, copy it here with its hash and commit before starting a fresh agent.
+- **STAT0 closed 2026-12-17** ("STATS ok with changes"; GDD §3, §7, §8; STATS.md revised). STAT1 split into STAT1a (stats.json, caps incl. the evade soft cap, crit and evade RNGs, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order). Briefs come when each is next.
 
 ## Exact next step
-1. **Brief gameplay-dev with SC2e1** (ROADMAP "SC2e1"). Then qa. If the Wizard auto rows land in band (human 20-40, off >= 60) with the kite rows in band, skip SC2e2; otherwise run SC2e2, then qa, a playtester smoke, the SC2e docs pass and a playtest tag.
+1. **When SC2e1 hands back:** qa reviews it (numbers re-parsed, Rogue byte-identical, hashes). If the Wizard auto rows are in band (human 20-40, off >= 60) with the kite rows in band, skip SC2e2; otherwise run SC2e2, then qa, a playtester smoke, the SC2e docs pass and a playtest tag.
 2. **Eyes 77** (pick-time reject cost; default keep) expires at SC2e's close: move it to the RESOLVED handoff as "expired, default kept" if unanswered.
 3. Fold the small cleanups into SC2e1 or SC2e2 only if they're in the files touched: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
-4. After "STATS ok": STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
+4. **After SC2e: brief STAT1a**, then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10). GEAR3 waits on D70; GEAR5's armour content on D71.
 
-**Next role:** gameplay-dev (SC2e1). The director: "STATS ok" and the MD1 ordering call.
+**Next role:** qa (SC2e1 review) once gameplay-dev hands back. The director: D70, D71, the MD1 ordering call.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -45,6 +45,7 @@ Last updated: 2026-12-17 (director answered D65-D69; STATS.md revised, awaiting 
 - [Director decision] D67 = A + B, extended (2026-12-17): gear drops in runs and an HQ store with a refreshing stock, bought with shares; sell unwanted loot; a large stash (unlimited or very high); PoE-style stash organisation later. Recorded GDD §8, §15.
 - [Director decision] D68 = B (2026-12-17): the Assassin's passive is crits (+15% chance, 200% crit damage on card hits). Recorded GDD §6.
 - [Director decision] D69 = B (2026-12-17): tune the Battlemage now without his play. Recorded ROADMAP SC2e (split SC2e1/SC2e2).
+- [Director decision] "STATS ok with changes" (2026-12-17): `docs/STATS.md` approved; STAT0 closed. Changes: evade cap 20% -> 95%, diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield: a pool before HP that regenerates after a no-hit delay), any class can build any; player resistances (fire, cold, lightning, poison...) capped at 75% each, some from passives, most from gear; shares are the "investment portfolio" for passives, and a separate bank account ("debit") holds cash for equipment; store currency shares -> bank cash. Recorded GDD §3, §7 "Player defences", §8. The STATS ok item left OPEN_ITEMS (text at cd60f88).
 
 ## Known issues
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy); `CardSummary.effect_line` without a `text` dict errors on `enemies_within` (missing `DEFAULT_TEXT` entry, from SC2c1; the shipped UI passes text). Next gameplay-dev sitting that touches CardSummary.
@@ -96,9 +97,9 @@ Last updated: 2026-12-17 (director answered D65-D69; STATS.md revised, awaiting 
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17). Next free: D70. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 asked (SC2 close). Next eyes number: 78.
+**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 asked (2026-12-17, STATS approval). Next free: D72. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 asked (SC2 close). Next eyes number: 78.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: "STATS ok" on the revised doc and the MD1 ordering call to decide; eyes 77 (expires at SC2e's close); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: D70 (bank income), D71 (armour), the MD1 ordering call (default: PACE1 first); eyes 77 (expires at SC2e's close); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

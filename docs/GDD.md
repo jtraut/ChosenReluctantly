@@ -24,7 +24,7 @@ Story and lore are the lowest priority. Light flavor only until everything else 
 
 ### Density principle **[DIRECTOR DECISION]**
 ~~Fewer, more impactful enemies.~~ Telegraphed attacks, readable danger, and dodge skill over chaotic hordes.
-- **More bodies [DIRECTOR DECISION, 2026-12-17] (D65 = B):** "pace and density" means bigger waves, with weak fodder among the dangerous enemies. This replaces "fewer, more impactful enemies". The dangerous enemies keep their telegraphs and readable danger; the fodder fills the room. It is still not a Vampire Survivors-style horde. Wave sizes are data, tuned in PACE1 (`docs/STATS.md` §8.3).
+- **More bodies [DIRECTOR DECISION, 2026-12-17] (D65 = B):** "pace and density" means bigger waves, with weak fodder among the dangerous enemies. This replaces "fewer, more impactful enemies". The dangerous enemies keep their telegraphs and readable danger (the rest of this principle); the fodder fills the room. Wave sizes are data, tuned in PACE1 (`docs/STATS.md` §8.3).
 
 ### Reference games
 | Game | What we take from it |
@@ -551,7 +551,7 @@ The director's words: "just an idea to note, not a hard plan yet." It's a possib
 - Inside each room the player earns XP and levels up, choosing 1 of 3 power-up options (damage, cooldown reduction, movement speed, gold or XP gain, and so on).
 - Card rewards still come only at the end of a won room.
 - Level-up options must never change dodge charges (see section 3).
-- Enemy density follows section 1: bigger waves with fodder since D65 = B (2026-12-17), but not Vampire Survivors-style hordes.
+- Enemy density follows section 1: bigger waves with fodder since D65 = B (2026-12-17). (This idea's earlier note said "not Vampire Survivors-style hordes"; how far D65 goes is set in PACE1.)
 - **[PROPOSED]** level-ups come mainly from room completion and key kills, about one or two per room.
 - Power-ups are generic stat boosts and stay distinct from cards (abilities) and the passive tree.
 - The Milestone 3b card reward screen should be built so it can be reused for level-up choices.

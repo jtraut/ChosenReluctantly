@@ -3572,3 +3572,4 @@ The answers themselves are recorded in GDD §1, §3, §6, §8 and §15. These ar
 - **The kite rows are guards:** the human kite row is 39 against a ceiling of 40, so SC2e2 prefers buffs that pay only up close. Rogue rows must stay byte-identical.
 - **The Wizard relic medians** (1.0 under band since SC2c) are reported in SC2e, not gated; they go to MD1 with the other thin margins.
 - **Two tuning rounds at most** in SC2e2; a miss after that goes back to the director.
+- **SC2e1 drafts the subclass pool only on the tight close path,** so the kite rows stay comparable to SC2c2 and a kite-row move can't trigger SC2e2. The back-off rule is gated on the same path (`BotStance.tight`), not on `_stance() == "close"`, which the Rogue also returns. [Rejected: drafting in both stances, which could push off kite (62, floor 60) under its floor from a bot artefact.]

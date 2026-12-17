@@ -6,7 +6,7 @@
 Last updated: 2026-12-17 (STATS approved with changes, STAT0 closed; D70-D71 asked; SC2e1 with gameplay-dev). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **SC2e1 is with gameplay-dev** (started 2026-12-17, brief in ROADMAP "SC2e1", commits cd60f88 and 10b35cd for the brief). It writes `docs/reviews/2026-12-17-sc2e1-sim.md`. If it stops with a `Remaining:` list, copy it here with its hash and commit before starting a fresh agent.
+- **SC2e1 built (3ca0738, 65fdcb7; `docs/reviews/2026-12-17-sc2e1-sim.md`); qa review running.** Auto rows still out of band (human 5 vs 20-40, off 37 vs >= 60); kite 38 / 64 in band; Rogue 38 / 63 identical; four hashes unchanged. Drafting fires (+30% pool picks) but the pool's damage share stays 3.7-5.4%; the back-off didn't help (off by default, `-Draft full`). So SC2e2 runs after qa PASS.
 - **STAT0 closed 2026-12-17** ("STATS ok with changes"; GDD §3, §7, §8; STATS.md revised). STAT1 split into STAT1a (stats.json, caps incl. the evade soft cap, crit and evade RNGs, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order). Briefs come when each is next.
 
 ## Exact next step
@@ -15,7 +15,7 @@ Last updated: 2026-12-17 (STATS approved with changes, STAT0 closed; D70-D71 ask
 3. Fold the small cleanups into SC2e1 or SC2e2 only if they're in the files touched: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 4. **After SC2e: brief STAT1a**, then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10). D70 and D71 answered, so nothing in the gear line waits on the director.
 
-**Next role:** qa (SC2e1 review) once gameplay-dev hands back. The director: the MD1 ordering call.
+**Next role:** qa (SC2e1 review), then gameplay-dev SC2e2. The director: the MD1 ordering call.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

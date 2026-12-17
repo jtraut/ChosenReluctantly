@@ -1,6 +1,12 @@
 # Character stats, gear and combat gaps (STAT0)
 
-Owner: game-lead. Status: written 2026-12-09 as **[PROPOSED]**. Nothing here is decided or built until the director answers D65-D68 and approves the doc (GDD §8, D63 = A). GDD §8 and §14 item 15 change only after his answers. The GDD stays the source of truth.
+Owner: game-lead. Status: written 2026-12-09 as **[PROPOSED]**; **revised 2026-12-17 from the director's answers D65 = B, D66 = B, D67 = A + B (extended), D68 = B** (recorded in GDD §1, §3, §6, §8). The doc as a whole still waits for his approval ("STATS ok"); nothing here is built before that. The GDD stays the source of truth. Values marked [PROPOSED] are game-lead defaults (DECISIONS 2026-12-17 "STATS revision").
+
+**What the answers changed (2026-12-17):**
+- D65 = B: more bodies, with weak fodder, replacing GDD §1's "fewer, more impactful enemies" (§8.3).
+- D66 = B: a random evade chance, capped at 20%. The roll-recharge stat (`dodge_cooldown`) is dropped (§3, §4, §5).
+- D67 = A + B, extended: gear drops in runs **and** an HQ store that sells gear for shares with a refreshing stock; unwanted loot sells back for shares; a large stash (§6). The old "no salvage, the share economy doesn't move" rule is gone.
+- D68 = B: the Assassin's crit passive (§7).
 
 ## 1. Scope
 
@@ -19,7 +25,7 @@ Owner: game-lead. Status: written 2026-12-09 as **[PROPOSED]**. Nothing here is 
 **Fixed by the director already:**
 - A PoE / Diablo / Grim Dawn style character sheet, tuned through gear and tree nodes between runs (D63 = A).
 - §1 pillars, in order: deep theorycrafting, no two runs alike, the ARPG and deck-builder blend.
-- §1 density: "fewer, more impactful enemies", with telegraphed attacks, readable danger and dodge skill.
+- §1 density (D65 = B, 2026-12-17): bigger waves with weak fodder; telegraphed attacks, readable danger and dodge skill still hold.
 - §3 dodge:
   - charges are hard-limited to 0-4;
   - level-up boosts never change charges;
@@ -73,7 +79,7 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 | Defence | Armour (`armor`) | 0 | 50% reduction (50 armour at K = 50) | exists |
 | Defence | **Damage taken** (`damage_taken_mult`) | 0% | -40% | new (Battlemage's Hazard pay) |
 | Defence | Dodge charges | class data | 0-4 (GDD §3) | exists |
-| Defence | **Dodge recharge** (`dodge_cooldown`) | 1.2 s | floor 0.6 s | new key |
+| Defence | **Evade chance** (`evade_chance`) | 0% | **20%** (D66 = B) | new |
 | Utility | **Money found** (`money_mult`) | 0% | +50% | new (Thief) |
 
 **Crit caps [DIRECTOR DECISION, 2026-12-09]:** crit chance caps at **69%** and crit damage at **420%**, "a little easter egg for anyone that pushes their build(s) to the limits". They replace the proposed 60% / 300%. The caps are data, and the character sheet shows them with "(cap)" like any other.
@@ -94,17 +100,20 @@ One new data file, `data/stats.json`, lists every player stat with its base, its
 - **In a run**, the pause screen shows the same sheet live, with relics, the subclass passive and buffs.
 - Both read one `StatSheet` helper, so the two screens and the sims can't disagree.
 
-## 4. Dodge: evade chance or better rolls (D66)
+## 4. Dodge: evade chance (D66 = B, director 2026-12-17)
 
-| Option | What it is | For | Against |
-|---|---|---|---|
-| **A (recommended)** | **No evade stat.** "Dodge" stats improve the roll: **recharge** (`dodge_cooldown`, floor 0.6 s) and **charges** (0-4, trees and gear only). | Rewards the skill §1 asks for ("dodge skill over chaotic hordes"); readable; nothing random about getting hit. | Less like the PoE / Grim Dawn sheet he named. |
-| B | A random **evade %**: a chance to ignore a hit (cap 20%). | Familiar from those games. | Telegraphs and dodge skill matter less; a hit you read and failed to dodge sometimes doesn't count. That works against §1's "readable danger". |
-| C | Both: roll stats, plus a small evade cap (10%). | Some of each. | B's problem, only smaller; two stats to balance. |
+**Decided:** a random **evade chance** (`evade_chance`) that ignores an enemy hit, **capped at 20%**, like PoE or Grim Dawn. Option C (evade plus roll stats) was not chosen, so the roll's recharge, distance and i-frames stay class data, not sheet stats.
 
-Under A:
-- **Distance and i-frames are not stats.** §3 keeps the roll modest, survival comes from Movement cards, and the roll is already invulnerable throughout.
-- **Company Benefits never touch charges** (§3's level-up rule). Trees may already trade charges (§3).
+Rules [PROPOSED, game-lead defaults]:
+1. **Base 0% for every class.** It comes from class trees, Outfit gear and relics (§5), **never from Company Benefits or a subclass**, so the account layer can't flatten class identity.
+2. **What it applies to:** every enemy and boss hit that deals damage directly (melee, projectile, cone, AoE, charge). **Not** to damage-over-time ticks or standing ground hazards, which would make lingering in a hazard a dice roll.
+3. **Rolled once per hit**, before armour and `damage_taken_mult`. An evaded hit deals nothing and applies none of its on-hit effects (knockback, statuses).
+4. **Its own RNG (`evade_rng`, seeded like `status_rng`) that draws nothing at 0%**, as crit rule 4, so every hash holds until content gives evade.
+5. **It reads:** a short grey "Evaded" word over the player and a faint whoosh flash, never colour alone. The player can tell an evade from a miss of the enemy's attack.
+6. **The human bot doesn't count on it:** it still dodges telegraphs as before. Evade is measured by SIM rows like any defensive stat.
+
+Unchanged from GDD §3:
+- **Company Benefits never touch charges.** Trees may trade charges.
 - **Gear may add or remove a charge only on a legendary's unique line**, and the 0-4 limit still holds.
 
 ## 5. Where each stat comes from [PROPOSED]
@@ -119,21 +128,21 @@ Under A:
 | Max HP | yes | yes (exists) | outfit | yes | - |
 | Armour | yes | no | outfit | yes | - |
 | Damage taken | no | no | no | no | Battlemage only |
-| Dodge recharge | yes | no | outfit | yes | - |
+| Evade chance | yes (class trees) | **no** | outfit | yes | - |
 | Dodge charges | yes (trade-offs) | **never** (§3) | legendary line only | no | - |
 | Money found | no | no | accessory | yes | Thief |
 | Status stats | element trees | no | legendary lines | yes | Fire subclasses |
 
 Rules:
-- **Benefits stay broad and capped by rank.** No crit, armour or dodge, so the account layer can't flatten class identity.
+- **Benefits stay broad and capped by rank.** No crit, armour, evade or dodge, so the account layer can't flatten class identity.
 - **Damage taken is subclass-only.** It's the strongest defensive stat (it multiplies with armour), so it stays rare.
 - **Gear can't hold everything.** Each slot has its own affix list (§6), so no single item stacks offence and defence.
 
-## 6. Gear's shape (D67) [PROPOSED]
+## 6. Gear's shape (D67 = A + B, extended, director 2026-12-17) [PROPOSED shape]
 
 **Three slots**, named plainly now and renamed in a later story pass:
 - **Weapon:** damage, crit, attack stats;
-- **Outfit:** max HP, armour, move speed, dodge recharge;
+- **Outfit:** max HP, armour, move speed, evade chance;
 - **Accessory:** slot cooldowns, crit, money found.
 
 **Rarity, as cards use it:**
@@ -146,48 +155,49 @@ Rules:
 - An item's tier is the act it dropped in (1-3), so act 3 items roll higher.
 - No two affixes on one item share a stat.
 
-**Where it drops (D67), as recommended:**
-- **In a run:** each act boss drops 1 item, with rarity weighted up by act, and each elite has a 25% chance.
+**Where gear comes from (decided, D67):** drops in runs **and** an HQ store, plus selling.
+
+**1. Drops in a run:**
+- Each act boss drops 1 item, with rarity weighted up by act, and each elite has a 25% chance [PROPOSED].
 - **It shows** on the boss reward rows and the end screen.
 - **It's kept whether the run is won or lost,** and **equipped between runs at HQ,** never mid-run. A run's power stays the deck, relics and subclass.
 - **Debug launches drop nothing into the profile** (the META1 rule), and tests use the scratch profile.
 
-**Stash and loadouts:**
+**2. The HQ store [PROPOSED values, all data]:**
+- **Currency: shares**, from the one wallet (GDD §8). Run money never reaches HQ (D57).
+- **Stock:** 6 items, at least one per slot, rarity weighted like an act 2 boss drop, tier 2. Legendaries can appear but are rare.
+- **Refresh:** a new stock after every finished normal run (win or loss). Debug launches don't refresh it. No paid reroll at first; a later slice can add one.
+- **Prices:** common 15, rare 40, legendary 100 shares (next to tree nodes at 10 / 30 / 60).
+- **Selling:** any stash item sells for **25% of its rarity's store price** (common 3, rare 10, legendary 25 shares), rounded down. Equipped items must be unequipped first. Selling is instant, with no confirm for commons and a confirm for legendaries.
+- **Why 25%:** selling is a new share source. Shares came only from bosses and elites (D60), and drops come from the same fights, so a low sell rate keeps the tree pace close to today's. GEAR5 reports shares per run with and without selling (§9).
+
+**3. Stash and loadouts:**
 - Gear is **classless**, in the spirit of one wallet.
 - **Equipped per loadout**, beside its `passive_allocation`, so each loadout keeps its own set.
-- The stash holds **40 items**. A drop beyond that is shredded with a line on the end screen.
-- The player discards items in HQ. **No salvage**, so the share economy doesn't move.
+- **The stash is large:** a data cap, **1000 items** to start [PROPOSED]. GEAR1 measures profile save and load time with 1000 items, and GEAR3 measures the HQ stash screen. If both are fine, the cap can go higher; the director asked for unlimited or very high.
+- **At the cap,** a new drop is sold automatically at the sell price, with a line on the end screen. Nothing is lost silently.
+- **The first stash is one list,** sortable by slot and rarity. Tabs, categories and auto-placing by affinity come later (GDD §15 "Stash organisation", STASH1).
 
 **Save format:**
 - `profile.json` gets a version bump:
-  - `gear: { next_uid, stash: [ { uid, slot, rarity, tier, affixes: [ { stat, type, value } ], unique: id or null } ] }`;
+  - `gear: { next_uid, stash: [ { uid, slot, rarity, tier, affixes: [ { stat, type, value } ], unique: id or null } ], store: { stock: [ ... ], refreshed_at_run: n } }`;
   - each loadout gets `gear: { weapon: uid, outfit: uid, accessory: uid }`.
-- Older saves load with an empty stash.
+- Older saves load with an empty stash and a fresh store.
 - The loader drops an unknown stat with a warning, as tree data does.
 
-**RNG:** drop and affix rolls use a new stream (the run seed and `stream_index()`, with its own salt), so no existing stream moves.
+**RNG:** drop, affix and store rolls use new streams (drops: the run seed and `stream_index()` with their own salt; the store: the profile's run count with its own salt), so no existing stream moves.
 
 **Power budget (the gear gate):**
 - A full set of three act-2 rares on an otherwise empty account (a "geared" preset) **may not beat the META6 `early` account's human rows** (Rogue 34, Wizard 30 of 36 today), measured the same way (36 runs, `-Route first`, seeds 1/13/25).
 - That keeps a decent gear set about as strong as an early tree spend, not on top of it.
+- The gate doesn't care where the items came from: a bought set and a dropped set are the same preset.
 - The `mid` and off rows can't serve as the gate: they already sit at or near 36/36.
 
-Options for D67:
-- **A (recommended):** drops in a run, kept win or lose, equipped at HQ.
-- B: bought at HQ with shares. That's simpler, but it's a shop again, and META5 smoke already said HQ reads like one.
-- C: found and equipped mid-run, then kept. It's the most ARPG-like, but it adds a mid-run menu and puts gear power on top of the run's tuning.
+## 7. Subclasses: the Assassin's passive (D68 = B, director 2026-12-17)
 
-## 7. Subclasses: the Assassin's passive (D68)
+**Decided: crits.** +15% crit chance and +50 points of crit damage (150% -> 200%), on card hits. It's GDD §6's first version, it makes the crit stat a build path, and it works on every target and with any gear. D64 = A's ambush kit (a Movement-card dash marks the enemies it passes through; one card and one relic in SC3) ships with it.
 
-D64 = A already gives the Assassin its kit: a Movement-card dash marks the enemies it passes through, and they take extra damage for a few seconds (one card and one relic in SC3). The passive must work for a player who never finds that card or relic.
-
-| Option | Passive | For | Against |
-|---|---|---|---|
-| A | +30% damage to an isolated enemy (no other enemy within 4 m), as BUILD_DEPTH §15.3 sketched | No crit dependency; cheap. | Unused by the new crit stat; "isolated" is rare in a pack. |
-| **B (recommended)** | **+15% crit chance and +50 points of crit damage (150% -> 200%) on card hits** | GDD §6's first version; makes the crit stat a build path; works on every target and with any gear; no bot cost. | Adds variance to a burst kit (by design). |
-| C | +25% crit chance against isolated enemies | Keeps the identity. | Both A's and B's downsides at once. |
-
-**How the mark reads beside crits (under B):**
+**How the mark reads beside crits:**
 - The mark is a debuff icon over the enemy plus a tinted outline: "takes +X% damage".
 - A crit is a separate yellow "!" number.
 - The two multiply. The mark's bonus applies before the crit roll and is shown on the enemy, not on the number.
@@ -205,7 +215,8 @@ D64 = A already gives the Assassin its kit: a Movement-card dash marks the enemi
   - an `impact` tier on each damaging card effect (light / medium / heavy, data) that sets hit-stop, shake and knockback from one table in `data/vfx.json`;
   - an enemy hit flash and a short stagger on heavy-tier hits;
   - a kill "pop" (a brief scale and particle burst);
-  - the crit style from §3.
+  - the crit style from §3, and the evade style from §4.
+- **Hit-stop with more bodies:** with bigger waves (D65 = B), hit-stop must not stack across many hits in one frame. One hit-stop per frame, the largest tier wins.
 - **Hashes:** knockback moves positions, so the 30 s and 90 s wave hashes and the SIM rows move. qa reports the new values and that the rows hold their bands.
 
 ### 8.2 Enemy variety and behaviour
@@ -214,6 +225,7 @@ D64 = A already gives the Assassin its kit: a Movement-card dash marks the enemi
 - **ENM1:**
   - move kinds for normal enemies;
   - 2 archetypes: a **Lunger** (a telegraphed charge) and a **Volatile** (on death, it leaves a telegraphed blast);
+  - a **Fodder** archetype for D65 = B: low HP (dies to one or two card hits), a weak, short-telegraphed melee hit, and a smaller, plainer body so the dangerous enemies stay readable among them. ENM1 only adds it to a few rooms' rosters; PACE1 sets the wave sizes;
   - per-act roster lists in `waves.json`.
 - **ENM2:** 2 more:
   - a **Zoner** that drops ground hazards (it reuses zones);
@@ -223,26 +235,26 @@ D64 = A already gives the Assassin its kit: a Movement-card dash marks the enemi
 - **Telegraphs:** every new attack has a telegraph, per §1.
 - **Bot:** the human bot must dodge the new telegraphs. Each slice checks it, or SIM measures nothing.
 
-### 8.3 Pace and density (D65)
-GDD §1 says "fewer, more impactful enemies", and that's his decision, so this doc doesn't assume it loosens. D65 asks what "pace and density" means to him:
+### 8.3 Pace and density (D65 = B, director 2026-12-17)
+**Decided: more bodies.** Bigger waves, with weak fodder among the dangerous enemies. It replaces GDD §1's "fewer, more impactful enemies"; telegraphs and readable danger still hold for the dangerous enemies.
 
-| Option | What changes | Density principle |
-|---|---|---|
-| **A (recommended)** | **Faster rooms and kills:** shorter rooms, enemies that commit to attacks sooner, a little less enemy HP, more aggression. About the same number of enemies. | Kept. |
-| B | **More bodies:** larger waves, with weak fodder among the dangerous ones. | Changes §1; he would be reversing his own call. |
-| C | Both a little: one fodder archetype that dies in one hit, in a few rooms, plus A. | Bent, not broken. |
-
-**PACE1** (after his answer and after FEEL1 and ENM1, which change pace themselves) is `needs your play first`: it tunes the feel of slices he hasn't played.
+**PACE1 [PROPOSED shape]:**
+- **Wave sizes are data:** today about 6 to 15 at once. A first target of about **12 to 25 at once**, where the extra bodies are mostly Fodder, and the count of dangerous enemies stays near today's.
+- **Readability:** the Fodder body, colour and numbers stay quieter than the dangerous enemies'. Damage numbers on Fodder are smaller, and a crowd mustn't hide a telegraph (the SC2 smoke already saw stacked numbers hide a fight).
+- **Performance gate:** a windowed run at 1152x648 holds about 60 fps with the largest wave on screen, measured on the director's machine profile by qa (frame time, enemy count, live effect count). If it doesn't, PACE1 caps the wave size in data and reports it.
+- **Sim cost:** more enemies make the wave sim slower. PACE1 reports the SIM1 wall time before and after.
+- **Tag:** `needs your play first`. It changes the feel of combat he has played, and it comes after FEEL1 and ENM1, which change pace themselves.
 
 ## 9. Effect on the sims and MD1
 
-- **Empty-account rows don't move from gear or Benefits,** since an empty account has neither. That's why **MD1 (the "it felt easy" fix) doesn't wait for gear.** It tunes the empty account, as the director's own 2026-12-07 win was.
-- **MD1 waits for FEEL1 and ENM1,** because they change how combat plays and moves the same rows. Tuning difficulty and then changing enemies would undo it.
+- **Empty-account rows don't move from gear or Benefits,** since an empty account has neither. MD1 (the "it felt easy" fix) tunes the empty account, as the director's own 2026-12-07 win was.
+- **MD1 waits for FEEL1, ENM1 and now PACE1** [PROPOSED order change]. Under D65 = B, PACE1 roughly doubles the bodies in a room, which moves difficulty far more than a pace tweak would. Tuning difficulty before it would be undone. This pushes MD1 later still, so it's an ordering call for the director (§11).
+- **Selling moves the share economy:** a run that drops gear now pays shares when the loot is sold. GEAR5 reports shares per run (median, off and human bots) with and without selling. A rise above 25% goes to the director as a proposal, not a tune.
 - **What the sims need:**
-  1. a crit roll on its own RNG, drawing nothing at 0% (STAT1);
+  1. crit and evade rolls on their own RNGs, drawing nothing at 0% (STAT1);
   2. a `gear` field in `data/sim_accounts.json` and a "geared" preset for the gear gate (§6), plus `-Gear` on the wave sim;
-  3. the human bot dodging the new telegraphs (ENM1 and ENM2);
-  4. the subclass pick tally (already planned for SC2).
+  3. the human bot dodging the new telegraphs (ENM1 and ENM2), and handling bigger waves (PACE1);
+  4. the subclass pick tally (built in SC2a).
 - **Gates:**
   - each content slice reports SIM1 at 72 runs;
   - as in BUILD_DEPTH §15.1 rule 11, a tripped gate goes to the director as a `needs your play first` proposal, not a tune in that slice;
@@ -252,29 +264,31 @@ GDD §1 says "fewer, more impactful enemies", and that's his decision, so this d
 
 | Slice | Role | What | Tag | Waits on |
 |---|---|---|---|---|
-| STAT1 | gameplay-dev | `data/stats.json` and one place that applies caps; `crit_chance`, `crit_mult` (+ `.light`/`.heavy`), `damage_taken_mult`, `dodge_cooldown`, `money_mult` keys; `crit_rng` that draws nothing at 0%; crit damage numbers; a `StatSheet` helper. No content, so every hash holds. | `safe to chain` | approval; D66 |
+| STAT1 | gameplay-dev | `data/stats.json` and one place that applies caps; `crit_chance`, `crit_mult` (+ `.light`/`.heavy`), `damage_taken_mult`, `evade_chance`, `money_mult` keys; `crit_rng` and `evade_rng` that draw nothing at 0%; crit numbers and the "Evaded" word; a `StatSheet` helper. No content, so every hash holds. | `safe to chain` | approval |
 | STAT2 | ux-designer | The character sheet: an HQ tab and the pause screen. | `safe to chain` | STAT1 |
-| FEEL1 | gameplay-dev | Card `impact` tiers, hit flash, stagger, kill pop (§8.1). | `safe to chain` | approval |
-| ENM1 | gameplay-dev | Move kinds for normals, Lunger and Volatile, per-act rosters, bot dodge check. | `safe to chain` | approval |
+| FEEL1 | gameplay-dev | Card `impact` tiers, hit flash, stagger, kill pop, one hit-stop per frame (§8.1). | `safe to chain` | approval |
+| ENM1 | gameplay-dev | Move kinds for normals, Lunger, Volatile and Fodder, per-act rosters, bot dodge check. | `safe to chain` | approval |
 | ENM2 | gameplay-dev | Zoner and Supervisor. | `safe to chain` | ENM1 |
-| PACE1 | gameplay-dev | The D65 answer, as data. | `needs your play first` | D65; his play of FEEL1 and ENM1 |
-| GEAR1 | gameplay-dev | Gear data, affix tables, the save, the stash, per-loadout equip, stat application. Fixtures only, no drops. | `safe to chain` | D67 |
-| GEAR2 | gameplay-dev | Drops from bosses and elites, reward rows and the end-screen line, the drop stream, the debug-launch rule. | `safe to chain` | GEAR1 |
-| GEAR3 | ux-designer | HQ's gear screen: the stash, equip, discard, compare. | `safe to chain` | GEAR2 |
-| GEAR4 | gameplay-dev | The affix content, about 6 legendaries, the "geared" sim preset and the gear gate. | `safe to chain` (first gear content) | GEAR3 |
-| GEAR5 | gameplay-dev | Tuning gear. | `needs your play first` | his play of GEAR4 |
+| PACE1 | gameplay-dev | Bigger waves as data, Fodder readability, the performance gate, SIM wall time (§8.3). | `needs your play first` | his play of FEEL1 and ENM1 |
+| GEAR1 | gameplay-dev | Gear data, affix tables, the save, the 1000-item stash with its load-time check, per-loadout equip, stat application. Fixtures only, no drops. | `safe to chain` | approval |
+| GEAR2 | gameplay-dev | Drops from bosses and elites, reward rows and the end-screen line, the drop stream, auto-sell at the cap, the debug-launch rule. | `safe to chain` | GEAR1 |
+| GEAR3 | gameplay-dev | The store and selling: stock, refresh after a run, prices, the sell rate, the store stream, save. Logic and data, no screen. | `safe to chain` | GEAR1 |
+| GEAR4 | ux-designer | HQ's gear screens: the stash list (sort by slot and rarity), equip, compare, sell, and the store. Measures the stash screen at 1000 items. | `safe to chain` | GEAR2, GEAR3 |
+| GEAR5 | gameplay-dev | The affix content, about 6 legendaries, the "geared" sim preset, the gear gate and the shares-per-run report. | `safe to chain` (first gear content) | GEAR4 |
+| GEAR6 | gameplay-dev | Tuning gear, prices and the sell rate. | `needs your play first` | his play of GEAR5 |
+| STASH1 | ux-designer | Stash tabs, categories and auto-placing by affinity (GDD §15). | not scheduled | GEAR6 and his ask |
+
+GEAR4 may split into a stash sitting and a store sitting when it's briefed.
 
 **Proposed order:**
-SC2 (doesn't wait on this doc) -> STAT1 -> SC3 (the Assassin uses crit under D68 = B) -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-GEAR4 -> PACE1 when his answers and play allow.
+SC2e (D69 = B) -> STAT1 -> SC3 (the Assassin uses crit, D68 = B) -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (after his play of FEEL1 and ENM1) -> MD1 -> STAT2 -> GEAR1-GEAR5.
 
-STAT2 can move earlier if he wants to see the sheet first.
+STAT2 can move earlier if he wants to see the sheet first. The change from the 2026-12-09 order: PACE1 now comes before MD1 (§9).
 
 ## 11. Questions for the director (OPEN_ITEMS)
 
-- **D65:** pace and density. A faster rooms and kills (recommended); B more bodies; C both a little.
-- **D66:** dodge. A roll stats only, no evade (recommended); B an evade % stat; C both.
-- **D67:** gear. A drops in a run, kept, equipped at HQ (recommended); B bought with shares; C equipped mid-run.
-- **D68:** the Assassin's passive. A isolated +30%; B crit (recommended); C crit against isolated.
-- **Approve the doc** as a whole: "STATS ok" (with any changes).
+- D65-D68 answered 2026-12-17 (GDD §1, §3, §6, §8).
+- **Approve the revised doc** as a whole: "STATS ok" (with any changes). The values marked [PROPOSED] (store prices, the 25% sell rate, the 1000-item cap, the wave-size target) are defaults he can change now or after play.
+- **The ordering call:** MD1 (the "it felt easy" fix) now waits for PACE1 too, so it's later than planned. Say if you want MD1 sooner, knowing PACE1 would then move the difficulty again.
 
-Until he answers, the slices that wait on approval don't start. SC2 continues.
+Until he approves, the slices that wait on approval don't start. SC2e continues (D69 = B).

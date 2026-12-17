@@ -3,19 +3,19 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-10 (SC2 closed through SC2d3, docs 5f7f490, tag playtest-2026-12-10-SC2; waiting on D65-D69, eyes 77). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-17 (director answered D65-D69; STATS.md revised, awaiting "STATS ok"; SC2e1 next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **STAT0 waits on the director** (D65-D68 and "STATS ok" in OPEN_ITEMS). When he answers: record the answers in GDD §8 (stats, gear), §6 (the Assassin's passive), §1 or §9 only if D65 = B/C changes density, and §14 item 15; mark STAT0 done in ROADMAP; then brief STAT1.
-- **SC2 (Battlemage):** SC2a-SC2d3 closed 2026-12-10 (docs pass 5f7f490, tag `playtest-2026-12-10-SC2`). Only SC2e remains: `needs your play first`, waits on D69; its first step is subclass drafting in the sim (ROADMAP). Nothing is half done. The repo runs.
+- **STAT0 waits on "STATS ok" for the revised doc** (D65-D68 answered 2026-12-17 and recorded in GDD §1, §3, §6, §8, §14 item 15, §15; `docs/STATS.md` revised; DECISIONS 2026-12-17 "STATS revision"). Also open: the MD1 ordering call (default: PACE1 before MD1). When approved: mark STAT0 done in ROADMAP, then brief STAT1.
+- **SC2e (Battlemage tuning) is unblocked by D69 = B** and split into SC2e1 (sim drafts the subclass pool, re-measure) and SC2e2 (Battlemage-only buffs, only if still out of band). Briefs in ROADMAP (DECISIONS 2026-12-17 "SC2e split"). Nothing is half done. The repo runs.
 
 ## Exact next step
-1. **Wait for the director:** D65-D68 + "STATS ok" (STAT0 -> STAT1) and D69 (SC2e; default A: his Battlemage play on `playtest-2026-12-10-SC2`). Eyes 77 (pick-time reject cost; default keep) expires at the close of the next slice. **If nothing is answered and work should continue, the only `safe to chain` candidates are small:** the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and making `--subclass=` with another class's subclass a real "Launch refused" exit 2 (today it only `push_error`s at run start; docs pass 5f7f490). Bundle them into one gameplay-dev sitting if wanted.
-2. SC2e waits on D69 (default A: the director's play; its first step is subclass drafting in the sim).
-3. After the director approves STATS.md: the proposed order is STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> MD1 -> STAT2 -> GEAR1-4 -> PACE1 (STATS.md §10). SC3's Assassin waits on D68.
-4. At SC2's close, the pick-time reject-cost item moves from OPEN_ITEMS "Waiting for a later slice" to an eyes item with its default.
+1. **Brief gameplay-dev with SC2e1** (ROADMAP "SC2e1"). Then qa. If the Wizard auto rows land in band (human 20-40, off >= 60) with the kite rows in band, skip SC2e2; otherwise run SC2e2, then qa, a playtester smoke, the SC2e docs pass and a playtest tag.
+2. **Eyes 77** (pick-time reject cost; default keep) expires at SC2e's close: move it to the RESOLVED handoff as "expired, default kept" if unanswered.
+3. Fold the small cleanups into SC2e1 or SC2e2 only if they're in the files touched: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
+4. After "STATS ok": STAT1 -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 
-**Next role:** the director (D65-D69, eyes 77, Battlemage play). Optional: one small gameplay-dev cleanup sitting (above).
+**Next role:** gameplay-dev (SC2e1). The director: "STATS ok" and the MD1 ordering call.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -40,6 +40,11 @@ Last updated: 2026-12-10 (SC2 closed through SC2d3, docs 5f7f490, tag playtest-2
 ## Pending for the next docs pass
 - (tech-writer note: `docs/ARCHITECTURE.md` is 477 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 - RESOLVED at the next pass: the "pick-time reject cost" waiting item became eyes 77 at SC2's close (2026-12-10); record it when 77 is answered or expires.
+- [Director decision] D65 = B (2026-12-17): more bodies, bigger waves with weak fodder; replaces GDD §1's "fewer, more impactful enemies". Recorded GDD §1, §15. Text before removal: OPEN_ITEMS at 44718a0.
+- [Director decision] D66 = B (2026-12-17): random evade chance capped at 20%. Recorded GDD §3, STATS.md §4.
+- [Director decision] D67 = A + B, extended (2026-12-17): gear drops in runs and an HQ store with a refreshing stock, bought with shares; sell unwanted loot; a large stash (unlimited or very high); PoE-style stash organisation later. Recorded GDD §8, §15.
+- [Director decision] D68 = B (2026-12-17): the Assassin's passive is crits (+15% chance, 200% crit damage on card hits). Recorded GDD §6.
+- [Director decision] D69 = B (2026-12-17): tune the Battlemage now without his play. Recorded ROADMAP SC2e (split SC2e1/SC2e2).
 
 ## Known issues
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy); `CardSummary.effect_line` without a `text` dict errors on `enemies_within` (missing `DEFAULT_TEXT` entry, from SC2c1; the shipped UI passes text). Next gameplay-dev sitting that touches CardSummary.
@@ -91,9 +96,9 @@ Last updated: 2026-12-10 (SC2 closed through SC2d3, docs 5f7f490, tag playtest-2
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D64 answered; D65-D68 asked (STAT0); D69 asked (SC2c2 gates). Next free: D70. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 asked (SC2 close). Next eyes number: 78.
+**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17). Next free: D70. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 asked (SC2 close). Next eyes number: 78.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D65-D69 and the STATS.md approval to decide; the pick-time card reject cost waits for SC2; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: "STATS ok" on the revised doc and the MD1 ordering call to decide; eyes 77 (expires at SC2e's close); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

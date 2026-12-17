@@ -23,7 +23,8 @@ Passion project. Targets: playable by the director, fiancee, family, and friends
 Story and lore are the lowest priority. Light flavor only until everything else works.
 
 ### Density principle **[DIRECTOR DECISION]**
-Fewer, more impactful enemies. Telegraphed attacks, readable danger, and dodge skill over chaotic hordes.
+~~Fewer, more impactful enemies.~~ Telegraphed attacks, readable danger, and dodge skill over chaotic hordes.
+- **More bodies [DIRECTOR DECISION, 2026-12-17] (D65 = B):** "pace and density" means bigger waves, with weak fodder among the dangerous enemies. This replaces "fewer, more impactful enemies". The dangerous enemies keep their telegraphs and readable danger; the fodder fills the room. It is still not a Vampire Survivors-style horde. Wave sizes are data, tuned in PACE1 (`docs/STATS.md` §8.3).
 
 ### Reference games
 | Game | What we take from it |
@@ -71,6 +72,7 @@ Fewer, more impactful enemies. Telegraphed attacks, readable danger, and dodge s
   - **[DIRECTOR DECISION, 2026-10-30]** The starting charge count is per class: ~~Rogue 3, Wizard 2~~ **Rogue 2, Wizard 1** since 2026-11-02 (D29 = B; see §5).
   - **[DIRECTOR DECISION, 2026-10-30]** The dodge **does not pass through enemies** (enemy bodies are solid). **Movement cards do** pass through enemies during their move.
   - **[DIRECTOR DECISION, 2026-10-29]** Passives (class and element trees, possibly subclass passives) may raise or lower the baseline dodge charges as a trade-off (for example a tankier Knight, Guardian or Paladin build with fewer charges). Level-up boosts must never change dodge charges, because a repeatable pick could stack them. **Hard limits: minimum 0, maximum 4 charges** after all modifiers.
+  - **Evade [DIRECTOR DECISION, 2026-12-17] (D66 = B):** the character sheet gets a random **evade chance** that ignores an enemy hit, like PoE or Grim Dawn, **capped at 20%**. The dodge roll itself doesn't become a stat (no recharge or distance stats); charges still follow the rule above. Details in `docs/STATS.md` §4.
 - **Controller:** late stretch goal, not in scope.
 
 ---
@@ -287,6 +289,7 @@ Subclass lists above exceed 2 per source in some cases. They are brainstorm mate
 - **Water's two subclasses** are chosen when Water is built.
 - **Pick timing (D62 = C):** both picks follow an act boss. After act 1 the player picks any 1 of the 4 options (class or element side). After act 2 they pick 1 of the other side's 2.
 - **The Assassin's ambush kit [DIRECTOR DECISION, 2026-12-09] (D64 = A):** enemies the player dashes through with a Movement card are marked and take extra damage for a few seconds. It's Assassin content (one card and one relic that stack, in SC3), so "dash through the target, then burst it" is the Assassin's identity. The Assassin's passive (isolated target or crits) is settled by the stat design pass below (§8, D63).
+- **The Assassin's passive [DIRECTOR DECISION, 2026-12-17] (D68 = B): crits.** +15% crit chance, and crits deal 200% instead of 150%, on card hits. Crit gear and crit tree nodes make it a build path. The ambush mark (D64) multiplies with it.
 - Passives, card counts and the pick rules are in `docs/BUILD_DEPTH.md` §15.
 
 ---
@@ -324,7 +327,12 @@ Rather than a full strength/weakness wheel, elements apply status effects (for e
 
 - **Passive skill trees** in the style of Path of Exile: one tree per class and one per element. Players grow stronger in the classes and elements they play, and tune them to a playstyle. **[DECIDED, non-negotiable]** This is the main source of excitement between runs and anticipation for the next run.
 - **Equipment and loot** gathered between and during runs, with depth modeled loosely on Tower of Babel: Survivors of Chaos. Equipment can modify slot cooldowns and card behavior.
-- **Character stats and gear: design pass first [DIRECTOR DECISION, 2026-12-09] (D63 = A).** The director wants a PoE / Diablo / Grim Dawn style character sheet (crit chance and multiplier, dodge, armour, HP and so on) tuned through gear and tree nodes between runs. A game-lead design doc proposes the stat sheet, stat sources, gear's shape and the effect on subclasses. He approves it, and only then is it built, in slices. **Crit caps [DIRECTOR DECISION, 2026-12-09]:** crit chance caps at 69% and crit damage at 420%, an easter egg for players who push a build to its limits. His answer on what combat misses most next to those games: "hit weight and impact, variety / behavior, and pace & density all hit on it well. Once graphics/art styles are going it may help make it feel better as well." Until the pass is approved, nothing here is decided.
+- **Character stats and gear: design pass first [DIRECTOR DECISION, 2026-12-09] (D63 = A).** The director wants a PoE / Diablo / Grim Dawn style character sheet (crit chance and multiplier, dodge, armour, HP and so on) tuned through gear and tree nodes between runs. A game-lead design doc proposes the stat sheet, stat sources, gear's shape and the effect on subclasses. He approves it, and only then is it built, in slices. **Crit caps [DIRECTOR DECISION, 2026-12-09]:** crit chance caps at 69% and crit damage at 420%, an easter egg for players who push a build to its limits. His answer on what combat misses most next to those games: "hit weight and impact, variety / behavior, and pace & density all hit on it well. Once graphics/art styles are going it may help make it feel better as well." Until the pass is approved, nothing here is decided. His answers so far (2026-12-17): more bodies (D65 = B, §1), evade capped at 20% (D66 = B, §3), the Assassin's crit passive (D68 = B, §6) and gear below (D67). The revised `docs/STATS.md` still waits for his approval.
+- **Where gear comes from [DIRECTOR DECISION, 2026-12-17] (D67 = A + B, extended):**
+  - **Drops in runs** (act bosses, sometimes elites). The player keeps them whether the run is won or lost, and equips them between runs at HQ.
+  - **A store at HQ** sells gear for shares, and its stock **refreshes**. The player can also **sell** the loot they haul back from runs, so unwanted drops turn into shares for the items they want.
+  - **A large stash** for hoarding: unlimited, or a very high item limit if performance needs one.
+  - Later (§15): stash organisation like PoE's, with tabs, categories, sorting, and auto-placing items into the right tab by affinity.
 - **Company shares, the between-run currency [DIRECTOR DECISION, 2026-11-29]:** between-run upgrades are bought with **company shares**, never with run money (§4a, D57 = D). The player **wins shares for each mini-boss and the final boss they take down**: a terminated executive's shares are "redistributed back to the company employees". The player **allocates** shares to different upgrade paths (for example the class and element trees and the account-wide layer below).
 - **How shares work [DIRECTOR DECISION, 2026-12-02] (D58 = A, D59 = A, D60 = B):**
   - **One wallet, spend anywhere (D58 = A).** Every share goes into one account wallet, and any class or element tree can take it. Playing only the Rogue can still grow the Wizard tree.
@@ -497,7 +505,7 @@ The director provides top-level design direction only. Roles are defined as docu
 13. Branching map: node types, choices per step, layout, and the reward currencies (gold, XP, between-run points) (§9). Proposed in `docs/MAP.md` (MAP0, 2026-11-03); D31-D35 answered 2026-11-04. Between-run points resolved 2026-12-02 (company shares, §8; no XP layer earns passive points, D60 = B).
 
 14. Game modes and difficulty (§9a): whether tiers apply to endless mode; the player-level scaling formula and the global power layer (§8); endless curses (how they arrive, how cleanses are limited); endless rewards; where unlock and account state is saved. (Tier unlocks and the no-Easy rule: answered by D51, 2026-11-12.)
-15. Character stats and gear (§8, D63 = A): the stat sheet, stat sources, gear's shape, and how the combat gaps the director named are answered. Proposed in the STAT0 design pass.
+15. Character stats and gear (§8, D63 = A): the stat sheet, stat sources, gear's shape, and how the combat gaps the director named are answered. Proposed in the STAT0 design pass. D65-D68 answered 2026-12-17 (§1, §3, §6, §8); the revised `docs/STATS.md` waits for his approval.
 
 Resolved: engine (Godot), perspective (3D isometric), slice classes and elements (Rogue, Wizard, Fire, Water), card offer format (pick 1 of 3 or reject all).
 
@@ -536,11 +544,14 @@ The director's words: "just an idea to note, not a hard plan yet." It's a possib
   - **Update (director, 2026-11-20):** the world is now a modern magic metropolis (§11 "Setting"), so the fantasy-world question is settled. Classes keep their roles and get modernized names later (the Wizard may become the "IT Wizard"). The premise, the enemy ladder and the skyscraper above stay ideas until the director schedules story work.
 - **No work starts on this** until the director decides. The art, audio and story roles stay dormant. Mechanics are unaffected: friend and loyalist encounters fit the planned merchant, event and curse systems as they are.
 
+### Stash organisation **[PLANNED, later]** (director, 2026-12-17)
+- PoE-style stash: tabs, categories, sorting, and auto-placing each item into the right tab by affinity (slot, class, element). It comes after the gear store and the basic stash (§8, D67); the first stash is one large list.
+
 ### Survivor-style level-up layer **[IDEA, not scheduled]**
 - Inside each room the player earns XP and levels up, choosing 1 of 3 power-up options (damage, cooldown reduction, movement speed, gold or XP gain, and so on).
 - Card rewards still come only at the end of a won room.
 - Level-up options must never change dodge charges (see section 3).
-- Enemy density stays moderate. This is not Vampire Survivors-style hordes (see the density principle in section 1).
+- Enemy density follows section 1: bigger waves with fodder since D65 = B (2026-12-17), but not Vampire Survivors-style hordes.
 - **[PROPOSED]** level-ups come mainly from room completion and key kills, about one or two per room.
 - Power-ups are generic stat boosts and stay distinct from cards (abilities) and the passive tree.
 - The Milestone 3b card reward screen should be built so it can be reused for level-up choices.

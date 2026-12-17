@@ -187,6 +187,7 @@ var _sac_seen_run: Dictionary = {}
 var _event_tally: Dictionary = {}
 var _event_stats: Array[Dictionary] = []
 var _damage_all: Dictionary = {}
+var _backoff_until: float = -1.0  # SC2e1: sim time the current pack back-off ends, -1 = not backing off
 var _damage_by_run: Array[Dictionary] = []
 ## 3b: the reward bot's own stream (seeded per run, so the picks repeat from --seed and never touch the combat bot).
 var _policy_rng := RandomNumberGenerator.new()
@@ -206,6 +207,8 @@ var _watch_last_kind: String = ""
 const WATCH_CROWD_MIN := 4
 const WATCH_BOSS_DELAY := 1.5
 const REJECT_CHANCE := 0.25
+## SC2e1: the longest one pack back-off lasts (sim seconds) if no held-pool card comes ready.
+const BACK_OFF_MAX_S := 5.0
 const HEAL_BELOW_FRACTION := 0.7
 
 
@@ -888,6 +891,9 @@ func _bot_step(enemies: Array[Enemy]) -> void:
 	if not ranged and BotStance.tight(_stance_flag, _subclass_asks_close()):
 		back_off = BotStance.CLOSE_BACK_OFF  # SC2a: the close stance asked for (not the Rogue's legacy walk-in): in to about 2.0 m
 		close_in = BotStance.CLOSE_IN
+		if _pack_back_off(enemies, me):  # SC2e1: 3+ enemies within 2.5 m and HP under 50%: hold at about 4 m until a held-pool card is ready
+			back_off = BotDraft.BACK_OFF_DISTANCE
+			close_in = 99.0
 	if nearest_d < back_off:
 		want = away
 	elif _run_mode and _hunting(enemies) and nearest_d > (close_in if ranged else 2.0):
@@ -1060,6 +1066,39 @@ func _subclass_asks_close() -> bool:
 	return state != null and SubclassDatabase.asks_close(state.subclasses)
 
 
+## SC2e1: whether the tight close path is in force (the subclass asks for close or `-Stance close`, and the bot isn't forced to kite). The Rogue under auto is never this.
+func _tight_close() -> bool:
+	return not _kites() and BotStance.tight(_stance_flag, _subclass_asks_close())
+
+
+## SC2e1: the pool ids of the subclasses the run holds (read from data), [] with none or outside a run.
+func _held_pool_ids() -> Array[String]:
+	var state: RunState = RunSession.current
+	return BotDraft.held_pool_ids(state.subclasses) if state != null else ([] as Array[String])
+
+
+## SC2e1: the pack back-off state machine, called only on the tight close path. Starts when BotDraft.should_back_off holds (and a subclass pool is held), ends when a
+## card from that pool is ready or BACK_OFF_MAX_S has passed. Returns whether the bot is backing off now.
+func _pack_back_off(enemies: Array[Enemy], me: Vector3) -> bool:
+	var pool_ids: Array[String] = _held_pool_ids()
+	if pool_ids.is_empty():
+		_backoff_until = -1.0
+		return false
+	if _backoff_until >= 0.0:
+		if _sim_time >= _backoff_until or BotDraft.burst_ready(_player.card_slots.slots, pool_ids):
+			_backoff_until = -1.0
+		return _backoff_until >= 0.0
+	var near: int = 0
+	for enemy in enemies:
+		if me.distance_to(enemy.global_position) < BotDraft.BACK_OFF_RADIUS:
+			near += 1
+	var hp_fraction: float = _player.health.get_current_health() / maxf(_player.health.get_max_health(), 1.0)
+	if BotDraft.should_back_off(near, hp_fraction) and not BotDraft.burst_ready(_player.card_slots.slots, pool_ids):
+		_backoff_until = _sim_time + BACK_OFF_MAX_S
+		return true
+	return false
+
+
 ## True when the played character's light attack is a projectile (it can hit from far away).
 func _is_ranged_class() -> bool:
 	if _player == null or _player.attacks == null:
@@ -1165,6 +1204,7 @@ func _run_whole(run_seed: int) -> void:
 	if not _apply_swap(run_seed):
 		return
 	_damage_run = {}
+	_backoff_until = -1.0
 	_trigger_run = {}
 	_event_run = []
 	_sac_offered_run = 0
@@ -1526,6 +1566,13 @@ func _policy_choose(controller: RunController) -> String:
 			if skip_id != "" and (_policy_rng.randf() < REJECT_CHANCE or cards.is_empty()):
 				return skip_id
 			var pool: Array[Dictionary] = unowned if not unowned.is_empty() else cards
+			if _tight_close():  # SC2e1: a bot that fights close drafts the held subclass's pool (weight BotDraft.POOL_DRAFT_WEIGHT); the kite stance and the Rogue draw as before
+				var pool_ids: Array[String] = _held_pool_ids()
+				var offered_ids: Array[String] = []
+				for entry: Dictionary in pool:
+					offered_ids.append(String(entry["card_id"]))
+				if BotDraft.has_preferred(offered_ids, pool_ids):
+					return String(pool[BotDraft.pick_index(offered_ids, pool_ids, _policy_rng.randf())]["id"])
 			return String(pool[_policy_rng.randi_range(0, pool.size() - 1)]["id"])
 		RunState.PENDING_RELIC:
 			return RelicPolicy.offer_choice(options, state.deck)
@@ -2321,6 +2368,31 @@ func _hit_frames_text(counts: Dictionary) -> String:
 	return ", ".join(parts) if not parts.is_empty() else "none"
 
 
+## SC2e1: the share of the damage dealt by cards from any subclass pool (a card whose `pool` is of kind "subclass" in data/pools.json, found from data, never an id), with the top such cards.
+func _subclass_share_text(by_origin: Dictionary) -> String:
+	var defs: Dictionary = SubclassDatabase.shipped_pools()
+	var total: float = 0.0
+	var sub_total: float = 0.0
+	var per_card: Dictionary = {}
+	for origin: Variant in by_origin.keys():
+		var amount: float = float(by_origin[origin])
+		total += amount
+		var card_id: String = ""
+		if String(origin).begins_with("card:"):
+			card_id = String(origin).substr(5)
+		elif String(origin).begins_with("relic:buff_"):
+			card_id = String(origin).substr(11)  # a buff card's trigger (a ward's nova) is credited as relic:buff_<card id>
+		if card_id != "" and RewardOffer.is_subclass_pool(String(CardDatabase.get_card(card_id).get("pool", "")), defs):
+			sub_total += amount
+			per_card[card_id] = float(per_card.get(card_id, 0.0)) + amount
+	var keys: Array = per_card.keys()
+	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return float(per_card[a]) > float(per_card[b]))
+	var parts: Array[String] = []
+	for key: Variant in keys:
+		parts.append("%s %.1f" % [str(key), float(per_card[key])])
+	return "%.1f%% of %.1f (%s)" % [100.0 * sub_total / maxf(total, 0.001), total, ", ".join(parts) if not parts.is_empty() else "none"]
+
+
 ## Origins grouped for the fingerprint: light, heavy, each card by its slot type ("slot:attack_single"), each status ("status:burn"), each relic ("relic:<id>").
 func _damage_group(origin: String) -> String:
 	if origin.begins_with("card:"):
@@ -2350,6 +2422,7 @@ func _print_damage_summary() -> void:
 	if _damage_by_run.is_empty():
 		return
 	print("  DAMAGE BY SOURCE over %d run(s): %s" % [_damage_by_run.size(), _damage_line(_damage_all)])
+	print("  SUBCLASS DAMAGE SHARE over %d run(s): %s" % [_damage_by_run.size(), _subclass_share_text(_damage_all)])
 	print("  PROXIMITY over %d run(s) (-Stance %s%s): %s" % [_damage_by_run.size(), _stance_flag, ", -WizardNoKite" if _no_kite else "", _prox_text(_prox_all)])
 	print("  HIT EVENTS BY CARD over %d run(s): %s" % [_damage_by_run.size(), _hit_frames_text(_hit_frames_all)])
 	var cards: Array[String] = []

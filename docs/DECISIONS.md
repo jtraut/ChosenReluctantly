@@ -3583,3 +3583,9 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **The store uses the bank account, not shares** (his "debit" account), so the earlier "25% sell rate to protect the share pace" reasoning no longer applies; the sell rate stays about 25% of store price as a default, and prices are set in GEAR3 once D70 fixes the income.
 - **D71 offered with a recommendation to raise the player armour cap to 75%,** because a 50% cap beside 95% evade and 75% resistances looks like the weak archetype. Not changed without his answer: §7's formula and cap are his.
 - **STAT1 split into STAT1a and STAT1b,** and the ES bar joins STAT2. [Rejected: one STAT1 sitting, now too big under the sitting-size rule.]
+
+### 2026-12-17 — SC2e2 miss and STAT1a while waiting (game-lead)
+- **SC2e2 shipped nothing** (b734517): both rounds missed, the kite guard broke, and round 1's cards broke BUILD_DEPTH §15.2's "+15%" band. Per the brief and §15.1 rule 11 it goes to the director as D72.
+- **D72 recommends fixing the bot first (B):** doubling Hazard pay left the human close row at 11, still dying in act 2, which points at the close bot's play rather than the numbers; a bot slice costs none of the director's time. [Rejected as the recommendation: asking for his play (A) again right after he chose not to wait; widening his "slightly" band (C) while the kite guard still breaks.]
+- **STAT1a starts while D72 waits:** it's approved, `safe to chain`, and touches no Battlemage data. SC2e stays open, so eyes 77 doesn't expire yet.
+- **STAT1a's step 0 reports any shipped stack above a new cap instead of capping it,** since that would be a balance change hidden in plumbing; its RNG-isolation test is what proves the hashes hold.

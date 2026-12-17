@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-17 (stats doc approved; D70 = A, D71 = A recorded; SC2e1 running)
-**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** You approved `docs/STATS.md` with changes on 2026-12-17: evade up to 95%, three defence archetypes (armour, evasion, energy shield), resistances capped at 75%, and a bank account for gear separate from your shares. **SC2e1 is running:** the bot learns to draft Battlemage cards, then the win rates are measured again. After SC2e, the stat work starts (STAT1a). D70 = A and D71 = A recorded.
+Last updated: 2026-12-17 (SC2e2 missed its targets in both rounds, D72 asked; STAT1a next)
+**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** The Battlemage tuning you asked for (D69 = B) **missed in both rounds and shipped nothing** (D72 below). Meanwhile the stat work starts: STAT1a lays the plumbing for crits, evade and stat caps, and changes nothing you can see yet.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -25,7 +25,21 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D72.
+Next new number: D73.
+
+- **D72. The Battlemage tuning missed** (`docs/reviews/2026-12-17-sc2e2-sim.md`). Wins of 72; targets: up close 20-40 for the human-like bot and 60+ for the strong bot, while the kiting Wizard's human row stays at 40 or under.
+
+  | Row | Before | Round 1 | Round 2 |
+  |---|---|---|---|
+  | Up close, human-like | 5 | 11 | 11 |
+  | Up close, strong | 37 | 50 | 54 |
+  | Kiting, human-like (max 40) | 38 | 48 | 52 |
+
+  Round 1 raised card damage, Hazard pay and the ward. Its card numbers went far past your "slightly stronger" rule (+73% to +157% over the comparable ranged cards, where the rule is about +15%), so they couldn't ship anyway. Round 2 kept the cards and raised only the close-range bonuses. **What it tells us:** doubling Hazard pay left the human-like close bot at 11, still dying early in act 2. That looks like a bot that walks in and dies, not a build with weak numbers. And any buff also helps the kiting bot, because it takes the Battlemage too and stands close 13-18% of the time.
+  - A: you play it first (`playtest-2026-12-10-SC2`), as D69's original default. It needs your time.
+  - **B (recommended): fix the bot first.** One tooling slice teaches the close-range bot to use Closing Ward and the dash-in novas on purpose, then re-measures. It costs none of your time, and it tells us whether the build or the bot is weak. Your play is still welcome whenever you have it.
+  - C: widen your "slightly stronger" rule for Battlemage cards (for example to +40%) and tune again. The kiting row would likely still break.
+  - D: accept the Battlemage as a risky pick and judge only the kiting rows.
 
 - **The ordering call:** with more bodies, the bigger-waves slice (PACE1) changes difficulty a lot, so I moved it **before** MD1 (the fix for "it felt easy"). That puts MD1 later: after FEEL1, the new enemies, and your play of them. **Default: keep that order.** Say "MD1 sooner" if you'd rather tune difficulty first, knowing the bigger waves would move it again.
 

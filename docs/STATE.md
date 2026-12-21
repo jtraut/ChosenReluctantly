@@ -7,17 +7,17 @@ Last updated: 2026-12-21 (D72 = B: SC2e3 briefed; interrupted STAT1a work found 
 
 ## In progress
 - **STAT1a: qa PASS with qa's test fixes 047d8d1** (FAIL on 906c8dd: three sc2b2 tests pinned behaviour past the new 0.6 floor; `docs/reviews/2026-12-21-stat1a-qa.md`). It closes with the SC2e docs pass. **SC2e3 is next with gameplay-dev.**
-- **SC2e: D72 = B (2026-12-21), fix the bot first.** SC2e3 is briefed in ROADMAP and runs after STAT1a and its qa. SC2e1 has qa PASS (ae10f23). SC2e2 missed and shipped no data (b734517). SC2e stays open, and eyes 77 expires only when SC2e closes. The SC2e1 docs pass waits for that close too.
+- **SC2e3 built: 9ff1c17, bef6f03, review 19fb22e (`docs/reviews/2026-12-21-sc2e3-sim.md`). The exit was missed, and the rows fell:** Wizard auto human 5 -> 1, off 37 -> 25. The bot now uses the ward, the dash-in and the crowd cards on purpose, but the Battlemage damage share didn't move (2.5% and 5.3%). Kite, Rogue and hashes are byte-identical. No data changed. **qa is next,** with a full suite run. Then D73 goes to the director. Finding: `SlotSynergy.condition_live` has no `enemies_within` branch, so the "live" glow never shows for Open Door Policy or Mandatory Hug. That's a game bug, tracked in Known issues. SC2e stays open, and eyes 77 expires at its close.
 - **STAT0 closed 2026-12-17.** STAT1 is split into STAT1a (stats.json, caps, crit and evade rolls, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order).
 
 ## Exact next step
 1. **Done: STAT1a qa PASS (047d8d1).**
-2. **gameplay-dev on SC2e3** (brief: ROADMAP "SC2e3"), then qa. If the Wizard auto rows land in band, SC2e closes with no data change. If they miss, it goes back to the director as one call (A, C or D) with the new numbers.
+2. **qa on SC2e3 (9ff1c17..19fb22e):** review it and run the full suite. Expect 3574 + 11 = 3585 or more, with 0 failures, which confirms STAT1a too. Then D73 goes to the director with the SC2e3 numbers: A his play, C widen the band, D judge only the kite rows.
 3. **When SC2e closes:** run the docs pass for SC2e1-SC2e3, plus STAT1a if it's closed. Eyes 77 expires with the default kept unless he answers it.
 4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** gameplay-dev (SC2e3), then qa, whose full suite run should show 3574 or more with 0 failures. Waiting on the director: the MD1 ordering call and eyes 77.
+**Next role:** qa (SC2e3, full suite), then game-lead asks D73. Waiting on the director: the MD1 ordering call and eyes 77.
 
 ## Current baselines
 - **Suite on 160a3e7 (STAT1a qa): 3568 in 280, with 6 assertions red in 3 sc2b2 cases. Fixed in 047d8d1, so the expected total is 3574 in 281, not re-run yet.**
@@ -55,6 +55,7 @@ Last updated: 2026-12-21 (D72 = B: SC2e3 briefed; interrupted STAT1a work found 
 - [Director decision] D72 = B (2026-12-21): fix the close bot before any more Battlemage tuning. The SC2e3 bot-tooling slice is briefed in ROADMAP. OPEN_ITEMS text at 6b34830.
 
 ## Known issues
+- **`SlotSynergy.condition_live` ignores `enemies_within` (SC2e3 finding, bef6f03).** `is_live` is always false for the Battlemage crowd cards, so their slot glow never lights and PlanPolicy never sees them live. It's a game-code fix for gameplay-dev, plus a ux check of the glow, and it should land before the director plays the Battlemage.
 - **STAT1a qa nits (047d8d1):** evaded boss hits still fire screen shake, hit-stop and `attack_landed(true)` (`Boss._charge_sweep` and the other attack paths). Fix that before SC3 or gear grants evade. A heavy crit adds no extra hit-stop (0.06 s already beats 0.05 s). `StatSheet.for_player` has no class bases (`max_hp`, `dodge_charges`, `move_speed`), and its doc comment is wrong (STAT2). A bad `stats.json` leaves every stat uncapped after one error. `move_speed` is uncapped because shipped content reaches +45% (MD1).
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy); `CardSummary.effect_line` without a `text` dict errors on `enemies_within` (missing `DEFAULT_TEXT` entry, from SC2c1; the shipped UI passes text). Next gameplay-dev sitting that touches CardSummary.
 - **SC2 smoke (738831a), for the director's Battlemage play:** Closing Ward's nova disc is large and bright, and stacked numbers and tags hide the fight in a crowd; the boss HUD and card slots show through the pick and offer dim; Hands-On Approach shows as a bare "HA" tile. Not seen: the "at least N enemies within R m" wording live, Hazard pay felt.

@@ -208,13 +208,13 @@ func test_damage_taken_mult_applies_after_armour() -> void:
 	armoured.take_damage(10.0, "physical")
 	assert_float(100.0 - armoured.current_health).is_equal_approx(10.0 * (1.0 - reduction) * 0.75, 0.0001)
 	var elemental: Health = _health(0.0)
-	elemental.stat_modifiers.add_modifier("damage_taken_mult", "t", StatModifiers.MULTIPLICATIVE, -0.5)
+	elemental.stat_modifiers.add_modifier("damage_taken_mult", "t", StatModifiers.MULTIPLICATIVE, -0.3)
 	elemental.take_damage(10.0, "fire")
-	assert_float(100.0 - elemental.current_health).is_equal_approx(5.0, 0.0001)  # the elemental path too, no cap yet
+	assert_float(100.0 - elemental.current_health).is_equal_approx(7.0, 0.0001)  # the elemental path too (STAT1a qa: was -0.5 -> 5.0, which is now past the -40% floor)
 	var huge: Health = _health(0.0)
 	huge.stat_modifiers.add_modifier("damage_taken_mult", "t", StatModifiers.MULTIPLICATIVE, -3.0)
 	huge.take_damage(10.0, "physical")
-	assert_float(huge.current_health).is_equal(100.0)  # never below zero damage
+	assert_float(100.0 - huge.current_health).is_equal_approx(6.0, 0.0001)  # STAT1a: a stack past -40% reads as the 0.6 floor (was: zero damage, "no cap yet")
 
 
 # ---- exit_tree override clean-up ----

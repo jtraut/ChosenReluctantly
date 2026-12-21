@@ -111,11 +111,11 @@ func test_dot_hit_takes_armour_then_damage_taken_mult() -> void:
 	health.stat_modifiers = StatModifiers.new()
 	add_child(health)
 	auto_free(health)
-	health.stat_modifiers.add_modifier("damage_taken_mult", "t", StatModifiers.MULTIPLICATIVE, -0.5)
+	health.stat_modifiers.add_modifier("damage_taken_mult", "t", StatModifiers.MULTIPLICATIVE, -0.25)  # STAT1a qa: was -0.5, now past the -40% floor; -0.25 keeps the armour-then-mult order check
 	var reduction: float = health.get_armor_reduction()
 	health.take_damage(10.0, "physical", Vector3.ZERO, null, Health.KIND_DOT, "status:burn")
-	assert_float(100.0 - health.current_health).is_equal_approx(10.0 * (1.0 - reduction) * 0.5, 0.0001)
-	assert_float(health.last_reduction).is_equal_approx(1.0 - (1.0 - reduction) * 0.5, 0.0001)
+	assert_float(100.0 - health.current_health).is_equal_approx(10.0 * (1.0 - reduction) * 0.75, 0.0001)
+	assert_float(health.last_reduction).is_equal_approx(1.0 - (1.0 - reduction) * 0.75, 0.0001)
 
 
 func test_enemy_health_without_a_stack_is_untouched() -> void:
@@ -128,7 +128,9 @@ func test_enemy_health_without_a_stack_is_untouched() -> void:
 	assert_float(health.current_health).is_equal_approx(90.0, 0.0001)
 
 
-func test_zero_factor_means_no_damage_and_no_events() -> void:
+func test_a_stack_past_the_floor_reads_as_the_floor_not_zero() -> void:
+	# STAT1a qa: this was test_zero_factor_means_no_damage_and_no_events (a -100% stack dealt nothing). The -40% floor (data/stats.json) makes
+	# zero unreachable by design, so the test now pins the floor: 10 damage becomes 6, and the hit still raises its event.
 	var health := Health.new()
 	health.max_health = 100.0
 	health.stat_modifiers = StatModifiers.new()
@@ -138,8 +140,8 @@ func test_zero_factor_means_no_damage_and_no_events() -> void:
 	var hits: Array[int] = [0]
 	health.damaged.connect(func(_a: float, _t: String, _k: Vector3) -> void: hits[0] += 1)
 	health.take_damage(10.0, "physical")
-	assert_float(health.current_health).is_equal(100.0)
-	assert_int(hits[0]).is_equal(0)
+	assert_float(100.0 - health.current_health).is_equal_approx(6.0, 0.0001)
+	assert_int(hits[0]).is_equal(1)
 
 
 func test_bad_condition_blocks_fail_loudly() -> void:

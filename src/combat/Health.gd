@@ -9,6 +9,8 @@ signal damaged(amount: float, damage_type: String, knockback: Vector3)
 signal healed(amount: float)
 signal health_changed(current: float, maximum: float)
 signal died()
+## STAT1a: a direct hit was evaded (nothing was dealt). Fired by the target's own roll, so feel code can show the word.
+signal evaded()
 
 ## How a damage event is delivered, so feel code can treat them differently:
 ## "hit" is a direct hit (full hit-stop and shake), "echo" is hit 2..N of a multi-hit
@@ -30,9 +32,17 @@ const CHANNEL_RESISTANCE := &"resistance"
 ## Base armor points (default 0). The effective value reads the `armor` stat through `stat_modifiers` when one is set
 ## (the player's own stack), so gear and passives can raise it later.
 @export var base_armor: float = 0.0
-## SC2b2: the `damage_taken_mult` stat (base 1.0; a multiplicative -0.25 modifier = 25% less damage). Applied to the final amount, after armor or resistance. No cap yet (STAT1).
+## SC2b2: the `damage_taken_mult` stat (base 1.0; a multiplicative -0.25 modifier = 25% less damage). Applied to the final amount, after armor or resistance. STAT1a: floored at -40% by StatCaps.
 const DAMAGE_TAKEN_STAT := "damage_taken_mult"
+## STAT1a: the stats of the crit and evade rolls (data/stats.json holds their base and caps; StatCaps applies them).
+const CRIT_CHANCE_STAT := "crit_chance"
+const CRIT_MULT_STAT := "crit_mult"
+const EVADE_STAT := "evade_chance"
 var stat_modifiers: StatModifiers = null
+## STAT1a: the target's own evade roll (the Player sets it; its own stream, salted apart from every other, never drawn at 0%). Null = cannot evade.
+var evade_rng: RandomNumberGenerator = null
+## STAT1a: whether the last damage event was a crit (valid in `damaged` handlers like last_kind).
+var last_crit: bool = false
 
 ## HP the damage cannot take it below (default 0 = none). The boss raises it to the next phase threshold, so one big
 ## hit stops there and the transition runs instead of skipping the phase (or killing it before its last one).
@@ -69,8 +79,16 @@ func _ready() -> void:
 func take_damage(amount: float, damage_type: String = "physical", knockback: Vector3 = Vector3.ZERO, source: Node = null, kind: StringName = KIND_HIT, origin: String = "", melee: bool = false) -> void:
 	if _is_dead or damage_immune or amount <= 0.0:
 		return
+	if _roll_evade(kind, origin):
+		evaded.emit()
+		return
 	amount = _card_bonus_vs_statuses(amount, source, origin)
 	amount = _source_damage_mult(amount, source)
+	var crit: bool = false
+	var crit_roll: Dictionary = _roll_crit(amount, source, kind, origin)
+	if not crit_roll.is_empty():
+		amount = float(crit_roll["amount"])
+		crit = bool(crit_roll["crit"])
 	var channel: StringName = CHANNEL_NONE
 	var final_amount: float = amount
 	if ArmorConfig.is_non_elemental(damage_type):
@@ -84,7 +102,7 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 		if final_amount < amount:
 			channel = CHANNEL_RESISTANCE
 	if stat_modifiers != null and stat_modifiers.has_modifier(DAMAGE_TAKEN_STAT):
-		final_amount *= maxf(stat_modifiers.apply(DAMAGE_TAKEN_STAT, 1.0), 0.0)
+		final_amount *= StatCaps.final(DAMAGE_TAKEN_STAT, stat_modifiers, 1.0)
 	if final_amount <= 0.0:
 		return
 	var lowest: float = minf(hp_floor, current_health)
@@ -93,6 +111,7 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 	if removed <= 0.0:
 		return  # held at the floor: nothing was taken
 	last_kind = kind
+	last_crit = crit
 	last_channel = channel
 	last_raw_amount = amount
 	last_source_id = source.get_instance_id() if source != null and is_instance_valid(source) else 0
@@ -113,6 +132,46 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 			relay.notify_enemy_killed(get_parent(), origin, _held_status_ids())
 		_is_dead = true
 		died.emit()
+
+
+## STAT1a: the evade roll. Direct hits only (kind "hit" or "echo", not a status tick or a standing hazard, which arrive as "dot"). Draws nothing
+## when the final chance is 0, so a run with no evade leaves every stream where it was. True = the hit is evaded.
+func _roll_evade(kind: StringName, origin: String) -> bool:
+	if evade_rng == null or stat_modifiers == null or kind == KIND_DOT or origin.begins_with("status:"):
+		return false
+	if not stat_modifiers.has_modifier(EVADE_STAT):
+		return false
+	var chance: float = StatCaps.final(EVADE_STAT, stat_modifiers, 0.0)
+	return chance > 0.0 and evade_rng.randf() < chance
+
+
+## The crit stat a hit of this origin rolls on: a card's hit rolls `crit_chance`; the light and heavy attacks only their own stat (so a generic
+## crit source cannot feed the no-card path); anything else (status ticks, relic damage, enemies) never crits.
+static func crit_stat_for(origin: String) -> String:
+	if origin.begins_with("card:"):
+		return CRIT_CHANCE_STAT
+	if origin == "light" or origin == "heavy":
+		return CRIT_CHANCE_STAT + "." + origin
+	return ""
+
+
+## STAT1a: the crit roll, once per direct hit, after the damage rules and before armor or resistance. Returns {} when the hit cannot crit
+## (no source, no crit stack, or a status tick); the source's own `crit_rng` draws only when the final chance is above 0.
+func _roll_crit(amount: float, source: Node, kind: StringName, origin: String) -> Dictionary:
+	if kind == KIND_DOT or source == null or not is_instance_valid(source):
+		return {}
+	var stat: String = crit_stat_for(origin)
+	if stat.is_empty():
+		return {}
+	var mods: Variant = source.get(&"stat_modifiers")
+	var rng: Variant = source.get(&"crit_rng")
+	if not (mods is StatModifiers) or not (rng is RandomNumberGenerator) or not (mods as StatModifiers).has_modifier(stat):
+		return {}
+	var chance: float = StatCaps.final(stat, mods as StatModifiers, 0.0)
+	if chance <= 0.0 or (rng as RandomNumberGenerator).randf() >= chance:
+		return {}
+	var multiplier: float = StatCaps.final(CRIT_MULT_STAT, mods as StatModifiers, float(StatCaps.entry(CRIT_MULT_STAT)["base"]))
+	return {"amount": amount * multiplier, "crit": true}
 
 
 ## BD2-B: a card's damage (origin "card:<id>": hits, zone ticks) is multiplied by the source's

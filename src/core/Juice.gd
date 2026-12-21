@@ -108,8 +108,11 @@ func screen_shake(strength: float, duration: float) -> void:
 ## multi-hit ("echo") and status ticks ("dot") show the number only, so a flurry or a
 ## Bleed cannot chain stutters.
 ## `channel`/`reduction` (Health.last_channel / last_reduction) pick the armor or resisted number style.
-func on_hit_landed(world_pos: Vector3, amount: float, damage_type: String, kind: StringName = Health.KIND_HIT, channel: StringName = Health.CHANNEL_NONE, reduction: float = 0.0) -> void:
+## STAT1a: a `crit` hit shows a bigger yellow number with "!" (data/stats.json readouts.crit) and a short extra hit-stop.
+func on_hit_landed(world_pos: Vector3, amount: float, damage_type: String, kind: StringName = Health.KIND_HIT, channel: StringName = Health.CHANNEL_NONE, reduction: float = 0.0, crit: bool = false) -> void:
 	spawn_damage_number(world_pos, amount, damage_type, null, "", channel, reduction)
+	if crit:
+		_show_crit(kind)
 	if kind != Health.KIND_HIT:
 		return
 	if amount >= HEAVY_HIT_THRESHOLD:
@@ -117,6 +120,30 @@ func on_hit_landed(world_pos: Vector3, amount: float, damage_type: String, kind:
 		screen_shake(0.25, 0.18)
 	else:
 		hit_stop(0.03, 0.2)
+
+
+## Test and tool counters for the STAT1a readouts (display only; nothing reads them in play).
+var crit_count: int = 0
+var evade_count: int = 0
+
+
+func _show_crit(kind: StringName) -> void:
+	crit_count += 1
+	var look: Dictionary = StatCaps.readout("crit")
+	_prune_numbers()
+	if not _live_numbers.is_empty():
+		var number: DamageNumber = _live_numbers[_live_numbers.size() - 1]
+		number.emphasize(float(look["scale"]), String(look["suffix"]))
+		number.modulate = Color.html(String(look["color"]))
+	if kind == Health.KIND_HIT:
+		hit_stop(float(look["hit_stop_duration"]), float(look["hit_stop_scale"]))
+
+
+## STAT1a: a short grey word over the player when an enemy hit is evaded.
+func on_evaded(world_pos: Vector3) -> void:
+	evade_count += 1
+	var look: Dictionary = StatCaps.readout("evade")
+	spawn_popup(world_pos, String(look["word"]), Color.html(String(look["color"])), float(look["scale"]), float(look["height"]))
 
 
 var _last_detonate_word: String = ""

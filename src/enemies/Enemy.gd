@@ -490,7 +490,7 @@ func _execute_attack() -> void:
 func _on_damaged(amount: float, damage_type: String, knockback: Vector3) -> void:
 	_knockback_velocity = knockback
 	_flash_body(HIT_FLASH_COLOR)
-	Juice.on_hit_landed(global_position, amount, damage_type, health.last_kind, health.last_channel, health.last_reduction)
+	Juice.on_hit_landed(global_position, amount, damage_type, health.last_kind, health.last_channel, health.last_reduction, health.last_crit)
 
 
 func _on_died() -> void:

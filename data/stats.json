@@ -1,0 +1,27 @@
+{
+    "version": 1,
+    "note": "STAT1a (docs/STATS.md section 3). Every player stat, with its neutral base, floor, cap and display name. src/core/StatCaps.gd is the ONE place a cap is applied, when a final value is read. 'kind' is 'absolute' (floor and cap are final values) or 'ratio' (floor and cap are multiples of the base the reader passes in: cap 1.4 = +40%). A stat with 'enforced': false is listed with its design cap for the sheet but not clamped: shipped content already passes it (see cap_note). 'soft_cap' (above, rate): past 'above' each point counts 'rate' as much, then the hard cap clamps. 'pattern' rows stand for a family of keys (one per slot or status) and are not read by StatSheet.",
+    "stats": [
+        { "id": "damage_mult", "name": "Damage", "group": "Offence", "kind": "ratio", "base": 1.0, "floor": null, "cap": null, "enforced": true, "unit": "percent", "cap_note": "none (watched by the sims)" },
+        { "id": "attack_damage_mult.light", "name": "Light attack damage", "group": "Offence", "kind": "ratio", "base": 1.0, "floor": null, "cap": null, "enforced": true, "unit": "percent" },
+        { "id": "attack_damage_mult.heavy", "name": "Heavy attack damage", "group": "Offence", "kind": "ratio", "base": 1.0, "floor": null, "cap": null, "enforced": true, "unit": "percent" },
+        { "id": "crit_chance", "name": "Crit chance", "group": "Offence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": 0.69, "enforced": true, "unit": "percent", "cap_note": "director 2026-12-09; card hits only" },
+        { "id": "crit_chance.light", "name": "Light attack crit chance", "group": "Offence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": 0.69, "enforced": true, "unit": "percent" },
+        { "id": "crit_chance.heavy", "name": "Heavy attack crit chance", "group": "Offence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": 0.69, "enforced": true, "unit": "percent" },
+        { "id": "crit_mult", "name": "Crit damage", "group": "Offence", "kind": "absolute", "base": 1.5, "floor": 1.0, "cap": 4.2, "enforced": true, "unit": "percent", "cap_note": "director 2026-12-09; adds in points (+0.5 takes 150% to 200%)" },
+        { "id": "armor_penetration", "name": "Armour penetration", "group": "Offence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": null, "enforced": true, "unit": "points" },
+        { "id": "status_damage_mult.*", "name": "Status damage", "group": "Offence", "kind": "ratio", "base": 1.0, "floor": null, "cap": null, "enforced": false, "pattern": true, "unit": "percent", "cap_note": "one per status; the existing status caps" },
+        { "id": "slot_cooldown.*", "name": "Slot cooldown", "group": "Speed", "kind": "ratio", "base": 1.0, "floor": null, "cap": null, "enforced": false, "pattern": true, "unit": "percent", "cap_note": "one per slot; each slot's existing minimum cooldown (CardSlot)" },
+        { "id": "move_speed", "name": "Move speed", "group": "Speed", "kind": "ratio", "base": 1.0, "floor": null, "cap": 1.4, "enforced": false, "unit": "percent", "cap_note": "design cap +40% NOT applied: Chasing Paper's +30% buff on top of the permanent sources (Flexible hours x3 = 6%, a class-tree node 2%, a fire-tree node 2%, Complacency Trap 5%) reaches +45%. Applying it would be a balance change (STAT1a step 0)." },
+        { "id": "max_hp", "name": "Max HP", "group": "Defence", "kind": "absolute", "base": 0.0, "floor": 1.0, "cap": null, "enforced": false, "base_source": "class", "unit": "points" },
+        { "id": "armor", "name": "Armour", "group": "Defence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": null, "enforced": true, "unit": "points", "cap_note": "the player's 75% REDUCTION cap (D71 = A, 150 armour at K = 50) is not applied: ArmorConfig still caps every body at 50% (STAT1b)" },
+        { "id": "damage_taken_mult", "name": "Damage taken", "group": "Defence", "kind": "ratio", "base": 1.0, "floor": 0.6, "cap": null, "enforced": true, "unit": "percent", "cap_note": "floor -40%; Battlemage Hazard pay only" },
+        { "id": "evade_chance", "name": "Evade chance", "group": "Defence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": 0.95, "soft_cap": { "above": 0.75, "rate": 0.5 }, "enforced": true, "unit": "percent", "cap_note": "director 2026-12-17; diminishing returns past 75%, so a raw 115% reaches the 95% cap" },
+        { "id": "dodge_charges", "name": "Dodge charges", "group": "Defence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": 4.0, "enforced": false, "base_source": "class", "unit": "count", "cap_note": "GDD section 3: 0 to 4, enforced by Player (data/player.json)" },
+        { "id": "money_mult", "name": "Money found", "group": "Utility", "kind": "ratio", "base": 1.0, "floor": null, "cap": 1.5, "enforced": true, "unit": "percent", "cap_note": "+50%; no consumer yet" }
+    ],
+    "readouts": {
+        "crit": { "color": "#ffd24a", "scale": 1.7, "suffix": "!", "hit_stop_duration": 0.05, "hit_stop_scale": 0.05 },
+        "evade": { "word": "Evaded", "color": "#b8b8b8", "scale": 1.0, "height": 2.2 }
+    }
+}

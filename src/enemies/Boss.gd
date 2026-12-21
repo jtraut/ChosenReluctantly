@@ -746,7 +746,7 @@ func _on_damaged(amount: float, damage_type: String, knockback: Vector3) -> void
 	if _state != State.WINDUP and _state != State.ACTIVE:
 		_knockback_velocity = knockback * float(_def.get("knockback_taken", 0.0))
 	_flash_body(HIT_FLASH_COLOR)
-	Juice.on_hit_landed(global_position + Vector3(0.0, 1.5, 0.0), amount, damage_type, health.last_kind, health.last_channel, health.last_reduction)
+	Juice.on_hit_landed(global_position + Vector3(0.0, 1.5, 0.0), amount, damage_type, health.last_kind, health.last_channel, health.last_reduction, health.last_crit)
 	if is_transitioning() or is_staggered() or _state == State.DEAD or phase_index + 1 >= _phases.size():
 		return
 	if health.current_health <= health.hp_floor + 0.001:

@@ -92,6 +92,12 @@ var _attack_visuals: Dictionary = {}
 var _bolt_looks: Dictionary = {}
 ## Seedable RNG for element/status chances on hit (tests and captures set .seed).
 var status_rng := RandomNumberGenerator.new()
+## STAT1a: the crit and evade rolls' own streams. Each is seeded from the run seed plus its own salt (no draw from status_rng, card_rng
+## or any other stream) and draws nothing while the chance is 0, so a run that grants neither leaves every other stream untouched.
+const CRIT_RNG_SALT := 7919
+const EVADE_RNG_SALT := 104729
+var crit_rng := RandomNumberGenerator.new()
+var evade_rng := RandomNumberGenerator.new()
 ## Capture/test only: a fixed ground point returned by get_aim_point() instead of the mouse.
 var aim_point_override: Variant = null
 ## Capture/test only: use this class's heavy instead of the one the owned pools name.
@@ -167,6 +173,8 @@ const DASH_TRAIL_INTERVAL := 0.04
 ## TL7: re-seeds the status rolls and the card shuffles (call before `card_slots.set_deck`) so a `--run-seed` room repeats. Same streams as `default_rng_seed`.
 func reseed(seed_value: int) -> void:
 	status_rng.seed = seed_value
+	crit_rng.seed = seed_value + CRIT_RNG_SALT
+	evade_rng.seed = seed_value + EVADE_RNG_SALT
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + 1
 	card_slots.set_shuffle_rng(rng)
@@ -174,12 +182,16 @@ func reseed(seed_value: int) -> void:
 
 func _ready() -> void:
 	_apply_character()
+	health.evade_rng = evade_rng
+	health.evaded.connect(_on_evaded)
 	health.stat_modifiers = stat_modifiers  # the player's armor reads the `armor` stat (plumbing: base 0, nothing grants it yet)
 	var team := hurtbox.team if hurtbox != null else "player"
 	var card_rng: RandomNumberGenerator = null
 	if default_rng_seed >= 0:
 		# Repeatable run (sims, tests): status rolls and card shuffles come from this seed.
 		status_rng.seed = default_rng_seed
+		crit_rng.seed = default_rng_seed + CRIT_RNG_SALT
+		evade_rng.seed = default_rng_seed + EVADE_RNG_SALT
 		card_rng = RandomNumberGenerator.new()
 		card_rng.seed = default_rng_seed + 1
 	else:
@@ -419,10 +431,14 @@ func _on_damage_dealt(_target: Node, amount: float, _damage_type: String, _kind:
 		status_manager.on_damage_dealt(amount)
 
 
+func _on_evaded() -> void:
+	Juice.on_evaded(global_position)
+
+
 func _on_damaged(amount: float, damage_type: String, knockback: Vector3) -> void:
 	_knockback_velocity = knockback
 	_flash_body(HIT_FLASH_COLOR)
-	Juice.on_hit_landed(global_position, amount, damage_type, health.last_kind, health.last_channel, health.last_reduction)
+	Juice.on_hit_landed(global_position, amount, damage_type, health.last_kind, health.last_channel, health.last_reduction, health.last_crit)
 	var relay := CombatLink.events()
 	if relay != null:
 		var attacker: Node = instance_from_id(health.last_source_id) as Node if health.last_source_id != 0 else null

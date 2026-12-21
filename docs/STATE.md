@@ -6,18 +6,18 @@
 Last updated: 2026-12-21 (D72 = B: SC2e3 briefed; interrupted STAT1a work found uncommitted). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **STAT1a: an interrupted gameplay-dev sitting left uncommitted work in the tree.** The files are `data/stats.json`, `src/core/StatCaps.gd`, `src/core/StatSheet.gd` and `tests/unit/stat1a_caps_test.gd`, written 2026-12-17 16:04-16:07, after 6b34830. There was no hand-back and no `Remaining:` list. The next gameplay-dev starts from those files: it checks them against the ROADMAP "STAT1a" brief, including step 0, then finishes and commits. It doesn't start over. Game-lead commits stage docs by path only, so those files stay out of them.
+- **STAT1a built: 906c8dd** (resumed from the interrupted files; all 8 items done; hashes unchanged; `stat1a_caps` 11 and `stat1a_rolls` 10, both green; full suite not run). **qa is next.** Step 0 finding: the `move_speed` +40% cap is left unenforced, because shipped content reaches +45% (DECISIONS 2026-12-21 "STAT1a build calls"). That goes to MD1.
 - **SC2e: D72 = B (2026-12-21), fix the bot first.** SC2e3 is briefed in ROADMAP and runs after STAT1a and its qa. SC2e1 has qa PASS (ae10f23). SC2e2 missed and shipped no data (b734517). SC2e stays open, and eyes 77 expires only when SC2e closes. The SC2e1 docs pass waits for that close too.
 - **STAT0 closed 2026-12-17.** STAT1 is split into STAT1a (stats.json, caps, crit and evade rolls, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order).
 
 ## Exact next step
-1. **gameplay-dev on STAT1a, resuming from the uncommitted files** (brief: ROADMAP "STAT1a"). Then qa. qa's full suite run also covers b734517's untested `sc2e2_wave_sim_gate` test. If it stops with a `Remaining:` list, copy it here with its hash and commit first.
+1. **qa on STAT1a (906c8dd):** review it and run the full suite. The full run also covers b734517's `sc2e2_wave_sim_gate` test. Run `godot --headless --path . --import` first, because of the new `class_name`s.
 2. **gameplay-dev on SC2e3** (brief: ROADMAP "SC2e3"), then qa. If the Wizard auto rows land in band, SC2e closes with no data change. If they miss, it goes back to the director as one call (A, C or D) with the new numbers.
 3. **When SC2e closes:** run the docs pass for SC2e1-SC2e3, plus STAT1a if it's closed. Eyes 77 expires with the default kept unless he answers it.
 4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** gameplay-dev (STAT1a resume), then qa, then gameplay-dev (SC2e3), then qa. Waiting on the director: the MD1 ordering call and eyes 77.
+**Next role:** qa (STAT1a), then gameplay-dev (SC2e3), then qa. Waiting on the director: the MD1 ordering call and eyes 77.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

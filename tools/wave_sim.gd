@@ -195,6 +195,13 @@ var _backoff_on: bool = false
 var _draft_screens: int = 0
 var _draft_screens_with_pool: int = 0
 var _draft_pool_taken: int = 0
+## SC2e3: the close bot's per-run and all-run tallies (BotClose; see _close_cards), the slot types it manages this step, when each crowd card began waiting, and the press throttle.
+var _close_run: Dictionary = {}
+var _close_all: Dictionary = {}
+var _close_managed: Array[String] = []
+var _close_wait_since: Dictionary = {}
+var _close_busy_until: Dictionary = {}
+var _close_last_t: float = -1.0
 var _backoff_until: float = -1.0  # SC2e1: sim time the current pack back-off ends, -1 = not backing off
 var _damage_by_run: Array[Dictionary] = []
 ## 3b: the reward bot's own stream (seeded per run, so the picks repeat from --seed and never touch the combat bot).
@@ -547,6 +554,11 @@ func _reset_run_state(run_seed: int) -> void:
 	_died_at = -1.0
 	_pair_frames = 0
 	_prox = {"fight": 0.0, "near": 0.0, "pack": 0.0}
+	_close_run = _close_blank()
+	_close_managed = []
+	_close_wait_since = {}
+	_close_busy_until = {}
+	_close_last_t = -1.0
 	_hit_frames_run = {}
 	_hit_frame_seen = {}
 	_pin_want = Vector3.ZERO
@@ -873,6 +885,7 @@ func _bot_step(enemies: Array[Enemy]) -> void:
 		return  # a player who stands still: only the auto light attack acts (aim is frozen)
 	if enemies.is_empty():
 		_pin_want = Vector3.ZERO
+		_close_last_t = -1.0
 		_hold_still()
 		return
 	var me := _player.global_position
@@ -969,10 +982,14 @@ func _bot_step(enemies: Array[Enemy]) -> void:
 			# the Movement card stays in hand (reading the throttle, or the state after this frame's press, would burn Movement on every dodge).
 			var charge_left: bool = bool(_player.get_dodge_state()["enabled"]) and int(_player.get_dodge_state()["current"]) > 0
 			_plan_cards(danger != null or boss_threat, charge_left)
-	elif _rng.randf() < 0.3:
-		var slot_number: int = _rng.randi_range(1, 5)
-		if not _light_heavy_only:
-			_press(StringName("slot_%d" % slot_number))
+	else:
+		_close_managed = []
+		if not _light_heavy_only and _tight_close() and not _held_pool_ids().is_empty():
+			_close_cards(enemies, me, nearest_d)  # SC2e3: the ward, the dash-in and the crowd cards on purpose; the slots it manages skip the random press below
+		if _rng.randf() < 0.3:
+			var slot_number: int = _rng.randi_range(1, 5)
+			if not _light_heavy_only and not _close_managed.has(CardSlotController.SLOT_TYPE_ORDER[slot_number - 1]):
+				_press(StringName("slot_%d" % slot_number))
 	if _rng.randf() < 0.5:
 		_press(&"attack_light")
 
@@ -1015,6 +1032,97 @@ func _plan_cards(in_danger: bool, dodge_ready: bool) -> void:
 				_plan_stats["swaps"] = int(_plan_stats["swaps"]) + 1
 				_press(StringName("dead_card_swap_%d" % (index + 1)))
 				_plan_busy_until[slot_type] = _sim_time + PLAN_PRESS_GAP + _human_lag(true)
+
+
+## SC2e3: the tally a run keeps for the close bot's rules.
+func _close_blank() -> Dictionary:
+	return {"held": 0, "ward_casts": 0, "dash_ins": 0, "crowd_live": 0, "crowd_timeout": 0, "fight_s": 0.0, "held_fight_s": 0.0, "up_s": 0.0}
+
+
+## SC2e3: the close bot plays a ward-and-crowd build on purpose (BotClose reads it all from card data). Called only on the tight close path with a subclass pool held.
+## 1. The ward (a held buff card with `triggers`): cast when ready and the nearest enemy is within BotClose.WARD_CAST_RANGE or a pack is ahead, never while it is up.
+## 2. While the ward is up with BotClose.DASH_MIN_WARD_LEFT or more left, a ready Movement card that dashes toward the aim is cast so it lands among the most enemies.
+## 3. A crowd card (held pool, `enemies_within` condition) waits until its condition is live, up to BotClose.CROWD_WAIT_MAX_S with an enemy within BotClose.CROWD_ENGAGE_RANGE, then fires.
+## Every press goes through _press, so the human preset keeps its reaction delay, hesitation and misses.
+func _close_cards(enemies: Array[Enemy], me: Vector3, nearest_d: float) -> void:
+	var slots: Dictionary = _player.card_slots.slots
+	var dt: float = 0.0 if _close_last_t < 0.0 else _sim_time - _close_last_t
+	_close_last_t = _sim_time
+	var pool_ids: Array[String] = _held_pool_ids()
+	var ward_slot: String = BotClose.ward_slot_type(slots)
+	var ward_id: String = BotClose.ward_card_id(slots)
+	var ward_left: float = 0.0
+	if ward_id != "":
+		var host: Variant = _player.get_meta(RelicManager.BUFF_HOST_META) if _player.has_meta(RelicManager.BUFF_HOST_META) else null
+		if host is RelicManager and (host as RelicManager).has_buff_triggers("card:" + ward_id):
+			ward_left = (host as RelicManager).buff_expires_at("card:" + ward_id) - (host as RelicManager)._now()
+		_close_run["held"] = 1
+		_close_run["held_fight_s"] = float(_close_run["held_fight_s"]) + dt
+		if ward_left > 0.0:
+			_close_run["up_s"] = float(_close_run["up_s"]) + dt
+	_close_run["fight_s"] = float(_close_run["fight_s"]) + dt
+	var view: Dictionary = SlotSynergyView.view_for(_player)
+	var pack: int = 0
+	for enemy in enemies:
+		if me.distance_to(enemy.global_position) <= BotClose.WARD_PACK_RADIUS:
+			pack += 1
+	for index in range(CardSlotController.SLOT_TYPE_ORDER.size()):
+		var slot_type: String = CardSlotController.SLOT_TYPE_ORDER[index]
+		var slot: CardSlot = slots.get(slot_type)
+		if slot == null or slot.current_card_id == "":
+			continue
+		var card: Dictionary = CardDatabase.get_card(slot.current_card_id)
+		var key: StringName = StringName("slot_%d" % (index + 1))
+		var idle: bool = _sim_time >= float(_close_busy_until.get(slot_type, 0.0))
+		if BotClose.is_ward(card):
+			_close_managed.append(slot_type)
+			if idle and slot.is_ready() and ward_left <= 0.0 and BotClose.should_cast_ward(nearest_d, pack):
+				_press(key)
+				_close_run["ward_casts"] = int(_close_run["ward_casts"]) + 1
+				_close_busy_until[slot_type] = _sim_time + BotClose.PRESS_GAP + _human_lag(true)
+		elif slot_type == "movement" and ward_slot != "":
+			_close_managed.append(slot_type)
+			var dash: Dictionary = BotClose.dash_in_params(card)
+			if idle and slot.is_ready() and ward_left >= BotClose.DASH_MIN_WARD_LEFT and not dash.is_empty():
+				var positions: Array[Vector3] = []
+				for enemy in enemies:
+					positions.append(enemy.global_position)
+				var target: Dictionary = BotClose.dash_in_target(me, positions, float(dash.get("distance", 0.0)), BotClose.nova_radius(CardDatabase.get_card(ward_id)))
+				if bool(target["ok"]):
+					if _human_on:
+						_human.push_aim(_sim_time, target["aim"] as Vector3)
+					else:
+						_player.aim_point_override = target["aim"] as Vector3
+					_press(key)
+					_close_run["dash_ins"] = int(_close_run["dash_ins"]) + 1
+					_close_busy_until[slot_type] = _sim_time + BotClose.PRESS_GAP + _human_lag(true)
+		elif BotDraft.in_held_pool(slot.current_card_id, pool_ids) and BotClose.is_crowd_card(card):
+			_close_managed.append(slot_type)
+			if not slot.is_ready() or nearest_d > BotClose.CROWD_ENGAGE_RANGE:
+				_close_wait_since.erase(slot_type)
+				continue
+			if not _close_wait_since.has(slot_type):
+				_close_wait_since[slot_type] = _sim_time
+			var live: bool = SlotSynergy.is_live(card, view)
+			if idle and BotClose.crowd_should_fire(live, _sim_time - float(_close_wait_since[slot_type])):
+				_press(key)
+				_close_run["crowd_live" if live else "crowd_timeout"] = int(_close_run["crowd_live" if live else "crowd_timeout"]) + 1
+				_close_wait_since.erase(slot_type)
+				_close_busy_until[slot_type] = _sim_time + BotClose.PRESS_GAP + _human_lag(true)
+
+
+## SC2e3: the close bot's line for one run (or all runs): ward held, uptime, casts, dash-ins, crowd fires, and the nova procs from the hit tally. "" when it never ran.
+func _close_text(tally: Dictionary, hits: Dictionary, runs: int) -> String:
+	if float(tally.get("fight_s", 0.0)) <= 0.0:
+		return ""
+	var novas: int = 0
+	for key: Variant in hits.keys():
+		if String(key).begins_with("relic:buff_") and BotClose.is_ward(CardDatabase.get_card(String(key).substr(11))):
+			novas += int(hits[key])
+	var held_s: float = float(tally["held_fight_s"])
+	return "ward held in %d of %d run(s), uptime %.1f%% of %.0f s fought with it held, %d ward casts, %d dash-ins, %d crowd fires (%d live, %d after the wait), %d nova procs (%.1f per run)" % [
+		int(tally["held"]), runs, 100.0 * float(tally["up_s"]) / maxf(held_s, 0.001), held_s, int(tally["ward_casts"]), int(tally["dash_ins"]),
+		int(tally["crowd_live"]) + int(tally["crowd_timeout"]), int(tally["crowd_live"]), int(tally["crowd_timeout"]), novas, float(novas) / maxf(float(runs), 1.0)]
 
 
 ## BD3b-D2: ", N spender casts spending S stacks (average A)" for the plan line, empty when the deck has no spender.
@@ -1415,6 +1523,11 @@ func _run_whole(run_seed: int) -> void:
 	_add_prox_to_total()
 	print("    proximity (stance %s): %s" % [_stance(), _prox_text(_prox)])
 	print("    hit events by card and buff trigger (distinct frames; Spiteful Ward's nova counts its procs as relic:buff_wizard_spiteful_ward): %s" % _hit_frames_text(_hit_frames_run))
+	var close_line: String = _close_text(_close_run, _hit_frames_run, 1)
+	if close_line != "":
+		print("    close bot: %s" % close_line)
+	for close_key: Variant in _close_run.keys():
+		_close_all[close_key] = _close_all.get(close_key, 0) + _close_run[close_key]
 	if not _trigger_run.is_empty():
 		print("    relic triggers fired: %s" % str(_trigger_run))
 	if result.has("route_summary"):
@@ -2453,6 +2566,9 @@ func _print_damage_summary() -> void:
 	print("  SUBCLASS DAMAGE SHARE over %d run(s): %s" % [_damage_by_run.size(), _subclass_share_text(_damage_all)])
 	print("  PROXIMITY over %d run(s) (-Stance %s%s): %s" % [_damage_by_run.size(), _stance_flag, ", -WizardNoKite" if _no_kite else "", _prox_text(_prox_all)])
 	print("  HIT EVENTS BY CARD over %d run(s): %s" % [_damage_by_run.size(), _hit_frames_text(_hit_frames_all)])
+	var close_all_line: String = _close_text(_close_all, _hit_frames_all, _damage_by_run.size())
+	if close_all_line != "":
+		print("  CLOSE BOT over %d run(s): %s" % [_damage_by_run.size(), close_all_line])
 	var cards: Array[String] = []
 	var keys: Array = _damage_all.keys()
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return float(_damage_all[a]) > float(_damage_all[b]))

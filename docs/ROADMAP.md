@@ -2475,6 +2475,24 @@ Five sittings, run in order, each smaller than MAP3b's. SC2a-SC2c ship engine wo
     6. Hashes: the 30 s and 90 s wave hashes and `-Plan` unchanged. Tests and guards green.
     7. **From SC2e1 qa (ae10f23):** judge the bands on 72-run totals (per-seed swing is 3-5 wins); keep `-Draft none` as the A/B baseline; re-run one kite seed and one Rogue seed (49 or 61) on the default arm, since those SC2e1 files predate `-Draft`; add a test for the `wave_sim.gd` drafting gate wiring (`_tight_close()`), not only `BotStance`. SC2e1 found the gap is the pool's damage (3.7-5.4% share), not the bot's drafting.
   - **Then:** qa, a playtester smoke on the Battlemage (Closing Ward's nova size was flagged in the SC2 smoke; card text shows the new numbers), the SC2e docs pass, a playtest tag. **Eyes 77 expires at SC2e's close (default: keep the reject cost).**
+  - **Director 2026-12-21: D72 = B, fix the bot first.** SC2e3 below replaces a third tuning round.
+- [ ] **SC2e3, the close bot plays the Battlemage on purpose, then re-measure (gameplay-dev, under about 60 tool calls). No game data changes. `safe to chain`** (sim tooling; nothing a player sees changes). Runs after STAT1a and its qa (DECISIONS 2026-12-21 "SC2e3 scope").
+  - **Goal:** find out whether the Battlemage build or the bot is weak. Today's close bot walks to 2 m, presses slots at random (`tools/wave_sim.gd` ~line 973) and dies in act 2.
+  - **Engine fact (checked 2026-12-21):** `dash_ended` fires only for a Movement-card dash (`Player.gd` ~line 570: `_forced_move_card_id != ""`). The Space dodge never fires it. So a "dash-in nova" needs the bot to cast its Movement card into a pack while the ward is up. A dodge won't do it.
+  - **Acceptance:**
+    1. **Tight close path only.** All new behaviour sits behind `_tight_close()`. The `-Stance kite` rows, the Rogue rows and the four hashes (30 s 3172486861, 90 s 916264160, `-Plan` 2427461800, bot-sim 3476063471) must stay byte-identical. That's a hard check, and it comes free because no data changes.
+    2. **Read it from data, never ids.** The bot finds "a held-pool buff card whose effect has `triggers`" (the ward) and "a held-pool card with an `enemies_within` condition" (the crowd-bonus cards) by reading card data. A fixture card works the same way (test).
+    3. **Ward on purpose:** when the ward's slot is ready and an enemy is within about 4 m, or the bot is closing in on a pack, cast it. Don't fire it at random, and don't hold it when nothing is near.
+    4. **Dash in while warded:** while the ward buff is active and its Movement card is ready, cast the Movement card toward the nearest pack (aim at the densest point within the card's range) so `dash_ended` lands with 1+ enemy within 2.5 m. Crowd-bonus cards wait until their `enemies_within` condition is live, up to a short cap (about 1.5 s, one named constant), then fire anyway.
+    5. **Human-like stays human-like:** the human preset keeps `_human_lag` and its usual miss and skip randomness on these presses. Name every new constant and give its value.
+    6. **Report, separating "couldn't" from "didn't":** per row, the number of runs that held the ward, ward uptime %, nova procs per run, the Battlemage cards' and ward's damage share, and loss rooms by act. Optional upper-bound row: `--deck=wizard-battlemage --subclass=battlemage --full-deck`, human and off, 12 runs each, labelled informational.
+    7. **Re-run at 72 runs** (seeds 1/13/25/37/49/61, `-Route first`, default `-Draft` arm): Wizard auto human and off. Kite rows: one seed per preset, to show byte-identity. Rogue: one seed (49), the same.
+    8. Tests: the data read (ward and crowd cards found from data, fixture works), and the gate (none of it runs off the tight close path).
+  - **Exit, decided now so this doesn't become a third open loop:** if both Wizard auto rows land in band (human 20-40, off >= 60), SC2e closes with no data change. If they miss, stop and report. The director gets one call (A play first, C widen the band, D judge only the kite rows) with the new numbers. No tuning round runs inside this slice.
+  - **If it runs long:** stop after 1-5 and 8, commit, and put the 72-run re-measure under `Remaining:`.
+  - **Out of scope:** any data change (cards, subclass, relics, enemies); the kite stance; PlanPolicy (`-Plan`) behaviour.
+  - **Files likely:** `tools/wave_sim.gd`, a small helper beside `BotDraft` / `BotStance` (for example `tools/BotBattlemage.gd` or a function in `BotDraft`), tests, `docs/reviews/<date>-sc2e3-sim.md`.
+  - **Then:** qa (numbers re-parsed, byte-identity checked). No playtest. Then the SC2e docs pass (SC2e1-SC2e3, plus STAT1a if it's closed), and eyes 77 expires (default kept) unless he answers it.
 
 ### STAT1, the stat sheet plumbing (game-lead brief 2026-12-17; `docs/STATS.md` §3-§5, approved; GDD §3, §7, §8)
 

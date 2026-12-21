@@ -3,20 +3,21 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-17 (STATS approved with changes, STAT0 closed; D70-D71 asked; SC2e1 with gameplay-dev). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-21 (D72 = B: SC2e3 briefed; interrupted STAT1a work found uncommitted). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **SC2e: waiting on the director (D72).** SC2e1 qa PASS ae10f23. SC2e2 missed in both rounds and shipped no data (b734517, `docs/reviews/2026-12-17-sc2e2-sim.md`; revert checked). SC2e stays open; eyes 77 expires only at its close. SC2e1's docs pass waits for SC2e's close.
-- **STAT1a is next with gameplay-dev** (brief: ROADMAP "STAT1a"). If it stops with a `Remaining:` list, copy it here with its hash and commit first.
-- **STAT0 closed 2026-12-17** ("STATS ok with changes"; GDD §3, §7, §8; STATS.md revised). STAT1 split into STAT1a (stats.json, caps incl. the evade soft cap, crit and evade RNGs, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order). Briefs come when each is next.
+- **STAT1a: an interrupted gameplay-dev sitting left uncommitted work in the tree.** The files are `data/stats.json`, `src/core/StatCaps.gd`, `src/core/StatSheet.gd` and `tests/unit/stat1a_caps_test.gd`, written 2026-12-17 16:04-16:07, after 6b34830. There was no hand-back and no `Remaining:` list. The next gameplay-dev starts from those files: it checks them against the ROADMAP "STAT1a" brief, including step 0, then finishes and commits. It doesn't start over. Game-lead commits stage docs by path only, so those files stay out of them.
+- **SC2e: D72 = B (2026-12-21), fix the bot first.** SC2e3 is briefed in ROADMAP and runs after STAT1a and its qa. SC2e1 has qa PASS (ae10f23). SC2e2 missed and shipped no data (b734517). SC2e stays open, and eyes 77 expires only when SC2e closes. The SC2e1 docs pass waits for that close too.
+- **STAT0 closed 2026-12-17.** STAT1 is split into STAT1a (stats.json, caps, crit and evade rolls, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order).
 
 ## Exact next step
-1. **STAT1a with gameplay-dev, then qa** (qa's full suite run also covers b734517's untested `sc2e2_wave_sim_gate` test).
-2. **When the director answers D72:** recommended B means brief an SC2e3 bot-tooling sitting (the close bot uses Closing Ward and the dash-in novas on purpose, then re-measure). A means wait for his play. C means a BUILD_DEPTH §15.2 change and a new tuning round. D means close SC2e on the kite rows. At SC2e's close: the docs pass (SC2e1, SC2e2, plus STAT1a if closed), eyes 77 expires (default kept) unless answered.
-3. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
-4. Small cleanups for a sitting that touches the files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard), the `--subclass=` "Launch refused" exit 2.
+1. **gameplay-dev on STAT1a, resuming from the uncommitted files** (brief: ROADMAP "STAT1a"). Then qa. qa's full suite run also covers b734517's untested `sc2e2_wave_sim_gate` test. If it stops with a `Remaining:` list, copy it here with its hash and commit first.
+2. **gameplay-dev on SC2e3** (brief: ROADMAP "SC2e3"), then qa. If the Wizard auto rows land in band, SC2e closes with no data change. If they miss, it goes back to the director as one call (A, C or D) with the new numbers.
+3. **When SC2e closes:** run the docs pass for SC2e1-SC2e3, plus STAT1a if it's closed. Eyes 77 expires with the default kept unless he answers it.
+4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
+5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** gameplay-dev (STAT1a), then qa. The director: D72, the MD1 ordering call, eyes 77.
+**Next role:** gameplay-dev (STAT1a resume), then qa, then gameplay-dev (SC2e3), then qa. Waiting on the director: the MD1 ordering call and eyes 77.
 
 ## Current baselines
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
@@ -50,6 +51,7 @@ Last updated: 2026-12-17 (STATS approved with changes, STAT0 closed; D70-D71 ask
 - [Director decision] "STATS ok with changes" (2026-12-17): `docs/STATS.md` approved; STAT0 closed. Changes: evade cap 20% -> 95%, diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield: a pool before HP that regenerates after a no-hit delay), any class can build any; player resistances (fire, cold, lightning, poison...) capped at 75% each, some from passives, most from gear; shares are the "investment portfolio" for passives, and a separate bank account ("debit") holds cash for equipment; store currency shares -> bank cash. Recorded GDD §3, §7 "Player defences", §8. The STATS ok item left OPEN_ITEMS (text at cd60f88).
 - [Director decision] D70 = A (2026-12-17): the bank account is paid by selling loot plus a small payout from each act boss and elite. Recorded GDD §8, STATS.md §6. OPEN_ITEMS text at 1e6aa23.
 - [Director decision] D71 = A (2026-12-17): armour keeps GDD §7's formula; the player's armour cap rises 50% -> 75% (enemies keep 50%). Recorded GDD §7, STATS.md §3-§4. OPEN_ITEMS text at 1e6aa23.
+- [Director decision] D72 = B (2026-12-21): fix the close bot before any more Battlemage tuning. The SC2e3 bot-tooling slice is briefed in ROADMAP. OPEN_ITEMS text at 6b34830.
 
 ## Known issues
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy); `CardSummary.effect_line` without a `text` dict errors on `enemies_within` (missing `DEFAULT_TEXT` entry, from SC2c1; the shipped UI passes text). Next gameplay-dev sitting that touches CardSummary.

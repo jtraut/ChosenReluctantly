@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-21 (D72 = B recorded: SC2e3 teaches the close bot to play the Battlemage; STAT1a finishes first)
-**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** You chose to fix the bot first (D72 = B). Next, STAT1a finishes the plumbing for crits, evade and stat caps, which changes nothing you can see yet. Then SC2e3 teaches the close-range bot to use Closing Ward and its Movement-card dash on purpose, and measures again. If the Battlemage still misses its targets after that, you get one call with the new numbers.
+Last updated: 2026-12-21 (SC2e3 missed: D73 asked; STAT1a passed qa)
+**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** STAT1a passed qa: the plumbing for crits, evade and stat caps is in, and nothing you can see has changed. SC2e3 taught the bot to play the Battlemage on purpose, and the bot did *worse*. The Battlemage question is back with you as D73.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 
@@ -25,7 +25,19 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D73.
+Next new number: D74.
+
+- **D73. Teaching the bot didn't rescue the Battlemage** (`docs/reviews/2026-12-21-sc2e3-sim.md`, qa `docs/reviews/2026-12-21-sc2e3-qa.md`). Wins of 72. Targets: human-like 20-40, strong 60+.
+
+  | Up-close row | Before | Bot uses the build on purpose (SC2e3) |
+  |---|---|---|
+  | Human-like | 5 | 1 |
+  | Strong | 37 | 25 |
+
+  The bot now casts Closing Ward when enemies close in, dashes into packs while it's up, and saves the crowd cards for crowds. The Battlemage's share of damage stayed at 2.5-5%. Closing Ward is a rare reward, so it's in hand in only half to two-thirds of runs, and it's up about 14% of the time when held. Part of the drop is a bot quirk: the new rules stopped some useful random presses. Even without the quirk, though, the rows only get back to "before", far from the targets. After three rounds (bot drafting, two tuning rounds, bot play), the sims can't settle this.
+  - A: you play it (`playtest-2026-12-10-SC2`, see How to playtest) before anything else changes. It needs your time.
+  - C: widen your "slightly stronger" rule for Battlemage cards (for example +15% -> +40%) and run one tuning round. The kiting Wizard's row would likely break again.
+  - **D (recommended): accept the Battlemage as a risky pick for now and close SC2e.** It costs nothing, and the roadmap moves on (STAT1b, then SC3's next subclasses). Your play, whenever it happens, and MD1 (the difficulty pass) come back to it with real data. SC2f first fixes a bug I found: the crowd cards' "ready" glow never lights.
 
 - **The ordering call:** with more bodies, the bigger-waves slice (PACE1) changes difficulty a lot, so I moved it **before** MD1 (the fix for "it felt easy"). That puts MD1 later: after FEEL1, the new enemies, and your play of them. **Default: keep that order.** Say "MD1 sooner" if you'd rather tune difficulty first, knowing the bigger waves would move it again.
 

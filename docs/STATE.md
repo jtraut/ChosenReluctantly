@@ -7,20 +7,20 @@ Last updated: 2026-12-21 (D72 = B: SC2e3 briefed; interrupted STAT1a work found 
 
 ## In progress
 - **STAT1a: qa PASS with qa's test fixes 047d8d1** (FAIL on 906c8dd: three sc2b2 tests pinned behaviour past the new 0.6 floor; `docs/reviews/2026-12-21-stat1a-qa.md`). It closes with the SC2e docs pass. **SC2e3 is next with gameplay-dev.**
-- **SC2e3 built: 9ff1c17, bef6f03, review 19fb22e (`docs/reviews/2026-12-21-sc2e3-sim.md`). The exit was missed, and the rows fell:** Wizard auto human 5 -> 1, off 37 -> 25. The bot now uses the ward, the dash-in and the crowd cards on purpose, but the Battlemage damage share didn't move (2.5% and 5.3%). Kite, Rogue and hashes are byte-identical. No data changed. **qa is next,** with a full suite run. Then D73 goes to the director. Finding: `SlotSynergy.condition_live` has no `enemies_within` branch, so the "live" glow never shows for Open Door Policy or Mandatory Hug. That's a game bug, tracked in Known issues. SC2e stays open, and eyes 77 expires at its close.
+- **SC2e3: qa PASS a50ff23** (full suite 3585, 0 failures; hashes unchanged). The exit was missed: Wizard auto human 5 -> 1, off 37 -> 25. **Waiting on the director: D73** (recommended D: accept as risky, close SC2e). SC2f, the crowd-card glow fix, is briefed in ROADMAP. SC2e stays open until D73. Eyes 77 expires at its close.
 - **STAT0 closed 2026-12-17.** STAT1 is split into STAT1a (stats.json, caps, crit and evade rolls, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order).
 
 ## Exact next step
 1. **Done: STAT1a qa PASS (047d8d1).**
-2. **qa on SC2e3 (9ff1c17..19fb22e):** review it and run the full suite. Expect 3574 + 11 = 3585 or more, with 0 failures, which confirms STAT1a too. Then D73 goes to the director with the SC2e3 numbers: A his play, C widen the band, D judge only the kite rows.
+2. **Next, `safe to chain` whatever D73 says: SC2f with gameplay-dev** (ROADMAP "SC2f"), then qa and a playtester glow screenshot. **On D73:** if D, close SC2e after SC2f, then run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; eyes 77 expires) and brief STAT1b. If A, wait for his play, with SC2f done first. If C, a BUILD_DEPTH §15.2 change plus one tuning round.
 3. **When SC2e closes:** run the docs pass for SC2e1-SC2e3, plus STAT1a if it's closed. Eyes 77 expires with the default kept unless he answers it.
 4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** qa (SC2e3, full suite), then game-lead asks D73. Waiting on the director: the MD1 ordering call and eyes 77.
+**Next role:** gameplay-dev (SC2f), then qa and playtester. Waiting on the director: D73, the MD1 ordering call, eyes 77. Waiting on the director: the MD1 ordering call and eyes 77.
 
 ## Current baselines
-- **Suite on 160a3e7 (STAT1a qa): 3568 in 280, with 6 assertions red in 3 sc2b2 cases. Fixed in 047d8d1, so the expected total is 3574 in 281, not re-run yet.**
+- **Suite after SC2e3 (qa a50ff23): 3585 in 282, 0 failures, one full run.** This also confirms STAT1a's 047d8d1.
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
 - **Suite after SC2e1 (qa ae10f23): 3542, 0 failures, one full run.**
 - **Suite after SC2c1 fixes (gameplay-dev 95c6844): 3520, 0 failures, run alone** (qa checked the named suites only).

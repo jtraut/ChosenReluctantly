@@ -1061,7 +1061,6 @@ func _close_cards(enemies: Array[Enemy], me: Vector3, nearest_d: float) -> void:
 		if ward_left > 0.0:
 			_close_run["up_s"] = float(_close_run["up_s"]) + dt
 	_close_run["fight_s"] = float(_close_run["fight_s"]) + dt
-	var view: Dictionary = SlotSynergyView.view_for(_player)
 	var pack: int = 0
 	for enemy in enemies:
 		if me.distance_to(enemy.global_position) <= BotClose.WARD_PACK_RADIUS:
@@ -1103,7 +1102,7 @@ func _close_cards(enemies: Array[Enemy], me: Vector3, nearest_d: float) -> void:
 				continue
 			if not _close_wait_since.has(slot_type):
 				_close_wait_since[slot_type] = _sim_time
-			var live: bool = SlotSynergy.is_live(card, view)
+			var live: bool = BotClose.crowd_live(card, _player)
 			if idle and BotClose.crowd_should_fire(live, _sim_time - float(_close_wait_since[slot_type])):
 				_press(key)
 				_close_run["crowd_live" if live else "crowd_timeout"] = int(_close_run["crowd_live" if live else "crowd_timeout"]) + 1

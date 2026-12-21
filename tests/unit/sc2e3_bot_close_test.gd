@@ -113,3 +113,12 @@ func test_the_close_line_is_empty_when_the_bot_never_ran_it() -> void:
 	var sim: Node = (load(WAVE_SIM_PATH) as GDScript).new()
 	auto_free(sim)
 	assert_str(sim._close_text(sim._close_blank(), {}, 1)).is_empty()
+
+
+func test_crowd_live_reads_the_games_own_proximity_check_and_is_false_with_nobody_near() -> void:
+	var crowd: Dictionary = {"effects": [{"template": "aoe", "params": {}, "condition": {"type": "enemies_within", "radius": 2.5, "count": 2}}]}
+	var caster := Node3D.new()
+	add_child(caster)
+	auto_free(caster)
+	assert_bool(BotClose.crowd_live(crowd, caster)).is_false()
+	assert_bool(BotClose.crowd_live({"effects": [{"template": "aoe", "params": {}}]}, caster)).is_false()

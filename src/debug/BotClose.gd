@@ -53,6 +53,16 @@ static func dash_in_params(card: Dictionary) -> Dictionary:
 	return {}
 
 
+## True when an `enemies_within` condition on the card is met around `caster` right now, by the game's own check (EnemyProximity). SlotSynergy.is_live does not
+## read this condition type (it is always false there), so the bot asks the real check itself.
+static func crowd_live(card: Dictionary, caster: Node3D) -> bool:
+	for effect: Variant in _effects(card):
+		var cond: Variant = (effect as Dictionary).get("condition")
+		if typeof(cond) == TYPE_DICTIONARY and String((cond as Dictionary).get("type", "")) == "enemies_within" and EnemyProximity.condition_met(cond as Dictionary, caster):
+			return true
+	return false
+
+
 ## The radius of the ward's dash_ended nova condition (DEFAULT_NOVA_RADIUS when the card has none).
 static func nova_radius(card: Dictionary) -> float:
 	for effect: Variant in _effects(card):

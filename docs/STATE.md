@@ -3,21 +3,21 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-21 (D72 = B: SC2e3 briefed; interrupted STAT1a work found uncommitted). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-22 (D73 = D, eyes 77 = keep it; SC2f next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **STAT1a: qa PASS with qa's test fixes 047d8d1** (FAIL on 906c8dd: three sc2b2 tests pinned behaviour past the new 0.6 floor; `docs/reviews/2026-12-21-stat1a-qa.md`). It closes with the SC2e docs pass. **SC2e3 is next with gameplay-dev.**
-- **SC2e3: qa PASS a50ff23** (full suite 3585, 0 failures; hashes unchanged). The exit was missed: Wizard auto human 5 -> 1, off 37 -> 25. **Waiting on the director: D73** (recommended D: accept as risky, close SC2e). SC2f, the crowd-card glow fix, is briefed in ROADMAP. SC2e stays open until D73. Eyes 77 expires at its close.
+- **STAT1a: qa PASS with qa's test fixes 047d8d1** (FAIL on 906c8dd: three sc2b2 tests pinned behaviour past the new 0.6 floor; `docs/reviews/2026-12-21-stat1a-qa.md`). It closes with the SC2e docs pass.
+- **SC2e3: qa PASS a50ff23** (full suite 3585, 0 failures; hashes unchanged). The exit was missed (Wizard auto human 5 -> 1, off 37 -> 25). **The director chose D73 = D (2026-12-22): accept the Battlemage as a risky pick; SC2e closes after SC2f.** Eyes 77 answered: keep the reject cost. SC2f (ROADMAP) is next with gameplay-dev.
 - **STAT0 closed 2026-12-17.** STAT1 is split into STAT1a (stats.json, caps, crit and evade rolls, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order).
 
 ## Exact next step
 1. **Done: STAT1a qa PASS (047d8d1).**
-2. **Next, `safe to chain` whatever D73 says: SC2f with gameplay-dev** (ROADMAP "SC2f"), then qa and a playtester glow screenshot. **On D73:** if D, close SC2e after SC2f, then run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; eyes 77 expires) and brief STAT1b. If A, wait for his play, with SC2f done first. If C, a BUILD_DEPTH §15.2 change plus one tuning round.
-3. **When SC2e closes:** run the docs pass for SC2e1-SC2e3, plus STAT1a if it's closed. Eyes 77 expires with the default kept unless he answers it.
+2. **Next: SC2f with gameplay-dev** (ROADMAP "SC2f"), then qa (re-baselines the `-Plan` hash if it moves) and a playtester glow screenshot. Then close SC2e and run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; D73 and 77 to RESOLVED), then brief STAT1b.
+3. **Docs-pass RESOLVED items:** D73 = D (OPEN_ITEMS text at 5bed5d6), eyes 77 = keep it (text at 5bed5d6; it began as the SC2 "pick-time reject cost" waiting item).
 4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** gameplay-dev (SC2f), then qa and playtester. Waiting on the director: D73, the MD1 ordering call, eyes 77. Waiting on the director: the MD1 ordering call and eyes 77.
+**Next role:** gameplay-dev (SC2f), then qa and playtester. Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
 - **Suite after SC2e3 (qa a50ff23): 3585 in 282, 0 failures, one full run.** This also confirms STAT1a's 047d8d1.
@@ -53,6 +53,8 @@ Last updated: 2026-12-21 (D72 = B: SC2e3 briefed; interrupted STAT1a work found 
 - [Director decision] D70 = A (2026-12-17): the bank account is paid by selling loot plus a small payout from each act boss and elite. Recorded GDD §8, STATS.md §6. OPEN_ITEMS text at 1e6aa23.
 - [Director decision] D71 = A (2026-12-17): armour keeps GDD §7's formula; the player's armour cap rises 50% -> 75% (enemies keep 50%). Recorded GDD §7, STATS.md §3-§4. OPEN_ITEMS text at 1e6aa23.
 - [Director decision] D72 = B (2026-12-21): fix the close bot before any more Battlemage tuning. The SC2e3 bot-tooling slice is briefed in ROADMAP. OPEN_ITEMS text at 6b34830.
+- [Director decision] D73 = D (2026-12-22): accept the Battlemage as a risky pick for now, no further tuning; SC2e closes. Recorded GDD §6 "Final selection". OPEN_ITEMS text at 5bed5d6.
+- [Director decision] Eyes 77 = keep it (2026-12-22): rejecting the subclass pick-time card offer spends one of the 3 rejects. Recorded BUILD_DEPTH §15.1 item 5. OPEN_ITEMS text at 5bed5d6.
 
 ## Known issues
 - **`SlotSynergy.condition_live` ignores `enemies_within` (SC2e3 finding, bef6f03).** `is_live` is always false for the Battlemage crowd cards, so their slot glow never lights and PlanPolicy never sees them live. It's a game-code fix for gameplay-dev, plus a ux check of the glow, and it should land before the director plays the Battlemage.

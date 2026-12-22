@@ -1,7 +1,7 @@
 # Director open items
 
-Last updated: 2026-12-22 (D73 = D and 77 = keep it recorded; SC2f next)
-**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** You chose D73 = D: the Battlemage stays as a risky pick, and SC2e closes once SC2f fixes the crowd cards' "ready" glow (it never lit). Your 77 answer is in: rejecting the Battlemage card offer still costs a reject. Next after SC2f: STAT1b (damage types, resistances, energy shield).
+Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed)
+**Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** The Battlemage is closed as a risky pick (your D73 = D). Its crowd cards' "LIVE" glow now lights in a crowd; see it with `godot --path . -- --scenario=sc2f_crowd_glow` (or `sc2f_crowd_glow_far` for dark). The crit and evade plumbing (STAT1a) is in, invisible until something grants them. Next: STAT1b (damage types, resistances, energy shield).
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
 

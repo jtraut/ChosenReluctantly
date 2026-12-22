@@ -40,4 +40,9 @@ static func condition_met(condition: Dictionary, caster: Node) -> bool:
 		return false
 	var body: Node3D = caster
 	var center: Vector3 = body.global_position if body.is_inside_tree() else body.position
+	return condition_met_at(condition, center)
+
+
+## SC2f: the same test from a bare centre point (the slot glow has a view origin, not a caster node). condition_met delegates here, so glow and cast agree.
+static func condition_met_at(condition: Dictionary, center: Vector3) -> bool:
 	return count_within(center, enemy_positions(), float(condition["radius"])) >= int(condition["count"])

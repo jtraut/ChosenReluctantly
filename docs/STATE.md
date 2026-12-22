@@ -3,17 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b brief next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b briefed). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
 - Nothing in flight. **SC2e (SC2e1-SC2e3), SC2f and STAT1a closed 2026-12-22**, docs pass 3a3b0c5.
 
 ## Exact next step
-1. **game-lead writes the STAT1b brief** in ROADMAP (damage types, resistances, energy shield, damage order; STATS.md §3-§5, §10; include the player armour cap 50% -> 75% from D71, which `ArmorConfig` doesn't apply yet). Tag it and size it to one sitting; split if needed. Its qa runs the full suite, which also covers df88afd.
+1. **Next: STAT1b with gameplay-dev** (ROADMAP "STAT1b", briefed 2026-12-22, `safe to chain`), then qa (full suite; also covers df88afd).
 2. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** game-lead (STAT1b brief), then gameplay-dev. Waiting on the director: the MD1 ordering call.
+**Next role:** gameplay-dev (STAT1b), then qa. Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
 - **Suite after SC2f (qa 8d2cb90): 3588 in 283, 0 failures, one full run.** Unbaselined reference: `run_bot_sim.ps1 -Rooms 20 -Seed 1 -Plan -Deck rogue-kindling` plan checksum 3127469909.

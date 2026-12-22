@@ -12,14 +12,15 @@ Last updated: 2026-12-22 (D73 = D, eyes 77 = keep it; SC2f next). STATE holds on
 
 ## Exact next step
 1. **Done: STAT1a qa PASS (047d8d1).**
-2. **SC2f built 6f54e49** (glow fix + CardSummary nit; new suite `sc2f_crowd_glow`; all four hashes unchanged, `-Plan` too, since the arena deck has no crowd cards). **Next: qa review**, then a playtester glow screenshot. Then close SC2e and run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; D73 and 77 to RESOLVED; note new `EnemyProximity.condition_met_at`), then brief STAT1b.
+2. **SC2f: qa PASS 8d2cb90** (`docs/reviews/2026-12-22-sc2f-qa.md`; full suite 3588 in 283, 0 failures; four hashes unchanged). **Next: playtester glow screenshot**, then close SC2e and run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; D73 and 77 to RESOLVED; new `EnemyProximity.condition_met_at`, suite `sc2f_crowd_glow`), then brief STAT1b.
 3. **Docs-pass RESOLVED items:** D73 = D (OPEN_ITEMS text at 5bed5d6), eyes 77 = keep it (text at 5bed5d6; it began as the SC2 "pick-time reject cost" waiting item).
 4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** qa (SC2f), then playtester. Waiting on the director: the MD1 ordering call.
+**Next role:** playtester (SC2f glow screenshot), then tech-writer. Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
+- **Suite after SC2f (qa 8d2cb90): 3588 in 283, 0 failures, one full run.** Unbaselined reference: `run_bot_sim.ps1 -Rooms 20 -Seed 1 -Plan -Deck rogue-kindling` plan checksum 3127469909.
 - **Suite after SC2e3 (qa a50ff23): 3585 in 282, 0 failures, one full run.** This also confirms STAT1a's 047d8d1.
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".
 - **Suite after SC2e1 (qa ae10f23): 3542, 0 failures, one full run.**
@@ -57,7 +58,7 @@ Last updated: 2026-12-22 (D73 = D, eyes 77 = keep it; SC2f next). STATE holds on
 - [Director decision] Eyes 77 = keep it (2026-12-22): rejecting the subclass pick-time card offer spends one of the 3 rejects. Recorded BUILD_DEPTH §15.1 item 5. OPEN_ITEMS text at 5bed5d6.
 
 ## Known issues
-- **`SlotSynergy.condition_live` ignores `enemies_within` (SC2e3 finding, bef6f03).** `is_live` is always false for the Battlemage crowd cards, so their slot glow never lights and PlanPolicy never sees them live. It's a game-code fix for gameplay-dev, plus a ux check of the glow, and it should land before the director plays the Battlemage.
+- **SC2f qa nit (8d2cb90):** the comment at `src/debug/BotClose.gd:56-57` still says `is_live` ignores `enemies_within` (now false); next gameplay-dev sitting there. No bot deck holds a crowd card, so no hash shows PlanPolicy seeing them live.
 - **STAT1a qa nits (047d8d1):** evaded boss hits still fire screen shake, hit-stop and `attack_landed(true)` (`Boss._charge_sweep` and the other attack paths). Fix that before SC3 or gear grants evade. A heavy crit adds no extra hit-stop (0.06 s already beats 0.05 s). `StatSheet.for_player` has no class bases (`max_hp`, `dodge_charges`, `move_speed`), and its doc comment is wrong (STAT2). A bad `stats.json` leaves every stat uncapped after one error. `move_speed` is uncapped because shipped content reaches +45% (MD1).
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy); `CardSummary.effect_line` without a `text` dict errors on `enemies_within` (missing `DEFAULT_TEXT` entry, from SC2c1; the shipped UI passes text). Next gameplay-dev sitting that touches CardSummary.
 - **SC2 smoke (738831a), for the director's Battlemage play:** Closing Ward's nova disc is large and bright, and stacked numbers and tags hide the fight in a crowd; the boss HUD and card slots show through the pick and offer dim; Hands-On Approach shows as a bare "HA" tile. Not seen: the "at least N enemies within R m" wording live, Hazard pay felt.

@@ -6,16 +6,18 @@
 Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b briefed). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **STAT1b built 461570e** (all 8 items; four hashes unchanged; new suite `stat1b_defences` 16 cases; named suites green, full suite not run). The 75% player armour cap can bind only on a Wizard stack (Ward 25 + Immovable Object 15 + Ivory Tower 12 = 52 armour), so SIM1 Wizard rows may move. **qa next.**
+- **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: qa reviews STAT1b (461570e):** full suite (also covers df88afd), A/B of the Wizard SIM rows across the armour cap, and the evade-whiff feel paths.
+1. **Next: game-lead briefs SC3** (ROADMAP; the Assassin uses crit, D68 = B; GDD §6, BUILD_DEPTH §15). Fold in the STAT1b `Projectile._apply_status` gap only if SC3 grants evade.
 2. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** qa (STAT1b), then game-lead close (no playtest; docs pass only if a sim row moves). Waiting on the director: the MD1 ordering call.
+**Next role:** game-lead (SC3 brief), then gameplay-dev. Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
+- **Suite after STAT1b (qa b7dd810): 3604 in 284, 0 failures, one full run.**
+- **Which Wizard row to compare (qa b7dd810 flag, 2026-12-22):** since SC2, every Wizard run past act 1 takes Battlemage, and the default `-Stance auto` then plays up close. So the default Wizard SIM1 row is the close row (36 runs seeds 1/13/25: human 0, off 15; SC2e3 at 72: 1 / 25), not comparable to META6b. The comparable row is `-Stance kite` (SC2e1 at 72 runs: human 38, off 64). MD1 and any baseline check use `-Stance kite` for the Wizard.
 - **Suite after SC2f (qa 8d2cb90): 3588 in 283, 0 failures, one full run.** Unbaselined reference: `run_bot_sim.ps1 -Rooms 20 -Seed 1 -Plan -Deck rogue-kindling` plan checksum 3127469909.
 - **Suite after SC2e3 (qa a50ff23): 3585 in 282, 0 failures, one full run.** This also confirms STAT1a's 047d8d1.
 - **Empty-account reference rows (META6b fd5577a, 36 runs, `-Route first`, seeds 1/13/25):** Rogue off 33, human 17; Wizard off 30, human 19 (wins of 36). Accounts: early 36 / 34 / 36 / 30, mid 36 / 36 / 36 / 35, max 36 all (Rogue off / human, Wizard off / human). Raw table: `docs/reviews/2026-12-04-meta6-qa.md`; how MD1 reads it: DECISIONS 2026-12-04 "MD1 target".

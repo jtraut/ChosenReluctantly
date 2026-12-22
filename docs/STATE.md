@@ -12,12 +12,12 @@ Last updated: 2026-12-22 (D73 = D, eyes 77 = keep it; SC2f next). STATE holds on
 
 ## Exact next step
 1. **Done: STAT1a qa PASS (047d8d1).**
-2. **Next: SC2f with gameplay-dev** (ROADMAP "SC2f"), then qa (re-baselines the `-Plan` hash if it moves) and a playtester glow screenshot. Then close SC2e and run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; D73 and 77 to RESOLVED), then brief STAT1b.
+2. **SC2f built 6f54e49** (glow fix + CardSummary nit; new suite `sc2f_crowd_glow`; all four hashes unchanged, `-Plan` too, since the arena deck has no crowd cards). **Next: qa review**, then a playtester glow screenshot. Then close SC2e and run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; D73 and 77 to RESOLVED; note new `EnemyProximity.condition_met_at`), then brief STAT1b.
 3. **Docs-pass RESOLVED items:** D73 = D (OPEN_ITEMS text at 5bed5d6), eyes 77 = keep it (text at 5bed5d6; it began as the SC2 "pick-time reject cost" waiting item).
 4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** gameplay-dev (SC2f), then qa and playtester. Waiting on the director: the MD1 ordering call.
+**Next role:** qa (SC2f), then playtester. Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
 - **Suite after SC2e3 (qa a50ff23): 3585 in 282, 0 failures, one full run.** This also confirms STAT1a's 047d8d1.

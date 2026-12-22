@@ -9,6 +9,8 @@ const PATH := "res://data/enemies.json"
 ## are immune to some (a stun's rank_multipliers in data/statuses.json decide).
 const RANKS: Array[String] = ["normal", "elite", "boss"]
 const DEFAULT_RANK := "normal"
+## STAT1b: an enemy attack with no "attack_damage_type" deals this (every shipped attack is physical).
+const DEFAULT_DAMAGE_TYPE := "physical"
 const DEFAULTS: Dictionary = {
 	"projectile_hit_radius": 0.3,
 	"melee_half_angle_degrees": 60.0,
@@ -129,7 +131,7 @@ static func validate_enemies(enemies: Variant) -> Array[String]:
 
 
 ## One enemy's "stats" block: every STAT_NUMBERS key a finite number in range, "is_ranged" a bool,
-## "attack_damage_type" a non-empty string, nothing else.
+## "attack_damage_type" (optional, STAT1b: absent means physical) a non-empty string, nothing else.
 static func validate_stats(enemy_id: String, stats: Variant) -> Array[String]:
 	var errors: Array[String] = []
 	if typeof(stats) != TYPE_DICTIONARY:
@@ -154,7 +156,7 @@ static func validate_stats(enemy_id: String, stats: Variant) -> Array[String]:
 			errors.append("enemies.%s.stats: '%s' must be between %s and %s" % [enemy_id, key, opt_range[0], opt_range[1]])
 	if typeof(dict.get("is_ranged")) != TYPE_BOOL:
 		errors.append("enemies.%s.stats: 'is_ranged' must be true or false" % enemy_id)
-	if typeof(dict.get("attack_damage_type")) != TYPE_STRING or String(dict["attack_damage_type"]) == "":
+	if dict.has("attack_damage_type") and (typeof(dict["attack_damage_type"]) != TYPE_STRING or String(dict["attack_damage_type"]) == ""):
 		errors.append("enemies.%s.stats: 'attack_damage_type' must be a non-empty string" % enemy_id)
 	for key: String in dict.keys():
 		if not STAT_NUMBERS.has(key) and not OPTIONAL_STAT_NUMBERS.has(key) and key != "is_ranged" and key != "attack_damage_type":

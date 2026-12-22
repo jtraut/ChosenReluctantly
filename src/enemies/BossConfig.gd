@@ -20,6 +20,8 @@ extends RefCounted
 ## the player it may be picked at), shake, shake_duration, hit_stop.
 
 const PATH := "res://data/bosses.json"
+## STAT1b: a boss attack with no "damage_type" deals this.
+const DEFAULT_DAMAGE_TYPE := "physical"
 const KINDS: Array[String] = ["cone", "aoe", "volley", "charge", "blink"]
 const COMMON_ATTACK_KEYS: Array[String] = ["kind", "label", "windup", "recover", "damage", "damage_type", "knockback", "min_range", "max_range", "shake", "shake_duration", "hit_stop"]
 ## Kind-specific keys (all required for their kind).
@@ -163,8 +165,8 @@ static func validate_attack(where: String, attack: Dictionary, min_telegraph: fl
 			errors.append("%s: unknown key '%s' for a %s attack" % [where, str(key), kind])
 	if typeof(attack.get("label")) != TYPE_STRING or String(attack["label"]).strip_edges().is_empty():
 		errors.append("%s.label must be a non-empty string" % where)
-	if typeof(attack.get("damage_type")) != TYPE_STRING or String(attack["damage_type"]).is_empty():
-		errors.append("%s.damage_type must be a non-empty string" % where)
+	if attack.has("damage_type") and (typeof(attack["damage_type"]) != TYPE_STRING or String(attack["damage_type"]).is_empty()):
+		errors.append("%s.damage_type must be a non-empty string (or absent: physical)" % where)
 	_num(attack, "windup", min_telegraph, 10.0, where, errors)
 	_num(attack, "recover", 0.0, 10.0, where, errors)
 	_num(attack, "damage", 0.0, 1000.0, where, errors)

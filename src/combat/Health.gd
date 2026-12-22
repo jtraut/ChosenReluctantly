@@ -11,6 +11,8 @@ signal health_changed(current: float, maximum: float)
 signal died()
 ## STAT1a: a direct hit was evaded (nothing was dealt). Fired by the target's own roll, so feel code can show the word.
 signal evaded()
+## STAT1b: the energy shield's points changed (a hit took some, or it recharged). Only fires on a body with a shield; the HUD bar (STAT2) listens.
+signal energy_shield_changed(current: float, maximum: float)
 
 ## How a damage event is delivered, so feel code can treat them differently:
 ## "hit" is a direct hit (full hit-stop and shake), "echo" is hit 2..N of a multi-hit
@@ -38,7 +40,20 @@ const DAMAGE_TAKEN_STAT := "damage_taken_mult"
 const CRIT_CHANCE_STAT := "crit_chance"
 const CRIT_MULT_STAT := "crit_mult"
 const EVADE_STAT := "evade_chance"
+const ENERGY_SHIELD_STAT := "energy_shield"
+const ENERGY_SHIELD_DELAY_STAT := "energy_shield_delay"
+const ENERGY_SHIELD_REGEN_STAT := "energy_shield_regen"
+const RESIST_STAT_PREFIX := "resist."
 var stat_modifiers: StatModifiers = null
+## STAT1b: true for the player's own body (Player sets it). The player's armour cap is data/armor.json `player_armor_reduction_cap` (75%) and
+## its resistances come from the `resist.<element>` stats through StatCaps; every other body keeps the 50% cap and its own `resistances` table.
+var is_player_body: bool = false
+var _shield := EnergyShield.new()
+## Whether the last take_damage call was evaded (reset at the top of every call). Callers that compute "did it hit" read it right after
+## receive_damage, so an evaded hit counts as a miss for shake, hit-stop and attack_landed.
+var last_evaded: bool = false
+## ES points the last damage event took (valid in `damaged` handlers like last_kind). The event's amount is the total, HP and ES together.
+var last_es_absorbed: float = 0.0
 ## STAT1a: the target's own evade roll (the Player sets it; its own stream, salted apart from every other, never drawn at 0%). Null = cannot evade.
 var evade_rng: RandomNumberGenerator = null
 ## STAT1a: whether the last damage event was a crit (valid in `damaged` handlers like last_kind).
@@ -77,9 +92,13 @@ func _ready() -> void:
 ## signal it is emitted once per event with the HP actually removed (overkill is not
 ## counted), so lifesteal and similar listeners cover every damage source.
 func take_damage(amount: float, damage_type: String = "physical", knockback: Vector3 = Vector3.ZERO, source: Node = null, kind: StringName = KIND_HIT, origin: String = "", melee: bool = false) -> void:
+	last_evaded = false
 	if _is_dead or damage_immune or amount <= 0.0:
 		return
+	# The order a hit goes through (docs/STATS.md section 4): 1 evade (direct hits only) -> 2 armour, or the matching resistance for an
+	# elemental hit -> 3 damage_taken_mult -> 4 energy shield -> 5 HP. Crit and damage bonuses come before step 2, on the attacker's side.
 	if _roll_evade(kind, origin):
+		last_evaded = true
 		evaded.emit()
 		return
 	amount = _card_bonus_vs_statuses(amount, source, origin)
@@ -92,24 +111,26 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 	var channel: StringName = CHANNEL_NONE
 	var final_amount: float = amount
 	if ArmorConfig.is_non_elemental(damage_type):
-		var reduction: float = CombatMath.armor_reduction(get_armor() - _attacker_penetration(source), ArmorConfig.k(), ArmorConfig.reduction_cap())
+		var reduction: float = CombatMath.armor_reduction(get_armor() - _attacker_penetration(source), ArmorConfig.k(), armor_cap())
 		final_amount = amount * (1.0 - reduction)
 		if reduction > 0.0:
 			channel = CHANNEL_ARMOR
 	else:
-		var resistance_fraction: float = resistances.get(damage_type, 0.0)
-		final_amount = CombatMath.apply_resistance(amount, damage_type, resistance_fraction, resistance_cap)
+		final_amount = CombatMath.apply_resistance(amount, damage_type, get_resistance(damage_type), 1.0)
 		if final_amount < amount:
 			channel = CHANNEL_RESISTANCE
 	if stat_modifiers != null and stat_modifiers.has_modifier(DAMAGE_TAKEN_STAT):
 		final_amount *= StatCaps.final(DAMAGE_TAKEN_STAT, stat_modifiers, 1.0)
 	if final_amount <= 0.0:
 		return
+	var es_absorbed: float = _absorb_with_shield(final_amount)
+	var hp_amount: float = final_amount - es_absorbed
 	var lowest: float = minf(hp_floor, current_health)
-	var removed: float = minf(final_amount, current_health - lowest)
-	current_health = maxf(current_health - final_amount, lowest)
-	if removed <= 0.0:
+	var removed: float = minf(hp_amount, current_health - lowest)
+	current_health = maxf(current_health - hp_amount, lowest)
+	if removed <= 0.0 and es_absorbed <= 0.0:
 		return  # held at the floor: nothing was taken
+	last_es_absorbed = es_absorbed
 	last_kind = kind
 	last_crit = crit
 	last_channel = channel
@@ -119,6 +140,8 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 	last_melee = melee
 	last_reduction = 1.0 - final_amount / amount
 	damaged.emit(final_amount, damage_type, knockback)
+	if removed <= 0.0:
+		return  # the shield took all of it: knockback, flash and the damaged relay fired, no HP moved
 	health_changed.emit(current_health, max_health)
 	if source != null and is_instance_valid(source) and source.has_signal(&"damage_dealt"):
 		source.emit_signal(&"damage_dealt", get_parent(), removed, damage_type, kind)
@@ -136,6 +159,51 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 
 ## STAT1a: the evade roll. Direct hits only (kind "hit" or "echo", not a status tick or a standing hazard, which arrive as "dot"). Draws nothing
 ## when the final chance is 0, so a run with no evade leaves every stream where it was. True = the hit is evaded.
+## STAT1b: the energy shield's maximum, from the `energy_shield` stat (0 without it, so a body with no shield never touches its state).
+func energy_shield_max() -> float:
+	if stat_modifiers == null or not stat_modifiers.has_modifier(ENERGY_SHIELD_STAT):
+		return 0.0
+	return StatCaps.final(ENERGY_SHIELD_STAT, stat_modifiers, 0.0)
+
+
+## The shield's points now (0 without one). A new shield reads full.
+func energy_shield_current() -> float:
+	return _shield.current(energy_shield_max())
+
+
+## Back to full, no delay (a new room; the Player is rebuilt per room, so this is for callers that keep one).
+func refill_energy_shield() -> void:
+	var maximum: float = energy_shield_max()
+	_shield.refill(maximum)
+	if maximum > 0.0:
+		energy_shield_changed.emit(_shield.current(maximum), maximum)
+
+
+## Advances the recharge. The Player calls it every physics tick; it returns at once without a shield (no timer, no signal).
+func tick_energy_shield(delta: float) -> void:
+	var maximum: float = energy_shield_max()
+	if maximum <= 0.0:
+		return
+	var regen: float = StatCaps.final(ENERGY_SHIELD_REGEN_STAT, stat_modifiers, float(StatCaps.entry(ENERGY_SHIELD_REGEN_STAT)["base"]))
+	if _shield.tick(delta, maximum, regen):
+		energy_shield_changed.emit(_shield.current(maximum), maximum)
+
+
+func _absorb_with_shield(amount: float) -> float:
+	var maximum: float = energy_shield_max()
+	if maximum <= 0.0:
+		return 0.0
+	var delay: float = StatCaps.final(ENERGY_SHIELD_DELAY_STAT, stat_modifiers, float(StatCaps.entry(ENERGY_SHIELD_DELAY_STAT)["base"]))
+	var taken: float = _shield.absorb(amount, maximum, delay)
+	energy_shield_changed.emit(_shield.current(maximum), maximum)
+	return taken
+
+
+## The armour reduction cap for this body: the player's (75%) or everyone else's (50%), both data (data/armor.json).
+func armor_cap() -> float:
+	return ArmorConfig.reduction_cap_for(is_player_body)
+
+
 func _roll_evade(kind: StringName, origin: String) -> bool:
 	if evade_rng == null or stat_modifiers == null or kind == KIND_DOT or origin.begins_with("status:"):
 		return false
@@ -245,7 +313,7 @@ func get_armor() -> float:
 
 ## Fraction of non-elemental damage armor removes right now (against an attacker with no penetration).
 func get_armor_reduction() -> float:
-	return CombatMath.armor_reduction(get_armor(), ArmorConfig.k(), ArmorConfig.reduction_cap())
+	return CombatMath.armor_reduction(get_armor(), ArmorConfig.k(), armor_cap())
 
 
 ## The attacker's flat armor penetration, from its `stat_modifiers` stack (anything without one has 0).
@@ -258,7 +326,13 @@ static func _attacker_penetration(source: Node) -> float:
 	return 0.0
 
 
+## The resistance an elemental hit of this type meets now. The player reads its `resist.<type>` stat through StatCaps (the one cap reader,
+## 75% each); every other body reads its own table, capped by `resistance_cap`.
 func get_resistance(element: String) -> float:
+	if is_player_body:
+		if stat_modifiers == null:
+			return 0.0
+		return clampf(StatCaps.final(RESIST_STAT_PREFIX + element, stat_modifiers, 0.0), 0.0, 1.0)
 	return clampf(resistances.get(element, 0.0), 0.0, resistance_cap)
 
 

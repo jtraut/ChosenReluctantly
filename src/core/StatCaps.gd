@@ -7,7 +7,7 @@ extends RefCounted
 const PATH := "res://data/stats.json"
 const KINDS: Array[String] = ["absolute", "ratio"]
 const GROUPS: Array[String] = ["Offence", "Speed", "Defence", "Utility"]
-const UNITS: Array[String] = ["percent", "points", "count"]
+const UNITS: Array[String] = ["percent", "points", "count", "seconds"]
 const STAT_KEYS: Array[String] = ["id", "name", "group", "kind", "base", "floor", "cap", "soft_cap", "enforced", "unit", "pattern", "base_source", "cap_note"]
 const READOUT_KEYS: Array[String] = ["crit", "evade"]
 

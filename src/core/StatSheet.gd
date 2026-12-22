@@ -10,8 +10,27 @@ extends RefCounted
 ## - changed: final differs from the base (the "only changed stats" view).
 
 
+## STAT1b: the derived row after `armor`: the share of non-elemental damage the armour removes. Its cap is the PLAYER's (data/armor.json
+## `player_armor_reduction_cap`, 75%), read from ArmorConfig so the number lives in one place. raw = armour / (armour + K) with no cap, final = capped.
+const ARMOR_REDUCTION_ID := "armor_reduction"
+
+
+static func armor_reduction_row(modifiers: StatModifiers, bases: Dictionary = {}) -> Dictionary:
+	var armor_row: Dictionary = row("armor", modifiers, bases)
+	var raw: float = CombatMath.armor_reduction(float(armor_row["final"]), ArmorConfig.k(), 1.0)
+	var cap: float = ArmorConfig.player_reduction_cap()
+	var final_value: float = minf(raw, cap)
+	return {
+		"id": ARMOR_REDUCTION_ID, "name": "Armour reduction", "group": "Defence", "unit": "percent", "kind": "absolute",
+		"base": 0.0, "raw": raw, "final": final_value, "cap": cap, "floor": 0.0, "soft_cap": {}, "enforced": true,
+		"capped": not is_equal_approx(final_value, raw), "over_design_cap": false, "changed": not is_equal_approx(final_value, 0.0),
+	}
+
+
 ## One stat's row. `bases` may override an entry's base per id (class data: max HP, move speed in m/s). Empty = unknown id.
 static func row(stat_id: String, modifiers: StatModifiers, bases: Dictionary = {}) -> Dictionary:
+	if stat_id == ARMOR_REDUCTION_ID:
+		return armor_reduction_row(modifiers, bases)
 	var def: Dictionary = StatCaps.entry(stat_id)
 	if def.is_empty():
 		return {}
@@ -35,6 +54,8 @@ static func rows(modifiers: StatModifiers, bases: Dictionary = {}) -> Array[Dict
 		if bool(StatCaps.entry(id).get("pattern", false)):
 			continue
 		out.append(row(id, modifiers, bases))
+		if id == "armor":
+			out.append(armor_reduction_row(modifiers, bases))
 	return out
 
 

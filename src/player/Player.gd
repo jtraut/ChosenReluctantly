@@ -183,6 +183,7 @@ func reseed(seed_value: int) -> void:
 func _ready() -> void:
 	_apply_character()
 	health.evade_rng = evade_rng
+	health.is_player_body = true  # STAT1b: the 75% armour cap and the resist.<element> stats
 	health.evaded.connect(_on_evaded)
 	health.stat_modifiers = stat_modifiers  # the player's armor reads the `armor` stat (plumbing: base 0, nothing grants it yet)
 	var team := hurtbox.team if hurtbox != null else "player"
@@ -262,6 +263,7 @@ func _physics_process(delta: float) -> void:
 		_tick_dead(delta)
 		return
 	_tick_cooldowns(delta)
+	health.tick_energy_shield(delta)  # STAT1b: returns at once without a shield
 	if _restore_pending:
 		_tick_restore(delta)
 	_knockback_velocity = _knockback_velocity.move_toward(Vector3.ZERO, KNOCKBACK_DECAY * delta)

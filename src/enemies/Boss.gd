@@ -427,9 +427,11 @@ func _next_scripted() -> String:
 func _begin_windup(attack_id: String) -> void:
 	_attack_id = attack_id
 	_attack = _attacks[attack_id]
-	if not is_equal_approx(damage_scale, 1.0):
+	if not _attack.has("damage_type") or not is_equal_approx(damage_scale, 1.0):
 		_attack = _attack.duplicate()  # the config's own dictionary is shared by every boss: scale a copy
 		_attack["damage"] = float(_attack["damage"]) * damage_scale
+		if not _attack.has("damage_type"):
+			_attack["damage_type"] = BossConfig.DEFAULT_DAMAGE_TYPE  # STAT1b: absent means physical
 	_state = State.WINDUP
 	_state_time = 0.0
 	_knockback_velocity = Vector3.ZERO  # MB1: leftover push from a hit while recovering must not drag the locked lane off the boss
@@ -575,6 +577,7 @@ func _land_attack() -> void:
 	_telegraph_remaining = 0.0
 	var kind: String = String(_attack["kind"])
 	var hit_player: bool = false
+	var all_evaded: bool = false  # STAT1b: the attack reached the player but every hit was evaded: a whiff for shake, hit-stop and attack_landed
 	var pool: EffectPool = EffectPool.for_world(get_parent())
 	var context := EffectContext.new(self, WorldRef.get_world(get_tree()), hurtbox.team if hurtbox != null else "enemy")
 	context.origin = "enemy"
@@ -585,17 +588,20 @@ func _land_attack() -> void:
 				"damage": float(_attack["damage"]), "damage_type": String(_attack["damage_type"]), "range": float(_attack["range"]),
 				"half_angle_degrees": float(_attack["half_angle_degrees"]), "knockback_strength": float(_attack["knockback"]), "vfx": false,
 			}, context)
-			hit_player = not context.last_hits.is_empty()
+			hit_player = landed_count(context.last_hits) > 0
+			all_evaded = not hit_player and not context.last_hits.is_empty()
 			TemplateVfx.cone_sweep(pool, global_position, atan2(-_lock_dir.x, -_lock_dir.z), BossRules.cone_reach(_attack), float(_attack["half_angle_degrees"]), color, true)
 		"aoe" when not _aoe_locked.is_empty():
 			hit_player = _land_multi_aoe(pool)
+			all_evaded = not hit_player and _multi_aoe_reached
 		"aoe":
 			var center: Vector3 = _aoe_center()
 			EffectTemplates.execute("aoe", {
 				"damage": float(_attack["damage"]), "damage_type": String(_attack["damage_type"]), "radius": float(_attack["radius"]),
 				"center": center, "knockback_strength": float(_attack["knockback"]), "vfx": false,
 			}, context)
-			hit_player = not context.last_hits.is_empty()
+			hit_player = landed_count(context.last_hits) > 0
+			all_evaded = not hit_player and not context.last_hits.is_empty()
 			TemplateVfx.aoe(pool, center, BossRules.aoe_reach(_attack), ElementVisuals.visual_for_team(String(_attack["damage_type"]), "enemy"))
 		"volley":
 			for angle: float in BossRules.volley_angles(int(_attack["count"]), float(_attack["spread_degrees"])):
@@ -616,7 +622,8 @@ func _land_attack() -> void:
 			_restoring = false
 			attack_landed.emit(_attack_id, false)
 			return
-	Juice.screen_shake(float(_attack["shake"]), float(_attack["shake_duration"]))
+	if not all_evaded:
+		Juice.screen_shake(float(_attack["shake"]), float(_attack["shake_duration"]))
 	if hit_player:
 		Juice.hit_stop(float(_attack["hit_stop"]), 0.05)
 	attack_landed.emit(_attack_id, hit_player)
@@ -645,9 +652,23 @@ func _blink_now(pool: EffectPool) -> void:
 	_blink_point = global_position
 
 
+## STAT1b: set by _land_multi_aoe: some disc held the player, whether or not the hit was evaded.
+var _multi_aoe_reached: bool = false
+
+
+## STAT1b: how many of these hurtboxes actually took the hit. An evaded hit (Health.last_evaded, read right after the call) is a miss.
+static func landed_count(hits: Array[Hurtbox]) -> int:
+	var landed: int = 0
+	for victim: Hurtbox in hits:
+		if victim.health == null or not victim.health.last_evaded:
+			landed += 1
+	return landed
+
+
 ## MB1: lands every disc of a multi-disc aoe at once. Each hurtbox is damaged at most once per cast, by the first disc that holds it.
 ## Returns true when something was hit.
 func _land_multi_aoe(pool: EffectPool) -> bool:
+	_multi_aoe_reached = false
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var team: String = hurtbox.team if hurtbox != null else "enemy"
 	var reach: float = BossRules.aoe_reach(_attack)
@@ -662,7 +683,8 @@ func _land_multi_aoe(pool: EffectPool) -> bool:
 					EffectTemplates.knockback_from(center, victim.global_position, float(_attack["knockback"])), self, Health.KIND_HIT, "enemy")
 		TemplateVfx.aoe(pool, center, reach, look)
 	_aoe_locked = []
-	return not hit.is_empty()
+	_multi_aoe_reached = not hit.is_empty()
+	return landed_count(hit) > 0
 
 
 ## The charge: runs along the locked lane at speed, hurting the target once when the swept sphere touches it.
@@ -687,6 +709,9 @@ func _charge_sweep() -> bool:
 	for hurtbox_hit: Hurtbox in hits:
 		hurtbox_hit.receive_damage(float(_attack["damage"]), String(_attack["damage_type"]),
 				EffectTemplates.knockback_from(global_position - _lock_dir * 0.5, hurtbox_hit.global_position, float(_attack["knockback"])), self, Health.KIND_HIT, "enemy", true)
+	if landed_count(hits) == 0:
+		attack_landed.emit(_attack_id, false)  # STAT1b: evaded. The sweep still used up the charge's one hit, so it is not re-rolled next tick
+		return true
 	Juice.screen_shake(float(_attack["shake"]), float(_attack["shake_duration"]))
 	Juice.hit_stop(float(_attack["hit_stop"]), 0.05)
 	attack_landed.emit(_attack_id, true)

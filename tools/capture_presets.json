@@ -81,6 +81,18 @@
         ],
         "node_type": "combat"
     },
+    "sc2f_crowd_glow": {
+        "description": "SC2f: LIT: Open Door Policy in Attack: AoE with 4 idle enemies within 2.1 m, slot glow on (arena scenario, fixed deck, Battlemage card).",
+        "class": "wizard",
+        "scenario": "sc2f_crowd_glow",
+        "after": "1.0"
+    },
+    "sc2f_crowd_glow_far": {
+        "description": "SC2f: DARK: same deck, pile 5 to 6 m away, slot glow off (arena scenario, fixed deck, Battlemage card).",
+        "class": "wizard",
+        "scenario": "sc2f_crowd_glow_far",
+        "after": "1.0"
+    },
     "bd1_glow_target": {
         "description": "BD1: a lit condition. Fan the Flames in the Attack: AoE slot with Burning enemies in its area (arena scenario, fixed deck).",
         "class": "rogue",

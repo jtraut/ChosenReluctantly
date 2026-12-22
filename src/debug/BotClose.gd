@@ -53,8 +53,8 @@ static func dash_in_params(card: Dictionary) -> Dictionary:
 	return {}
 
 
-## True when an `enemies_within` condition on the card is met around `caster` right now, by the game's own check (EnemyProximity). SlotSynergy.is_live does not
-## read this condition type (it is always false there), so the bot asks the real check itself.
+## True when an `enemies_within` condition on the card is met around `caster` right now, by the game's own check (EnemyProximity). SlotSynergy.condition_live also reads this
+## condition type since SC2f (the slot glow), but the bot asks the real check itself so it does not depend on the HUD path.
 static func crowd_live(card: Dictionary, caster: Node3D) -> bool:
 	for effect: Variant in _effects(card):
 		var cond: Variant = (effect as Dictionary).get("condition")

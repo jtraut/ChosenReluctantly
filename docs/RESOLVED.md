@@ -2,6 +2,36 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-22 (D73, eyes 77)
+
+Answered by the director. Item text as asked is in `git show 5bed5d6:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| D73 | Teaching the bot to play the Battlemage (SC2e3) didn't rescue its up-close rows (Wizard wins of 72: human-like 5 -> 1, strong 37 -> 25; targets 20-40 and 60+). Options: A you play it first, C widen the "slightly stronger" rule and run one more round, D accept it as a risky pick and close SC2e. | D: accept the Battlemage as a risky pick for now, no further tuning; SC2e closes. His play and MD1 come back to it with real data. | `docs/GDD.md` section 6 "Final selection"; SC2f fixes the glow bug found on the way. |
+| Eyes 77 (the "pick-time reject cost" waiting item, 2026-12-10) | Does rejecting the Battlemage's card offer (shown right after a subclass pick) cost one of your 3 rejects? Default: keep it. | Keep it: rejecting spends one of the 3 rejects. | `docs/BUILD_DEPTH.md` section 15.1 item 5. |
+
+## 2026-12-21 (D72)
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| D72 | The Battlemage tuning (SC2e2) missed in both rounds and shipped nothing (Wizard wins of 72: human-like 5 -> 11, strong 37 -> 54, kiting human 38 -> 52 against a max of 40). What next? Option B: fix the close bot before any more tuning. | B: fix the close bot first. | Briefed as SC2e3 in `docs/ROADMAP.md`. Question text as asked is in `git show 6b34830:docs/OPEN_ITEMS.md`. |
+
+## 2026-12-17 (D65 to D71, STATS ok with changes)
+
+Answered by the director. Question text as asked is in `git show 44718a0:docs/OPEN_ITEMS.md` (D65 to D69), `git show cd60f88:docs/OPEN_ITEMS.md` (STATS ok) and `git show 1e6aa23:docs/OPEN_ITEMS.md` (D70, D71). The options not chosen are in those texts; they are not repeated here.
+
+| ID | Your answer | Where it went |
+|---|---|---|
+| D65 | B: more bodies, bigger waves with weak fodder; replaces GDD section 1's "fewer, more impactful enemies". | `docs/GDD.md` sections 1 and 15. |
+| D66 | B: random evade chance capped at 20%. (Superseded the same day by "STATS ok with changes": cap 95%.) | `docs/GDD.md` section 3; `docs/STATS.md` section 4. |
+| D67 | A + B, extended: gear drops in runs and an HQ store with a refreshing stock, bought with shares; sell unwanted loot; a large stash (unlimited or very high); PoE-style stash organisation later. | `docs/GDD.md` sections 8 and 15. |
+| D68 | B: the Assassin's passive is crits (+15% chance, 200% crit damage on card hits). | `docs/GDD.md` section 6. |
+| D69 | B: tune the Battlemage now without his play. | `docs/ROADMAP.md` SC2e (split SC2e1 and SC2e2). |
+| STATS ok with changes | `docs/STATS.md` approved, STAT0 closed. Evade cap 20% -> 95% with diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield: a pool before HP that regenerates after a no-hit delay), any class can build any; player resistances capped at 75% each; shares are the "investment portfolio" for passives and a separate bank account holds cash for equipment; store currency shares -> bank cash. | `docs/GDD.md` sections 3, 7 "Player defences" and 8. Built as STAT1a (`data/stats.json`). |
+| D70 | A: the bank account is paid by selling loot plus a small payout from each act boss and elite. | `docs/GDD.md` section 8; `docs/STATS.md` section 6. |
+| D71 | A: armour keeps GDD section 7's formula; the player's armour cap rises 50% -> 75% (enemies keep 50%). | `docs/GDD.md` section 7; `docs/STATS.md` sections 3 and 4. Not applied in code yet (STAT1b). |
+
 ## 2026-12-10 (Eyes 76, expired)
 
 | ID | Question | Your answer | Where it went |

@@ -2,6 +2,80 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
+## 2026-12-22 (SC2f: crowd-card glow fix; SC2e closes)
+
+**SC2f: the "LIVE" glow for crowd cards.** Commits 6f54e49, scenarios df88afd; qa 8d2cb90 PASS (`docs/reviews/2026-12-22-sc2f-qa.md`); smoke 166dbca and re-shoot 87bd331 (`docs/playtests/2026-12-22-sc2f-smoke.md`), all four re-shot images pass. Full suite 3588 cases in 283 suites, 0 failures. The four sim hashes are unchanged (30 s 3172486861, 90 s 916264160, `-Plan` 2427461800, bot sim 3476063471). No new third-party assets.
+
+*Fixed*
+- Open Door Policy and Mandatory Team Hug never showed the slot "LIVE" glow, because `SlotSynergy.condition_live` had no `enemies_within` branch (found by qa in SC2e3). It now lights when 2 or more enemies are within 2.5 m of the player (6f54e49).
+
+*Changed*
+- New `EnemyProximity.condition_met_at(condition, center)`. The glow and the cast now share this one check (count, flat XZ distance, `<=` at the edge), so they cannot disagree. `condition_met(condition, caster)` calls it.
+- `CardSummary.DEFAULT_TEXT` gained an `enemies_within` entry, so `CardSummary.effect_line` no longer errors on that condition without a text dict (a standing SC2d3 nit).
+- Closing Ward deliberately has no glow: its conditions sit on the buff's triggers, not on a cast condition (DECISIONS 2026-12-22).
+
+*Added*
+- Test suite `sc2f_crowd_glow` (3 cases).
+- Capture scenarios `sc2f_crowd_glow`, `sc2f_crowd_glow_hug`, `sc2f_crowd_glow_far`, `sc2f_crowd_glow_far_hug` (`data/scenarios.json`) and presets `sc2f_crowd_glow` (lit) and `sc2f_crowd_glow_far` (dark) in `tools/capture_presets.json` (df88afd).
+
+*Docs and process*
+- [Director decision] D73 = D (2026-12-22): the Battlemage is accepted as a risky pick for now, with no further tuning. SC2e closes. Recorded in GDD section 6 "Final selection".
+- [Director decision] Eyes 77 = keep it (2026-12-22): rejecting the subclass pick-time card offer spends one of the 3 rejects. Recorded in BUILD_DEPTH section 15.1 item 5.
+- RESOLVED.md now holds D65 to D73, "STATS ok with changes" and eyes 77.
+
+## 2026-12-21 (SC2e3: the close bot; STAT1a: stat caps and rolls)
+
+**SC2e3: the close bot plays the Battlemage on purpose.** Commits 9ff1c17, bef6f03, 19fb22e; qa a50ff23 PASS (`docs/reviews/2026-12-21-sc2e3-qa.md`, sim report `-sc2e3-sim.md`). Full suite at qa: 3585 cases in 282 suites, 0 failures. No data or game source changed (only `src/debug/BotClose.gd` is new); hashes unchanged. **Exit missed.**
+
+*Added*
+- `src/debug/BotClose.gd`, used by `tools/wave_sim.gd` behind the tight-close gate: the bot casts Closing Ward on purpose, dashes in while warded, and holds crowd cards until they are live. Rogue and the kite stance never reach it. Suite `sc2e3_bot_close` (11 cases).
+- The bot reads crowd-card liveness from `EnemyProximity` (bef6f03), because `SlotSynergy.is_live` never read `enemies_within` (fixed for the player in SC2f).
+
+*Changed (measurements, no data change)*
+- Wizard wins of 72 under `-Stance auto`: human-like 5 -> 1 (band 20-40), strong 37 -> 25 (band 60 or more). The managed slots lose their random presses, which qa's A/B suggests explains part of the strong-row drop. The Battlemage's damage share stayed at 2.5 to 5%.
+
+*Docs and process*
+- [Director decision] D72 = B (2026-12-21): fix the close bot before any more Battlemage tuning (this slice).
+
+**STAT1a: stat caps, crit and evade plumbing.** Commits 906c8dd, qa fixes 047d8d1 (`docs/reviews/2026-12-21-stat1a-qa.md`). qa first failed 906c8dd (3 sc2b2 test cases red under the new 0.6 floor); the tests were updated and it passed at 047d8d1. Nothing visible changes at 0% crit and evade; hashes unchanged.
+
+*Added*
+- `data/stats.json`: every player stat with base, floor, cap and display name. `src/core/StatCaps.gd` is the one place a cap is applied, when a final value is read. `src/core/StatSheet.gd` reads rows for a stat screen.
+- Caps now enforced: evade chance soft cap 0.75 (past it each point counts half), hard cap 0.95; crit chance cap 0.69; crit damage base 1.5, floor 1.0, cap 4.2; `damage_taken_mult` floor 0.6 (-40%); money found cap 1.5 (+50%, no consumer yet).
+- Crit and evade rolls in `Health`, on isolated RNG streams (salts 7919 and 104729) that draw nothing at 0%. Crit applies to card hits and to light and heavy attacks through their own stats; evade skips damage-over-time and status ticks.
+- Readouts from `stats.json`: crit shows a larger yellow "!" number with a longer hit-stop; evade shows a grey "Evaded" word.
+- Suites `stat1a_caps`, `stat1a_rolls`, `stat1a_qa` (6 cases) and `sc2e2_wave_sim_gate` (5 cases).
+
+*Changed*
+- `damage_taken_mult` now has a floor of 0.6. Its only shipped source is Battlemage Hazard pay (-15%), so no shipped value moves. Three older sc2b2 test cases that pinned "no cap" were changed to assert the floor.
+- Left uncapped: `move_speed` is listed with a design cap of +40% but not enforced, because shipped content already reaches +45% (Chasing Paper's +30% on top of permanent sources); applying it would be a balance change (MD1). The player's 75% armour cap (D71) is also not applied yet: `ArmorConfig` still caps every body at 50% (STAT1b).
+- A bad `stats.json` logs one error and leaves every stat uncapped.
+
+*Docs and process*
+- Known nits recorded in STATE: evaded boss hits still fire shake, hit-stop and `attack_landed(true)` (fix before content grants evade); `StatSheet.for_player` passes no class bases (STAT2).
+
+## 2026-12-17 (SC2e1, SC2e2: sim drafting, Battlemage tuning missed; STATS approved)
+
+**SC2e1: the wave sim drafts the Battlemage.** Commits 3ca0738, 65fdcb7; qa ae10f23 PASS (`docs/reviews/2026-12-17-sc2e1-qa.md`, sim report `-sc2e1-sim.md`). Full suite 3542 cases green. No game content changed; hashes unchanged and the Rogue is byte-identical.
+
+*Added*
+- The wave sim drafts the held subclass pool and, optionally, backs off a pack, both only on the tight close path (`src/debug/BotDraft.gd`; the kite stance and the Rogue are never affected).
+- `run_wave_sim.ps1 -Draft full|draft|none` (`--sim-draft=`; a bad value exits 2). `draft` is the default (drafting only); `full` adds the pack back-off (off by default: it did not help in the A/B); `none` is the earlier bot. New lines `SUBCLASS DRAFT` and `SUBCLASS DAMAGE SHARE`. Suite `sc2e1_bot_draft` (7 cases).
+- Result: Wizard auto rows still out of band (human-like 5 of 72, band 20-40; strong 37, band 60 or more). That triggered SC2e2.
+
+**SC2e2: two Battlemage tuning rounds, both missed (b734517).** No game data shipped; the Battlemage keeps its SC2e1 values (`docs/reviews/2026-12-17-sc2e2-sim.md`).
+- Round 1 raised card damage, Hazard pay (-15% -> -30% damage taken) and the ward; its card numbers were +73% to +157% over their comparable cards, past the "+15% to +20%" rule that `sc2c1_qa_test` enforces, so it could not ship. Round 2 changed only close-range levers. Wizard wins of 72: human auto 5 -> 11 (band 20-40), off auto 37 -> 54 (band 60 or more), human kite guard 38 -> 52 (max 40, broken).
+- Added the `_tight_close()` gate test `sc2e2_wave_sim_gate` (5 cases). Reported to the director as D72.
+
+*Docs and process*
+- [Director decision] D65 = B: more bodies, bigger waves with weak fodder; replaces GDD section 1's "fewer, more impactful enemies".
+- [Director decision] D66 = B: random evade chance capped at 20% (later superseded by "STATS ok with changes" below: cap 95%).
+- [Director decision] D67 = A + B, extended: gear drops in runs and an HQ store with a refreshing stock, bought with shares; sell unwanted loot; a large stash; PoE-style stash organisation later.
+- [Director decision] D68 = B: the Assassin's passive is crits (+15% chance, 200% crit damage on card hits).
+- [Director decision] D69 = B: tune the Battlemage now without his play (became SC2e1 and SC2e2).
+- [Director decision] "STATS ok with changes": `docs/STATS.md` approved, STAT0 closed. Evade cap 20% -> 95% with diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield); player resistances capped at 75% each; shares are the "investment portfolio" for passives and a separate bank account holds cash for equipment. Recorded in GDD sections 3, 7 and 8.
+- [Director decision] D70 = A: the bank account is paid by selling loot plus a small payout from each act boss and elite. D71 = A: the player's armour cap rises 50% -> 75% (enemies keep 50%); armour keeps GDD section 7's formula.
+
 ## 2026-12-10 (SC2a to SC2d3: the Battlemage subclass ships; STAT0)
 
 **SC2 second half, SC2c1 to SC2d3** (commit range 719f42c..e0d9707). The Battlemage is the first shipped subclass (`data/subclasses/battlemage.json`). Suite after SC2d3: 3535 cases in 276 suites, 0 failures (qa c087fbb, `docs/reviews/2026-12-10-sc2d3-qa.md`). The four sim hashes and the map-on golden are unchanged, and the Rogue is byte-identical. No new third-party assets. Smoke: `docs/playtests/2026-12-10-sc2-smoke.md`, no blocker (738831a).

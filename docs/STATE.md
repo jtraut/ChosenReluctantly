@@ -3,21 +3,17 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-22 (D73 = D, eyes 77 = keep it; SC2f next). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b brief next). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- **STAT1a: qa PASS with qa's test fixes 047d8d1** (FAIL on 906c8dd: three sc2b2 tests pinned behaviour past the new 0.6 floor; `docs/reviews/2026-12-21-stat1a-qa.md`). It closes with the SC2e docs pass.
-- **SC2e3: qa PASS a50ff23** (full suite 3585, 0 failures; hashes unchanged). The exit was missed (Wizard auto human 5 -> 1, off 37 -> 25). **The director chose D73 = D (2026-12-22): accept the Battlemage as a risky pick; SC2e closes after SC2f.** Eyes 77 answered: keep the reject cost. SC2f (ROADMAP) is next with gameplay-dev.
-- **STAT0 closed 2026-12-17.** STAT1 is split into STAT1a (stats.json, caps, crit and evade rolls, StatSheet) and STAT1b (damage types, resistances, energy shield, damage order).
+- Nothing in flight. **SC2e (SC2e1-SC2e3), SC2f and STAT1a closed 2026-12-22**, docs pass 3a3b0c5.
 
 ## Exact next step
-1. **Done: STAT1a qa PASS (047d8d1).**
-2. **SC2f: qa PASS 8d2cb90; glow re-shoot PASS 87bd331** (4/4 lit/dark shots, game-lead checked hug-lit). **Next: tech-writer docs pass** (range 5f7f490..HEAD: SC2e1-SC2e3, SC2f, STAT1a; RESOLVED D73, 77), then game-lead closes SC2e, SC2f, STAT1a and briefs STAT1b.
-3. **Docs-pass RESOLVED items:** D73 = D (OPEN_ITEMS text at 5bed5d6), eyes 77 = keep it (text at 5bed5d6; it began as the SC2 "pick-time reject cost" waiting item).
-4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
-5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
+1. **game-lead writes the STAT1b brief** in ROADMAP (damage types, resistances, energy shield, damage order; STATS.md §3-§5, §10; include the player armour cap 50% -> 75% from D71, which `ArmorConfig` doesn't apply yet). Tag it and size it to one sitting; split if needed. Its qa runs the full suite, which also covers df88afd.
+2. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
+3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** tech-writer (docs pass), then game-lead close. Waiting on the director: the MD1 ordering call.
+**Next role:** game-lead (STAT1b brief), then gameplay-dev. Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
 - **Suite after SC2f (qa 8d2cb90): 3588 in 283, 0 failures, one full run.** Unbaselined reference: `run_bot_sim.ps1 -Rooms 20 -Seed 1 -Plan -Deck rogue-kindling` plan checksum 3127469909.
@@ -43,24 +39,11 @@ Last updated: 2026-12-22 (D73 = D, eyes 77 = keep it; SC2f next). STATE holds on
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- (tech-writer note: `docs/ARCHITECTURE.md` is 477 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
-- RESOLVED at the next pass: the "pick-time reject cost" waiting item became eyes 77 at SC2's close (2026-12-10); record it when 77 is answered or expires.
-- [Director decision] D65 = B (2026-12-17): more bodies, bigger waves with weak fodder; replaces GDD §1's "fewer, more impactful enemies". Recorded GDD §1, §15. Text before removal: OPEN_ITEMS at 44718a0.
-- [Director decision] D66 = B (2026-12-17): random evade chance capped at 20%. Recorded GDD §3, STATS.md §4.
-- [Director decision] D67 = A + B, extended (2026-12-17): gear drops in runs and an HQ store with a refreshing stock, bought with shares; sell unwanted loot; a large stash (unlimited or very high); PoE-style stash organisation later. Recorded GDD §8, §15.
-- [Director decision] D68 = B (2026-12-17): the Assassin's passive is crits (+15% chance, 200% crit damage on card hits). Recorded GDD §6.
-- [Director decision] D69 = B (2026-12-17): tune the Battlemage now without his play. Recorded ROADMAP SC2e (split SC2e1/SC2e2).
-- [Director decision] "STATS ok with changes" (2026-12-17): `docs/STATS.md` approved; STAT0 closed. Changes: evade cap 20% -> 95%, diminishing returns past 75%; three defence archetypes (armour, evasion, energy shield: a pool before HP that regenerates after a no-hit delay), any class can build any; player resistances (fire, cold, lightning, poison...) capped at 75% each, some from passives, most from gear; shares are the "investment portfolio" for passives, and a separate bank account ("debit") holds cash for equipment; store currency shares -> bank cash. Recorded GDD §3, §7 "Player defences", §8. The STATS ok item left OPEN_ITEMS (text at cd60f88).
-- [Director decision] D70 = A (2026-12-17): the bank account is paid by selling loot plus a small payout from each act boss and elite. Recorded GDD §8, STATS.md §6. OPEN_ITEMS text at 1e6aa23.
-- [Director decision] D71 = A (2026-12-17): armour keeps GDD §7's formula; the player's armour cap rises 50% -> 75% (enemies keep 50%). Recorded GDD §7, STATS.md §3-§4. OPEN_ITEMS text at 1e6aa23.
-- [Director decision] D72 = B (2026-12-21): fix the close bot before any more Battlemage tuning. The SC2e3 bot-tooling slice is briefed in ROADMAP. OPEN_ITEMS text at 6b34830.
-- [Director decision] D73 = D (2026-12-22): accept the Battlemage as a risky pick for now, no further tuning; SC2e closes. Recorded GDD §6 "Final selection". OPEN_ITEMS text at 5bed5d6.
-- [Director decision] Eyes 77 = keep it (2026-12-22): rejecting the subclass pick-time card offer spends one of the 3 rejects. Recorded BUILD_DEPTH §15.1 item 5. OPEN_ITEMS text at 5bed5d6.
+- (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
-- **SC2f qa nit (8d2cb90):** the comment at `src/debug/BotClose.gd:56-57` still says `is_live` ignores `enemies_within` (now false); next gameplay-dev sitting there. No bot deck holds a crowd card, so no hash shows PlanPolicy seeing them live.
 - **STAT1a qa nits (047d8d1):** evaded boss hits still fire screen shake, hit-stop and `attack_landed(true)` (`Boss._charge_sweep` and the other attack paths). Fix that before SC3 or gear grants evade. A heavy crit adds no extra hit-stop (0.06 s already beats 0.05 s). `StatSheet.for_player` has no class bases (`max_hp`, `dodge_charges`, `move_speed`), and its doc comment is wrong (STAT2). A bad `stats.json` leaves every stat uncapped after one error. `move_speed` is uncapped because shipped content reaches +45% (MD1).
-- **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy); `CardSummary.effect_line` without a `text` dict errors on `enemies_within` (missing `DEFAULT_TEXT` entry, from SC2c1; the shipped UI passes text). Next gameplay-dev sitting that touches CardSummary.
+- **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy). Next gameplay-dev sitting that touches CardSummary.
 - **SC2 smoke (738831a), for the director's Battlemage play:** Closing Ward's nova disc is large and bright, and stacked numbers and tags hide the fight in a crowd; the boss HUD and card slots show through the pick and offer dim; Hands-On Approach shows as a bare "HA" tile. Not seen: the "at least N enemies within R m" wording live, Hazard pay felt.
 - **SC2d qa nits (418ecc8), for the first ux sitting after SC3 ships a second subclass:** two-option pick peek 8.9 px at 1152x648 (target ~11; DECISIONS "SC2d qa triage"); new `run_ui` keys not in `DEFAULT_RUN_UI`/schema; pick panel sits low with an empty band above (playtester to judge). Offer model derives `subclass_id` from the pool (`RunChoices.gd:233`; gameplay-dev one-liner). Not verified: a real gamepad A press.
 - **SC2c1 qa nits (3e342e5):** Closing Ward's and Spiteful Ward's summaries don't mention the nova (SC2d); a misnamed per-trigger test and a vacuous assert in `sc2c1_battlemage`; Battlemage bot loses `-Stance auto` wins 10/12 vs kite 11/12 (smoke, ungated).

@@ -12,12 +12,12 @@ Last updated: 2026-12-22 (D73 = D, eyes 77 = keep it; SC2f next). STATE holds on
 
 ## Exact next step
 1. **Done: STAT1a qa PASS (047d8d1).**
-2. **SC2f: qa PASS 8d2cb90** (full suite 3588 in 283, 0 failures; hashes unchanged). **Smoke 166dbca: no blocker, but the crowd cards never reached the slot, so the glow is unseen** (DECISIONS 2026-12-22). **Glow scenarios built df88afd** (`sc2f_crowd_glow`, `_hug`, `_far`, `_far_hug`; presets `sc2f_crowd_glow` / `_far`; BotClose comment fixed; gameplay-dev saw lit/dark for Open Door Policy). gameplay-dev's full-suite run was still going at hand-off; wait for its result. **Next: playtester re-shoots lit/dark pairs (both cards) into docs/playtests/img/**. Then close SC2e and run the docs pass (SC2e1-SC2e3, SC2f, STAT1a; D73 and 77 to RESOLVED; new `EnemyProximity.condition_met_at`, suite `sc2f_crowd_glow`), then brief STAT1b.
+2. **SC2f: qa PASS 8d2cb90; glow re-shoot PASS 87bd331** (4/4 lit/dark shots, game-lead checked hug-lit). **Next: tech-writer docs pass** (range 5f7f490..HEAD: SC2e1-SC2e3, SC2f, STAT1a; RESOLVED D73, 77), then game-lead closes SC2e, SC2f, STAT1a and briefs STAT1b.
 3. **Docs-pass RESOLVED items:** D73 = D (OPEN_ITEMS text at 5bed5d6), eyes 77 = keep it (text at 5bed5d6; it began as the SC2 "pick-time reject cost" waiting item).
 4. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 5. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (CardSummary `enemies_within` DEFAULT_TEXT, t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** playtester (re-shoot, after the full suite finishes), then tech-writer. Waiting on the director: the MD1 ordering call.
+**Next role:** tech-writer (docs pass), then game-lead close. Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
 - **Suite after SC2f (qa 8d2cb90): 3588 in 283, 0 failures, one full run.** Unbaselined reference: `run_bot_sim.ps1 -Rooms 20 -Seed 1 -Plan -Deck rogue-kindling` plan checksum 3127469909.

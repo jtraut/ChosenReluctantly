@@ -6,14 +6,14 @@
 Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b briefed). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
-- Nothing in flight. **SC2e (SC2e1-SC2e3), SC2f and STAT1a closed 2026-12-22**, docs pass 3a3b0c5.
+- **STAT1b built 461570e** (all 8 items; four hashes unchanged; new suite `stat1b_defences` 16 cases; named suites green, full suite not run). The 75% player armour cap can bind only on a Wizard stack (Ward 25 + Immovable Object 15 + Ivory Tower 12 = 52 armour), so SIM1 Wizard rows may move. **qa next.**
 
 ## Exact next step
-1. **Next: STAT1b with gameplay-dev** (ROADMAP "STAT1b", briefed 2026-12-22, `safe to chain`), then qa (full suite; also covers df88afd).
+1. **Next: qa reviews STAT1b (461570e):** full suite (also covers df88afd), A/B of the Wizard SIM rows across the armour cap, and the evade-whiff feel paths.
 2. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** gameplay-dev (STAT1b), then qa. Waiting on the director: the MD1 ordering call.
+**Next role:** qa (STAT1b), then game-lead close (no playtest; docs pass only if a sim row moves). Waiting on the director: the MD1 ordering call.
 
 ## Current baselines
 - **Suite after SC2f (qa 8d2cb90): 3588 in 283, 0 failures, one full run.** Unbaselined reference: `run_bot_sim.ps1 -Rooms 20 -Seed 1 -Plan -Deck rogue-kindling` plan checksum 3127469909.
@@ -42,6 +42,7 @@ Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b b
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
+- **STAT1b gap (461570e):** `Projectile._apply_status` still applies a status after an evaded projectile hit. Latent: no shipped enemy attack carries a status. Fix in ENM1, before any enemy projectile applies a status.
 - **STAT1a qa nits (047d8d1):** evaded boss hits still fire screen shake, hit-stop and `attack_landed(true)` (`Boss._charge_sweep` and the other attack paths). Fix that before SC3 or gear grants evade. A heavy crit adds no extra hit-stop (0.06 s already beats 0.05 s). `StatSheet.for_player` has no class bases (`max_hp`, `dodge_charges`, `move_speed`), and its doc comment is wrong (STAT2). A bad `stats.json` leaves every stat uncapped after one error. `move_speed` is uncapped because shipped content reaches +45% (MD1).
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy). Next gameplay-dev sitting that touches CardSummary.
 - **SC2 smoke (738831a), for the director's Battlemage play:** Closing Ward's nova disc is large and bright, and stacked numbers and tags hide the fight in a crowd; the boss HUD and card slots show through the pick and offer dim; Hands-On Approach shows as a bare "HA" tile. Not seen: the "at least N enemies within R m" wording live, Hazard pay felt.

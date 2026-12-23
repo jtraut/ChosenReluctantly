@@ -136,6 +136,7 @@ func _finish_act_one_at(hp: float) -> Main:
 	await _win_room(main)
 	main.run_controller.pick_relic(state.offer[0])
 	main.run_controller.choose("skip")
+	main.run_controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
 	await _frames(2)
 	return main
 

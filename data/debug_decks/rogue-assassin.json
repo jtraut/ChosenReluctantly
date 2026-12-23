@@ -18,7 +18,7 @@
         "neutral_healing_potion",
         "rogue_nap_time",
         "neutral_regeneration",
-        "rogue_excuse_me"
+        "rogue_cut_corners"
     ],
     "full": [
         "rogue_quick_slash",
@@ -36,7 +36,7 @@
         "neutral_healing_potion",
         "rogue_nap_time",
         "neutral_regeneration",
-        "rogue_excuse_me",
+        "rogue_cut_corners",
         "assassin_overprepared",
         "assassin_group_critique",
         "assassin_effective_immediately",

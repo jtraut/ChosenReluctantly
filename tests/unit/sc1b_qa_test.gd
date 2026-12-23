@@ -512,6 +512,7 @@ func test_b1_recheck_act_2_end_stale_pick_goes_to_act_3_not_further() -> void:
 
 ## A non-subclass dropped choice at an act's last node: the mini-boss's relic row saved with its offer gone (no subclass data at all).
 func test_b1_recheck_a_dropped_relic_row_at_the_act_1_boss_goes_to_the_act_end_flow() -> void:
+	SubclassDatabase.load_all("res://tests/fixtures/__none__", {})  # SC3b: the Rogue has a shipped subclass now, so "no subclass data" is loaded on purpose
 	var state: RunState = _start_at_act_end(1)
 	var main: Main = await _spawn()
 	await _win_room(main)
@@ -530,6 +531,7 @@ func test_b1_recheck_a_dropped_relic_row_at_the_act_1_boss_goes_to_the_act_end_f
 
 
 func test_b1_recheck_a_dropped_card_reward_at_the_act_2_boss_goes_to_act_3() -> void:
+	SubclassDatabase.load_all("res://tests/fixtures/__none__", {})  # SC3b: the Rogue has a shipped subclass now, so "no subclass data" is loaded on purpose
 	var state: RunState = _start_at_act_end(2)
 	var main: Main = await _spawn()
 	await _clear_act_end(main)

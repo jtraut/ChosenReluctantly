@@ -840,6 +840,7 @@ func test_killing_the_act_two_mini_boss_ends_the_act_and_never_the_run() -> void
 	controller.act_started.connect(func(act_number: int, _summary: Dictionary) -> void: seen_acts.append(act_number))
 	controller.pick_relic(state.offer[0])
 	controller.choose("skip")
+	controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
 	assert_array(seen_acts).is_equal([3])
 	assert_bool(won[0]).is_false()
 

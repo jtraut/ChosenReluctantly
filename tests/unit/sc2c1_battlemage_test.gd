@@ -73,7 +73,7 @@ func _cast(id: String) -> float:
 
 func test_the_shipped_subclass_is_valid_and_wired() -> void:
 	assert_array(SubclassDatabase.problems()).is_empty()
-	assert_array(SubclassDatabase.ids()).is_equal(["battlemage"])
+	assert_array(SubclassDatabase.ids()).contains_exactly_in_any_order(["assassin", "battlemage"])  # SC3b: the Assassin ships too
 	var sub: Dictionary = SubclassDatabase.get_subclass("battlemage")
 	assert_str(String(sub["side"])).is_equal("class")
 	assert_str(String(sub["parent"])).is_equal("wizard")

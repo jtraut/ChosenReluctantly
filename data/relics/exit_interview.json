@@ -29,6 +29,6 @@
             ]
         }
     ],
-    "rule_text": "Enemies your Movement-card dash passes through are Noted: +15% damage from your direct hits for 4 s. Adds to Marked.",
+    "rule_text": "Dash through enemies with a Movement card: Noted, +15% damage from your hits for 4 s. Adds to Marked.",
     "flavor_text": "Any last concerns? Noted."
 }

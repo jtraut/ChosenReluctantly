@@ -157,7 +157,7 @@ func test_a_held_side_is_not_offered_and_zero_options_opens_nothing() -> void:
 
 
 func test_no_subclass_data_opens_nothing_and_saves_nothing_new() -> void:
-	SubclassDatabase.reset()
+	SubclassDatabase.load_all("res://tests/fixtures/__none__", {})  # SC3b: the Rogue has a shipped subclass now, so "no data" must be loaded on purpose
 	var state: RunState = _at_act_end("rogue")
 	var before: String = state.to_json()
 	assert_bool(SubclassPick.open_at_act_end(state)).is_false()

@@ -211,6 +211,11 @@ func test_decisions_balance_table_matches_the_data_files() -> void:
 		"battlemage_personal_space_violated": [12.1, 2.0, 6.05],
 		"battlemage_open_door_policy": [15.0, 2.5, 6.00],
 		"battlemage_mandatory_hug": [20.7, 2.5, 8.28],
+		# SC3b (BUILD_DEPTH 15.7): unconditional damage only
+		"assassin_pointed_feedback": [9.0, 1.0, 9.00],
+		"assassin_overprepared": [20.0, 2.0, 10.00],
+		"assassin_group_critique": [14.0, 2.5, 5.60],
+		"assassin_effective_immediately": [22.0, 2.0, 11.00],
 	}
 	var statuses: Dictionary = {}
 	for status_id: String in ["burn", "bleed"]:

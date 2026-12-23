@@ -91,7 +91,7 @@ func _ready() -> void:
 ## `source` is whoever dealt it (may be null or freed). If it has a `damage_dealt`
 ## signal it is emitted once per event with the HP actually removed (overkill is not
 ## counted), so lifesteal and similar listeners cover every damage source.
-func take_damage(amount: float, damage_type: String = "physical", knockback: Vector3 = Vector3.ZERO, source: Node = null, kind: StringName = KIND_HIT, origin: String = "", melee: bool = false) -> void:
+func take_damage(amount: float, damage_type: String = "physical", knockback: Vector3 = Vector3.ZERO, source: Node = null, kind: StringName = KIND_HIT, origin: String = "", melee: bool = false, takes_mark: bool = true) -> void:
 	last_evaded = false
 	if _is_dead or damage_immune or amount <= 0.0:
 		return
@@ -103,7 +103,8 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 		return
 	amount = _card_bonus_vs_statuses(amount, source, origin)
 	amount = _source_damage_mult(amount, source)
-	amount = _marked_bonus(amount, kind, origin)
+	if takes_mark:
+		amount = _marked_bonus(amount, kind, origin)
 	var crit: bool = false
 	var crit_roll: Dictionary = _roll_crit(amount, source, kind, origin)
 	if not crit_roll.is_empty():
@@ -272,6 +273,7 @@ func _source_damage_mult(amount: float, source: Node) -> float:
 
 ## SC3a: the holder's damage_taken_up statuses (the mark) raise the player's direct hits: cards, light and heavy attacks and relic hits, by
 ## origin. Status ticks and zone ticks arrive as "dot" and are not raised. Before the crit roll, so the two multiply. Draws nothing.
+## A status detonation is a "hit" with a card or relic origin but is not raised either: it passes `takes_mark` = false to take_damage.
 func _marked_bonus(amount: float, kind: StringName, origin: String) -> float:
 	if kind == KIND_DOT or not _is_player_hit(origin):
 		return amount

@@ -123,7 +123,7 @@ func test_the_data_matches_the_design() -> void:
 		["movement", "common", 1.0], ["attack_single", "common", 0.0], ["utility", "common", 0.0],
 		["attack_single", "rare", 1.0], ["attack_aoe", "rare", 0.0], ["attack_single", "legendary", 1.0]])
 	assert_array(CardDamageRule.check_shipped()).is_empty()
-	var relic: Dictionary = RelicDatabase.get_relic("exit_interview")
+	var relic: Dictionary = RelicDatabase.get_relic("noted_thanks")
 	assert_str(String(relic["pool"])).is_equal(POOL)
 	assert_str(String(relic["rarity"])).is_equal("tier2")
 	assert_array(relic["sources"]).is_equal(["elite", "relic_room", "merchant"])
@@ -149,13 +149,13 @@ func test_only_a_rogue_holding_the_assassin_reaches_its_cards_and_relic() -> voi
 		for id: String in CARD_IDS:
 			assert_bool(base.has(id)).override_failure_message(class_id + " " + id).is_false()
 	var bare: Array[String] = RelicOffer.for_run("elite", 200, RandomNumberGenerator.new(), 1, rogue)
-	assert_array(bare).not_contains(["exit_interview"])
+	assert_array(bare).not_contains(["noted_thanks"])
 	assert_str(SubclassStart.grant(rogue, "assassin")).is_empty()
 	assert_array(SubclassStart.held_pools(rogue)).is_equal([POOL])
 	for source: String in ["elite", "relic_room", "merchant"]:
-		assert_array(RelicOffer.for_run(source, 200, RandomNumberGenerator.new(), 1, rogue)).override_failure_message(source).contains(["exit_interview"])
-		assert_array(RelicOffer.for_run(source, 200, RandomNumberGenerator.new(), 1, wizard)).override_failure_message(source).not_contains(["exit_interview"])
-	assert_array(LoadoutCollection.starter_relics("rogue")).not_contains(["exit_interview"])
+		assert_array(RelicOffer.for_run(source, 200, RandomNumberGenerator.new(), 1, rogue)).override_failure_message(source).contains(["noted_thanks"])
+		assert_array(RelicOffer.for_run(source, 200, RandomNumberGenerator.new(), 1, wizard)).override_failure_message(source).not_contains(["noted_thanks"])
+	assert_array(LoadoutCollection.starter_relics("rogue")).not_contains(["noted_thanks"])
 
 
 func test_the_ambush_card_marks_and_the_relic_stacks_noted_on_top() -> void:
@@ -164,8 +164,8 @@ func test_the_ambush_card_marks_and_the_relic_stacks_noted_on_top() -> void:
 	var enemy := _target(main, Vector3(0, 0, -2.0))
 	var manager := RelicManager.new()
 	main.add_child(manager)
-	manager.configure(main.player, main, RandomNumberGenerator.new(), CombatEvents, {"exit_interview": RelicDatabase.get_relic("exit_interview")})
-	manager.load_relics(["exit_interview"] as Array[String])
+	manager.configure(main.player, main, RandomNumberGenerator.new(), CombatEvents, {"noted_thanks": RelicDatabase.get_relic("noted_thanks")})
+	manager.load_relics(["noted_thanks"] as Array[String])
 	await _frames(2)
 	_cast(main, "assassin_right_behind_you")
 	await _frames(30)
@@ -241,6 +241,51 @@ func _force_crits(main: Main, count: int) -> void:
 			assert_float(cap).is_greater(0.15)
 			return
 	fail("no seed found")
+
+
+## DECISIONS 2026-12-23: a detonation never gets the mark's bonus (card or relic origin), can still crit (cards only: relic damage never
+## crits), and the card's own hit still gets the mark. 5 Bleed stacks at x1.5 tick rate, Exsanguinate's 21 area hit plus the burst.
+func test_a_detonation_ignores_the_mark_and_can_still_crit() -> void:
+	var main := _spawn_main()
+	main.player.global_position = Vector3.ZERO
+	main.player.stat_modifiers.add_modifier("status_max_stacks.bleed", "sc3b", StatModifiers.ADDITIVE, 4.0)
+	main.player.stat_modifiers.add_modifier("status_tick_rate.bleed", "sc3b", StatModifiers.MULTIPLICATIVE, 0.5)
+	var multiplier: float = 0.0
+	for effect: Dictionary in CardDatabase.get_card("rogue_exsanguinate")["effects"]:
+		if effect["template"] == "detonate_status":
+			multiplier = float(effect["params"]["multiplier"])
+	# [marked and noted, forced crit, card area hit, card burst, relic burst]
+	for row: Array in [[false, false, 21.0, 180.0, 180.0], [true, false, 29.4, 180.0, 180.0], [false, true, 42.0, 360.0, 180.0], [true, true, 58.8, 360.0, 180.0]]:
+		if bool(row[1]) and not main.player.stat_modifiers.has_modifier("crit_mult"):
+			_passive(main)  # the plain rows run with no crit chance at all
+		for origin: String in ["card", "relic"]:
+			var label: String = "%s %s" % [origin, str(row)]
+			var target := _target(main, Vector3(0, 0, -1.2), 100000.0)
+			if bool(row[0]):
+				_mark(target, "marked")
+				_mark(target, "noted")
+			for i: int in range(5):
+				target.status_manager.apply_status("bleed", StatusDatabase.get_status("bleed"), 4.0, main.player, "card:x")
+			var hits: Array[float] = []
+			var kinds: Array[StringName] = []
+			var on_hit := func(amount: float, _type: String, _knockback: Vector3) -> void:
+				hits.append(amount)
+				kinds.append(target.health.last_kind)
+			target.health.damaged.connect(on_hit)
+			await _frames(2)
+			if bool(row[1]):
+				_force_crits(main, 2)
+			if origin == "card":
+				_cast(main, "rogue_exsanguinate")
+				assert_int(hits.size()).override_failure_message(label + str(hits)).is_equal(2)
+				assert_float(hits.min()).override_failure_message(label + str(hits)).is_equal_approx(float(row[2]), 0.001)
+				assert_float(hits.max()).override_failure_message(label + str(hits)).is_equal_approx(float(row[3]), 0.001)
+			else:
+				target.status_manager.detonate_status("bleed", multiplier, main.player, "relic:closing_argument")
+				assert_int(hits.size()).override_failure_message(label + str(hits)).is_equal(1)
+				assert_float(hits[0]).override_failure_message(label + str(hits)).is_equal_approx(float(row[4]), 0.001)
+			assert_array(kinds).not_contains([Health.KIND_DOT, Health.KIND_ECHO])
+			target.free()
 
 
 ## Figures for the hand-back (DECISIONS 2026-12-21, "a status detonation may crit"). No armor on the target.

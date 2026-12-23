@@ -276,7 +276,8 @@ func remaining_ticks(status_id: String) -> int:
 ## The `detonate_status` effect on this owner: deals remaining ticks x damage per tick x stacks x `multiplier` at once (through the
 ## same damage path as a tick, so Bleed meets armor and Burn meets resistance), credited to `source`. The burst lands while the
 ## status is still on, so a kill by it counts as an enemy dying with the status; only then is the status removed, ending with
-## reason "detonated" (not "expired", so Pyre Insurance does not chain). Returns the damage dealt before mitigation (0 when
+## reason "detonated" (not "expired", so Pyre Insurance does not chain). The burst never gets the mark's bonus
+## (damage_taken_up), from a card or a relic; it can still crit. Returns the damage dealt before mitigation (0 when
 ## the status is not an active damage_over_time with ticks left; nothing is removed then).
 func detonate_status(status_id: String, multiplier: float, source: Node = null, origin: String = "") -> float:
 	if health == null or health.is_dead() or not _active.has(status_id):
@@ -289,7 +290,7 @@ func detonate_status(status_id: String, multiplier: float, source: Node = null, 
 	var amount: float = float(ticks) * active.damage_per_tick * float(stacks) * _status_damage_mult(active, active.source_node()) * multiplier
 	var look: Dictionary = ElementVisuals.visual_for_damage_type(active.damage_type)
 	_detonating_id = status_id
-	health.take_damage(amount, active.damage_type, Vector3.ZERO, source, Health.KIND_HIT, origin)
+	health.take_damage(amount, active.damage_type, Vector3.ZERO, source, Health.KIND_HIT, origin, false, false)
 	_detonating_id = ""
 	status_detonated.emit(status_id, amount, stacks)
 	var owner_node := get_parent() as Node3D

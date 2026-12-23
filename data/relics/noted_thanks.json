@@ -1,6 +1,6 @@
 {
-    "id": "exit_interview",
-    "name": "Exit Interview",
+    "id": "noted_thanks",
+    "name": "Noted, Thanks",
     "pool": "rogue_assassin",
     "rarity": "tier2",
     "sources": [
@@ -30,5 +30,5 @@
         }
     ],
     "rule_text": "Dash through enemies with a Movement card: Noted, +15% damage from your hits for 4 s. Adds to Marked.",
-    "flavor_text": "Any last concerns? Noted."
+    "flavor_text": "Your feedback has been received."
 }

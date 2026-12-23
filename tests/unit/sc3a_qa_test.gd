@@ -8,7 +8,7 @@ const RUN_MAIN_PATH := "res://scenes/main/RunMain.tscn"
 const VALID_DIR := "res://tests/fixtures/subclasses_valid"
 const SAVE_PATH := "user://tests/sc3a_qa_run_save.json"
 const POOL := "test_rogue_assassin"
-const RELIC_ID := "qa_exit_interview"
+const RELIC_ID := "qa_noted_thanks"
 const BOSS_PATHS: Array[String] = ["res://scenes/enemies/BossGuardian.tscn", "res://scenes/enemies/BossBrute.tscn", "res://scenes/enemies/BossDuelist.tscn"]
 const MARK: Dictionary = {"display_name": "Marked", "effect_type": "damage_taken_up", "bonus": 0.25}
 

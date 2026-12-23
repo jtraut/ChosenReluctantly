@@ -252,6 +252,16 @@ func _setup_passives(main: Main) -> void:
 	_passive_rules.load_relics(ids)
 
 
+## SC3d: a subclass picked at an act end runs at once, not from the next scene: the next act's first map is drawn in this one, and its hover must show what a Thief's fights will pay.
+func _run_picked_passive() -> void:
+	var relic: Dictionary = SubclassStart.relic_of(_state.subclass_passives[_state.subclass_passives.size() - 1])
+	var rules := RelicManager.new()
+	rules.name = "PickedPassiveRules"
+	add_child(rules)
+	rules.configure(_main.player, _main, _main.player.status_rng, CombatLink.events(), {String(relic["id"]): relic})
+	rules.load_relics([String(relic["id"])] as Array[String])
+
+
 func _create_relic_manager(main: Main) -> void:
 	_relics = RelicManager.new()
 	_relics.name = "RelicManager"
@@ -771,6 +781,8 @@ func choose(option_id: String) -> Dictionary:
 		return result
 	if bool(result.get("event_state_changed", false)):
 		_push_state_hp_to_player()  # MAP4-B1: an event moved HP or max HP in the RunState; the live player must follow before the HP is read back below
+	if String(result["kind"]) == "subclass":
+		_run_picked_passive()
 	if bool(result.get("run_mods_changed", false)):
 		_apply_run_mods()
 	if ["relic_pick", "relic_swap", "merchant_relic"].has(String(result["kind"])) or bool(result.get("relics_changed", false)):

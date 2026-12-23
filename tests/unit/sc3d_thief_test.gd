@@ -262,6 +262,44 @@ func test_a_live_thief_run_shows_the_raised_range() -> void:
 	RunSession.start_subclasses = []
 
 
+## The pick and the next act's map happen in the same scene, so the passive has to be live before that map is read.
+func test_the_first_act_two_map_after_picking_the_thief_shows_the_raised_range() -> void:
+	RunSession.map_override = 1
+	var state: RunState = RunSession.begin_new_run(31, "rogue")
+	state.jump_to_room(9)
+	var main: Main = (load(RUN_MAIN_PATH) as PackedScene).instantiate()
+	add_child(main)
+	auto_free(main)
+	await _frames()
+	var table: Dictionary = WaveConfig.get_config().duplicate(true)
+	table["stages"] = [{"delay": 0.0, "spawns": [{"enemy": "melee_chaser", "count": 1}]}]
+	table["first_wave_delay"] = 0.0
+	table["finite"] = true
+	table["loop_from_stage"] = 0
+	main.enemy_spawner.configure_room(table, 1)
+	main.enemy_spawner._process(1.0)
+	for child in main.get_children():
+		if child is Enemy:
+			(child as Enemy).health.take_damage(1000000.0)
+	await _frames()
+	var controller: RunController = main.run_controller
+	controller.pick_relic(state.offer[0])
+	controller.choose("skip")
+	assert_bool(bool(controller.choose("subclass:thief")["ok"])).is_true()
+	controller.choose("skip")
+	assert_int(state.act).is_equal(2)
+	assert_str(state.pending).is_equal(RunState.PENDING_NODE)
+	assert_float(StatCaps.final("money_mult", main.player.stat_modifiers, 1.0)).is_equal_approx(1.25, 0.0001)
+	var highs: Array[int] = []
+	for info: Dictionary in controller.node_infos():
+		if String(info["type"]) == "combat":
+			highs.append(int(info["gold_high"]))
+	assert_array(highs).contains([45])
+	for option: Dictionary in (controller.current_choice()["nodes"] as Array):
+		if String(option["type"]) == "combat":
+			assert_str(String(option["hover"])).contains("30-45")
+
+
 func test_the_sim_can_force_a_pick_and_refuses_a_wrong_one() -> void:
 	var picks: Array[Dictionary] = [{"id": "subclass:assassin"}, {"id": "subclass:thief"}]
 	assert_str(SubclassTally.forced_choice(picks, "thief", "subclass:assassin")).is_equal("subclass:thief")

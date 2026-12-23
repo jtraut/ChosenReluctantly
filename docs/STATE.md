@@ -7,18 +7,18 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 
 ## In progress
 - **SC3a: qa PASS 48f3b42;** closes with SC3f's docs pass.
-- **SC3b built (69d90b7, 83cdb21, 14696c2; follow-up 19695e9). With qa,** full suite included.
+- **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass. **SC3c (the Thief engine) is with gameplay-dev.**
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: qa on SC3b** (ROADMAP "SC3, the Rogue subclasses"; design BUILD_DEPTH §15.7). Then SC3c -> SC3d -> SC3e (ux) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: gameplay-dev builds SC3c** (the Thief engine, fixtures only; ROADMAP "SC3, the Rogue subclasses"; design BUILD_DEPTH §15.8). Then qa, then SC3d -> SC3e (ux) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
-3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
+3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** qa (SC3b), then gameplay-dev (SC3c). Nothing waits on the director.
+**Next role:** gameplay-dev (SC3c), then qa. Nothing waits on the director.
 
 ## Current baselines
-- **Suite after SC3a (qa 48f3b42): 3625 in 286, 1 failure (test teardown, fixed; only the affected suites re-run).** Not shown clean in one full run; the next full run confirms it.
+- **Suite after SC3b (qa 9ec9e7b): 3641 in 288, 0 failures, one full run** (then `sc3b_qa` went from 7 cases to 6, re-run alone, so expect 3640).
 - **Suite after STAT1b (qa b7dd810): 3604 in 284, 0 failures, one full run.**
 - **Which Wizard row to compare (qa b7dd810 flag, 2026-12-22):** since SC2, every Wizard run past act 1 takes Battlemage, and the default `-Stance auto` then plays up close. So the default Wizard SIM1 row is the close row (36 runs seeds 1/13/25: human 0, off 15; SC2e3 at 72: 1 / 25), not comparable to META6b. The comparable row is `-Stance kite` (SC2e1 at 72 runs: human 38, off 64). MD1 and any baseline check use `-Stance kite` for the Wizard.
 - **Suite after SC2f (qa 8d2cb90): 3588 in 283, 0 failures, one full run.** Unbaselined reference: `run_bot_sim.ps1 -Rooms 20 -Seed 1 -Plan -Deck rogue-kindling` plan checksum 3127469909.
@@ -50,6 +50,7 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
+- **SC3b qa notes (bb892c9):** marks are effectively invisible in play until SC3e (the word shows once per launch). An "If Marked" bonus is a second hit with its own crit roll, like earlier conditional cards. For SC3f's report: Exsanguinate with marks, a forced crit and x1.5 Bleed ticks totals 418.8 at 5 stacks and 778.8 at 10; whether a run can reach 10 is unchecked.
 - **SC3a qa nits (48f3b42):** `RelicOffer.for_run` is only called by tests; a second forced move over a running card dash drops its pending pass events (older than SC3a, not expected in play).
 - **STAT1b gap (461570e):** `Projectile._apply_status` still applies a status after an evaded projectile hit. Latent: no shipped enemy attack carries a status. Fix in ENM1, before any enemy projectile applies a status.
 - **STAT1a qa nits (047d8d1):** (the evaded-boss-hit feel nit was fixed in 461570e.) A heavy crit adds no extra hit-stop (0.06 s already beats 0.05 s). `StatSheet.for_player` has no class bases (`max_hp`, `dodge_charges`, `move_speed`), and its doc comment is wrong (STAT2). A bad `stats.json` leaves every stat uncapped after one error. `move_speed` is uncapped because shipped content reaches +45% (MD1).

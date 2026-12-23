@@ -84,6 +84,7 @@ func test_an_act_change_map_failure_shows_the_game_over_screen_with_the_player_a
 	controller.pick_relic(state.offer[0])
 	MapConfig.get_config()["max_attempts"] = 1
 	controller.choose("skip")
+	controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
 	assert_str(state.outcome).is_equal("lost")
 	assert_bool(main.player.is_dead()).is_false()
 	await _frames(4)

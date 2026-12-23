@@ -255,7 +255,7 @@ func test_a_thief_is_paid_more_drafts_casts_saves_resumes_and_removes_a_wizard_c
 	assert_bool(bool(controller.choose("card:" + stolen)["ok"])).is_true()
 	assert_array(state.deck).contains([stolen])
 
-	# Cast it from its slot in the Rogue's hands (every Wizard card, so none is dead in the engine).
+	# Every Wizard card fires from its slot in the Rogue's hands (this shows each casts, not that each does something useful).
 	var slots: CardSlotController = main.player.card_slots
 	var deck: Array[String] = state.deck.duplicate()
 	for card: Dictionary in CardDatabase.all_cards():
@@ -269,12 +269,33 @@ func test_a_thief_is_paid_more_drafts_casts_saves_resumes_and_removes_a_wizard_c
 		await _frames(2)
 	assert_array(slots.set_deck(deck)).contains([stolen])
 
-	# Saved and resumed: the file holds the card and the steal.
+	# Saved and resumed: a fresh scene loaded from the file holds the card in its slot, casts it, and keeps the pay bonus.
+	state.deck = deck
 	assert_bool(RunSave.write(state)).is_true()
-	var loaded: RunState = RunSave.read_state()
-	assert_object(loaded).override_failure_message(RunSave.last_problem).is_not_null()
+	main.queue_free()
+	await _frames()
+	RunSession.clear()
+	RunSession.start_subclasses = []
+	RunSession.map_override = 1
+	assert_bool(RunSave.load_save()).override_failure_message(RunSave.last_problem).is_true()
+	var resumed: Main = await _spawn_run()
+	await _frames(5)
+	var loaded: RunState = RunSession.current
 	assert_array(loaded.deck).contains([stolen])
 	assert_dict(SubclassStart.steal_of(loaded)).is_equal({"pools": ["wizard"], "slots": 1})
+	var resumed_slots: CardSlotController = resumed.player.card_slots
+	assert_array(resumed_slots.owned_card_ids()).contains([stolen])
+	assert_bool(resumed_slots.reveal_first(stolen)).is_true()
+	assert_bool(resumed_slots.try_use(String(CardDatabase.get_card(stolen)["slot_type"]))).is_true()
+	assert_float(StatCaps.final("money_mult", resumed.player.stat_modifiers, 1.0)).is_equal_approx(1.25, 0.0001)
+
+	# The merchant's removal list holds it too.
+	var shop_ctx: Dictionary = _ctx()
+	var merchant_state: RunState = RunState.from_dict(loaded.to_dict())
+	merchant_state.pending = RunState.PENDING_MERCHANT_REMOVE
+	merchant_state.merchant_visit = {"node": 1, "relics": [], "cards": [], "sold_relics": [], "sold_cards": [], "rerolls_used": 0}
+	merchant_state.gold = 999
+	assert_int(RunMerchant.options(merchant_state, shop_ctx).filter(func(o: Dictionary) -> bool: return o["card_id"] == stolen).size()).is_equal(1)
 
 	# Removed at a rest (the list is the run's deck view), and never offered again.
 	var ctx: Dictionary = _ctx()

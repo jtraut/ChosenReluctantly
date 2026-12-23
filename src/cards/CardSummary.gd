@@ -68,7 +68,11 @@ static func condition_text(condition: Variant, text: Dictionary = {}) -> String:
 	var seconds: String = _num(float(c.get("seconds", 0.0)))
 	match String(c.get("type", "")):
 		"target_has_status":
-			return String(words["target_has_status"]) % _status_name(String(c.get("status_id", "")), text)
+			var status_id: String = String(c.get("status_id", ""))
+			# SC3b: a mark is something a target IS ("is Marked"), not something it has. Chosen by effect type, never by id.
+			var entry: Dictionary = (text.get("statuses", {}) as Dictionary).get(status_id, {})
+			var key: String = "target_is_status" if String(entry.get("effect_type", "")) == "damage_taken_up" and words.has("target_is_status") else "target_has_status"
+			return String(words[key]) % _status_name(status_id, text)
 		"cast_within":
 			var times: int = int(c.get("count", 1))  # BD3b-C2: "count" asks for at least that many casts; 1 keeps the old wording
 			if c.has("slot_type"):
@@ -123,6 +127,8 @@ const DEFAULT_TEXT: Dictionary = {
 	"attack_interval": "%s attack delay %s",
 	"attack_cooldown": "%s attack cooldown %s",
 	"status_plain": "%s for %s s",
+	"status_damage_taken_up": "%s (+%s%% damage from your direct hits) for %s s",
+	"crit_chance": "%s card crit chance",
 	"status_lifesteal": "%s %d%% for %s s",
 	"status_damage_over_time": "%s %s damage/s for %s s",
 	"status_heal_over_time": "%s %s HP/s for %s s",
@@ -135,6 +141,7 @@ const DEFAULT_TEXT: Dictionary = {
 	"buff_stats": {"slot_cooldown_skip": "Next %s cast has no cooldown", "status_damage_mult": "%s you apply deals %s damage", "card_damage_mult_vs_status": "Cards deal %s to enemies with %s"},
 	"condition": {
 		"target_has_status": "If the target has %s",
+		"target_is_status": "If the target is %s",
 		"cast_within_slot": "If you used your %s slot in the last %s s",
 		"cast_within_tag": "If you cast a %s card in the last %s s",
 		"zone_active": "While you have a Zone active",
@@ -242,6 +249,8 @@ static func status_text(status_id: String, duration: float, text: Dictionary = {
 			return String(_word(text, "status_damage_over_time")) % [status_name, _num(float(entry.get("damage_per_tick", 0.0)) / maxf(interval, 0.01)), seconds]
 		"heal_over_time":
 			return String(_word(text, "status_heal_over_time")) % [status_name, _num(float(entry.get("heal_per_tick", 0.0)) / maxf(interval, 0.01)), seconds]
+		"damage_taken_up":
+			return String(_word(text, "status_damage_taken_up")) % [status_name, _num(float(entry.get("bonus", 0.0)) * 100.0), seconds]
 	return String(_word(text, "status_plain")) % [status_name, seconds]
 
 
@@ -275,6 +284,8 @@ static func buff_text(params: Dictionary, text: Dictionary = {}) -> String:
 		head = String(_word(text, "slot_cooldown")) % [_slot_name(stat.get_slice(".", 1), text), amount]
 	elif stat == "move_speed" and multiplicative:
 		head = String(_word(text, "move_speed")) % _percent(value)  # MAP4-D: "Move speed -30%", for the Reply-All Storm curse
+	elif stat == "crit_chance" and not multiplicative:
+		head = String(_word(text, "crit_chance")) % _percent(value)  # SC3b: a chance reads as a percentage ("+15%"), not "+0.2"
 	elif stat == "armor" and not multiplicative:
 		head = String(_word(text, "armor")) % amount  # "+25 armor": the number says what it is
 	else:

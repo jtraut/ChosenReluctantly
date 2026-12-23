@@ -1,0 +1,14 @@
+{
+    "id": "assassin_lucky_guess",
+    "name": "Lucky Guess",
+    "slot_type": "utility",
+    "pool": "rogue_assassin",
+    "availability": "reward",
+    "rarity": "common",
+    "cooldown_modifier": 0.0,
+    "keywords": [],
+    "flavor_text": "Somewhere around the ribs, probably.",
+    "effects": [
+        { "template": "buff", "params": { "stat": "crit_chance", "modifier_type": "additive", "value": 0.15, "duration": 6.0, "refresh": true } }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "id": "assassin_group_critique",
+    "name": "Group Critique",
+    "slot_type": "attack_aoe",
+    "pool": "rogue_assassin",
+    "availability": "reward",
+    "rarity": "rare",
+    "cooldown_modifier": 0.0,
+    "keywords": ["Payoff"],
+    "flavor_text": "Everyone gets notes. Some get more.",
+    "effects": [
+        { "template": "aoe", "params": { "damage": 14, "damage_type": "physical", "radius": 2.5, "knockback_strength": 1.5 } },
+        { "template": "aoe", "params": { "damage": 6, "damage_type": "physical", "radius": 2.5 }, "condition": { "type": "target_has_status", "status_id": "marked" } }
+    ]
+}

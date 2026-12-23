@@ -1,0 +1,34 @@
+{
+    "id": "exit_interview",
+    "name": "Exit Interview",
+    "pool": "rogue_assassin",
+    "rarity": "tier2",
+    "sources": [
+        "elite",
+        "relic_room",
+        "merchant"
+    ],
+    "keywords": [
+        "Dash"
+    ],
+    "modifiers": [],
+    "triggers": [
+        {
+            "event": "dash_passed_enemy",
+            "filter": {},
+            "at": "event_target",
+            "internal_cooldown": 0.0,
+            "effects": [
+                {
+                    "template": "apply_status",
+                    "params": {
+                        "status_id": "noted",
+                        "duration": 4.0
+                    }
+                }
+            ]
+        }
+    ],
+    "rule_text": "Enemies your Movement-card dash passes through are Noted: +15% damage from your direct hits for 4 s. Adds to Marked.",
+    "flavor_text": "Any last concerns? Noted."
+}

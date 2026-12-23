@@ -144,6 +144,8 @@
             "heal": "Heal %s HP", "dash": "Dash %s m", "dash_modes": { "away_from_aim": " away from your aim" }, "dash_damage": "%s %s damage",
             "pass_through": "Walk through enemies for %s s",
             "status_plain": "%s for %s s", "status_lifesteal": "%s %d%% for %s s",
+            "status_damage_taken_up": "%s (+%s%% damage from your direct hits) for %s s",
+            "crit_chance": "%s card crit chance",
             "status_damage_over_time": "%s %s damage/s for %s s", "status_heal_over_time": "%s %s HP/s for %s s",
             "cooldown": "Cooldown %s s", "slot_cooldown": "%s cooldown %s s", "armor": "%s armor", "for": "for %s s",
             "within": "%s, within %s s",
@@ -157,6 +159,7 @@
             },
             "condition": {
                 "target_has_status": "If the target has %s",
+                "target_is_status": "If the target is %s",
                 "cast_within_slot": "If you used your %s slot in the last %s s",
                 "cast_within_tag": "If you cast a %s card in the last %s s",
                 "zone_active": "While you have a Zone active",

@@ -1327,5 +1327,24 @@
         "spacing": [0.9, 0.8],
         "columns": 3,
         "groups": [ { "scene": "res://scenes/enemies/MeleeChaser.tscn", "count": 4 } ]
+    },
+    "sc3b_assassin_ambush": {
+        "_note": "SC3b capture: Right Behind You dashes (t=1.0) through 3 melee enemies and a mini-boss, marking them (Exit Interview is held, so they are Noted too); Group Critique (t=1.8) then hits them for the marked bonus. The mark has no icon or outline until SC3e.",
+        "disable_spawner": true,
+        "freeze_aim": true,
+        "player_max_health": 9999,
+        "enemy_max_health": 3000,
+        "enemies_idle": true,
+        "disable_auto_attack": true,
+        "deck": ["assassin_right_behind_you", "assassin_group_critique", "assassin_pointed_feedback", "assassin_lucky_guess", "neutral_healing_potion"],
+        "relics": ["exit_interview"],
+        "origin_offset": [0.0, 0.0, -2.9],
+        "spacing": [0.0, 0.7],
+        "columns": 1,
+        "groups": [ { "scene": "res://scenes/enemies/BossBrute.tscn", "count": 1 }, { "scene": "res://scenes/enemies/MeleeChaser.tscn", "count": 3 } ],
+        "casts": [
+            { "at": 1.0, "slot": "movement", "card": "assassin_right_behind_you" },
+            { "at": 1.8, "slot": "attack_aoe", "card": "assassin_group_critique" }
+        ]
     }
 }

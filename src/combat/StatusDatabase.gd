@@ -103,6 +103,8 @@ static func validate_entry(entry: Dictionary) -> Array[String]:
 			errors.append("'%s' must be a non-empty string" % key)
 	var rules: Dictionary = NUMBER_RULES_BY_TYPE[String(effect_type)] if type_ok else NUMBER_RULES_BY_TYPE["damage_over_time"]
 	errors.append_array(_check_numbers(entry, rules, ""))
+	if entry.has("bonus") and not (type_ok and String(effect_type) == "damage_taken_up"):
+		errors.append("'bonus' is only read by damage_taken_up statuses")
 	if type_ok and String(effect_type) == "stun":
 		errors.append_array(_validate_stun(entry))
 	if entry.has("visual"):

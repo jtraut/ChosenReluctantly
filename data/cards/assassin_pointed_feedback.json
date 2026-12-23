@@ -1,0 +1,15 @@
+{
+    "id": "assassin_pointed_feedback",
+    "name": "Pointed Feedback",
+    "slot_type": "attack_single",
+    "pool": "rogue_assassin",
+    "availability": "reward",
+    "rarity": "common",
+    "cooldown_modifier": 0.0,
+    "keywords": ["Payoff"],
+    "flavor_text": "Constructive. Mostly pointed.",
+    "effects": [
+        { "template": "cone", "params": { "damage": 9, "damage_type": "physical", "range": 1.8, "half_angle_degrees": 45, "knockback_strength": 1.5 } },
+        { "template": "cone", "params": { "damage": 4, "damage_type": "physical", "range": 1.8, "half_angle_degrees": 45 }, "condition": { "type": "target_has_status", "status_id": "marked" } }
+    ]
+}

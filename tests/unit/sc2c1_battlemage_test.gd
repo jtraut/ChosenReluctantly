@@ -399,10 +399,10 @@ func test_the_rogue_is_never_offered_battlemage_content() -> void:
 		var relic: Dictionary = entry
 		if String(relic["id"]) == "hands_on_approach":
 			assert_str(String(relic["pool"])).is_equal("wizard")
-	# The Rogue's pick offers no Battlemage: options come from the parent matching the character's class pool.
+	# The Rogue's pick offers no Battlemage: options come from the parent matching the character's class pool. SC3b: it offers the Assassin (the Rogue's own).
 	var rogue: RunState = RunState.new_run(5, ["a"] as Array[String], 3, "rogue")
 	rogue.act = 1
-	assert_array(SubclassPick.options_for(rogue)).is_empty()
+	assert_array(SubclassPick.options_for(rogue)).is_equal(["assassin"])
 	var wizard: RunState = RunState.new_run(5, ["a"] as Array[String], 3, "wizard")
 	wizard.act = 1
 	assert_array(SubclassPick.options_for(wizard)).is_equal(["battlemage"])  # the Wizard's act 1 pick offers it alone (skip allowed)

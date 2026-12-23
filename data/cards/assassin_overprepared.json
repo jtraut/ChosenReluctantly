@@ -1,0 +1,14 @@
+{
+    "id": "assassin_overprepared",
+    "name": "Overprepared",
+    "slot_type": "attack_single",
+    "pool": "rogue_assassin",
+    "availability": "reward",
+    "rarity": "rare",
+    "cooldown_modifier": 1.0,
+    "keywords": [],
+    "flavor_text": "Rehearsed this one. Twice.",
+    "effects": [
+        { "template": "cone", "params": { "damage": 20, "damage_type": "physical", "range": 2.0, "half_angle_degrees": 30, "knockback_strength": 3.0 } }
+    ]
+}

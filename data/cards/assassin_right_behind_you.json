@@ -1,0 +1,14 @@
+{
+    "id": "assassin_right_behind_you",
+    "name": "Right Behind You",
+    "slot_type": "movement",
+    "pool": "rogue_assassin",
+    "availability": "reward",
+    "rarity": "common",
+    "cooldown_modifier": 1.0,
+    "keywords": ["Primer"],
+    "flavor_text": "Excuse you. No, really. Excuse you.",
+    "effects": [
+        { "template": "dash", "params": { "distance": 4.0, "speed": 16.0, "pass_through": true, "hit_radius": 0.9, "status_id": "marked", "status_duration": 4.0 } }
+    ]
+}

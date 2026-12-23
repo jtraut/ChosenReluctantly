@@ -1,0 +1,15 @@
+{
+    "id": "assassin_effective_immediately",
+    "name": "Effective Immediately",
+    "slot_type": "attack_single",
+    "pool": "rogue_assassin",
+    "availability": "reward",
+    "rarity": "legendary",
+    "cooldown_modifier": 1.0,
+    "keywords": ["Payoff", "Keystone"],
+    "flavor_text": "Clear your desk. Actually, don't bother.",
+    "effects": [
+        { "template": "cone", "params": { "damage": 22, "damage_type": "physical", "range": 2.0, "half_angle_degrees": 45, "knockback_strength": 1.5 } },
+        { "template": "cone", "params": { "damage": 14, "damage_type": "physical", "range": 2.0, "half_angle_degrees": 45 }, "condition": { "type": "target_has_status", "status_id": "marked" } }
+    ]
+}

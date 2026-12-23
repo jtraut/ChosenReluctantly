@@ -142,21 +142,19 @@ func test_the_act_one_pick_offers_the_assassin_with_a_skip_then_its_cards_then_t
 	assert_int(state.rejects_remaining).is_equal(rejects)
 	assert_int(state.act).is_equal(2)
 	assert_str(state.pending).is_equal(RunState.PENDING_NODE)
-	var saved: String = state.to_json()
 	var main_id: int = main.get_instance_id()
 	controller.pick_node(controller.reachable_nodes()[0])
 	await _frames()
 	var room: Main = _newest_main(main_id)
 	assert_object(room).is_not_null()
 	_assert_passive(room, "next room")
+	room.enemy_spawner.process_mode = Node.PROCESS_MODE_DISABLED
+	await _measure_crits(room, "run room")
 	if is_instance_valid(main):
 		main.queue_free()
 	room.queue_free()
 	await _frames()
-	RunSession.clear()
-	RunSession.map_override = 1
-	RunSession.current = RunState.from_dict(JSON.parse_string(saved) as Dictionary)
-	var resumed: Main = await _spawn_run()
+	var resumed: Main = await _reload_run()  # from the save file
 	assert_dict(resumed.run_controller.state().subclasses).is_equal({"class": "assassin"})
 	assert_bool(resumed.run_controller.state().deck.has(taken)).is_true()
 	_assert_passive(resumed, "resumed")
@@ -222,12 +220,16 @@ func _grant_passive(main: Main) -> void:
 		main.player.stat_modifiers.add_modifier(String(mod["stat"]), "qa_passive", String(mod["modifier_type"]), float(mod["value"]))
 
 
-## Real casts through the card slot controller and the real auto attacks, on the player's own crit stream.
-func test_card_casts_crit_at_the_passive_rate_and_the_light_and_heavy_attacks_never_do() -> void:
-	var main: Main = _arena()
-	_grant_passive(main)
+## Real casts through the card slot controller and the real auto attacks, on the player's own crit stream. Lucky Guess is recast all through the
+## attack phase, so every light and heavy hit is collected with the card chance at 0.30.
+func _measure_crits(main: Main, label: String) -> void:
 	main.player.crit_rng.seed = 20261223
+	main.player.health.damage_immune = true
+	main.player.attacks.set_auto(&"light", false)
+	main.player.attacks.set_auto(&"heavy", false)
+	main.player.camera = null
 	main.player.global_position = Vector3.ZERO
+	main.player.global_rotation = Vector3.ZERO  # face -Z: the run room leaves the player turned towards its own aim
 	var target := _relay(main, Vector3(0, 0, -1.2), 1000000000.0)
 	var seen: Dictionary = {}  # origin -> [hits, crits]
 	target.health.damaged.connect(func(_a: float, _t: String, _k: Vector3) -> void:
@@ -241,27 +243,33 @@ func test_card_casts_crit_at_the_passive_rate_and_the_light_and_heavy_attacks_ne
 	var cards: Array = seen.get("card:assassin_overprepared", [0, 0])
 	assert_int(int(cards[0])).is_equal(600)
 	var rate: float = float(cards[1]) / 600.0
-	print("SC3b qa | card crit rate %d/600 = %.3f" % [cards[1], rate])
+	print("SC3b qa | %s | card crit rate %d/600 = %.3f" % [label, cards[1], rate])
 	assert_float(rate).is_between(0.10, 0.20)
-	main.player.card_slots._cast_card(CardDatabase.get_card("assassin_lucky_guess"))  # +15% more: still nothing for the attacks
+	var guess: Dictionary = CardDatabase.get_card("assassin_lucky_guess")
 	Engine.time_scale = 8.0
 	main.player.attacks.set_auto(&"light", true)
 	main.player.attacks.set_auto(&"heavy", true)
 	var waited: int = 0
 	while waited < 4000 and (int((seen.get("light", [0, 0]) as Array)[0]) < 60 or int((seen.get("heavy", [0, 0]) as Array)[0]) < 20):
+		if waited % 30 == 0:
+			main.player.card_slots._cast_card(guess)  # refreshes; 30 frames at 8x is 4 s of its 6 s
 		target.health.current_health = target.health.max_health
 		target.global_position = Vector3(0, 0, -1.2)
 		main.player.global_position = Vector3.ZERO
 		await get_tree().physics_frame
+		assert_float(StatCaps.final("crit_chance", main.player.stat_modifiers, 0.0)).is_equal_approx(0.30, 0.0001)
 		waited += 1
 	Engine.time_scale = 1.0
+	main.player.attacks.set_auto(&"light", false)
+	main.player.attacks.set_auto(&"heavy", false)
 	var light: Array = seen.get("light", [0, 0])
 	var heavy: Array = seen.get("heavy", [0, 0])
-	print("SC3b qa | light %s heavy %s [hits, crits] in %d frames" % [light, heavy, waited])
+	print("SC3b qa | %s | light %s heavy %s [hits, crits] in %d frames" % [label, light, heavy, waited])
 	assert_int(int(light[0])).is_greater_equal(60)
 	assert_int(int(heavy[0])).is_greater_equal(20)
 	assert_int(int(light[1])).is_equal(0)
 	assert_int(int(heavy[1])).is_equal(0)
+	target.queue_free()
 
 
 func _enemy(main: Main, scene: String, at: Vector3) -> Enemy:

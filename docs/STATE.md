@@ -7,15 +7,15 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 
 ## In progress
 - **SC3a: qa PASS 48f3b42;** closes with SC3f's docs pass.
-- **SC3b built (69d90b7, 83cdb21, 14696c2); a two-item follow-up is with gameplay-dev** (no mark on detonations; relic renamed `noted_thanks`), then qa with a full suite.
+- **SC3b built (69d90b7, 83cdb21, 14696c2; follow-up 19695e9). With qa,** full suite included.
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: the SC3b follow-up, then qa on SC3b** (ROADMAP "SC3, the Rogue subclasses"; design BUILD_DEPTH §15.7). Then SC3c -> SC3d -> SC3e (ux) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: qa on SC3b** (ROADMAP "SC3, the Rogue subclasses"; design BUILD_DEPTH §15.7). Then SC3c -> SC3d -> SC3e (ux) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** gameplay-dev (SC3b), then qa. Nothing waits on the director.
+**Next role:** qa (SC3b), then gameplay-dev (SC3c). Nothing waits on the director.
 
 ## Current baselines
 - **Suite after SC3a (qa 48f3b42): 3625 in 286, 1 failure (test teardown, fixed; only the affected suites re-run).** Not shown clean in one full run; the next full run confirms it.

@@ -1110,7 +1110,7 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
 **The steal slot.** A subclass data field, `steal`: `{ "pools": ["wizard"], "slots": 1 }`.
 - In a normal card reward, the last slot draws from the listed pools instead of the run's own.
 - It never draws from another class's subclass pool. It doesn't apply to the mini-boss offer, the pick-time offer or the merchant.
-- It never offers the three Charge cards (Footnotes, Literature Review, Thesis Defense), listed in an optional `exclude` field: Charge does nothing for a Rogue holding only one of them.
+- Every base Wizard card can be stolen, the Charge cards included.
 - It uses the same rarity row and `requires` checks. If nothing is eligible, the slot falls back to a normal draw.
 
 **Cards** (pool `rogue_thief`, all `reward`, physical). The identity is tempo: Utility casts feed the attack slots, and attacks feed Utility.

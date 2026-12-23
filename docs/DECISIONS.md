@@ -3652,3 +3652,6 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **The map hover shows a Thief's real fight pay** (SC3d). Otherwise the passive looks broken. [Rejected: leaving the base range.]
 - **SC3c's qa runs named suites, not the full suite.** It ships no content, and SC3d's qa runs the full suite a sitting later. [Rejected: two 23-minute runs back to back.]
 - **Accepted from gameplay-dev:** the run keeps the `steal` rule it started with (snapshot); the normal offer is drawn first and its last slot replaced, so other slots don't change; `stolen` is worked out when the offer is shown, not saved.
+
+## 2026-12-23 - SC3c qa triage (game-lead; qa ef711d3)
+- **Reversed: a Thief can steal the Charge cards after all, and there's no `exclude` field.** "SC3c triage" said each one is dead or stuck at base damage alone. That's wrong for two of them: See Footnotes (4 x 1.8) and Literature Review (14.5 in an area) deal full damage without Charge. Only Thesis Defense (7) needs a partner, and with the other two stealable that's a combo to find, at 1 card in 23. [Rejected: excluding Thesis Defense alone, a new field for one weak card the player can read and skip.]

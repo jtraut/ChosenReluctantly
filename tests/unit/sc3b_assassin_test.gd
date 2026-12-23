@@ -142,7 +142,7 @@ func test_only_a_rogue_holding_the_assassin_reaches_its_cards_and_relic() -> voi
 	var wizard := RunState.new_run(7, [] as Array[String], 3, "wizard")
 	rogue.act = 1
 	wizard.act = 1
-	assert_array(SubclassPick.options_for(rogue)).is_equal(["assassin"])
+	assert_array(SubclassPick.options_for(rogue)).is_equal(["assassin", "thief"])  # SC3d: the Thief ships too
 	assert_array(SubclassPick.options_for(wizard)).is_equal(["battlemage"])
 	for class_id: String in ["rogue", "wizard"]:
 		var base: Array = RunConfig.cards_in_pools(RunConfig.character_pools(class_id))

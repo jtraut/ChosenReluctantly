@@ -1,0 +1,15 @@
+{
+    "id": "thief_sticky_fingers",
+    "name": "Sticky Fingers",
+    "slot_type": "utility",
+    "pool": "rogue_thief",
+    "availability": "reward",
+    "rarity": "common",
+    "cooldown_modifier": 0.0,
+    "keywords": [],
+    "flavor_text": "Everything comes with you if you move fast enough.",
+    "effects": [
+        { "template": "buff", "params": { "stat": "move_speed", "modifier_type": "multiplicative", "value": 0.15, "duration": 5.0, "refresh": true } },
+        { "template": "buff", "params": { "stat": "slot_cooldown.attack_aoe", "modifier_type": "additive", "value": -0.8, "duration": 5.0, "refresh": true } }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "id": "thief_inventory_shrinkage",
+    "name": "Inventory Shrinkage",
+    "slot_type": "attack_aoe",
+    "pool": "rogue_thief",
+    "availability": "reward",
+    "rarity": "rare",
+    "cooldown_modifier": 0.0,
+    "keywords": ["Payoff"],
+    "flavor_text": "The numbers are down. So are they.",
+    "effects": [
+        { "template": "aoe", "params": { "damage": 13, "damage_type": "physical", "radius": 2.5, "knockback_strength": 1.5 } },
+        { "template": "aoe", "params": { "damage": 7, "damage_type": "physical", "radius": 2.5 }, "condition": { "type": "cast_within", "slot_type": "utility", "seconds": 2.0 } }
+    ]
+}

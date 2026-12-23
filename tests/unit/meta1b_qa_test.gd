@@ -54,7 +54,8 @@ func test_act_summary_has_no_severance_key_and_the_getter_is_the_source() -> voi
 	controller._finish_room(0.0)
 	controller.pick_relic(state.offer[0])
 	controller.choose("skip")
-	controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
+	controller.choose(SubclassPick.OPTION_PREFIX + "assassin")  # SC3d: the Rogue has two options now, so the act-end pick cannot be skipped
+	controller.choose("skip")  # and its pick-time card offer is rejected
 	assert_int(state.act).is_equal(2)
 	assert_str(screen.severance_label.text).is_equal("Severance: 2 elites, +6 shares")
 	assert_bool(screen.severance_label.visible).is_true()

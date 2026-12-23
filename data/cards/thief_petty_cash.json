@@ -1,0 +1,15 @@
+{
+    "id": "thief_petty_cash",
+    "name": "Petty Cash",
+    "slot_type": "attack_single",
+    "pool": "rogue_thief",
+    "availability": "reward",
+    "rarity": "common",
+    "cooldown_modifier": 0.0,
+    "keywords": [],
+    "flavor_text": "Nobody counts it. You did.",
+    "effects": [
+        { "template": "cone", "params": { "damage": 7, "damage_type": "physical", "range": 1.8, "half_angle_degrees": 45, "knockback_strength": 1.5 } },
+        { "template": "reduce_cooldown", "params": { "slot_type": "utility", "seconds": 0.5 } }
+    ]
+}

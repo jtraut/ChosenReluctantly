@@ -1,7 +1,7 @@
 class_name SubclassDatabase
 extends RefCounted
 ## SC1a: the subclass loader. Reads every *.json in data/subclasses (one subclass per file, the id equals the file name; BUILD_DEPTH 15.1), validates each and push_error()s and skips
-## anything invalid, like TreeDatabase does for trees. A missing or empty data/subclasses is fine and means "no subclasses" (none ship until SC3), so nothing here runs in a run
+## anything invalid, like TreeDatabase does for trees. A missing or empty data/subclasses is fine and means "no subclasses", so nothing here runs in a run
 ## that holds none. A subclass file: {id, display_name, side: "class"|"element", parent, concept, passive: {rule_text, modifiers, triggers}, pool}. `parent` is a pool id of the
 ## side's kind (class or element) and `pool` a pool of "kind": "subclass" whose own `parent` is that same pool.
 ## Tests load a fixture directory with `load_all(dir, pools)` (pools = {pool_id: definition}; {} = the shipped pools.json) and call `reset()` afterwards.
@@ -9,7 +9,7 @@ extends RefCounted
 const DEFAULT_DIR := "res://data/subclasses"
 const SIDES: Array[String] = ["class", "element"]
 const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool", "relic_weights", "bot_stance", "steal"]
-## SC3c: `steal` (optional) is {"pools": [pool ids], "slots": n}: the last n card slots of a normal card reward draw from those pools instead of the run's own (BUILD_DEPTH 15.8; SubclassSteal).
+## SC3c: `steal` (optional) is {"pools": [pool ids], "slots": n}: the last n card slots of a normal card reward draw from those pools instead of the run's own (BUILD_DEPTH 15.8; RewardOffer.steal_into, SubclassStart.steal_of).
 const STEAL_KEYS: Array[String] = ["pools", "slots"]
 ## SC2b1: `relic_weights` (optional) is {relic id: factor}: the held subclass multiplies those relics' offer weight (Battlemage x2 on Hands-On Approach). Ids must be shipped relics; 0 < factor <= MAX_RELIC_WEIGHT.
 const MAX_RELIC_WEIGHT := 100.0

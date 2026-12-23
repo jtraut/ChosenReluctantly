@@ -346,7 +346,8 @@ func test_the_act_transition_summary_reads_the_mini_boss_shares_and_the_wallet()
 	assert_int(PlayerProfile.new(PROFILE).runs_finished).is_equal(0)  # a mini-boss does not end the run
 	controller.pick_relic(state.offer[0])
 	controller.choose("skip")
-	controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
+	controller.choose(SubclassPick.OPTION_PREFIX + "assassin")  # SC3d: the Rogue has two options now, so the act-end pick cannot be skipped
+	controller.choose("skip")  # and its pick-time card offer is rejected
 	assert_int(state.act).is_equal(2)
 	assert_int(seen.size()).is_equal(1)
 	assert_int(int(seen[0]["shares_last_boss"])).is_equal(10)

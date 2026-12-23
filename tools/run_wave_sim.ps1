@@ -36,7 +36,8 @@
 # -Benefits "<id>:<rank>+<id>:<rank>" (needs -Run; --sim-benefits=): every run starts with those Company Benefit ranks. Prints "Benefits applied" per run.
 # -Account early|mid|max (needs -Run; --sim-account=): the whole account preset for the -Class (data/sim_accounts.json: about 150 / 500 / 1200 shares of trees and Benefits, an average player's picks). Refused with -Passives or -Benefits (exit 2). Never touches a profile.
 # Fails on a failed check OR any ERROR / SCRIPT ERROR / WARNING line in the engine output.
-param([int]$Seed = 1, [int]$Seconds = 90, [int]$Runs = 1, [double]$Scale = 1, [switch]$God, [switch]$Idle, [switch]$Run, [int]$RoomTimeout = 240, [string]$Deck = "", [switch]$LightHeavyOnly, [string]$Class = "", [switch]$WizardNoKite, [string]$Stance = "", [string]$Draft = "", [switch]$BossLog, [switch]$DodgePellets, [int]$StartRoom = 0, [switch]$Plan, [string]$Relics = "", [int]$RelicCap = 0, [string]$Swap = "", [switch]$NoRelics, [string]$Route = "", [switch]$Map, [switch]$NoMap, [switch]$Merchant, [int]$Acts = 0, [string]$BotPreset = "", [double]$BotDelay = -1, [double]$BotAimError = -1, [double]$BotHesitation = -1, [string]$Shots = "", [string]$BotProfile = "", [string]$FormulatedOff = "", [switch]$DecisionLog, [switch]$NoVsync, [switch]$LegacyCadence, [string]$Passives = "", [string]$Benefits = "", [string]$Account = "")
+# -Subclass <id> (needs -Run; --sim-subclass=, SC3d): every subclass pick that offers this id takes it, e.g. -Class rogue -Subclass thief. The act-boss timing and the pick-time card offer are unchanged, and the random draw is still made, so no other stream moves. An unknown id or another class's subclass is refused (exit 2). Without it the bot picks at random.
+param([int]$Seed = 1, [int]$Seconds = 90, [int]$Runs = 1, [double]$Scale = 1, [switch]$God, [switch]$Idle, [switch]$Run, [int]$RoomTimeout = 240, [string]$Deck = "", [switch]$LightHeavyOnly, [string]$Class = "", [switch]$WizardNoKite, [string]$Stance = "", [string]$Draft = "", [switch]$BossLog, [switch]$DodgePellets, [int]$StartRoom = 0, [switch]$Plan, [string]$Relics = "", [int]$RelicCap = 0, [string]$Swap = "", [switch]$NoRelics, [string]$Route = "", [switch]$Map, [switch]$NoMap, [switch]$Merchant, [int]$Acts = 0, [string]$BotPreset = "", [double]$BotDelay = -1, [double]$BotAimError = -1, [double]$BotHesitation = -1, [string]$Shots = "", [string]$BotProfile = "", [string]$FormulatedOff = "", [switch]$DecisionLog, [switch]$NoVsync, [switch]$LegacyCadence, [string]$Passives = "", [string]$Benefits = "", [string]$Account = "", [string]$Subclass = "")
 
 . "$PSScriptRoot/sim_log.ps1"
 . "$PSScriptRoot/job_guard.ps1"
@@ -68,6 +69,8 @@ if ($God) { $extra += "--god" }
 if ($Idle) { $extra += "--idle" }
 if ($LegacyCadence) { $extra += "--legacy-cadence" }
 if ($DecisionLog) { $extra += "--decision-log" }
+if ($Subclass -and -not $Run) { Write-Error "-Subclass needs -Run (a subclass is picked after an act boss)"; exit 2 }
+if ($Subclass) { $extra += "--sim-subclass=$Subclass" }
 if ($Passives) { $extra += "--sim-passives=$Passives" }
 if ($Benefits) { $extra += "--sim-benefits=$Benefits" }
 if ($Account) { $extra += "--sim-account=$Account" }

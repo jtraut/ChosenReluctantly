@@ -146,7 +146,14 @@ static func apply(state: RunState, option_id: String, ctx: Dictionary) -> Dictio
 	return result
 
 
-## The subclass whose own pool is `pool_id` ("" when none): the model's `subclass_id` on a subclass card offer.
+## The subclass the open pick-time card offer comes from ("" when none): the pick just granted, which is the last snapshot entry (SubclassStart.grant appends).
+static func held_pick(state: RunState) -> String:
+	if state.subclass_passives.is_empty():
+		return ""
+	return String(state.subclass_passives[state.subclass_passives.size() - 1]["subclass"])
+
+
+## The subclass whose own pool is `pool_id` ("" when none): which subclass a debug deck's card needs.
 static func subclass_of_pool(pool_id: String) -> String:
 	if pool_id != "":
 		for id: String in SubclassDatabase.ids():

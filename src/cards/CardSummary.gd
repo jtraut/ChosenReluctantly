@@ -129,6 +129,7 @@ const DEFAULT_TEXT: Dictionary = {
 	"status_plain": "%s for %s s",
 	"status_damage_taken_up": "%s (+%s%% damage from your direct hits) for %s s",
 	"crit_chance": "%s card crit chance",
+	"damage_mult": "Damage %s",
 	"status_lifesteal": "%s %d%% for %s s",
 	"status_damage_over_time": "%s %s damage/s for %s s",
 	"status_heal_over_time": "%s %s HP/s for %s s",
@@ -286,6 +287,8 @@ static func buff_text(params: Dictionary, text: Dictionary = {}) -> String:
 		head = String(_word(text, "move_speed")) % _percent(value)  # MAP4-D: "Move speed -30%", for the Reply-All Storm curse
 	elif stat == "crit_chance" and not multiplicative:
 		head = String(_word(text, "crit_chance")) % _percent(value)  # SC3b: a chance reads as a percentage ("+15%"), not "+0.2"
+	elif stat == "damage_mult" and multiplicative:
+		head = String(_word(text, "damage_mult")) % _percent(value)  # SC3d: "Damage +25%" (Hostile Acquisition), not "x0.3"
 	elif stat == "armor" and not multiplicative:
 		head = String(_word(text, "armor")) % amount  # "+25 armor": the number says what it is
 	else:

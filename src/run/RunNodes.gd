@@ -142,6 +142,9 @@ static func node_info(state: RunState, node_id: int, ctx: Dictionary) -> Diction
 	var gold_scale: float = float(RunConfig.act_scale(state.act)["gold"]) if RunConfig.is_valid() else 1.0
 	if not is_equal_approx(gold_scale, 1.0):
 		gold = [roundi(float(gold[0]) * gold_scale), roundi(float(gold[1]) * gold_scale)] as Array[int]
+	var modifiers: StatModifiers = ctx.get("stat_modifiers") as StatModifiers  # SC3d: the live player's (RunController); without it the base range
+	if modifiers != null:
+		gold = [won_pay(gold[0], modifiers), won_pay(gold[1], modifiers)] as Array[int]
 	var gold_text: String = "0" if gold[1] <= 0 else (str(gold[0]) if gold[0] == gold[1] else "%d-%d" % [gold[0], gold[1]])
 	var chest_name: String = String((ui.get("chest_names", {}) as Dictionary).get(chest, chest)) if chest != "" else ""
 	var hover: String = String((ui.get("hover", {}) as Dictionary).get(type_id, ""))

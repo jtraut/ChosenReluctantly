@@ -235,7 +235,7 @@ static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 				offered_option["on_plan"] = state.is_on_plan(card_id)
 				offered_option["slot_contents"] = slot_contents(state, String(offered_option["slot_type"]), ctx)
 				if state.offer_rarity == RunState.OFFER_SUBCLASS:
-					offered_option["subclass_id"] = SubclassPick.subclass_of_pool(String(((ctx["by_id"] as Dictionary).get(card_id, {}) as Dictionary).get("pool", "")))  # SC2a (SC1c's request): the subclass this offer comes from
+					offered_option["subclass_id"] = SubclassPick.held_pick(state)  # SC2a (SC1c's request): the subclass this offer comes from. SC3d: the held pick, not a pool lookup (two subclasses may share a pool)
 				# SC3c: derived, not saved (a resumed offer marks itself). Only a normal reward steals; `source_pool` is for SC3e's label.
 				var card_pool: String = String(((ctx["by_id"] as Dictionary).get(card_id, {}) as Dictionary).get("pool", ""))
 				if state.offer_rarity == "" and steal_pools.has(card_pool) and not (ctx.get("pools", []) as Array).has(card_pool):

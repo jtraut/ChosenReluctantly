@@ -27,3 +27,22 @@ static func line(tally: Dictionary) -> String:
 	for key: Variant in keys:
 		parts.append("%s %d" % [str(key), int(tally[key])])
 	return ", ".join(parts)
+
+
+## SC3d: why `--sim-subclass=<id>` can't be forced for `character_id` ("" = fine): an unknown id, or a subclass of another class or element.
+static func forced_problem(subclass_id: String, character_id: String) -> String:
+	if not SubclassDatabase.has_subclass(subclass_id):
+		return "-Subclass: unknown subclass '%s' (known: %s)" % [subclass_id, ", ".join(SubclassDatabase.ids())]
+	var parent: String = String(SubclassDatabase.get_subclass(subclass_id).get("parent", ""))
+	if parent != CharacterDatabase.class_pool(character_id) and parent != CharacterDatabase.element_pool(character_id):
+		return "-Subclass: '%s' belongs to '%s', not to the %s" % [subclass_id, parent, character_id]
+	return ""
+
+
+## SC3d: the pick option to take: the forced subclass when it is on offer, else `drawn` (the random pick, already drawn).
+static func forced_choice(picks: Array[Dictionary], forced: String, drawn: String) -> String:
+	var wanted: String = SubclassPick.OPTION_PREFIX + forced
+	for option: Dictionary in picks:
+		if forced != "" and String(option["id"]) == wanted:
+			return wanted
+	return drawn

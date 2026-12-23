@@ -1,0 +1,16 @@
+{
+    "id": "thief_hostile_acquisition",
+    "name": "Hostile Acquisition",
+    "slot_type": "utility",
+    "pool": "rogue_thief",
+    "availability": "reward",
+    "rarity": "legendary",
+    "cooldown_modifier": 2.0,
+    "keywords": [],
+    "flavor_text": "Effective now, it is all yours.",
+    "effects": [
+        { "template": "buff", "params": { "stat": "damage_mult", "modifier_type": "multiplicative", "value": 0.25, "duration": 5.0, "refresh": true } },
+        { "template": "reduce_cooldown", "params": { "slot_type": "attack_single", "seconds": 60.0 } },
+        { "template": "reduce_cooldown", "params": { "slot_type": "attack_aoe", "seconds": 60.0 } }
+    ]
+}

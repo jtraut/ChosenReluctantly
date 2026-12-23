@@ -58,8 +58,8 @@ func test_shipped_card_counts_by_rarity() -> void:
 	var counts: Dictionary = {"common": 0, "rare": 0, "legendary": 0}
 	for entry: Variant in CardDatabase.all_cards():
 		counts[CardSchema.rarity_of(entry as Dictionary)] += 1
-	assert_int(int(counts["rare"])).is_equal(14)  # SC3b: + Overprepared, Group Critique; SC2c: + Double Take, Open Door Policy, Closing Ward (was 9)
-	assert_int(int(counts["legendary"])).is_equal(10)  # SC3b: + Effective Immediately; SC2c: + Mandatory Team Hug (was 8)
+	assert_int(int(counts["rare"])).is_equal(16)  # SC3d: + Expense Fraud, Inventory Shrinkage; SC3b: + Overprepared, Group Critique; SC2c: + Double Take, Open Door Policy, Closing Ward (was 9)
+	assert_int(int(counts["legendary"])).is_equal(11)  # SC3d: + Hostile Acquisition; SC3b: + Effective Immediately; SC2c: + Mandatory Team Hug (was 8)
 
 
 func test_each_class_sees_six_boss_relics_and_about_22_standard_relics() -> void:

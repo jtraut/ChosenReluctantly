@@ -26,11 +26,11 @@ func _load_valid() -> void:
 	assert_array(SubclassDatabase.load_all(VALID_DIR, _pools())).is_empty()
 
 
-func test_shipped_data_has_battlemage_and_assassin_and_no_problems() -> void:
+func test_shipped_data_has_battlemage_assassin_and_thief_and_no_problems() -> void:
 	# SC2c: this guard said "no subclass ships" until Battlemage (the first one). Changed on purpose; the other subclass guards load an empty directory instead of the shipped one.
 	SubclassDatabase.reset()
-	# SC3b: the Assassin ships too.
-	assert_array(SubclassDatabase.ids()).is_equal(["assassin", "battlemage"])
+	# SC3b: the Assassin ships too. SC3d: and the Thief.
+	assert_array(SubclassDatabase.ids()).is_equal(["assassin", "battlemage", "thief"])
 	assert_array(SubclassDatabase.problems()).is_empty()
 	assert_array(PoolDatabase.validate_all()).is_empty()
 

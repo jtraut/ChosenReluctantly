@@ -717,7 +717,8 @@ func _finish_act_one_at(hp: float) -> Array:
 	await _win_room(main)
 	controller.pick_relic(state.offer[0])
 	controller.choose("skip")
-	controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
+	controller.choose(SubclassPick.OPTION_PREFIX + "assassin")  # SC3d: the Rogue has two options now, so the act-end pick cannot be skipped
+	controller.choose("skip")  # and its pick-time card offer is rejected
 	return [controller, state]
 
 
@@ -797,7 +798,8 @@ func test_clearing_the_mini_boss_pays_relic_then_card_then_opens_act_two_and_sav
 	var main_id: int = main.get_instance_id()
 	var gold_after: int = state.gold
 	controller.choose("skip")
-	controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
+	controller.choose(SubclassPick.OPTION_PREFIX + "assassin")  # SC3d: the Rogue has two options now, so the act-end pick cannot be skipped
+	controller.choose("skip")  # and its pick-time card offer is rejected
 	assert_array(seen_acts).is_equal([2])
 	assert_int(state.act).is_equal(2)
 	assert_str(state.pending).is_equal(RunState.PENDING_NODE)
@@ -883,7 +885,8 @@ func test_a_map_that_cannot_be_made_at_an_act_change_ends_the_run_as_a_loss_not_
 	controller.pick_relic(state.offer[0])
 	MapConfig.get_config()["max_attempts"] = 1  # the live cache: the next act's map cannot be made now (after_test resets it)
 	controller.choose("skip")  # two loud push_errors (the generator's and the controller's) are expected here
-	controller.choose(SubclassPick.SKIP_ID)  # SC3b: the Rogue's act-end subclass pick (the Assassin alone, so it can be skipped)
+	controller.choose(SubclassPick.OPTION_PREFIX + "assassin")  # SC3d: the Rogue has two options now, so the act-end pick cannot be skipped
+	controller.choose("skip")  # and its pick-time card offer is rejected
 	assert_bool(won[0]).is_false()
 	assert_bool(lost[0]).is_true()
 	assert_str(state.outcome).is_equal("lost")

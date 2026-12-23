@@ -123,14 +123,14 @@ func _assert_passive(main: Main, label: String) -> void:
 	assert_array(main.run_controller._ctx["pools"]).contains([POOL])
 
 
-func test_the_act_one_pick_offers_the_assassin_with_a_skip_then_its_cards_then_the_passive_in_the_next_room_and_after_a_resume() -> void:
+func test_the_act_one_pick_offers_the_assassin_beside_the_thief_then_its_cards_then_the_passive_in_the_next_room_and_after_a_resume() -> void:
 	var state: RunState = _start_at_act_end(1)
 	var main: Main = await _spawn_run()
 	var controller: RunController = main.run_controller
 	await _to_pick(main)
 	assert_str(state.pending).is_equal(RunState.PENDING_SUBCLASS)
-	assert_array(state.offer).is_equal(["assassin"])
-	assert_bool(SubclassPick.skip_allowed(state)).is_true()
+	assert_array(state.offer).is_equal(["assassin", "thief"])  # SC3d: two options, so no skip
+	assert_bool(SubclassPick.skip_allowed(state)).is_false()
 	var rejects: int = state.rejects_remaining
 	assert_bool(bool(controller.choose("subclass:assassin")["ok"])).is_true()
 	assert_str(state.offer_rarity).is_equal(RunState.OFFER_SUBCLASS)
@@ -160,7 +160,8 @@ func test_the_act_one_pick_offers_the_assassin_with_a_skip_then_its_cards_then_t
 	_assert_passive(resumed, "resumed")
 
 
-func test_a_skipped_assassin_is_offered_again_after_act_two_and_a_resume_on_the_pick_reopens_it() -> void:
+## SC3d: with two Rogue subclasses the lone-option skip is gone (the Wizard keeps it, sc3d_thief_test), so this pins the refusal across a resume instead of the old skip and re-offer.
+func test_a_resume_on_the_rogue_pick_reopens_both_options_and_refuses_a_skip() -> void:
 	var state: RunState = _start_at_act_end(1)
 	var main: Main = await _spawn_run()
 	await _to_pick(main)
@@ -170,12 +171,11 @@ func test_a_skipped_assassin_is_offered_again_after_act_two_and_a_resume_on_the_
 	var resumed: Main = await _reload_run()
 	var loaded: RunState = RunSession.current
 	assert_str(loaded.pending).is_equal(RunState.PENDING_SUBCLASS)
-	assert_array(loaded.offer).is_equal(["assassin"])
-	assert_bool(bool(resumed.run_controller.choose(SubclassPick.SKIP_ID)["ok"])).is_true()
+	assert_array(loaded.offer).is_equal(["assassin", "thief"])
+	assert_bool(bool(resumed.run_controller.choose(SubclassPick.SKIP_ID)["ok"])).is_false()
+	assert_str(loaded.pending).is_equal(RunState.PENDING_SUBCLASS)
+	assert_int(loaded.act).is_equal(1)
 	assert_dict(loaded.subclasses).is_empty()
-	assert_int(loaded.act).is_equal(2)
-	loaded.act = 2
-	assert_array(SubclassPick.options_for(loaded)).is_equal(["assassin"])
 
 
 ## The shipped-data counterpart of the two sc1b_qa dropped-row tests that now load an empty subclass directory.
@@ -191,7 +191,7 @@ func test_a_dropped_relic_row_at_the_act_one_boss_resumes_to_the_assassin_pick()
 	await _reload_run()
 	assert_int(RunSession.current.act).is_equal(1)
 	assert_str(RunSession.current.pending).is_equal(RunState.PENDING_SUBCLASS)
-	assert_array(RunSession.current.offer).is_equal(["assassin"])
+	assert_array(RunSession.current.offer).is_equal(["assassin", "thief"])  # SC3d
 
 
 func _arena() -> Main:

@@ -73,7 +73,7 @@ func _cast(id: String) -> float:
 
 func test_the_shipped_subclass_is_valid_and_wired() -> void:
 	assert_array(SubclassDatabase.problems()).is_empty()
-	assert_array(SubclassDatabase.ids()).is_equal(["assassin", "battlemage"])  # SC3b: the Assassin ships too
+	assert_array(SubclassDatabase.ids()).is_equal(["assassin", "battlemage", "thief"])  # SC3b/d: the Assassin and the Thief ship too
 	var sub: Dictionary = SubclassDatabase.get_subclass("battlemage")
 	assert_str(String(sub["side"])).is_equal("class")
 	assert_str(String(sub["parent"])).is_equal("wizard")
@@ -399,10 +399,10 @@ func test_the_rogue_is_never_offered_battlemage_content() -> void:
 		var relic: Dictionary = entry
 		if String(relic["id"]) == "hands_on_approach":
 			assert_str(String(relic["pool"])).is_equal("wizard")
-	# The Rogue's pick offers no Battlemage: options come from the parent matching the character's class pool. SC3b: it offers the Assassin (the Rogue's own).
+	# The Rogue's pick offers no Battlemage: options come from the parent matching the character's class pool. SC3b/d: it offers the Assassin and the Thief (the Rogue's own).
 	var rogue: RunState = RunState.new_run(5, ["a"] as Array[String], 3, "rogue")
 	rogue.act = 1
-	assert_array(SubclassPick.options_for(rogue)).is_equal(["assassin"])
+	assert_array(SubclassPick.options_for(rogue)).is_equal(["assassin", "thief"])
 	var wizard: RunState = RunState.new_run(5, ["a"] as Array[String], 3, "wizard")
 	wizard.act = 1
 	assert_array(SubclassPick.options_for(wizard)).is_equal(["battlemage"])  # the Wizard's act 1 pick offers it alone (skip allowed)

@@ -111,6 +111,7 @@ func begin(main: Main) -> void:
 	_ctx = RunChoices.shipped_context(SubclassStart.pools_for(_state, player.owned_pools))  # SC1a: a held subclass opens its pool
 	_setup_relics(main)
 	_setup_passives(main)
+	_ctx["stat_modifiers"] = player.stat_modifiers  # SC3d: the map hover pays what won_pay pays
 	_apply_run_mods()
 	player.player_died.connect(_on_player_died, CONNECT_ONE_SHOT)
 	var room: Dictionary = current_room()

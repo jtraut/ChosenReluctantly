@@ -1,0 +1,15 @@
+{
+    "id": "thief_expense_fraud",
+    "name": "Expense Fraud",
+    "slot_type": "attack_single",
+    "pool": "rogue_thief",
+    "availability": "reward",
+    "rarity": "rare",
+    "cooldown_modifier": 0.2,
+    "keywords": ["Payoff"],
+    "flavor_text": "Itemized. Mostly fiction.",
+    "effects": [
+        { "template": "cone", "params": { "damage": 9, "damage_type": "physical", "range": 1.8, "half_angle_degrees": 45, "knockback_strength": 1.5 } },
+        { "template": "cone", "params": { "damage": 9, "damage_type": "physical", "range": 1.8, "half_angle_degrees": 45 }, "condition": { "type": "cast_within", "slot_type": "utility", "seconds": 2.0 } }
+    ]
+}

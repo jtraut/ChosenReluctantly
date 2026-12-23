@@ -208,6 +208,8 @@ var _damage_by_run: Array[Dictionary] = []
 var _policy_rng := RandomNumberGenerator.new()
 ## SC1b: the subclass pick's own seeded draw (a new stream: no other stream shifts, and a run with no subclass data never draws from it).
 var _subclass_rng := RandomNumberGenerator.new()
+## SC3d `--sim-subclass=<id>` (wrapper -Subclass): every subclass pick that offers this id takes it ("" = the seeded random draw).
+var _forced_subclass: String = ""
 ## TL2 watch mode (--watch-shots=<dir>, windowed only): null = off, and then nothing below runs, so the headless sim is unchanged.
 var _watch_dir: String = ""
 var _watch: WatchMode = null
@@ -309,6 +311,8 @@ func _ready() -> void:
 			RunSession.selected_character = _sim_class
 		elif arg.begins_with("--sim-passives="):
 			_passives_flag = arg.substr(15)
+		elif arg.begins_with("--sim-subclass="):
+			_forced_subclass = arg.substr(15)
 		elif arg.begins_with("--sim-benefits="):
 			_benefits_flag = arg.substr(15)
 		elif arg.begins_with("--sim-account="):
@@ -399,7 +403,7 @@ func _ready() -> void:
 			get_tree().quit(2)
 			return
 		RunSession.selected_character = preset_class
-	if not _apply_account():
+	if not _apply_account() or not _check_forced_subclass():
 		return
 	var user_args: PackedStringArray = OS.get_cmdline_user_args()
 	if WatchText.is_bare(user_args):
@@ -457,6 +461,19 @@ func _ready() -> void:
 	if _sim_class != "" and not _run_mode:
 		print("note: -Class only applies to whole runs (-Run); the endless arena always plays the Rogue")
 	_run_all.call_deferred()
+
+
+## False (after quitting with exit 2) when -Subclass is refused: not a whole run, an unknown id, or another class's subclass.
+func _check_forced_subclass() -> bool:
+	if _forced_subclass == "":
+		return true
+	var who: String = _sim_class if _sim_class != "" else RunSession.chosen_character()
+	var problem: String = "-Subclass needs -Run (a subclass is picked after an act boss)" if not _run_mode else SubclassTally.forced_problem(_forced_subclass, who)
+	if problem == "":
+		return true
+	push_error("wave sim: " + problem)
+	get_tree().quit(2)
+	return false
 
 
 ## META6a: `--sim-passives=<tree>:<node>+...;<tree>:...`, `--sim-benefits=<id>:<rank>+...` and `--sim-account=early|mid|max` (the wrapper's -Passives, -Benefits, -Account): every run
@@ -1722,7 +1739,9 @@ func _policy_choose(controller: RunController) -> String:
 			for option: Dictionary in options:
 				if String(option["kind"]) == "subclass" and bool(option["enabled"]):
 					picks.append(option)
-			return String(picks[_subclass_rng.randi_range(0, picks.size() - 1)]["id"])
+			# SC3d: the draw happens either way, so a forced pick leaves the stream where the random one would.
+			var drawn: String = String(picks[_subclass_rng.randi_range(0, picks.size() - 1)]["id"])
+			return SubclassTally.forced_choice(picks, _forced_subclass, drawn)
 		RunState.PENDING_NODE:
 			return "node:%d" % _route[state.path.size()]  # the route bot follows its planned route (RouteBot); a new act's path is empty, so its first pick is route[0]
 		RunState.PENDING_MERCHANT, RunState.PENDING_MERCHANT_REMOVE, RunState.PENDING_MERCHANT_SWAP:

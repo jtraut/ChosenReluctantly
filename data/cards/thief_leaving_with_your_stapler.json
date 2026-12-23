@@ -1,0 +1,15 @@
+{
+    "id": "thief_leaving_with_your_stapler",
+    "name": "Leaving With Your Stapler",
+    "slot_type": "movement",
+    "pool": "rogue_thief",
+    "availability": "reward",
+    "rarity": "common",
+    "cooldown_modifier": 0.0,
+    "keywords": [],
+    "flavor_text": "It was never really yours.",
+    "effects": [
+        { "template": "dash", "params": { "distance": 4.5, "speed": 16.0, "pass_through": true } },
+        { "template": "reduce_cooldown", "params": { "slot_type": "utility", "seconds": 1.0 } }
+    ]
+}

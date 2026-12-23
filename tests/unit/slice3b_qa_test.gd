@@ -216,6 +216,10 @@ func test_decisions_balance_table_matches_the_data_files() -> void:
 		"assassin_overprepared": [20.0, 2.0, 10.00],
 		"assassin_group_critique": [14.0, 2.5, 5.60],
 		"assassin_effective_immediately": [22.0, 2.0, 11.00],
+		# SC3d (BUILD_DEPTH 15.8): unconditional damage only
+		"thief_petty_cash": [7.0, 1.0, 7.00],
+		"thief_expense_fraud": [9.0, 1.2, 7.50],
+		"thief_inventory_shrinkage": [13.0, 2.5, 5.20],
 	}
 	var statuses: Dictionary = {}
 	for status_id: String in ["burn", "bleed"]:

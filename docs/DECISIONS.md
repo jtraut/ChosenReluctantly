@@ -3632,3 +3632,9 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **No Thief card grants money.** MER1's economy was tuned without one. [Rejected: money on kill, a new effect type and a balance risk.]
 - **No bot work for dashing through enemies.** SC2e spent three rounds on a bot for one build. The mark is checked by scenario and by the playtester. [Rejected: a dash-through rule in SC3.]
 - All card and passive numbers in BUILD_DEPTH §15.7-§15.8 are [PROPOSED] data defaults, apart from D68's crit values.
+
+## 2026-12-23 - SC3a judgment calls (gameplay-dev, logged by game-lead)
+- **A new per-enemy event, `dash_passed_enemy`,** beside `dash_passed_through`. [Rejected: extending the old event, which would fire Chasing Paper once per enemy.]
+- **A status detonation gets the mark's bonus and can crit,** because it lands as a direct card or relic hit. Provisional: SC3b measures the biggest hit before it ships. [Rejected for now: excluding detonations.]
+- **The card's mark lands as the dash sweeps each enemy; the relic's lands when the dash ends.** A dash that deals damage hits before its own mark. [Rejected: marking before the dash's own damage.]
+- **"The player's direct hits" is read from the hit's origin string** (card, relic, light, heavy). [Rejected: checking the source node.]

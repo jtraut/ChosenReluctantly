@@ -204,3 +204,62 @@ func test_skipping_an_offer_with_a_stolen_card_costs_one_reject_and_adds_nothing
 	assert_bool(bool(RunChoices.apply(state, "skip", ctx)["ok"])).is_true()
 	assert_int(state.rejects_remaining).is_equal(2)
 	assert_array(state.deck).is_equal(deck)
+
+
+func test_picking_the_subclass_then_reaching_act_2_steals() -> void:
+	var ctx: Dictionary = _ctx()
+	var state: RunState = RunState.new_run(11, CharacterDatabase.starting_deck("rogue"), 3)
+	state.character_id = "rogue"
+	state.pending = RunState.PENDING_SUBCLASS
+	state.offer = ["t_thief"] as Array[String]
+	assert_bool(bool(SubclassPick.apply(state, SubclassPick.OPTION_PREFIX + "t_thief", ctx)["ok"])).is_true()
+	assert_dict(SubclassStart.steal_of(state)).is_equal({"pools": ["wizard"], "slots": 1})
+	state.act = 2
+	state.room_index = 1
+	RunChoices.open_for_room(state, "combat", false, ctx)
+	assert_str(String(_card(state.offer[2])["pool"])).is_equal("wizard")
+
+
+## A stolen card moves the status lean and `requires` only through the statuses it really applies (printed), and is counted like any card.
+func test_a_stolen_card_counts_like_any_card_in_lean_requires_and_owned_counts() -> void:
+	var ctx: Dictionary = _ctx()
+	var starter: Array = CharacterDatabase.starting_deck("rogue")
+	var base_cards: Array[Dictionary] = []
+	for card_id: String in starter:
+		base_cards.append(_card(card_id))
+	var base_candidates: Array[String] = RewardOffer.candidate_ids(ctx["cards"], ctx["pools"], base_cards, ctx["pool_defs"])
+	for card: Dictionary in CardDatabase.all_cards():
+		if String(card["pool"]) != "wizard":
+			continue
+		var id: String = String(card["id"])
+		var with_card: Array[Dictionary] = base_cards.duplicate()
+		with_card.append(card)
+		var unlocked: Array = RewardOffer.candidate_ids(ctx["cards"], ctx["pools"], with_card, ctx["pool_defs"]).filter(func(c: String) -> bool: return not base_candidates.has(c))
+		var shared: Array = []
+		for status_id: String in RewardOffer.status_counts([card] as Array[Dictionary]):
+			for other: String in base_candidates:
+				if CardSummary.status_ids(_card(other)).has(status_id) and not shared.has(status_id):
+					shared.append(status_id)
+		if not unlocked.is_empty() or not shared.is_empty():
+			print("SC3c qa: %s leans the Rogue's offers toward %s, unlocks %s" % [id, shared, unlocked])
+
+		var state: RunState = _thief(5, 2, 1)
+		state.deck.append(id)
+		RunChoices.open_for_room(state, "combat", false, ctx)
+		assert_int(state.offer.size()).is_equal(3)
+		var model: Dictionary = RunChoices.model(state, ctx, "combat")
+		assert_int(int((model["owned"] as Dictionary)[id])).is_equal(1)
+		assert_int((model["options"] as Array).size()).is_equal(4)
+
+
+func test_the_act_summary_of_a_run_holding_a_stolen_card_builds() -> void:
+	RunSession.map_override = 1
+	RunSession.start_subclasses = ["t_thief"]
+	var state: RunState = RunSession.begin_new_run(31, "rogue")
+	state.jump_to_room(1)
+	state.deck.append("wizard_footnotes")
+	var main: Main = await _spawn_run()
+	var summary: Dictionary = main.run_controller.act_summary()
+	assert_int(int(summary["gold"])).is_equal(state.gold)
+	assert_array(main.player.card_slots.owned_card_ids()).contains(["wizard_footnotes"])
+	assert_int(main.run_controller.state().deck.count("wizard_footnotes")).is_equal(1)

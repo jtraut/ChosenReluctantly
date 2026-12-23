@@ -92,6 +92,44 @@ func _ready() -> void:
 			for i in range(3):
 				main.hud.status_readout._on_fired("card:wizard_spiteful_ward", 0, "player_damaged")
 			await _wait(0.05)
+		"sc3e_marks", "sc3e_boss":
+			# SC3e: the mark's icons and outline. A frozen pack (marks alone, both, beside Bleed, Burn and stun, and one without a mark), a crit on a marked
+			# target, and (sc3e_boss) the final boss with both marks, Bleed and a crit.
+			var chasers: Array[Enemy] = []
+			var offsets: Array[Vector3] = [Vector3(-6.5, 0, -1), Vector3(-4.0, 0, -1), Vector3(-1.6, 0, -1), Vector3(1.6, 0, -1), Vector3(4.0, 0, -1), Vector3(6.5, 0, -1),
+				Vector3(-0.8, 0, 3.0), Vector3(0.4, 0, 3.4), Vector3(1.6, 0, 3.0), Vector3(2.8, 0, 3.4)]
+			for offset: Vector3 in offsets:
+				var chaser: Enemy = (load("res://scenes/enemies/MeleeChaser.tscn") as PackedScene).instantiate()
+				chaser.position = main.player.global_position + offset
+				main.add_child(chaser)
+				chaser.set_physics_process(false)
+				chaser.health.max_health = 3000.0
+				chaser.health.current_health = 3000.0
+				chasers.append(chaser)
+			var targets: Array = [["marked"], ["noted"], ["marked", "noted", "bleed", "bleed", "bleed"], ["marked", "burn"], ["marked", "noted", "stun"], ["bleed", "bleed", "burn"],
+				["marked"], ["marked", "noted"], ["marked"], ["noted"]]
+			var boss: Boss = null
+			if mode == "sc3e_boss":
+				boss = (load(BOSS_PATH) as PackedScene).instantiate()
+				boss.position = main.player.global_position + Vector3(0.0, 0.0, -6.5)
+				boss.target = main.player
+				boss.spawn_index = 0
+				main.add_child(boss)
+			await _wait(1.0)
+			if boss != null:
+				boss.set_physics_process(false)
+				for id: String in ["marked", "noted", "bleed", "bleed"]:
+					boss.status_manager.apply_status(id, StatusDatabase.get_status(id), 8.0, main.player)
+			for i in range(chasers.size()):
+				for id: String in (targets[i] as Array):
+					chasers[i].status_manager.apply_status(id, StatusDatabase.get_status(id), 8.0, main.player)
+			await _wait(0.9)
+			main.player.stat_modifiers.add_modifier("crit_chance", "capture_crit", "additive", 1.0)
+			for i: int in [2, 7]:
+				chasers[i].health.take_damage(12.0, "physical", Vector3.ZERO, main.player, Health.KIND_HIT, "card:assassin_pointed_feedback")
+			if boss != null:
+				boss.health.take_damage(20.0, "physical", Vector3.ZERO, main.player, Health.KIND_HIT, "card:assassin_pointed_feedback")
+			await _wait(0.15)
 		"stagger":
 			var boss: Boss = (load(BOSS_PATH) as PackedScene).instantiate()
 			boss.position = main.player.global_position + Vector3(0.0, 0.0, -9.0)

@@ -415,6 +415,7 @@ func _attach_stack_label(boss: Boss) -> void:
 	label.name = "StatusStackLabel"
 	boss.add_child(label)
 	label.setup(boss.status_manager, TemplateVfx.body_top(boss) + float(UiConfig.status_stacks()["boss_gap"]))
+	StatusMarkCue.attach(boss, boss.status_manager)
 
 
 ## The armor and resistance line plus the armor pip, from the boss's live health (called on bind and on layout).

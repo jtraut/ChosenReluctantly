@@ -48,12 +48,14 @@
         "display_name": "Marked",
         "effect_type": "damage_taken_up",
         "bonus": 0.25,
+        "mark_cue": { "shape": "reticle", "color": "#c4a1ff", "outline_color": "#8a4dff", "side": "left" },
         "flavor_text": "You have been noticed. That's rarely good."
     },
     "noted": {
         "display_name": "Noted",
         "effect_type": "damage_taken_up",
         "bonus": 0.15,
+        "mark_cue": { "shape": "note", "color": "#c4a1ff", "outline_color": "#8a4dff", "side": "right" },
         "flavor_text": "It's going in your file."
     },
     "charge": {

@@ -287,6 +287,14 @@
         "burst_radius": 1.1,
         "boss_gap": 0.5
     },
+    "mark_cue": {
+        "icon_size": 0.6,
+        "large_scale": 1.6,
+        "gap": 0.08,
+        "boss_height": 0.75,
+        "outline_width": 0.09,
+        "render_priority": 9
+    },
     "popups": {
         "immune_text": "IMMUNE",
         "immune_color": "#cfd8dc",

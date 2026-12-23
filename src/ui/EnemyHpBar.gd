@@ -155,6 +155,7 @@ func _add_stack_label_deferred() -> void:
 	label.name = "StatusStackLabel"
 	host.add_child(label)
 	label.setup(_status)
+	StatusMarkCue.attach(host as Node3D, _status)
 
 
 func _initialize() -> void:

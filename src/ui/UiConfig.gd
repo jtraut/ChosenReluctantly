@@ -564,6 +564,35 @@ static func validate_melee_cue(block: Dictionary) -> Array[String]:
 			problems.append("%s must be <= 1" % key)
 	return problems
 
+## SC3e: the mark over an enemy (StatusMarkCue). World metres; `boss_height` is a fraction of a bar-less body's height.
+const DEFAULT_MARK_CUE: Dictionary = {
+	"icon_size": 0.6,
+	"large_scale": 1.6,
+	"gap": 0.08,
+	"boss_height": 0.75,
+	"outline_width": 0.09,
+	"render_priority": 9,
+}
+
+
+static func mark_cue() -> Dictionary:
+	var merged := merge_with_defaults(DEFAULT_MARK_CUE, _table.get_entry("mark_cue"))
+	var problems := validate_mark_cue(merged)
+	if problems.is_empty():
+		return merged
+	push_error("data/ui.json mark_cue invalid: " + "; ".join(problems))
+	return DEFAULT_MARK_CUE.duplicate()
+
+
+static func validate_mark_cue(block: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	for key: String in DEFAULT_MARK_CUE:
+		var value: Variant = block.get(key)
+		if (typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT) or float(value) <= 0.0:
+			problems.append("%s must be a number above 0" % key)
+	return problems
+
+
 static func status_stacks() -> Dictionary:
 	var merged := merge_with_defaults(DEFAULT_STATUS_STACKS, _table.get_entry("status_stacks"))
 	var problems := validate_status_stacks(merged)

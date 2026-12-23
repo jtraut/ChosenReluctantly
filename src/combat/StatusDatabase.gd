@@ -33,6 +33,10 @@ const STARS_RULES: Dictionary = {
 	"orbit_hz": [0.0, 10.0, false],
 }
 
+## SC3e: the optional display block "mark_cue" (read by StatusMarkCue only, never by combat).
+const MARK_SHAPES: Array[String] = ["reticle", "note"]
+const MARK_SIDES: Array[String] = ["left", "right"]
+
 ## Per effect_type required numbers. field -> [min, max, min_inclusive].
 const NUMBER_RULES_BY_TYPE: Dictionary = {
 	"damage_over_time": {
@@ -109,6 +113,8 @@ static func validate_entry(entry: Dictionary) -> Array[String]:
 		errors.append_array(_validate_stun(entry))
 	if entry.has("visual"):
 		errors.append_array(_validate_visual(entry["visual"]))
+	if entry.has("mark_cue"):
+		errors.append_array(_validate_mark_cue(entry["mark_cue"]))
 	if entry.has("stacking"):
 		errors.append_array(_validate_stacking(entry["stacking"], type_ok and STACKABLE_TYPES.has(String(effect_type))))
 	return errors
@@ -138,6 +144,22 @@ static func _validate_stacking(stacking: Variant, stackable: bool) -> Array[Stri
 		var value: Variant = block.get(field)
 		if (typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT) or float(value) != floorf(float(value)) or float(value) < 1.0 or float(value) > float(MAX_STACKS):
 			errors.append("'stacking.%s' must be a whole number from 1 to %d" % [field, MAX_STACKS])
+	return errors
+
+
+static func _validate_mark_cue(cue: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if typeof(cue) != TYPE_DICTIONARY:
+		errors.append("'mark_cue' must be an object")
+		return errors
+	var block: Dictionary = cue
+	if not MARK_SHAPES.has(String(block.get("shape", ""))):
+		errors.append("'mark_cue.shape' must be one of %s" % str(MARK_SHAPES))
+	if not MARK_SIDES.has(String(block.get("side", ""))):
+		errors.append("'mark_cue.side' must be one of %s" % str(MARK_SIDES))
+	for key: String in ["color", "outline_color"]:
+		if not Color.html_is_valid(String(block.get(key, ""))):
+			errors.append("'mark_cue.%s' must be a hex color" % key)
 	return errors
 
 

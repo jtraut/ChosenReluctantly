@@ -264,6 +264,8 @@ func _on_status_changed(_status_id: String) -> void:
 
 
 func _status_color(def: Dictionary) -> Color:
+	if def.get("mark_cue") is Dictionary:
+		return Color.html(String((def["mark_cue"] as Dictionary)["color"]))
 	var visual: Variant = def.get("visual")
 	if visual is Dictionary and (visual as Dictionary).has("color"):
 		return Color.html(String((visual as Dictionary)["color"])).lerp(Color.WHITE, 0.35)

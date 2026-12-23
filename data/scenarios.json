@@ -1329,7 +1329,7 @@
         "groups": [ { "scene": "res://scenes/enemies/MeleeChaser.tscn", "count": 4 } ]
     },
     "sc3b_assassin_ambush": {
-        "_note": "SC3b capture: Right Behind You dashes (t=1.0) through 3 melee enemies and a mini-boss, marking them (Noted, Thanks is held, so they are Noted too); Group Critique (t=1.8) then hits them for the marked bonus. The mark has no icon or outline until SC3e.",
+        "_note": "SC3b capture: Right Behind You dashes (t=1.0) through 3 melee enemies and a mini-boss, marking them (Noted, Thanks is held, so they are Noted too); Group Critique (t=1.8) then hits them for the marked bonus. SC3e: each marked enemy shows its icons beside the bar and a violet outline.",
         "disable_spawner": true,
         "freeze_aim": true,
         "player_max_health": 9999,

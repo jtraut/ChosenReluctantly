@@ -184,13 +184,19 @@ func test_a_pass_through_dash_ending_on_a_boss_never_puts_the_player_under_the_f
 			EffectTemplates.execute("dash", {"distance": 4.0, "speed": 16.0, "pass_through": true}, context)
 			var low: float = main.player.global_position.y
 			var high: float = low
+			var closest: float = INF
 			for i in range(330):  # past the dash and the 3 s restore cap
 				await get_tree().physics_frame
 				low = minf(low, main.player.global_position.y)
 				high = maxf(high, main.player.global_position.y)
+				var gap: Vector3 = main.player.global_position - boss.global_position
+				closest = minf(closest, Vector2(gap.x, gap.z).length())
 			var label: String = "%s live=%s y %.3f..%.3f (rest %.3f)" % [path.get_file(), boss_is_live, low, high, rest_y]
 			assert_float(low).override_failure_message(label).is_greater(rest_y - 0.1)
 			assert_float(high).override_failure_message(label).is_less(rest_y + 0.5)
+			# control: the bodies really overlapped, and the player is out of the body afterwards
+			assert_float(closest).override_failure_message(label + " closest %.3f" % closest).is_less(Player.PLAYER_BODY_RADIUS + float(boss.get("body_radius")))
+			assert_bool(Enemy.any_body_overlaps(main.player.global_position, Player.PLAYER_BODY_RADIUS - 0.1)).override_failure_message(label + " still inside the boss").is_false()
 			main.free()
 
 

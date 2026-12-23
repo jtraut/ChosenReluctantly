@@ -3664,3 +3664,10 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 ## 2026-12-23 - SC3d qa triage (game-lead; qa 61a03cd)
 - **Corrects "SC3d triage": Hostile Acquisition can't be the only Utility card.** `DeckRules` needs at least 3 different cards per slot, so the near-permanent uptime described there isn't reachable that way. Its cooldown is still 5.1 s, less with Petty Cash and the Stapler, so SC3f measures uptime in real decks. [Rejected: dropping the measurement.]
 - **Accepted as built:** a curse cast from the Utility slot doesn't turn on the Thief's payoffs (the existing DF1-A rule), and event money isn't raised by 25% (SC3c's acceptance).
+
+## 2026-12-23 - SC3e judgment calls (ux-designer, accepted by game-lead after viewing four captures)
+- **One violet outline for both marks; the icon says which** (reticle for Marked, folded sheet for Noted). [Rejected: two outline colours.]
+- **Icons sit under the HP bar on ordinary enemies and flank the body on bosses.** On a marked and stunned enemy they partly cover the stun stars; the playtester judges that in SC3f. [Rejected: above the bar, where damage numbers hid them; at its ends, where they read as the next enemy's.]
+- **"Stolen from Wizard" is always shown on the card.** [Rejected: a tooltip.]
+- **Every pass-through dash now says "through enemies",** not only the Stapler. [Rejected: changing one card.]
+- **The empty band above the subclass pick stays,** since it's kept for the HP bar and attack meters. [Rejected: centring the panel over them.]

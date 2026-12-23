@@ -3621,3 +3621,14 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **A hit fully absorbed by energy shield still fires `damaged`** (knockback, flash, the `player_damaged` relay that the Rogue melee-stun tree trigger reads). It skips `health_changed`, `damage_dealt` and the relay's `notify_hit`, because no HP moved. This follows STATS.md §4, where only an evade suppresses on-hit effects. Rejected: treating a full ES absorb like an evade, which would make ES a second evasion.
 - **An all-evaded boss attack is a whiff:** no shake, no hit-stop, no `attack_landed(true)`. A charge spends its one hit on the evade, so it isn't re-rolled every tick. Rejected: re-rolling evade per charge tick, which would quietly scale evade with charge length.
 - **`player_armor_reduction_cap` is optional in `data/armor.json` validation and falls back to the enemy cap**, so older fixtures load. Rejected: making the key required, which would break existing test dictionaries for no gain.
+
+## 2026-12-23 - SC3 brief (game-lead)
+- **SC3 is six sittings, not one.** §15.6 sketched one gameplay-dev sitting, but the mark, relic gating, the steal slot and 12 cards don't fit the session cap. [Rejected: Assassin and Thief as separate slices with their own tags, which would put a throwaway one-option Rogue pick in front of the director.]
+- **The mark is two non-stacking statuses, one for the card (+25%) and one for the relic (+15%), which add.** [Rejected: one status with stacks, because recasting the card alone would reach the cap and make the relic pointless.]
+- **The mark boosts all the player's direct hits, but not status or zone ticks.** GDD §6 says marked enemies "take extra damage", and D64's identity is "then burst it". Leaving ticks out also keeps it off the Bleed Rogue the director already finds easy. [Rejected: card hits only, which is narrower than the GDD text; and ticks too.]
+- **The ambush relic is offered only to a run holding the Assassin.** D64 calls it Assassin content. [Rejected: a Rogue-wide relic, which would shift every Rogue's relic draws from act 1.]
+- **Walk Through Everyone doesn't mark.** D64 says "dashes through", and that card is a timed pass-through buff. [Rejected: marking everyone touched for 2.5 s.]
+- **The Thief's steal slot draws from the other class's base pool, in normal card rewards only.** [Rejected: the merchant and boss offers too, which can widen later as data.]
+- **No Thief card grants money.** MER1's economy was tuned without one. [Rejected: money on kill, a new effect type and a balance risk.]
+- **No bot work for dashing through enemies.** SC2e spent three rounds on a bot for one build. The mark is checked by scenario and by the playtester. [Rejected: a dash-through rule in SC3.]
+- All card and passive numbers in BUILD_DEPTH §15.7-§15.8 are [PROPOSED] data defaults, apart from D68's crit values.

@@ -1074,10 +1074,56 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
 
   It ships with **no subclass data**, so nothing in a run changes and all hashes hold. A test fixture subclass proves the path. Then **SC1b (ux-designer):** the real pick screen.
 - **SC2, Battlemage:** W-D's split. (1) the bot's close-range mode and its gate, no content; (2) the attack-override relic hook and the "Hazard pay" passive; (3) cards and data; (4) one tuning sitting. Starts after D61 confirms the Wizard's interim answer.
-- **SC3's Assassin ambush kit (D64 = A, 2026-12-09):** one card and one relic that stack. Enemies a Movement-card dash passes through are marked and take extra damage for a few seconds. New code: nothing detects the enemies a dash passed through today (the built triggers are `dash_ended`, `hit_landed` and the others above), so it needs a pass-through hook plus a "marked" status or modifier: small to medium. Bot cost: medium; the bots don't dash through enemies on purpose, so SIM1 won't measure the kit unless SC3 gives the bot a dash-through rule or the qa check uses a scenario. The Assassin passive (isolated or crits) waits on STAT0 (GDD §8, D63).
+- **SC3's Assassin ambush kit (D64 = A, 2026-12-09):** one card and one relic that stack. Enemies a Movement-card dash passes through are marked and take extra damage for a few seconds. New code (corrected 2026-12-23): `dash_passed_through` exists since BD3b but carries only a count, so the relic needs a per-enemy target; a dash card can already apply a status to the enemies it passes (Excuse Me). Plus the mark's effect type: small to medium. Design: 15.7. Bot cost: medium; the bots don't dash through enemies on purpose, so SIM1 won't measure the kit unless SC3 gives the bot a dash-through rule or the qa check uses a scenario. The Assassin passive (isolated or crits) waits on STAT0 (GDD §8, D63).
 - **SC3 Rogue subclasses** and **SC4 Fire subclasses:** one gameplay-dev sitting each for data plus small hooks (the money stat and cross-pool slot; cheat-death), then qa with SIM1 at 72 runs, smoke, docs. After D61.
 - **Elementalist and the Water subclasses:** with Water.
 - **D61 and D62 answered 2026-12-07,** so SC2-SC4 are unblocked after SC1. SC1 and the `--run-seed` shuffle micro-sitting can both chain.
+
+### 15.7 Assassin (Rogue; D61, D64 = A, D68 = B) [PROPOSED numbers, game-lead 2026-12-23]
+
+**Passive (decided, D68 = B):** `crit_chance` +0.15 and `crit_mult` +0.5 (150% -> 200%), card hits only. Rule text: "Your cards have +15% crit chance, and crits deal 200%."
+
+**The mark.** A new status effect type, `damage_taken_up`: the holder takes `bonus` more damage from the player's direct hits (cards, attacks and relic hits; not status or zone ticks).
+- It applies before the crit roll, so the two multiply (STATS.md §7).
+- There are two statuses of this type, one per source: `marked` (the card, +25%, 4 s) and `noted` (the relic, +15%, 4 s). Neither stacks with itself; a re-apply refreshes it. Held together they add up to +40%. So "one card and one relic that stack" (D64) holds, and recasting the card can't stand in for the relic.
+- "Dash through" means a Movement card's `dash` with `pass_through`. Walk Through Everyone (a `pass_through` buff, no dash) and the Space dodge don't mark.
+
+**Relic, "Exit Interview"** (pool `rogue_assassin`, tier 2; elite, relic room, merchant): enemies that any Movement-card dash passes through are Noted for 4 s. Only a run holding the Assassin is offered it.
+
+**Cards** (pool `rogue_assassin`, all `reward`, physical, cone range 1.8 m unless said; names are placeholders):
+
+| Card | Slot | Rarity | Cooldown modifier | Effect |
+|---|---|---|---|---|
+| Right Behind You (the ambush card) | movement | common | +1.0 | Dash 4.0 m at speed 16, passing through, hit radius 0.9: enemies passed through are Marked for 4 s. No damage. |
+| Pointed Feedback | attack_single | common | 0.0 | Cone 9; +4 if the target is Marked. |
+| Lucky Guess | utility | common | 0.0 | `crit_chance` +0.15 for 6 s, `refresh: true`. |
+| Overprepared | attack_single | rare | +1.0 | Cone 20, half angle 30 degrees, range 2.0 m, knockback 3. One big hit, so a crit is worth waiting for. |
+| Group Critique | attack_aoe | rare | 0.0 | AoE 14 in 2.5 m; +6 to Marked targets. |
+| Effective Immediately | attack_single | legendary | +1.0 | Cone 22, range 2.0 m; +14 if the target is Marked. |
+
+"If Marked" reads `marked` only, so the ambush card matters even with the relic.
+
+### 15.8 Thief (Rogue; D61) [PROPOSED numbers, game-lead 2026-12-23]
+
+**Passive (15.3's sketch):** `money_mult` +0.25 on money from won fights, and `slot_cooldown.utility` -15%. Rule text: "Fights pay 25% more. Utility slot (F) cooldown -15%. One card in each reward is stolen from another class."
+
+**The steal slot.** A subclass data field, `steal`: `{ "pools": ["wizard"], "slots": 1 }`.
+- In a normal card reward, the last slot draws from the listed pools instead of the run's own.
+- It never draws from another class's subclass pool. It doesn't apply to the mini-boss offer, the pick-time offer or the merchant.
+- It uses the same rarity row and `requires` checks. If nothing is eligible, the slot falls back to a normal draw.
+
+**Cards** (pool `rogue_thief`, all `reward`, physical). The identity is tempo: Utility casts feed the attack slots, and attacks feed Utility.
+
+| Card | Slot | Rarity | Cooldown modifier | Effect |
+|---|---|---|---|---|
+| Petty Cash | attack_single | common | 0.0 | Cone 7, range 1.8 m; takes 0.5 s off the Utility cooldown. |
+| Sticky Fingers | utility | common | 0.0 | `move_speed` +15% and `slot_cooldown.attack_aoe` -0.8 s for 5 s, `refresh: true`. |
+| Leaving With Your Stapler | movement | common | 0.0 | Dash 4.5 m at speed 16, passing through; takes 1.0 s off the Utility cooldown. |
+| Expense Fraud | attack_single | rare | +0.2 | Cone 9, range 1.8 m; +9 if a Utility card was cast within 2 s. |
+| Inventory Shrinkage | attack_aoe | rare | 0.0 | AoE 13 in 2.5 m; +7 if a Utility card was cast within 2 s. |
+| Hostile Acquisition | utility | legendary | +2.0 | `damage_mult` +25% for 5 s (`refresh: true`); takes 60 s off the Attack and Area cooldowns (both ready at once). |
+
+No card prints money in this cut: MER1's economy was tuned without it, and a money-per-kill card needs a new effect type.
 
 ## Decided in this doc (game-lead defaults, logged in DECISIONS "2026-11-02 - BD0")
 

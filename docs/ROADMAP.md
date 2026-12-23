@@ -2539,6 +2539,38 @@ Five sittings, run in order, each smaller than MAP3b's. SC2a-SC2c ship engine wo
   - **If it runs long:** stop after 1, 2, 3, 5 and 8, commit, and put ES (4), the evade nit (6) and StatSheet (7) under `Remaining:` for a second sitting.
   - **Then:** qa, which also runs the full suite and so covers df88afd's deferred run (DECISIONS 2026-12-22). No playtest, since nothing is visible. The docs pass waits for SC3 or the next player-visible close, unless STAT1b moves a sim row.
 
+### SC3, the Rogue subclasses: Assassin and Thief (game-lead brief 2026-12-23; BUILD_DEPTH §15.1, §15.7, §15.8; STATS.md §7; GDD §5, §6; D61, D64 = A, D68 = B)
+
+Six sittings, run in order, all `safe to chain` (new content; nothing here tunes a slice the director hasn't played). Engine first, then content, then ux, then one measurement of the finished pair.
+- **No tag and no SIM baseline between SC3b and SC3d.** With only the Assassin shipped, the Rogue's class side is a lone option with a skip, so those rows are throwaway.
+- **Hashes:** the 30 s (3172486861), 90 s (916264160) and `-Plan` (2427461800) hashes hold through all of SC3, since they never reach an act boss. SC3a and SC3c also hold the bot-sim hash (3476063471) and every SIM row. SC3b and SC3d report the bot-sim hash either way. Three-act Rogue rows move from SC3b on, by design. Wizard rows stay byte-identical throughout: if one moves, class gating leaks, and that's a defect.
+
+- [ ] **SC3a, the mark engine (gameplay-dev, under about 60 tool calls). Fixtures only. `safe to chain`.**
+  - **Goal:** everything the Assassin's data needs, with nothing shipped that uses it.
+  - **Step 0 (report it in the hand-back):** confirm that a dash card with `pass_through`, `hit_radius` and `status_id` applies a status to each enemy passed, **including the final boss and a mini-boss** (body size, hurtbox, status immunity). If a boss can't be marked, fix it here: the kit is about single targets.
+  - **Acceptance:**
+    1. The status effect type `damage_taken_up` with a data `bonus` (validated: above 0, at most 1.0). Several such statuses on one target add up. It multiplies the player's direct hits (cards, light and heavy attacks, relic hits) and not status or zone ticks, before the crit roll, in the one damage function in `Health.gd`. No draw and no cost when the target holds none.
+    2. A trigger can act on **each enemy a Movement-card dash passed through**. Extend `dash_passed_through` or add a per-enemy event (your call, say which). Chasing Paper keeps firing once per dash. An enemy that died during the dash is skipped safely.
+    3. **Relic gating by subclass pool:** a relic whose `pool` is a subclass pool is offered only while the run holds that subclass, on every offer path (elite, relic room, merchant, event, dig, boss, starter drops). Known gap: `RelicOffer.for_run` reads `CharacterDatabase.pools` and not the held pools. Test each path with a fixture.
+    4. The subclass passive accepts `crit_chance` and `crit_mult`, and a buff accepts `crit_chance` with `refresh`. Prove each reaches the crit roll.
+    5. Tests: the mark alone, both marks (+40%), mark x crit, refresh without stacking, ticks not boosted, the boss case, Walk Through Everyone and the dodge not marking.
+    6. All four hashes unchanged, plus a 12-seed `-Run` smoke per class.
+  - **Out of scope:** any shipped card, relic, status or subclass; icons and outline (SC3e); bot dash-through behaviour (none in SC3).
+  - **Files likely:** `src/combat/Health.gd`, `StatusEffectManager.gd`, `StatusDatabase.gd`, `src/player/Player.gd`, `src/core/CombatEvents.gd`, `src/relics/RelicSchema.gd`, `RelicManager.gd`, `RelicOffer.gd`, tests.
+  - **If it runs long:** stop after 1, 2 and 6, commit, and put 3-5 under `Remaining:`.
+  - **Then:** qa. No playtest and no docs pass of its own.
+- [ ] **SC3b, Assassin content (gameplay-dev, under about 60 tool calls). `safe to chain`.**
+  - **Acceptance:** §15.7 as data: `data/subclasses/assassin.json`, its pool, the two statuses, 6 cards, the relic. `CardDamageRule` holds for every damage card. Generated card text reads correctly for the mark, "if Marked" and crit chance. Update the "only Battlemage ships" and "a Rogue is never offered a subclass" guards on purpose. Add a `rogue-assassin` preset deck and a capture scenario that dashes through a pack and a boss, then hits a marked target. Recheck DECISIONS 2026-12-21's "a status detonation may crit" with real numbers (Exsanguinate and Open a Vein at 200%) and report the biggest hit. 12-seed smoke, hashes. Then qa.
+- [ ] **SC3c, the Thief engine (gameplay-dev, under about 60 tool calls). Fixtures only. `safe to chain`.**
+  - **Step 0:** grep for anything that rejects an off-class card in a run: deck rules, save and resume, `RunState.from_dict`, the player's slot setup, the deck screen, the merchant's removal list, sim drafting.
+  - **Acceptance:** `money_mult` applied to a won fight's payout **after** the seeded roll, rounded, so the gold stream doesn't move (not to events or refunds). The `steal` field (§15.8), validated, on its **own** seeded stream, with no extra draw in a run without it. A stolen card can be drafted, cast, saved, resumed and removed. The offer model carries `stolen: true` and the source pool for SC3e. All hashes and SIM rows unchanged. Then qa.
+- [ ] **SC3d, Thief content (gameplay-dev, under about 60 tool calls). `safe to chain`.**
+  - **Acceptance:** §15.8 as data: `data/subclasses/thief.json`, its pool, 6 cards. Guards updated for a two-option Rogue pick. The `RunChoices.gd:233` one-liner (`subclass_id` from the held pick, not the pool). A `rogue-thief` preset deck. A way to force a subclass in the wave sim, if there isn't one, for SC3f. 12-seed smoke for each. Then qa.
+- [ ] **SC3e, readability (ux-designer, under about 60 tool calls). `safe to chain`.**
+  - **Acceptance:** the mark reads at a glance in a crowd and on a boss: an icon over the enemy plus a tinted outline (STATS.md §7), distinct from Bleed, Burn and stun. Crit numbers stay readable beside it. A stolen card is labelled in the reward offer. The two-option pick at 1152x648 reaches about 11 px (8.9 today; DECISIONS "SC2d qa triage"), and the other SC2d nits in STATE. Captures at 1152x648 and 1366x768. Then qa.
+- [ ] **SC3f, measure and close (gameplay-dev measures, then qa, playtester, tech-writer). `safe to chain`.**
+  - **Acceptance:** SIM1 at 72 runs for the Rogue, three ways: the random pick, Assassin forced, Thief forced. Plus the pick tally, relic medians, leftover money (Thief) and the Wizard rows proven identical. The gates are §11.4's (human Rogue ceiling 42, was 38; off floor 62, was 63). **A trip is reported and goes to the director, not tuned** (§15.1 rule 11). The bots don't dash through enemies on purpose, so the report says that the rows measure the crit passive and the cards, not the ambush kit. Then qa with a full suite run, a playtester smoke of both subclasses, the docs pass (which also closes STAT1b), and the tag `playtest-YYYY-MM-DD-SC3`.
+
 - [ ] **SIM2, decision-skill bots** (director 2026-11-17, GDD §12 "Automated QA"; DECISIONS "SIM2 defaults"). Schedule it with Milestone 4's balance sim, after subclasses and the passive tree give enough build depth for the gap to mean something. It can be pulled earlier if BD3b's depth is already enough.
   - **"winging it" profile:** uniform random over every out-of-combat choice: card rewards (including skip), relic offers and give-ups, merchant buys, events, rests, removals, and the `random` route. It reuses `RouteBot._random` and the seeded policy RNG.
   - **"formulated" profile:**

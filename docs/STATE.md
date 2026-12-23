@@ -9,11 +9,11 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: game-lead briefs SC3** (ROADMAP; the Assassin uses crit, D68 = B; GDD §6, BUILD_DEPTH §15). Fold in the STAT1b `Projectile._apply_status` gap only if SC3 grants evade.
-2. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
+1. **Next: gameplay-dev builds SC3a** (the mark engine, fixtures only; ROADMAP "SC3, the Rogue subclasses", brief 2026-12-23; design BUILD_DEPTH §15.7-§15.8). Then qa, then SC3b -> SC3c -> SC3d -> SC3e (ux) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** game-lead (SC3 brief), then gameplay-dev. Nothing waits on the director.
+**Next role:** gameplay-dev (SC3a). Nothing waits on the director.
 
 ## Current baselines
 - **Suite after STAT1b (qa b7dd810): 3604 in 284, 0 failures, one full run.**
@@ -46,7 +46,7 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 
 ## Known issues
 - **STAT1b gap (461570e):** `Projectile._apply_status` still applies a status after an evaded projectile hit. Latent: no shipped enemy attack carries a status. Fix in ENM1, before any enemy projectile applies a status.
-- **STAT1a qa nits (047d8d1):** evaded boss hits still fire screen shake, hit-stop and `attack_landed(true)` (`Boss._charge_sweep` and the other attack paths). Fix that before SC3 or gear grants evade. A heavy crit adds no extra hit-stop (0.06 s already beats 0.05 s). `StatSheet.for_player` has no class bases (`max_hp`, `dodge_charges`, `move_speed`), and its doc comment is wrong (STAT2). A bad `stats.json` leaves every stat uncapped after one error. `move_speed` is uncapped because shipped content reaches +45% (MD1).
+- **STAT1a qa nits (047d8d1):** (the evaded-boss-hit feel nit was fixed in 461570e.) A heavy crit adds no extra hit-stop (0.06 s already beats 0.05 s). `StatSheet.for_player` has no class bases (`max_hp`, `dodge_charges`, `move_speed`), and its doc comment is wrong (STAT2). A bad `stats.json` leaves every stat uncapped after one error. `move_speed` is uncapped because shipped content reaches +45% (MD1).
 - **SC2d3 qa nits (c087fbb):** `t_decks_qa` builds its allowed pools with the production helper it guards (read `parent` from data instead); the reach suffix repeats on conditional parts (wordy). Next gameplay-dev sitting that touches CardSummary.
 - **SC2 smoke (738831a), for the director's Battlemage play:** Closing Ward's nova disc is large and bright, and stacked numbers and tags hide the fight in a crowd; the boss HUD and card slots show through the pick and offer dim; Hands-On Approach shows as a bare "HA" tile. Not seen: the "at least N enemies within R m" wording live, Hazard pay felt.
 - **SC2d qa nits (418ecc8), for the first ux sitting after SC3 ships a second subclass:** two-option pick peek 8.9 px at 1152x648 (target ~11; DECISIONS "SC2d qa triage"); new `run_ui` keys not in `DEFAULT_RUN_UI`/schema; pick panel sits low with an empty band above (playtester to judge). Offer model derives `subclass_id` from the pool (`RunChoices.gd:233`; gameplay-dev one-liner). Not verified: a real gamepad A press.
@@ -96,7 +96,7 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72 asked (SC2e2 miss). Next free: D73. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 asked (SC2 close). Next eyes number: 78.
+**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72-D73 answered (D73 = D, 2026-12-22). Next free: D74. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 answered 2026-12-22 (keep it). Next eyes number: 78.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 

@@ -410,7 +410,7 @@ func test_the_payoff_window_is_inclusive_at_two_seconds() -> void:
 			CombatEvents.step(float(edge[0]))
 			_use(main, String(row[0]))
 			await _frames()
-			assert_float(before - target.health.current_health).override_failure_message("%s at %s s" % [row[0], edge[0]]).is_equal_approx(float(row[2]) if bool(edge[1]) else float(row[1]), 0.001)
+			assert_float(before - target.health.current_health).override_failure_message("%s at %s s (relay clock %.6f)" % [row[0], edge[0], CombatEvents.now()]).is_equal_approx(float(row[2]) if bool(edge[1]) else float(row[1]), 0.001)
 			CombatEvents.process_mode = Node.PROCESS_MODE_INHERIT
 			main.free()
 

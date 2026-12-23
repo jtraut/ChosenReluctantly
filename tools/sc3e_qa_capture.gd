@@ -1,0 +1,147 @@
+extends Node
+## qa SC3e tool (needs a renderer):
+##   godot --path . res://tools/Sc3eQaCapture.tscn -- --mode=windup|stolen|cost [--size=1152x648] --out=<png>
+## windup: a BossDuelist, a chaser and a shooter, all marked, captured while their attacks are winding up.
+## stolen: a Thief's room reward made of the longest Wizard cards, each tagged.
+## cost: process and frame time of a large frozen wave, unmarked then marked then unmarked again (vsync off).
+
+const WAVE := 60
+
+
+func _ready() -> void:
+	var size := Vector2i(1152, 648)
+	var mode := "windup"
+	var out := "screenshots/sc3e_qa/shot.png"
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--size="):
+			var parts: PackedStringArray = arg.substr(7).split("x")
+			size = Vector2i(parts[0].to_int(), parts[1].to_int())
+		elif arg.begins_with("--mode="):
+			mode = arg.substr(7)
+		elif arg.begins_with("--out="):
+			out = arg.substr(6)
+	var container := SubViewportContainer.new()
+	add_child(container)
+	var sub := SubViewport.new()
+	sub.size = size
+	sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	container.add_child(sub)
+	if mode == "stolen":
+		await _stolen(sub)
+	else:
+		var main: Main = (load("res://scenes/main/Main.tscn") as PackedScene).instantiate()
+		(main.get_node("EnemySpawner") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+		sub.add_child(main)
+		main.player.health.damage_immune = true
+		main.player.attacks.set_auto(&"light", false)
+		main.player.attacks.set_auto(&"heavy", false)
+		if mode == "cost":
+			await _cost(main, sub)
+			get_tree().quit()
+			return
+		await _windup(main)
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out.get_base_dir()))
+	sub.get_texture().get_image().save_png(ProjectSettings.globalize_path(out))
+	print("saved ", out)
+	get_tree().quit()
+
+
+func _spawn(main: Main, scene: String, offset: Vector3) -> Enemy:
+	var enemy: Enemy = (load("res://scenes/enemies/%s.tscn" % scene) as PackedScene).instantiate()
+	enemy.position = main.player.global_position + offset
+	enemy.target = main.player
+	main.add_child(enemy)
+	return enemy
+
+
+func _mark(enemy: Enemy, seconds: float) -> void:
+	for id: String in ["marked", "noted"]:
+		enemy.status_manager.apply_status(id, StatusDatabase.get_status(id), seconds)
+
+
+func _windup(main: Main) -> void:
+	var enemies: Array[Enemy] = [
+		_spawn(main, "BossDuelist", Vector3(0.0, 0.0, -2.2)),
+		_spawn(main, "MeleeChaser", Vector3(-1.4, 0.0, 0.2)),
+		_spawn(main, "RangedShooter", Vector3(5.5, 0.0, 0.0)),
+		_spawn(main, "MeleeChaser", Vector3(1.4, 0.0, 0.2)),
+	]
+	for i: int in range(3):  # the last chaser stays unmarked, for comparison
+		_mark(enemies[i], 30.0)
+	var waited: float = 0.0
+	while waited < 6.0:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+		var boss := enemies[0] as Boss
+		if boss.telegraph_left() > 0.05 and float(enemies[1].get("_telegraph_remaining")) > 0.0:
+			break
+	for enemy: Enemy in enemies:
+		print("telegraph left ", enemy.name, " ", enemy.get("_telegraph_remaining"), " boss=", (enemy as Boss).telegraph_left() if enemy is Boss else -1.0)
+		enemy.set_physics_process(false)
+	await get_tree().create_timer(0.05).timeout
+
+
+func _measure(sub: SubViewport) -> String:
+	await get_tree().create_timer(1.5).timeout
+	var process: float = 0.0
+	var gpu: float = 0.0
+	var cpu: float = 0.0
+	var frames: int = 0
+	var start: int = Time.get_ticks_usec()
+	while Time.get_ticks_usec() - start < 5_000_000:
+		await get_tree().process_frame
+		process += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(sub.get_viewport_rid())
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(sub.get_viewport_rid())
+		frames += 1
+	var wall: float = (Time.get_ticks_usec() - start) / 1000.0 / frames
+	return "frames %d, frame %.3f ms, process %.3f ms, render cpu %.3f ms, gpu %.3f ms, draw calls %d" % [frames, wall, process / frames, cpu / frames, gpu / frames,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+
+
+func _cost(main: Main, sub: SubViewport) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	RenderingServer.viewport_set_measure_render_time(sub.get_viewport_rid(), true)
+	var enemies: Array[Enemy] = []
+	for i: int in range(WAVE):
+		var enemy: Enemy = _spawn(main, "MeleeChaser", Vector3(-6.75 + 1.5 * (i % 10), 0.0, -7.0 + 1.6 * int(i / 10)))
+		enemy.set_physics_process(false)
+		enemies.append(enemy)
+	for pass_index: int in range(2):
+		print("COST unmarked ", WAVE, ": ", await _measure(sub))
+		for enemy: Enemy in enemies:
+			_mark(enemy, 600.0)
+		print("COST marked ", WAVE, ": ", await _measure(sub))
+		for enemy: Enemy in enemies:
+			enemy.status_manager.consume_status("marked")
+			enemy.status_manager.consume_status("noted")
+
+
+func _stolen(sub: SubViewport) -> void:
+	var screen: RunPromptScreen = (load("res://scenes/ui/RunPromptScreen.tscn") as PackedScene).instantiate()
+	sub.add_child(screen)
+	await get_tree().create_timer(0.3).timeout
+	RunSession.start_subclasses = ["thief"]
+	var state: RunState = RunSession.begin_new_run(31, "rogue")
+	var ctx: Dictionary = RunChoices.shipped_context(CharacterDatabase.pools("rogue"))
+	var wizard: Array[Dictionary] = []
+	for card: Dictionary in CardDatabase.all_cards():
+		if String(card.get("pool", "")) == "wizard" and String(card.get("availability", "")) != "starter":
+			var option: Dictionary = RunChoices.card_option(String(card["id"]), "card", String(card["id"]), ctx)
+			wizard.append({"id": String(card["id"]), "length": str(option.get("detail", "")).length() + String(card.get("flavor_text", "")).length(), "name": String(card["name"]).length()})
+	wizard.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["length"]) > int(b["length"]))
+	var offer: Array[String] = [String(wizard[0]["id"]), String(wizard[1]["id"])]
+	wizard.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["name"]) > int(b["name"]))
+	for entry: Dictionary in wizard:
+		if not offer.has(String(entry["id"])):
+			offer.append(String(entry["id"]))
+			break
+	print("stolen offer ", offer)
+	state.offer = offer
+	state.offer_rarity = ""
+	state.pending = RunState.PENDING_REWARD
+	screen.show_choice(RunChoices.model(state, ctx))
+	screen.disarm()
+	await get_tree().create_timer(0.6).timeout

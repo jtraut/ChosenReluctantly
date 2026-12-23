@@ -185,8 +185,6 @@ func _pick_flow(character: String, subclass_id: String) -> void:
 	await _frames()
 	_assert_single(main, subclass_id, "right after the pick")
 
-	# Quit with the pick-time card offer open. A choice screen is not a save point, so force one to prove a reload of it adds nothing either.
-	RunSave.autosave(state)
 	controller.choose("skip")
 	assert_int(state.act).is_equal(2)
 	await _frames()
@@ -232,6 +230,43 @@ func test_assassin_passive_is_applied_once() -> void:
 
 func test_battlemage_passive_is_applied_once() -> void:
 	await _pick_flow("wizard", "battlemage")
+
+
+## The closest quit point to the pick: the pick-time card offer is still open. Continuing runs the passive once, and so does the act 2 map after it.
+func _quit_on_the_pick_offer(character: String, subclass_id: String) -> void:
+	var state: RunState = RunSession.begin_new_run(31, character)
+	state.max_hp = 30.0
+	state.hp = 30.0
+	state.jump_to_room(9)
+	var main: Main = await _spawn_run()
+	await _win_room(main)
+	main.run_controller.pick_relic(state.offer[0])
+	main.run_controller.choose("skip")
+	assert_bool(bool(main.run_controller.choose(SubclassPick.OPTION_PREFIX + subclass_id)["ok"])).is_true()
+	var offer: Array[String] = state.offer.duplicate()
+	assert_bool(RunSave.autosave(state)).override_failure_message("the pick-time offer did not save").is_true()
+	var resumed: Main = await _continue_run()
+	var loaded: RunState = RunSession.current
+	assert_str(loaded.offer_rarity).is_equal(RunState.OFFER_SUBCLASS)
+	assert_array(loaded.offer).is_equal(offer)
+	assert_int(loaded.subclass_passives.size()).is_equal(1)
+	_assert_single(resumed, subclass_id, "continued on the pick-time offer")
+	assert_bool(bool(resumed.run_controller.choose("skip")["ok"])).is_true()
+	assert_int(loaded.act).is_equal(2)
+	await _frames()
+	_assert_single(resumed, subclass_id, "act 2 map after the continued offer")
+
+
+func test_quit_on_the_thief_offer_keeps_one_passive() -> void:
+	await _quit_on_the_pick_offer("rogue", "thief")
+
+
+func test_quit_on_the_assassin_offer_keeps_one_passive() -> void:
+	await _quit_on_the_pick_offer("rogue", "assassin")
+
+
+func test_quit_on_the_battlemage_offer_keeps_one_passive() -> void:
+	await _quit_on_the_pick_offer("wizard", "battlemage")
 
 
 func test_a_wizard_skipping_the_shipped_battlemage_reaches_act_two_with_no_passive() -> void:

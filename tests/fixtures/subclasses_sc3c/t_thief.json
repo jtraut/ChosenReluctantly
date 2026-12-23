@@ -1,0 +1,17 @@
+{
+    "id": "t_thief",
+    "display_name": "Test Thief",
+    "side": "class",
+    "parent": "rogue",
+    "concept": "SC3c test fixture only: the Thief passive's shape.",
+    "pool": "rogue_t_thief",
+    "steal": { "pools": ["wizard"], "slots": 1 },
+    "passive": {
+        "rule_text": "Fights pay 25% more. Utility cooldown -15%. One card in each reward is stolen.",
+        "modifiers": [
+            { "stat": "money_mult", "modifier_type": "additive", "value": 0.25 },
+            { "stat": "slot_cooldown.utility", "modifier_type": "multiplicative", "value": -0.15 }
+        ],
+        "triggers": []
+    }
+}

@@ -25,7 +25,7 @@
         { "id": "damage_taken_mult", "name": "Damage taken", "group": "Defence", "kind": "ratio", "base": 1.0, "floor": 0.6, "cap": null, "enforced": true, "unit": "percent", "cap_note": "floor -40%; Battlemage Hazard pay only" },
         { "id": "evade_chance", "name": "Evade chance", "group": "Defence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": 0.95, "soft_cap": { "above": 0.75, "rate": 0.5 }, "enforced": true, "unit": "percent", "cap_note": "director 2026-12-17; diminishing returns past 75%, so a raw 115% reaches the 95% cap" },
         { "id": "dodge_charges", "name": "Dodge charges", "group": "Defence", "kind": "absolute", "base": 0.0, "floor": 0.0, "cap": 4.0, "enforced": false, "base_source": "class", "unit": "count", "cap_note": "GDD section 3: 0 to 4, enforced by Player (data/player.json)" },
-        { "id": "money_mult", "name": "Money found", "group": "Utility", "kind": "ratio", "base": 1.0, "floor": null, "cap": 1.5, "enforced": true, "unit": "percent", "cap_note": "+50%; no consumer yet" }
+        { "id": "money_mult", "name": "Money found", "group": "Utility", "kind": "ratio", "base": 1.0, "floor": null, "cap": 1.5, "enforced": true, "unit": "percent", "cap_note": "+50%" }
     ],
     "readouts": {
         "crit": { "color": "#ffd24a", "scale": 1.7, "suffix": "!", "hit_stop_duration": 0.05, "hit_stop_scale": 0.05 },

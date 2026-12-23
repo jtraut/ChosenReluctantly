@@ -8,7 +8,9 @@ extends RefCounted
 
 const DEFAULT_DIR := "res://data/subclasses"
 const SIDES: Array[String] = ["class", "element"]
-const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool", "relic_weights", "bot_stance"]
+const KEYS: Array[String] = ["id", "display_name", "side", "parent", "concept", "passive", "pool", "relic_weights", "bot_stance", "steal"]
+## SC3c: `steal` (optional) is {"pools": [pool ids], "slots": n}: the last n card slots of a normal card reward draw from those pools instead of the run's own (BUILD_DEPTH 15.8; SubclassSteal).
+const STEAL_KEYS: Array[String] = ["pools", "slots"]
 ## SC2b1: `relic_weights` (optional) is {relic id: factor}: the held subclass multiplies those relics' offer weight (Battlemage x2 on Hands-On Approach). Ids must be shipped relics; 0 < factor <= MAX_RELIC_WEIGHT.
 const MAX_RELIC_WEIGHT := 100.0
 ## SC2c: `bot_stance` (optional) tells the wave sim's bot how to fight while the subclass is held: "close" (walk in, BotStance) or "kite". Only the sim reads it; no player-facing effect.
@@ -168,6 +170,45 @@ static func validate(data: Variant, expected_id: String, pools: Dictionary) -> A
 		errors.append("'bot_stance' must be one of %s" % [BOT_STANCES])
 	if sub.has("relic_weights"):
 		errors.append_array(_validate_relic_weights(sub["relic_weights"]))
+	if sub.has("steal"):
+		errors.append_array(_validate_steal(sub["steal"], String(sub.get("parent", "")), pools))
+	return errors
+
+
+## Problems with a `steal` block's shape alone (also what a saved passive snapshot is checked with: a pool the data has since dropped just yields no card).
+static func steal_shape_problems(block: Variant) -> Array[String]:
+	var errors: Array[String] = []
+	if typeof(block) != TYPE_DICTIONARY:
+		errors.append("'steal' must be an object {pools, slots}")
+		return errors
+	var steal: Dictionary = block
+	for key: Variant in steal.keys():
+		if not STEAL_KEYS.has(String(key)):
+			errors.append("steal: unknown key '%s'" % str(key))
+	var names: Variant = steal.get("pools")
+	if typeof(names) != TYPE_ARRAY or (names as Array).is_empty() or not (names as Array).all(func(n: Variant) -> bool: return typeof(n) == TYPE_STRING):
+		errors.append("steal.pools must be a non-empty array of pool ids")
+	var slots: Variant = steal.get("slots")
+	if (typeof(slots) != TYPE_INT and typeof(slots) != TYPE_FLOAT) or float(slots) < 1.0 or float(slots) != floorf(float(slots)):
+		errors.append("steal.slots must be a whole number from 1")
+	return errors
+
+
+static func _validate_steal(block: Variant, parent: String, pools: Dictionary) -> Array[String]:
+	var errors: Array[String] = steal_shape_problems(block)
+	if not errors.is_empty():
+		return errors
+	var offer_size: int = int(RunConfig.rewards().get("offer_size", 3))
+	if int((block as Dictionary)["slots"]) > offer_size:
+		errors.append("steal.slots must be at most the offer size (%d)" % offer_size)
+	for pool_id: Variant in ((block as Dictionary)["pools"] as Array):
+		var def: Variant = pools.get(String(pool_id))
+		if typeof(def) != TYPE_DICTIONARY:
+			errors.append("steal: pool '%s' is not in pools.json" % String(pool_id))
+		elif String((def as Dictionary).get("kind", "")) == POOL_KIND:
+			errors.append("steal: '%s' is a subclass pool, which can't be stolen from" % String(pool_id))
+		elif String(pool_id) == parent:
+			errors.append("steal: '%s' is this subclass's own parent pool" % String(pool_id))
 	return errors
 
 

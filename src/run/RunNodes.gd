@@ -73,6 +73,11 @@ static func gold_range(node_type: String, gold_config: Dictionary) -> Array[int]
 	return [int((range_value as Array)[0]), int((range_value as Array)[1])] as Array[int]
 
 
+## SC3c: what a won fight actually pays: the seeded roll times the capped `money_mult`, rounded. Applied after the roll, so the gold stream never moves.
+static func won_pay(rolled: int, modifiers: StatModifiers) -> int:
+	return roundi(float(rolled) * StatCaps.final("money_mult", modifiers, 1.0))
+
+
 ## The gold of one node, rolled from the run seed and the node id (the same seed and node always pay the same, whatever order the run took).
 ## `run_seed` should be the act's seed (`RunState.current_act_seed`), so two acts' nodes with the same id pay differently; `scale` is the act's gold multiplier.
 static func roll_gold(run_seed: int, node_id: int, node_type: String, gold_config: Dictionary, scale: float = 1.0) -> int:

@@ -1,11 +1,14 @@
 class_name SubclassStart
 extends RefCounted
 ## SC1a: the run's subclasses (BUILD_DEPTH 15.1). `RunState.subclasses` is {class: id, element: id} (a side is absent until picked) and `RunState.subclass_passives` is the snapshot
-## of each held subclass's passive, one entry per subclass: {id, subclass, side, pool, name, rule_text, modifiers, triggers}. The passive runs like a tree entry (RunController runs it in
+## of each held subclass's passive, one entry per subclass: {id, subclass, side, pool, name, rule_text, modifiers, triggers}, plus `steal` when the subclass has one (SC3c: snapshotted like the passive,
+## so a resumed run keeps the steal it started with even if the data changed). The passive runs like a tree entry (RunController runs it in
 ## the PassiveRules manager) but lives in its own list: not a relic, not in `state.passives`, in no relic cap, median or tree budget. A run holding none is exactly today's run.
 ## `grant` is the one way a subclass enters a run (the debug flag now, the post-boss pick in SC1b); it never touches a profile.
 
 const ENTRY_KEYS: Array[String] = ["id", "subclass", "side", "pool", "name", "rule_text", "modifiers", "triggers"]
+## Keys an entry may have. Never required, so a save from before SC3c loads.
+const OPTIONAL_KEYS: Array[String] = ["steal"]
 
 
 ## "" when `subclass_id` can be granted to `state` now, else why not (unknown id, a side already taken).
@@ -46,10 +49,13 @@ static func grant(state: RunState, subclass_id: String) -> String:
 	var sub: Dictionary = SubclassDatabase.get_subclass(subclass_id)
 	var passive: Dictionary = sub["passive"]
 	state.subclasses[String(sub["side"])] = subclass_id
-	state.subclass_passives.append({
+	var entry: Dictionary = {
 		"id": SubclassDatabase.relic_id(subclass_id), "subclass": subclass_id, "side": String(sub["side"]), "pool": String(sub["pool"]), "name": String(sub["display_name"]), "rule_text": String(passive["rule_text"]),
 		"modifiers": (passive["modifiers"] as Array).duplicate(true), "triggers": (passive["triggers"] as Array).duplicate(true),
-	})
+	}
+	if sub.has("steal"):
+		entry["steal"] = (sub["steal"] as Dictionary).duplicate(true)
+	state.subclass_passives.append(entry)
 	return ""
 
 
@@ -72,6 +78,21 @@ static func pools_for(state: RunState, owned_pools: Array) -> Array:
 	return all
 
 
+## What the held subclasses steal, from the snapshot: {pools: [ids], slots: n}, or {} with none.
+static func steal_of(state: RunState) -> Dictionary:
+	var pools: Array[String] = []
+	var slots: int = 0
+	for entry: Dictionary in state.subclass_passives:
+		if not entry.has("steal"):
+			continue
+		var block: Dictionary = entry["steal"]
+		slots += int(block["slots"])
+		for pool: Variant in (block["pools"] as Array):
+			if not pools.has(String(pool)):
+				pools.append(String(pool))
+	return {} if slots <= 0 else {"pools": pools, "slots": slots}
+
+
 ## The relic-format dictionary a snapshot entry runs as.
 static func relic_of(entry: Dictionary) -> Dictionary:
 	return {
@@ -89,7 +110,7 @@ static func entry_problem(item: Variant) -> String:
 		if not entry.has(key):
 			return "missing '%s'" % key
 	for key: Variant in entry.keys():
-		if not ENTRY_KEYS.has(String(key)):
+		if not ENTRY_KEYS.has(String(key)) and not OPTIONAL_KEYS.has(String(key)):
 			return "unknown key '%s'" % str(key)
 	for key: String in ["id", "subclass", "side", "pool", "name", "rule_text"]:
 		if typeof(entry[key]) != TYPE_STRING:
@@ -98,6 +119,10 @@ static func entry_problem(item: Variant) -> String:
 		return "unknown side"
 	if typeof(entry["modifiers"]) != TYPE_ARRAY or typeof(entry["triggers"]) != TYPE_ARRAY:
 		return "modifiers and triggers must be arrays"
+	if entry.has("steal"):
+		var steal_problems: Array[String] = SubclassDatabase.steal_shape_problems(entry["steal"])
+		if not steal_problems.is_empty():
+			return "; ".join(steal_problems)
 	var problems: Array[String] = RelicSchema.validate(relic_of(entry), "")
 	return "; ".join(problems) if not problems.is_empty() else ""
 

@@ -647,6 +647,7 @@ func _finish_room(healed: float) -> void:
 	var earned: int = 0
 	if RunNodes.active(_state):
 		earned = RunNodes.roll_gold(_state.current_act_seed(), int(room.get("node_id", -1)), String(room["type"]), RunConfig.gold(), float(RunConfig.act_scale(_state.act)["gold"]))
+		earned = RunNodes.won_pay(earned, _main.player.stat_modifiers)  # SC3c: money_mult (the Thief's passive), won-fight pay only
 		_state.gold += earned
 	_summary = {
 		"index": int(room["index"]), "type": String(room["type"]), "wave_id": String(room["wave_id"]),

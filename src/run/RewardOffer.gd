@@ -33,7 +33,7 @@ static func offer_seed(run_seed: int, room_index: int) -> int:
 ## MAP3b: each slot first rolls a rarity from `rewards.rarity_weights[act]` (its own seeded stream, so a config with no weight above common never
 ## touches the card draw), then draws among the candidates of that rarity; an empty rarity falls down (legendary -> rare -> common), never up. A non-empty
 ## `fixed_rarity` (the mini-boss's offer) skips the roll and starts every slot at that rarity, with the same fall-down.
-static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, pools: Array, pool_defs: Dictionary, rewards: Dictionary, starter: Array = [], removed: Array = [], act: int = 1, fixed_rarity: String = "", status_weights: Dictionary = {}, fill_up: bool = false) -> Array[String]:
+static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, pools: Array, pool_defs: Dictionary, rewards: Dictionary, starter: Array = [], removed: Array = [], act: int = 1, fixed_rarity: String = "", status_weights: Dictionary = {}, fill_up: bool = false, requires_pools: Array = []) -> Array[String]:
 	var by_id: Dictionary = {}
 	for card: Variant in cards:
 		by_id[String((card as Dictionary).get("id", ""))] = card
@@ -41,7 +41,7 @@ static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, 
 	for card_id: Variant in deck:
 		if by_id.has(String(card_id)) and not CardSchema.is_curse(by_id[String(card_id)]):  # MAP4-C: a curse in the deck sets up no status and fills no slot requirement
 			deck_cards.append(by_id[String(card_id)])
-	var candidates: Array[String] = candidate_ids(cards, pools, deck_cards, pool_defs)
+	var candidates: Array[String] = candidate_ids(cards, pools, deck_cards, pool_defs, requires_pools)
 	for gone: Variant in removed:
 		candidates.erase(String(gone))
 	var unowned_weight: float = float(rewards.get("unowned_weight", 1.0))
@@ -125,6 +125,29 @@ static func generate(run_seed: int, room_index: int, deck: Array, cards: Array, 
 		out.append(fill_pick)
 		candidates.erase(fill_pick)
 	return out
+
+
+## SC3c: the steal stream sits this far from the room's own offer stream (clear of the merchant's and the pick-time offer's).
+const STEAL_STREAM_SHIFT := 2000003
+
+
+## SC3c (BUILD_DEPTH 15.8): replaces the last `steal.slots` of `offer` (a normal reward, already drawn) with cards from `steal.pools`, drawn on their own seeded stream with the same
+## rarity row, `requires` checks (against the run's own `pools`), lean, prune weights and removed list. The other slots are the ones the run would have had without the steal. A pool the
+## run already owns is skipped, so a stolen card is always off-class. Nothing eligible = `offer` unchanged (the normal card stands). A short offer is appended to, not replaced.
+static func steal_into(offer: Array[String], steal: Dictionary, run_seed: int, room_index: int, deck: Array, cards: Array, pools: Array, pool_defs: Dictionary, rewards: Dictionary, starter: Array = [], removed: Array = [], act: int = 1, status_weights: Dictionary = {}) -> Array[String]:
+	var from: Array = (steal.get("pools", []) as Array).filter(func(pool: Variant) -> bool: return not pools.has(pool))
+	var size: int = int(rewards.get("offer_size", 3))
+	var slots: int = mini(int(steal.get("slots", 0)), size)
+	if from.is_empty() or slots <= 0:
+		return offer
+	var steal_rewards: Dictionary = rewards.duplicate()
+	steal_rewards["offer_size"] = slots
+	var stolen: Array[String] = generate(run_seed, room_index + STEAL_STREAM_SHIFT, deck, cards, from, pool_defs, steal_rewards, starter, removed, act, "", status_weights, false, pools)
+	if stolen.is_empty():
+		return offer
+	var result: Array[String] = offer.slice(0, mini(offer.size(), size - stolen.size()))
+	result.append_array(stolen)
+	return result
 
 
 ## SC1a: true when `pool_id` is a subclass pool in `pool_defs`.
@@ -242,7 +265,9 @@ static func lean_for(card: Dictionary, counts: Dictionary, lean: float, lean_max
 
 
 ## Sorted ids of the cards in the owned pools whose `requires` the deck and character meet.
-static func candidate_ids(cards: Array, pools: Array, deck_cards: Array[Dictionary], pool_defs: Dictionary) -> Array[String]:
+## `requires_pools` (SC3c, [] = `pools`): the pools `requires` is checked against, when the cards drawn from are not the run's own.
+static func candidate_ids(cards: Array, pools: Array, deck_cards: Array[Dictionary], pool_defs: Dictionary, requires_pools: Array = []) -> Array[String]:
+	var owned: Array = pools if requires_pools.is_empty() else requires_pools
 	var out: Array[String] = []
 	for card: Variant in cards:
 		var c: Dictionary = card
@@ -250,7 +275,7 @@ static func candidate_ids(cards: Array, pools: Array, deck_cards: Array[Dictiona
 			continue
 		if CardSchema.is_curse(c):
 			continue  # MAP4-C: a curse is never offered (rewards, the mini-boss offer and the merchant's card stock all come through here)
-		if not meets_requires(c.get("requires", {}), pools, deck_cards, pool_defs):
+		if not meets_requires(c.get("requires", {}), owned, deck_cards, pool_defs):
 			continue
 		out.append(String(c.get("id", "")))
 	out.sort()

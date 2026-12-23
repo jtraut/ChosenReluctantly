@@ -98,6 +98,7 @@ static func open_for_room(state: RunState, room_type: String, is_last_room: bool
 	state.relic_incoming = ""
 	state.offer_rarity = ""
 	var fixed_rarity: String = ""
+	var can_steal: bool = room_type != "mini_boss"  # SC3c: recorded before the rewrite below (an act with no mini_boss_rarity has no fixed rarity to tell by)
 	if room_type == "mini_boss":
 		# MAP3b: the act-end mini-boss's card offer has a fixed rarity (rare after act 1, legendary after act 2; `rewards.mini_boss_rarity`),
 		# with the usual fall-down when the pool has none of it. An act with no entry gets a normal offer.
@@ -111,6 +112,9 @@ static func open_for_room(state: RunState, room_type: String, is_last_room: bool
 		state.pending = RunState.PENDING_REST
 	elif not is_last_room and (RunConfig.ROOM_TYPES.has(room_type) and ((ctx["rewards"] as Dictionary).get("reward_room_types", []) as Array).has(room_type)):
 		var offered: Array[String] = RewardOffer.generate(state.seed_value, state.stream_index(), state.deck, ctx["cards"], ctx["pools"], ctx["pool_defs"], ctx["rewards"], CharacterDatabase.starting_deck(state.character_id), state.removed_cards, state.act, fixed_rarity, state.offer_weights)
+		var steal: Dictionary = SubclassStart.steal_of(state)
+		if can_steal and not steal.is_empty():
+			offered = RewardOffer.steal_into(offered, steal, state.seed_value, state.stream_index(), state.deck, ctx["cards"], ctx["pools"], ctx["pool_defs"], ctx["rewards"], CharacterDatabase.starting_deck(state.character_id), state.removed_cards, state.act, state.offer_weights)
 		if not RunSession.forced_offer.is_empty():
 			offered = RunSession.forced_offer.duplicate()  # --run-offer (capture tooling): used by this one offer only
 			RunSession.forced_offer = []
@@ -224,6 +228,7 @@ static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 	var ui: Dictionary = ctx["ui"]
 	match state.pending:
 		RunState.PENDING_REWARD:
+			var steal_pools: Array = SubclassStart.steal_of(state).get("pools", [])
 			for card_id: String in state.offer:
 				var offered_option: Dictionary = card_option("card:" + card_id, "card", card_id, ctx)
 				offered_option["owned"] = state.deck.count(card_id)
@@ -231,6 +236,11 @@ static func options(state: RunState, ctx: Dictionary) -> Array[Dictionary]:
 				offered_option["slot_contents"] = slot_contents(state, String(offered_option["slot_type"]), ctx)
 				if state.offer_rarity == RunState.OFFER_SUBCLASS:
 					offered_option["subclass_id"] = SubclassPick.subclass_of_pool(String(((ctx["by_id"] as Dictionary).get(card_id, {}) as Dictionary).get("pool", "")))  # SC2a (SC1c's request): the subclass this offer comes from
+				# SC3c: derived, not saved (a resumed offer marks itself). Only a normal reward steals; `source_pool` is for SC3e's label.
+				var card_pool: String = String(((ctx["by_id"] as Dictionary).get(card_id, {}) as Dictionary).get("pool", ""))
+				if state.offer_rarity == "" and steal_pools.has(card_pool) and not (ctx.get("pools", []) as Array).has(card_pool):
+					offered_option["stolen"] = true
+					offered_option["source_pool"] = card_pool
 				out.append(offered_option)
 			var r: Dictionary = ui["reward"]
 			var skip: Dictionary = _blank("skip", "skip")

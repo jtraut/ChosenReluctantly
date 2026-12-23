@@ -3641,3 +3641,8 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 
 ## 2026-12-23 - SC3a qa triage (game-lead)
 - **`crit_mult` stays one shared stat for card, light and heavy crits.** qa noted that the Assassin's +50 points would also raise an attack crit, while §15.7 says card hits only. Nothing grants attack crit chance today, so the passive works as D68 says. Recheck it when gear or a tree adds `crit_chance.light` or `.heavy` (GEAR5). [Rejected: a separate card crit multiplier now, with no content that needs it.]
+
+## 2026-12-23 - SC3b triage (game-lead; built 69d90b7..14696c2)
+- **A status detonation doesn't get the mark's bonus. It can still crit.** The mark leaves status ticks out so it doesn't feed the Bleed Rogue the director finds easy, and a detonation is those ticks cashed in. Measured: a 5-stack Exsanguinate detonation is 180 plain and 504 with mark and crit; crit alone would be 360. Boss phase floors cap any one hit at about 34-50% of a boss's HP (read from code, not measured). This reverses SC3a's provisional call. [Rejected: no crit on detonations either, since D68 gives crits to card hits; and keeping both.]
+- **The ambush relic is renamed "Noted, Thanks"** (`noted_thanks`), because "Exit Interview" is close to the event "The Mandatory Exit Interview". It's a placeholder name, changed before any tag holds it. [Rejected: asking the director about a placeholder name.]
+- **Accepted from gameplay-dev:** 45 degree cones where the design gave none, knockback 1.5 on three cards, the Primer, Payoff and Keystone keywords, and the wording "card crit chance".

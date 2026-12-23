@@ -747,6 +747,7 @@ const DEFAULT_RUN_UI: Dictionary = {
 	"prompt_icon_size": 40,
 	"prompt_option_arm_delay": 0.4,
 	"option_card_width": 268,
+	"stolen_tag_color": "#f0c878",
 	"option_reject_width": 216,
 	"option_action_width": 380,
 	"option_cell_width": 214,

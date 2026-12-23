@@ -33,6 +33,8 @@ var hint_label: Label = null
 var detail_label: Label = null
 var flavor_label: Label = null
 var owned_label: Label = null
+## SC3e: the "Stolen from <class>" tag on a reward card from another class's pool; null otherwise.
+var stolen_tag: PanelContainer = null
 var slot_chip: PanelContainer = null
 var slot_now_label: Label = null
 ## BD1: tag chips (keywords first). CARD shows all of them; CELL (removal grid) shows keyword chips only, so a Keystone is
@@ -209,6 +211,9 @@ func setup(opt: Dictionary, the_look: Look, width: float, cfg: Dictionary, s: fl
 			plan_tag = _plan_tag(opt, texts, small_size, enabled)
 			if plan_tag != null:
 				_inner.add_child(plan_tag)
+			stolen_tag = _stolen_tag(opt, texts, small_size, enabled)
+			if stolen_tag != null:
+				_inner.add_child(stolen_tag)
 
 	# Head row: number key (when numbered), name, copy count.
 	var head := HBoxContainer.new()
@@ -998,6 +1003,45 @@ func _plan_tag(opt: Dictionary, texts: Dictionary, font_px: int, enabled: bool) 
 	row.add_child(mark)
 	row.add_child(_label(word, font_px, dark, false))
 	return pill
+
+
+## SC3e: what the stolen tag says for a card option, or "" when the card is not stolen. The class is the source pool's `display_name` (data).
+static func stolen_text(opt: Dictionary, format: String) -> String:
+	var pool: String = String(opt.get("source_pool", ""))
+	if not bool(opt.get("stolen", false)) or pool == "" or format == "":
+		return ""
+	return format % String(PoolDatabase.get_definition(pool).get("display_name", pool))
+
+
+## SC3e: a square-cornered filled tag with an arrow and the words, always on the tile (not a tooltip), so mouse and gamepad read the same thing.
+func _stolen_tag(opt: Dictionary, texts: Dictionary, font_px: int, enabled: bool) -> PanelContainer:
+	var word: String = stolen_text(opt, String(texts.get("stolen_tag", "")))
+	if word == "":
+		return null
+	var fill: Color = Color.html(String(_cfg["stolen_tag_color"])) if enabled else Color.html(String(_cfg["option_disabled_text_color"]))
+	var dark: Color = Color.html("#1a1218")
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.content_margin_left = 7.0 * _scale
+	style.content_margin_right = 8.0 * _scale
+	style.content_margin_top = 1.0 * _scale
+	style.content_margin_bottom = 1.0 * _scale
+	tag.add_theme_stylebox_override("panel", style)
+	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", roundi(4.0 * _scale))
+	tag.add_child(row)
+	var mark := RunTypeIcon.new()
+	mark.shape = RunIcons.SHAPE_ARROW
+	mark.color = dark
+	mark.custom_minimum_size = Vector2.ONE * float(font_px) * 0.9
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(mark)
+	row.add_child(_label(word, font_px, dark, false))
+	return tag
 
 
 ## The tint of a rarity mark (data run_ui.rarity_rare_color / rarity_legendary_color).

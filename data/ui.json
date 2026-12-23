@@ -367,6 +367,7 @@
         "prompt_option_arm_delay": 0.4,
         "prompt_icon_size": 40,
         "option_card_width": 268,
+        "stolen_tag_color": "#f0c878",
         "option_subclass_width": 256,
         "option_subclass_wide_widths": [820, 440],
         "subclass_two_column_min_inner": 600,

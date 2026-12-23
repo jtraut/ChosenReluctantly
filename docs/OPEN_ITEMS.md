@@ -1,6 +1,6 @@
 # Director open items
 
-Last updated: 2026-12-22 (STAT1b passed qa; SC3 brief next)
+Last updated: 2026-12-23 (your ordering call recorded; SC3, the Rogue subclasses, is next)
 **Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** The Battlemage is closed as a risky pick (your D73 = D). Its crowd cards' "LIVE" glow now lights in a crowd; see it with `godot --path . -- --scenario=sc2f_crowd_glow` (or `sc2f_crowd_glow_far` for dark). The crit and evade plumbing (STAT1a) is in, invisible until something grants them. STAT1b (damage types, resistances, energy shield, your 75% armour cap) passed qa; it's invisible until gear and new enemies use it. Next: SC3, the next subclasses (the Assassin's crits).
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
@@ -27,7 +27,7 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D74.
 
-- **The ordering call:** with more bodies, the bigger-waves slice (PACE1) changes difficulty a lot, so I moved it **before** MD1 (the fix for "it felt easy"). That puts MD1 later: after FEEL1, the new enemies, and your play of them. **Default: keep that order.** Say "MD1 sooner" if you'd rather tune difficulty first, knowing the bigger waves would move it again.
+Nothing right now.
 
 ## Needs your eyes
 

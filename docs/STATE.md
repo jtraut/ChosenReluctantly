@@ -3,7 +3,7 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b briefed). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
@@ -13,7 +13,7 @@ Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b b
 2. Then STAT1b -> SC3 -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and the `--subclass=` "Launch refused" exit 2.
 
-**Next role:** game-lead (SC3 brief), then gameplay-dev. Waiting on the director: the MD1 ordering call.
+**Next role:** game-lead (SC3 brief), then gameplay-dev. Nothing waits on the director.
 
 ## Current baselines
 - **Suite after STAT1b (qa b7dd810): 3604 in 284, 0 failures, one full run.**
@@ -41,6 +41,7 @@ Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b b
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- RESOLVED: "The ordering call" (bigger waves, PACE1, before MD1; item text at `git show 3fe81af:docs/OPEN_ITEMS.md`). Director 2026-12-23: "sounds good", keep that order. Recorded in STATS.md §9-§11. `[Director decision]` in the changelog.
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
@@ -100,4 +101,4 @@ Last updated: 2026-12-22 (SC2e, SC2f, STAT1a closed; docs pass 3a3b0c5; STAT1b b
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D72 (Battlemage tuning miss), the MD1 ordering call (default: PACE1 first); eyes 77 (expires at SC2e's close); the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: no decisions or eyes items open; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

@@ -272,7 +272,7 @@ Rules:
 ## 9. Effect on the sims and MD1
 
 - **Empty-account rows don't move from gear or Benefits,** since an empty account has neither. MD1 (the "it felt easy" fix) tunes the empty account, as the director's own 2026-12-07 win was.
-- **MD1 waits for FEEL1, ENM1 and now PACE1** [PROPOSED order change]. Under D65 = B, PACE1 roughly doubles the bodies in a room, which moves difficulty far more than a pace tweak would. Tuning difficulty before it would be undone. This pushes MD1 later still, so it's an ordering call for the director (§11).
+- **MD1 waits for FEEL1, ENM1 and now PACE1** [DIRECTOR DECISION, 2026-12-23]. Under D65 = B, PACE1 roughly doubles the bodies in a room, which moves difficulty far more than a pace tweak would. Tuning difficulty before it would be undone. This pushes MD1 later still, and the director accepted that.
 - **The bank is its own economy:** gear money never touches shares, so META6's account rows don't move from selling. GEAR5 reports bank cash per run (median, off and human bots) and how many runs a rare and a legendary cost.
 - **Defences need sim coverage:** the "geared" preset gets one variant per defence archetype (armour, evasion, ES), each with capped resistances, once enemies deal elemental damage. No archetype should trivially beat the others on the human rows; a gap goes to the director.
 - **What the sims need:**
@@ -306,7 +306,7 @@ Rules:
 
 GEAR4 may split into a stash sitting and a store sitting when it's briefed.
 
-**Proposed order:**
+**Order (director, 2026-12-23):**
 SC2e (D69 = B) -> STAT1a -> STAT1b -> SC3 (the Assassin uses crit, D68 = B) -> FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (after his play of FEEL1 and ENM1) -> MD1 -> STAT2 -> GEAR1-GEAR5.
 
 STAT2 can move earlier if he wants to see the sheet first. The change from the 2026-12-09 order: PACE1 now comes before MD1 (§9).
@@ -315,4 +315,4 @@ STAT2 can move earlier if he wants to see the sheet first. The change from the 2
 
 - D65-D68 answered and the doc approved with changes, 2026-12-17.
 - D70 = A and D71 = A answered 2026-12-17.
-- **The ordering call:** MD1 now waits for PACE1 too. Default: keep that order.
+- **The ordering call:** answered 2026-12-23: PACE1 stays before MD1 (§9, §10).

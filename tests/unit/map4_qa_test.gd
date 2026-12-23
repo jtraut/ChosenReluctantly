@@ -487,7 +487,7 @@ func test_the_listeners_a_curse_cast_would_have_reached_are_exactly_the_known_li
 			var condition: Variant = (effect as Dictionary).get("condition")
 			if typeof(condition) == TYPE_DICTIONARY and String((condition as Dictionary).get("type", "")) == "cast_within" and slots.has(String((condition as Dictionary).get("slot_type", ""))):
 				payoffs.append(String(card["id"]))
-	assert_array(payoffs).is_equal(["wizard_peer_review"])
+	assert_array(payoffs).is_equal(["thief_expense_fraud", "thief_inventory_shrinkage", "wizard_peer_review"])  # SC3d: + the two Thief Utility payoffs (sc3d_qa proves a curse cast does not feed them)
 	var triggered: Array[String] = []
 	for relic: Dictionary in RelicDatabase.all_relics():
 		for trigger: Variant in (relic.get("triggers", []) as Array):

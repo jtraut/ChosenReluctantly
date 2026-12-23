@@ -10,7 +10,7 @@ const CARD_IDS: Array[String] = [
 	"thief_petty_cash", "thief_sticky_fingers", "thief_leaving_with_your_stapler",
 	"thief_expense_fraud", "thief_inventory_shrinkage", "thief_hostile_acquisition",
 ]
-const RULE_TEXT := "Fights pay 25% more. Utility slot (F) cooldown -15%. One card in each reward is stolen from another class."
+const RULE_TEXT := "Fights pay 25% more. Utility slot (F) cooldown -15%. One card in each room reward is stolen from another class."
 
 
 func before_test() -> void:

@@ -5,7 +5,7 @@
     "parent": "rogue",
     "concept": "A Rogue on a tight schedule: Utility casts feed the attacks, attacks feed Utility, and some of the cards are someone else's.",
     "passive": {
-        "rule_text": "Fights pay 25% more. Utility slot (F) cooldown -15%. One card in each reward is stolen from another class.",
+        "rule_text": "Fights pay 25% more. Utility slot (F) cooldown -15%. One card in each room reward is stolen from another class.",
         "modifiers": [
             { "stat": "money_mult", "modifier_type": "additive", "value": 0.25 },
             { "stat": "slot_cooldown.utility", "modifier_type": "multiplicative", "value": -0.15 }

@@ -23,6 +23,10 @@ func before_test() -> void:
 		StatusDatabase._table._cache[id] = (MARKS[id] as Dictionary).duplicate(true)
 
 
+func after() -> void:
+	LoadoutSession.reset()  # threed_qa: a suite that can end a run resets the session
+
+
 func after_test() -> void:
 	for id: String in MARKS:
 		StatusDatabase._table._cache.erase(id)

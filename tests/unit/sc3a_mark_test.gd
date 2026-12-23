@@ -159,12 +159,16 @@ func test_the_mark_and_a_crit_multiply_and_a_marked_hit_without_crit_draws_nothi
 # --- Step 0: a status-carrying dash marks the bosses --------------------------------------------------
 
 func test_a_pass_through_dash_marks_the_final_boss_and_both_mini_bosses() -> void:
+	BodyFlag.set_collide(true)  # the shipped setting: bodies are solid unless the move passes through
 	for path: String in BOSS_PATHS:
+		Juice.reset()  # the last boss's hit-stop must not slow this dash
+		Engine.time_scale = 1.0
+		CombatEvents.reset()
 		var main := _spawn_main()
 		main.player.global_position = Vector3.ZERO
 		var boss: Node3D = (load(path) as PackedScene).instantiate()
+		boss.position = Vector3(0, 0, -2.5)  # placed before it enters the tree, so it never overlaps the player at the origin
 		main.add_child(boss)
-		boss.global_position = Vector3(0, 0, -2.0)
 		boss.set("target", main.player)
 		await _frames(2)
 		var passed: Array[Node] = []
@@ -178,6 +182,7 @@ func test_a_pass_through_dash_marks_the_final_boss_and_both_mini_bosses() -> voi
 		var manager := boss.get_node("StatusEffectManager") as StatusEffectManager
 		assert_bool(manager.has_status("t_marked")).override_failure_message(path).is_true()
 		assert_array(passed).override_failure_message(path).is_equal([boss])
+		assert_float(main.player.global_position.z).override_failure_message(path + " stopped at the body: player %s boss %s scale %s" % [main.player.global_position, boss.global_position, Engine.time_scale]).is_less(boss.global_position.z)
 		health.damage_immune = false
 		var before: float = health.current_health
 		health.take_damage(10.0, "physical", Vector3.ZERO, main.player, Health.KIND_HIT, "card:x")
@@ -186,6 +191,29 @@ func test_a_pass_through_dash_marks_the_final_boss_and_both_mini_bosses() -> voi
 		before = health.current_health
 		health.take_damage(10.0, "physical", Vector3.ZERO, main.player, Health.KIND_HIT, "card:x")
 		assert_float(marked).override_failure_message(path).is_equal_approx((before - health.current_health) * 1.25, 0.01)
+		main.free()
+
+
+func test_a_pass_through_dash_with_no_path_effect_still_reports_each_boss() -> void:
+	BodyFlag.set_collide(true)
+	for path: String in BOSS_PATHS:
+		Juice.reset()  # the last boss's hit-stop must not slow this dash
+		Engine.time_scale = 1.0
+		CombatEvents.reset()
+		var main := _spawn_main()
+		main.player.global_position = Vector3.ZERO
+		var boss: Node3D = (load(path) as PackedScene).instantiate()
+		boss.position = Vector3(0, 0, -2.5)  # placed before it enters the tree, so it never overlaps the player at the origin
+		main.add_child(boss)
+		boss.set("target", main.player)
+		await _frames(2)
+		var passed: Array[Node] = []
+		var on_pass := func(_card: String, target: Node, _at: Vector3) -> void: passed.append(target)
+		CombatEvents.dash_passed_enemy.connect(on_pass)
+		_effect(main, "dash", {"distance": 4.0, "speed": 16.0, "pass_through": true}, "card:rogue_ugh_fine_moving")
+		await _frames(30)
+		CombatEvents.dash_passed_enemy.disconnect(on_pass)
+		assert_array(passed).override_failure_message(path).is_equal([boss])
 		main.free()
 
 
@@ -381,6 +409,8 @@ func test_for_run_reads_the_held_subclass_pools() -> void:
 	var rng := RandomNumberGenerator.new()
 	var offered: Array[String] = RelicOffer.for_run("elite", 200, rng, 1, held)
 	var bare: Array[String] = RelicOffer.for_run("elite", 200, rng, 1, RunState.new_run(7, [] as Array[String], 3, "wizard"))
+	var starters: Array[String] = LoadoutCollection.starter_relics("wizard")  # t_sub lists the starter source
 	RelicDatabase.load_all()
+	assert_array(starters).not_contains(["t_sub"])
 	assert_array(offered).contains(["t_sub"])
 	assert_array(bare).not_contains(["t_sub"])

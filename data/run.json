@@ -141,7 +141,7 @@
             "damage": "%s %s damage", "hits": "%s %s damage x %d hits", "shape": "%s (%s)",
             "shapes": { "cone": "cone", "aoe": "area", "projectile": "shot", "zone": "zone" },
             "zone": "%s every %s s for %s s (%s)", "zone_status": "%d%% chance of %s for %s s",
-            "heal": "Heal %s HP", "dash": "Dash %s m", "dash_modes": { "away_from_aim": " away from your aim" }, "dash_damage": "%s %s damage",
+            "heal": "Heal %s HP", "dash": "Dash %s m", "dash_through": " through enemies", "dash_modes": { "away_from_aim": " away from your aim" }, "dash_damage": "%s %s damage",
             "pass_through": "Walk through enemies for %s s",
             "status_plain": "%s for %s s", "status_lifesteal": "%s %d%% for %s s",
             "status_damage_taken_up": "%s (+%s%% damage from your direct hits) for %s s",

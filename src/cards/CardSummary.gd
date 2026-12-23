@@ -111,6 +111,7 @@ const DEFAULT_TEXT: Dictionary = {
 	"zone_status": "%d%% chance of %s for %s s",
 	"heal": "Heal %s HP",
 	"dash": "Dash %s m",
+	"dash_through": " through enemies",
 	"dash_modes": {"away_from_aim": " away from your aim"},
 	"dash_damage": "%s %s damage",
 	"repeat": "%d times: %s",
@@ -208,6 +209,8 @@ static func _effect_part(template: String, params: Dictionary, text: Dictionary 
 		"dash":
 			var dash: String = String(_word(text, "dash")) % _num(float(params.get("distance", 0.0)))
 			dash += String((_word(text, "dash_modes") as Dictionary).get(String(params.get("direction_mode", "")), ""))
+			if bool(params.get("pass_through", false)) and String(params.get("status_id", "")) == "":  # SC3e: a marking dash already says it ("enemies you pass through get ...")
+				dash += String(_word(text, "dash_through"))
 			if params.has("damage"):
 				dash += ", " + String(_word(text, "dash_damage")) % [_num(float(params["damage"])), String(params.get("damage_type", ""))]
 			if params.has("status_id"):

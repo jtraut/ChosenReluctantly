@@ -1,6 +1,6 @@
 class_name StatusMarkCue
 extends Node3D
-## SC3e: the mark over an enemy. Every active status with a `mark_cue` block in data/statuses.json shows its icon beside the HP bar (its own fixed side, its own
+## SC3e: the mark over an enemy. Every active status with a `mark_cue` block in data/statuses.json shows its icon just under the HP bar (its own fixed slot, its own
 ## shape, so two marks never read as one and neither moves when the other ends), and the body gets a tinted outline while any mark is on.
 ## It reads which statuses are marks from data (never an id), reacts to the status signals and the owner's death, and only processes while something shows.
 ## Added next to StatusStackLabel (EnemyHpBar for enemies, BossHpBar for bosses). Display only. Sizes: data/ui.json `mark_cue`.
@@ -108,7 +108,7 @@ func _process(_delta: float) -> void:
 	_follow()
 
 
-## The icons stand at the HP bar (which the crowd layout may have lifted), or part way up a body that has none (a boss).
+## The icons hang from the HP bar (which the crowd layout may have lifted), or part way up a body that has none (a boss).
 func _follow() -> void:
 	var host := get_parent() as Node3D
 	if host == null or not is_inside_tree() or not is_processing():
@@ -122,10 +122,8 @@ func _make_icon(cue: Dictionary) -> Sprite3D:
 	var half_body: float = 0.0
 	if _body != null and _body.mesh != null:
 		half_body = _body.mesh.get_aabb().size.x * 0.5 * absf(_body.scale.x)
-	var bar: bool = host.get_node_or_null("EnemyHpBar") != null
-	var large: bool = not bar
-	var size: float = float(_cfg["icon_size"]) * (float(_cfg["large_scale"]) if large else 1.0)
-	var reach: float = half_body if large else maxf(half_body, float(EnemyHpBar.shared_config()["width"]) * 0.5)
+	var large: bool = host.get_node_or_null("EnemyHpBar") == null
+	var size: float = float(_cfg["large_icon_size"] if large else _cfg["icon_size"])
 	var icon := Sprite3D.new()
 	icon.texture = icon_texture(String(cue["shape"]), Color.html(String(cue["color"])))
 	icon.pixel_size = size / float(TEXTURE_PIXELS)
@@ -133,8 +131,12 @@ func _make_icon(cue: Dictionary) -> Sprite3D:
 	icon.no_depth_test = true
 	icon.shaded = false
 	icon.render_priority = int(_cfg["render_priority"])
+	# An enemy with a bar wears a tight row just under it, over its own head: damage numbers start above the bar, and the Bleed and Burn pips sit at its ends.
+	# A boss has no bar over it and is wide: the icons flank its body.
 	var side: float = -1.0 if String(cue["side"]) == "left" else 1.0
-	icon.offset = Vector2(side * (reach + float(_cfg["gap"]) + size * 0.5) / icon.pixel_size, 0.0)
+	var across: float = (half_body if large else 0.0) + float(_cfg["gap"]) * (1.0 if large else 0.5) + size * 0.5
+	var up: float = 0.0 if large else -float(_cfg["drop"])
+	icon.offset = Vector2(side * across, up) / icon.pixel_size
 	return icon
 
 

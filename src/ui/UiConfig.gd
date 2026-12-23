@@ -566,8 +566,9 @@ static func validate_melee_cue(block: Dictionary) -> Array[String]:
 
 ## SC3e: the mark over an enemy (StatusMarkCue). World metres; `boss_height` is a fraction of a bar-less body's height.
 const DEFAULT_MARK_CUE: Dictionary = {
-	"icon_size": 0.6,
-	"large_scale": 1.6,
+	"icon_size": 0.48,
+	"large_icon_size": 0.96,
+	"drop": 0.34,
 	"gap": 0.08,
 	"boss_height": 0.75,
 	"outline_width": 0.09,

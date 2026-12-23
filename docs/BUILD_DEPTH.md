@@ -1105,7 +1105,7 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
 
 ### 15.8 Thief (Rogue; D61) [PROPOSED numbers, game-lead 2026-12-23]
 
-**Passive (15.3's sketch):** `money_mult` +0.25 on money from won fights, and `slot_cooldown.utility` -15%. Rule text: "Fights pay 25% more. Utility slot (F) cooldown -15%. One card in each reward is stolen from another class."
+**Passive (15.3's sketch):** `money_mult` +0.25 on money from won fights, and `slot_cooldown.utility` -15%. Rule text: "Fights pay 25% more. Utility slot (F) cooldown -15%. One card in each room reward is stolen from another class."
 
 **The steal slot.** A subclass data field, `steal`: `{ "pools": ["wizard"], "slots": 1 }`.
 - In a normal card reward, the last slot draws from the listed pools instead of the run's own.

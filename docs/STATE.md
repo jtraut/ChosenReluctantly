@@ -8,15 +8,16 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 ## In progress
 - **SC3a: qa PASS 48f3b42;** closes with SC3f's docs pass.
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
-- **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass. **SC3d (Thief content) is with gameplay-dev.**
+- **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
+- **SC3d: built c2b13a3, f15ce25; with qa** (full suite).
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: gameplay-dev builds SC3d** (Thief content; ROADMAP "SC3, the Rogue subclasses"; design BUILD_DEPTH §15.8). Then qa with a full suite -> SC3e (ux) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: qa reviews SC3d** (9bf5c77..f15ce25; ROADMAP "SC3, the Rogue subclasses"; design BUILD_DEPTH §15.8) with a full suite run. Then SC3e (ux) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** gameplay-dev (SC3d), then qa. Nothing waits on the director.
+**Next role:** qa (SC3d), then ux-designer (SC3e). Nothing waits on the director.
 
 ## Current baselines
 - **Suite after SC3b (qa 9ec9e7b): 3641 in 288, 0 failures, one full run** (then `sc3b_qa` went from 7 cases to 6, re-run alone, so expect 3640).
@@ -45,6 +46,7 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- SC3d: `thief` and its six cards, preset deck `rogue-thief`, `run_wave_sim.ps1 -Run -Subclass <id>` (raw `--sim-subclass=`; exits 2 on a bad id, the wrong class or no `-Run`), the Rogue's two-option pick with no skip, map hover pay, picked passives run at once; suite `sc3d_thief`.
 - SC3c: the subclass `steal` field and `RewardOffer.steal_into`, `money_mult` on won-fight pay (`RunNodes.won_pay`), offer model keys `stolen` and `source_pool`; suite `sc3c_thief`.
 - SC3b, README stale: "`battlemage` is the one shipped id", "a Rogue run shows no pick", the preset deck count and list (`rogue-assassin` is new), the new scenario `sc3b_assassin_ambush`.
 - SC3a: new relay event `dash_passed_enemy`, status effect type `damage_taken_up`, relics can be gated by a subclass pool; suite `sc3a_mark` (ARCHITECTURE, CHANGELOG).

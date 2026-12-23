@@ -3655,3 +3655,8 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 
 ## 2026-12-23 - SC3c qa triage (game-lead; qa ef711d3)
 - **Reversed: a Thief can steal the Charge cards after all, and there's no `exclude` field.** "SC3c triage" said each one is dead or stuck at base damage alone. That's wrong for two of them: See Footnotes (4 x 1.8) and Literature Review (14.5 in an area) deal full damage without Charge. Only Thesis Defense (7) needs a partner, and with the other two stealable that's a combo to find, at 1 card in 23. [Rejected: excluding Thesis Defense alone, a new field for one weak card the player can read and skip.]
+
+## 2026-12-23 - SC3d triage (game-lead; built c2b13a3, f15ce25)
+- **The Thief's passive says "One card in each room reward is stolen".** "Each reward" was too broad: the mini-boss offer, the pick-time offer and the merchant never steal. SC3e changes the text. [Rejected: listing the exceptions on the card.]
+- **Hostile Acquisition ships as written and SC3f measures it.** With the passive its cooldown is 5.1 s against a 5 s buff, so as the only Utility card it's up nearly all the time, and it also turns on both payoffs. That may be too strong, but it's arithmetic from the data, not a played result. [Rejected: cutting the duration now, before any measurement.]
+- **Accepted from gameplay-dev:** a picked subclass's passive runs at once, for every subclass (before, it waited for the next scene, so act 2's first map showed the base pay). The sim's forced pick overrides the random draw but still makes it, so no stream moves. The act-boss flow tests now pick the Assassin, since a two-option pick has no skip.

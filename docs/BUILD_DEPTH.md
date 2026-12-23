@@ -1083,12 +1083,12 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
 
 **Passive (decided, D68 = B):** `crit_chance` +0.15 and `crit_mult` +0.5 (150% -> 200%), card hits only. Rule text: "Your cards have +15% crit chance, and crits deal 200%."
 
-**The mark.** A new status effect type, `damage_taken_up`: the holder takes `bonus` more damage from the player's direct hits (cards, attacks and relic hits; not status or zone ticks).
+**The mark.** A new status effect type, `damage_taken_up`: the holder takes `bonus` more damage from the player's direct hits (cards, attacks and relic hits; not status or zone ticks, and not a status detonation, which is those ticks cashed in).
 - It applies before the crit roll, so the two multiply (STATS.md §7).
 - There are two statuses of this type, one per source: `marked` (the card, +25%, 4 s) and `noted` (the relic, +15%, 4 s). Neither stacks with itself; a re-apply refreshes it. Held together they add up to +40%. So "one card and one relic that stack" (D64) holds, and recasting the card can't stand in for the relic.
 - "Dash through" means a Movement card's `dash` with `pass_through`. Walk Through Everyone (a `pass_through` buff, no dash) and the Space dodge don't mark.
 
-**Relic, "Exit Interview"** (pool `rogue_assassin`, tier 2; elite, relic room, merchant): enemies that any Movement-card dash passes through are Noted for 4 s. Only a run holding the Assassin is offered it.
+**Relic, "Noted, Thanks"** (pool `rogue_assassin`, tier 2; elite, relic room, merchant): enemies that any Movement-card dash passes through are Noted for 4 s. Only a run holding the Assassin is offered it.
 
 **Cards** (pool `rogue_assassin`, all `reward`, physical, cone range 1.8 m unless said; names are placeholders):
 

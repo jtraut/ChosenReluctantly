@@ -3,7 +3,7 @@ extends Node
 ## Needs a renderer. Run:
 ##   godot --path . res://tools/Sc1cCapture.tscn -- --size=1152x648 --mode=three --out=docs/playtests/img/sc1c/three_1152x648.png
 ## SC2d real-data modes (shipped Battlemage, nothing injected): real_act1, real_act2 (the pick with its skip at that act), real_offer (the card offer after picking it).
-## qa (SC2d) mode real_two: the real Battlemage plus a duplicated second panel (the two-option layout, which no shipped data produces yet).
+## SC3e mode real_rogue: the shipped Assassin and Thief, the Rogue's two-option pick (no skip).
 ## Modes: three (act 1, three options, no skip), one (the Wizard's single option plus the skip), four (three plus a fabricated fourth, layout check), offer (the pick-time card offer).
 
 const VALID_DIR := "res://tests/fixtures/subclasses_valid"
@@ -49,7 +49,7 @@ func _ready() -> void:
 	sub.add_child(screen)
 	await _wait(0.3)
 	var deck: Array[String] = []
-	var state: RunState = RunState.new_run(1, deck, 3, "wizard" if (mode == "one" or real) else "rogue")
+	var state: RunState = RunState.new_run(1, deck, 3, "wizard" if (mode == "one" or (real and mode != "real_rogue")) else "rogue")
 	var ctx: Dictionary = RunChoices.shipped_context([])
 	if not real:
 		ctx["pool_defs"] = pools
@@ -60,6 +60,9 @@ func _ready() -> void:
 		state.offer = cards
 		state.offer_rarity = RunState.OFFER_SUBCLASS
 		state.pending = RunState.PENDING_REWARD
+	elif mode == "real_rogue":
+		state.offer = ["assassin", "thief"]
+		state.pending = RunState.PENDING_SUBCLASS
 	elif real:
 		state.offer = ["battlemage"]
 		state.pending = RunState.PENDING_SUBCLASS
@@ -71,7 +74,7 @@ func _ready() -> void:
 		state.offer = SubclassDatabase.ids()
 		state.pending = RunState.PENDING_SUBCLASS
 	var model: Dictionary = RunChoices.model(state, ctx)
-	if mode == "four" or mode == "real_two":  # real_two (qa SC2d): the real Battlemage plus a duplicated second panel, the two-option layout at real data
+	if mode == "four":
 		var extra: Dictionary = (model["options"] as Array)[0].duplicate()
 		extra["id"] = "subclass:fake"
 		(model["options"] as Array).append(extra)

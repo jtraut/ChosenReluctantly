@@ -748,6 +748,10 @@ const DEFAULT_RUN_UI: Dictionary = {
 	"prompt_option_arm_delay": 0.4,
 	"option_card_width": 268,
 	"stolen_tag_color": "#f0c878",
+	"option_subclass_width": 256,
+	"option_subclass_wide_widths": [820, 590],
+	"subclass_two_column_min_inner": 540,
+	"option_subclass_skip_wide_width": 460,
 	"option_reject_width": 216,
 	"option_action_width": 380,
 	"option_cell_width": 214,
@@ -908,7 +912,28 @@ static func boss_bar() -> Dictionary:
 
 
 static func run_ui() -> Dictionary:
-	return merge_with_defaults(DEFAULT_RUN_UI, _table.get_entry("run_ui"))
+	var merged := merge_with_defaults(DEFAULT_RUN_UI, _table.get_entry("run_ui"))
+	var problems := validate_subclass_layout(merged)
+	if problems.is_empty():
+		return merged
+	push_error("data/ui.json run_ui invalid: " + "; ".join(problems))
+	for key: String in ["option_subclass_width", "option_subclass_wide_widths", "subclass_two_column_min_inner", "option_subclass_skip_wide_width"]:
+		merged[key] = DEFAULT_RUN_UI[key]
+	return merged
+
+
+## SC3e: the subclass pick's layout keys. Widths are pixels at the 720p reference; a two-column minimum of 0 means never.
+static func validate_subclass_layout(block: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	for key: String in ["option_subclass_width", "option_subclass_skip_wide_width", "subclass_two_column_min_inner"]:
+		var value: Variant = block.get(key)
+		var floor_value: float = 0.0 if key == "subclass_two_column_min_inner" else 1.0
+		if (typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT) or float(value) < floor_value:
+			problems.append("%s must be a number >= %d" % [key, int(floor_value)])
+	var widths: Variant = block.get("option_subclass_wide_widths")
+	if typeof(widths) != TYPE_ARRAY or (widths as Array).any(func(w: Variant) -> bool: return (typeof(w) != TYPE_FLOAT and typeof(w) != TYPE_INT) or float(w) <= 0.0):
+		problems.append("option_subclass_wide_widths must be a list of numbers above 0")
+	return problems
 
 
 static func hud() -> Dictionary:

@@ -31,6 +31,8 @@ signal attack_fired(attack_id: String, aim_point: Vector3)
 signal dash_ended(start: Vector3, end: Vector3, card_id: String)
 ## BD3a: a Movement card's pass-through dash finished having passed through `count` (at least 1) enemies; `position` is where it ended.
 signal dash_passed_through(card_id: String, count: int, position: Vector3)
+## SC3a: the same dash, once per enemy it passed that is still alive when the move ends; `position` is that enemy's. Emitted after dash_passed_through.
+signal dash_passed_enemy(card_id: String, target: Node, position: Vector3)
 ## The player lost HP. BD3b-C2: `attacker` is the node that dealt it (null when unknown, freed, or a status tick with no source) and `melee` is true
 ## for a melee hit (an enemy cone, a boss charge) and false for a projectile, a zone, a status tick or anything not marked melee.
 signal player_damaged(amount: float, origin: String, attacker: Node, melee: bool)
@@ -144,6 +146,10 @@ func notify_dash_ended(start: Vector3, end: Vector3, card_id: String) -> void:
 
 func notify_dash_passed_through(card_id: String, count: int, at: Vector3) -> void:
 	dash_passed_through.emit(card_id, count, at)
+
+
+func notify_dash_passed_enemy(card_id: String, target: Node) -> void:
+	dash_passed_enemy.emit(card_id, target, position_of(target))
 
 
 func notify_player_damaged(amount: float, origin: String, attacker: Node = null, melee: bool = false) -> void:

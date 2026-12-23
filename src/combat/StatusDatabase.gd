@@ -8,7 +8,8 @@ extends RefCounted
 ## damage_over_time: Burn, Bleed. heal_over_time: Regeneration. lifesteal: while active, the
 ## owner heals a fraction of the damage it deals (see StatusEffectManager.on_damage_dealt).
 ## counter (BD3b): deals nothing and does nothing by itself; its stack count is read by `scale` and `self_stacks_at_least` (Charge).
-const EFFECT_TYPES: Array[String] = ["damage_over_time", "heal_over_time", "lifesteal", "stun", "counter"]
+## damage_taken_up (SC3a, the mark): the holder takes `bonus` more damage from the player's direct hits (Health); bonuses of different statuses add; never stacks.
+const EFFECT_TYPES: Array[String] = ["damage_over_time", "heal_over_time", "lifesteal", "stun", "counter", "damage_taken_up"]
 ## The effect types whose reapply adds a stack (up to `stacking.max_stacks`).
 const STACKABLE_TYPES: Array[String] = ["damage_over_time", "counter"]
 ## Sanity limit on `stacking.decay_after` (seconds).
@@ -50,6 +51,9 @@ const NUMBER_RULES_BY_TYPE: Dictionary = {
 		"base_duration": [0.0, 60.0, false],
 	},
 	"counter": {},
+	"damage_taken_up": {
+		"bonus": [0.0, 1.0, false],
+	},
 }
 ## Diminishing-returns block of a stun: field -> [min, max, min_inclusive].
 const DR_RULES: Dictionary = {

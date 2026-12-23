@@ -396,6 +396,9 @@ func _handler_for(event_id: String) -> Callable:
 		"dash_passed_through":
 			return func(card_id: String, _count: int, position: Vector3) -> void:
 				handle_event({"event": event_id, "card_id": card_id, "position": position, "origin": ""})
+		"dash_passed_enemy":
+			return func(card_id: String, target: Node, position: Vector3) -> void:
+				handle_event({"event": event_id, "card_id": card_id, "target": target, "position": position, "origin": ""})
 		"player_damaged":
 			return func(amount: float, origin: String, attacker: Node, melee: bool) -> void:
 				var damaged: Dictionary = {"event": event_id, "amount": amount, "origin": origin, "melee": melee, "attacker": attacker}

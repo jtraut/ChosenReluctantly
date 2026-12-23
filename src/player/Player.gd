@@ -633,8 +633,18 @@ func _finish_dash_tracking() -> void:
 		var relay := CombatLink.events()
 		if relay != null:
 			relay.notify_dash_passed_through(_dash_track_card, _dash_pass_ids.size(), global_position)
+			_notify_passed_enemies(relay)
 	_dash_track_card = ""
 	_dash_pass_ids.clear()
+
+
+## SC3a: one dash_passed_enemy per enemy swept (the Hurtbox's owner is the target); one that died or was freed during the dash is skipped.
+func _notify_passed_enemies(relay: CombatEventsRelay) -> void:
+	for id: int in _dash_pass_ids:
+		var box := instance_from_id(id) as Hurtbox if is_instance_id_valid(id) else null
+		if box == null or (box.health != null and box.health.is_dead()):
+			continue
+		relay.notify_dash_passed_enemy(_dash_track_card, box.get_parent())
 
 
 ## Walk through enemies for `duration` seconds: the body stops colliding with enemy bodies (both ways)

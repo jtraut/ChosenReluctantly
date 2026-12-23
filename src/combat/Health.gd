@@ -103,6 +103,7 @@ func take_damage(amount: float, damage_type: String = "physical", knockback: Vec
 		return
 	amount = _card_bonus_vs_statuses(amount, source, origin)
 	amount = _source_damage_mult(amount, source)
+	amount = _marked_bonus(amount, kind, origin)
 	var crit: bool = false
 	var crit_roll: Dictionary = _roll_crit(amount, source, kind, origin)
 	if not crit_roll.is_empty():
@@ -269,10 +270,31 @@ func _source_damage_mult(amount: float, source: Node) -> float:
 	return amount
 
 
+## SC3a: the holder's damage_taken_up statuses (the mark) raise the player's direct hits: cards, light and heavy attacks and relic hits, by
+## origin. Status ticks and zone ticks arrive as "dot" and are not raised. Before the crit roll, so the two multiply. Draws nothing.
+func _marked_bonus(amount: float, kind: StringName, origin: String) -> float:
+	if kind == KIND_DOT or not _is_player_hit(origin):
+		return amount
+	var manager := _status_manager()
+	if manager == null:
+		return amount
+	var bonus: float = manager.damage_taken_bonus()
+	return amount * (1.0 + bonus) if bonus > 0.0 else amount
+
+
+static func _is_player_hit(origin: String) -> bool:
+	return origin.begins_with("card:") or origin.begins_with("relic:") or origin == "light" or origin == "heavy"
+
+
+## The owner's StatusEffectManager (a sibling), or null.
+func _status_manager() -> StatusEffectManager:
+	return get_parent().get_node_or_null("StatusEffectManager") as StatusEffectManager if get_parent() != null else null
+
+
 ## The ids of the statuses the owner holds right now (read from a sibling StatusEffectManager), for the enemy_killed event.
 func _held_status_ids() -> Array[String]:
 	var ids: Array[String] = []
-	var manager := get_parent().get_node_or_null("StatusEffectManager") as StatusEffectManager if get_parent() != null else null
+	var manager := _status_manager()
 	if manager != null:
 		for status_id: Variant in manager.active_status_ids():
 			ids.append(String(status_id))

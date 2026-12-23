@@ -1,0 +1,16 @@
+{
+    "id": "t_sharpshooter",
+    "display_name": "Test Sharpshooter",
+    "side": "class",
+    "parent": "rogue",
+    "concept": "SC3a test fixture only: the Assassin passive's shape.",
+    "pool": "rogue_t_sharpshooter",
+    "passive": {
+        "rule_text": "Your cards have +15% crit chance, and crits deal 200%.",
+        "modifiers": [
+            { "stat": "crit_chance", "modifier_type": "additive", "value": 0.15 },
+            { "stat": "crit_mult", "modifier_type": "additive", "value": 0.5 }
+        ],
+        "triggers": []
+    }
+}

@@ -57,6 +57,7 @@ const EVENTS: Dictionary = {
 	"attack_fired": {"filter": ["attack_id"], "position": true, "target": false, "origin": false},
 	"dash_ended": {"filter": ["card_id"], "position": true, "target": false, "origin": false, "path": true},
 	"dash_passed_through": {"filter": ["card_id"], "position": true, "target": false, "origin": false},
+	"dash_passed_enemy": {"filter": ["card_id"], "position": true, "target": true, "origin": false},  # SC3a: once per enemy passed
 	"player_damaged": {"filter": ["origin", "min_amount", "melee"], "position": false, "target": false, "origin": true, "attacker": true, "amount": true},
 	"zone_started": {"filter": ["shape"], "position": true, "target": false, "origin": false},
 	"zone_ended": {"filter": ["shape"], "position": true, "target": false, "origin": false},

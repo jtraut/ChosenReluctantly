@@ -73,6 +73,8 @@ class ActiveStatus:
 	var heal_per_tick: float
 	var lifesteal_fraction: float
 	var lifesteal_cap: float
+	## damage_taken_up: the fraction more the holder takes from the player's direct hits (+0.25 = 25% more).
+	var damage_taken_bonus: float = 0.0
 	## Who applied it (damage_over_time ticks are credited to them), as an object id so a freed
 	## applier cannot be passed around by accident. Latest applier wins on refresh. 0 = none.
 	var source_id: int = 0
@@ -105,6 +107,7 @@ class ActiveStatus:
 		heal_per_tick = status_def.get("heal_per_tick", 0.0)
 		lifesteal_fraction = status_def.get("fraction", 0.0)
 		lifesteal_cap = status_def.get("max_heal_per_hit", 0.0)
+		damage_taken_bonus = status_def.get("bonus", 0.0)
 		source_id = p_source.get_instance_id() if p_source != null else 0
 		var stacking: Variant = status_def.get("stacking")
 		if typeof(stacking) == TYPE_DICTIONARY:
@@ -121,6 +124,7 @@ class ActiveStatus:
 		heal_per_tick = status_def.get("heal_per_tick", heal_per_tick)
 		lifesteal_fraction = status_def.get("fraction", lifesteal_fraction)
 		lifesteal_cap = status_def.get("max_heal_per_hit", lifesteal_cap)
+		damage_taken_bonus = status_def.get("bonus", damage_taken_bonus)
 		if p_source != null:
 			source_id = p_source.get_instance_id()
 		time_remaining = maxf(time_remaining, duration)
@@ -302,6 +306,14 @@ func detonate_status(status_id: String, multiplier: float, source: Node = null, 
 				relay.notify_status_ended(get_parent(), status_id, CombatEventsRelay.STATUS_END_DETONATED, ended.source_node(), ended.origin)
 			status_expired.emit(status_id)
 	return amount
+
+
+## SC3a: the summed `bonus` of the active damage_taken_up statuses (0.0 with none). Health reads it for direct hits.
+func damage_taken_bonus() -> float:
+	var total: float = 0.0
+	for active: ActiveStatus in _active.values():
+		total += active.damage_taken_bonus
+	return total
 
 
 ## True while any "stun" effect_type status is active (by effect, not by id).

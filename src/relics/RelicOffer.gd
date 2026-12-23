@@ -76,10 +76,12 @@ static func eligible(source: String, weights: Dictionary, owned: Array[String], 
 	return found
 
 
-## Offer for a run: the pools of its character, its owned and given-up relics, the act's weights and the shipped relics.
+## Offer for a run: the pools of its character and of the subclasses it holds (SC3a), its owned and given-up relics, the act's weights and the shipped relics.
 static func for_run(source: String, count: int, rng: RandomNumberGenerator, act: int, state: RunState, rarities: Array[String] = DEFAULT_RARITIES) -> Array[String]:
+	var pools: Array[String] = []
+	pools.assign(SubclassStart.pools_for(state, CharacterDatabase.pools(state.character_id)))
 	return offer(source, count, rng, RelicConfig.tier_weights_for_act(act), state.relics, state.relics_given_up,
-			CharacterDatabase.pools(state.character_id), RelicDatabase.all_relics(), rarities, -1, SubclassDatabase.relic_weight_mults(state.subclasses))
+			pools, RelicDatabase.all_relics(), rarities, -1, SubclassDatabase.relic_weight_mults(state.subclasses))
 
 
 static func _weight_of(relic: Dictionary, weights: Dictionary) -> float:

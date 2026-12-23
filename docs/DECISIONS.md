@@ -3638,3 +3638,6 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **A status detonation gets the mark's bonus and can crit,** because it lands as a direct card or relic hit. Provisional: SC3b measures the biggest hit before it ships. [Rejected for now: excluding detonations.]
 - **The card's mark lands as the dash sweeps each enemy; the relic's lands when the dash ends.** A dash that deals damage hits before its own mark. [Rejected: marking before the dash's own damage.]
 - **"The player's direct hits" is read from the hit's origin string** (card, relic, light, heavy). [Rejected: checking the source node.]
+
+## 2026-12-23 - SC3a qa triage (game-lead)
+- **`crit_mult` stays one shared stat for card, light and heavy crits.** qa noted that the Assassin's +50 points would also raise an attack crit, while §15.7 says card hits only. Nothing grants attack crit chance today, so the passive works as D68 says. Recheck it when gear or a tree adds `crit_chance.light` or `.heavy` (GEAR5). [Rejected: a separate card crit multiplier now, with no content that needs it.]

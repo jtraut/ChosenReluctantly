@@ -14,6 +14,7 @@ func _ready() -> void:
 	var klass := "rogue"
 	var mode := "pips"
 	var out := "screenshots/ux/shot.png"
+	var act := 1  # --act=N tints the arena as that act (SC3e: contrast against every floor)
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--size="):
 			var parts: PackedStringArray = arg.substr(7).split("x")
@@ -22,6 +23,8 @@ func _ready() -> void:
 			klass = arg.substr(8)
 		elif arg.begins_with("--mode="):
 			mode = arg.substr(7)
+		elif arg.begins_with("--act="):
+			act = arg.substr(6).to_int()
 		elif arg.begins_with("--out="):
 			out = arg.substr(6)
 	var container := SubViewportContainer.new()
@@ -35,6 +38,7 @@ func _ready() -> void:
 	(main.get_node("EnemySpawner") as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	(main.get_node("Player") as Player).character_id = klass
 	sub.add_child(main)
+	ActTint.apply(main, act)
 	(main.get_node("GameOverScreen") as GameOverScreen).bind(main)
 	main.player.health.damage_immune = true
 	main.player.attacks.set_auto(&"light", false)

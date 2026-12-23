@@ -1,8 +1,10 @@
 extends Node
 ## qa SC3e tool (needs a renderer):
-##   godot --path . res://tools/Sc3eQaCapture.tscn -- --mode=windup|stolen|cost [--size=1152x648] --out=<png>
+##   godot --path . res://tools/Sc3eQaCapture.tscn -- --mode=windup|elite|shooter|stolen|cost [--size=1152x648] --out=<png>
 ## windup: a BossDuelist, a chaser and a shooter, all marked, captured while their attacks are winding up.
 ## stolen: a Thief's room reward made of the longest Wizard cards, each tagged.
+## elite: elite-tier chaser and shooter and a mini-boss-tier BossBrute (the box body), all marked, with their tier markers and HP bars showing.
+## shooter: a marked RangedShooter captured while its shot lane is telegraphed.
 ## cost: process and frame time of a large frozen wave, unmarked then marked then unmarked again (vsync off).
 
 const WAVE := 60
@@ -39,7 +41,12 @@ func _ready() -> void:
 			await _cost(main, sub)
 			get_tree().quit()
 			return
-		await _windup(main)
+		if mode == "elite":
+			await _elite(main)
+		elif mode == "shooter":
+			await _shooter(main)
+		else:
+			await _windup(main)
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out.get_base_dir()))
 	sub.get_texture().get_image().save_png(ProjectSettings.globalize_path(out))
@@ -79,6 +86,32 @@ func _windup(main: Main) -> void:
 	for enemy: Enemy in enemies:
 		print("telegraph left ", enemy.name, " ", enemy.get("_telegraph_remaining"), " boss=", (enemy as Boss).telegraph_left() if enemy is Boss else -1.0)
 		enemy.set_physics_process(false)
+	await get_tree().create_timer(0.05).timeout
+
+
+func _elite(main: Main) -> void:
+	var tiers: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/run.json")) as Dictionary)["tiers"]
+	var rows: Array = [["MeleeChaser", Vector3(-4.0, 0.0, -1.0), "elite"], ["RangedShooter", Vector3(3.5, 0.0, -1.0), "elite"], ["BossBrute", Vector3(0.0, 0.0, -4.0), "mini_boss"], ["MeleeChaser", Vector3(-2.5, 0.0, 2.0), ""]]
+	for row: Array in rows:
+		var enemy: Enemy = _spawn(main, String(row[0]), row[1])
+		enemy.set_physics_process(false)
+		if String(row[2]) != "":
+			enemy.apply_tier(String(row[2]), tiers[row[2]])
+		await get_tree().process_frame
+		_mark(enemy, 30.0)
+		enemy.health.take_damage(1.0, "physical")
+	await get_tree().create_timer(1.2).timeout
+
+
+func _shooter(main: Main) -> void:
+	var enemy: Enemy = _spawn(main, "RangedShooter", Vector3(5.0, 0.0, -0.5))
+	_mark(enemy, 30.0)
+	var waited: float = 0.0
+	while waited < 8.0 and float(enemy.get("_telegraph_remaining")) <= 0.1:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	print("shooter telegraph left ", enemy.get("_telegraph_remaining"))
+	enemy.set_physics_process(false)
 	await get_tree().create_timer(0.05).timeout
 
 

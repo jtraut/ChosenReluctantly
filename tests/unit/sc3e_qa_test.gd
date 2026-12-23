@@ -218,7 +218,7 @@ func test_every_pass_through_dash_says_it_goes_through_enemies() -> void:
 
 
 func test_bad_mark_cue_values_of_the_wrong_type_are_refused_with_a_message() -> void:
-	for bad: Variant in [5, null]:  # StatusMarkCue and StatusStackLabel feed these values to String() and Color.html()
+	for bad: Variant in [5, [1], {"a": 1}, null, true]:  # StatusMarkCue and StatusStackLabel feed these values to String() and Color.html()
 		for key: String in ["shape", "side", "color", "outline_color"]:
 			var entry: Dictionary = StatusDatabase.get_status("marked").duplicate(true)
 			(entry["mark_cue"] as Dictionary)[key] = bad

@@ -120,3 +120,16 @@ func test_a_bad_mark_cue_block_is_refused() -> void:
 	entry["mark_cue"] = {"shape": "blob", "side": "up", "color": "red-ish"}
 	assert_int(StatusDatabase.validate_entry(entry).size()).is_equal(4)
 	assert_array(UiConfig.validate_mark_cue(UiConfig.mark_cue())).is_empty()
+
+
+func test_a_status_with_a_bad_mark_cue_applies_without_a_cue() -> void:
+	var enemy: Enemy = await _enemy()
+	var def: Dictionary = StatusDatabase.get_status("marked")
+	StatusDatabase._bad_ids["marked"] = true  # what the loader does with an entry validate_entry refuses
+	_apply(enemy.status_manager, "marked")  # the database now hands out {} for it
+	var shown: Array[String] = _cue(enemy).shown_ids()
+	var overlay: Material = enemy.body_mesh.material_overlay
+	StatusDatabase._bad_ids.erase("marked")
+	assert_dict(def).is_not_empty()
+	assert_array(shown).is_empty()
+	assert_object(overlay).is_null()

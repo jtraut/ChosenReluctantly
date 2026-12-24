@@ -153,12 +153,13 @@ static func _validate_mark_cue(cue: Variant) -> Array[String]:
 		errors.append("'mark_cue' must be an object")
 		return errors
 	var block: Dictionary = cue
-	if not MARK_SHAPES.has(String(block.get("shape", ""))):
+	# Type first: String() on a number, list or null raises and would abort the whole check.
+	if typeof(block.get("shape")) != TYPE_STRING or not MARK_SHAPES.has(String(block["shape"])):
 		errors.append("'mark_cue.shape' must be one of %s" % str(MARK_SHAPES))
-	if not MARK_SIDES.has(String(block.get("side", ""))):
+	if typeof(block.get("side")) != TYPE_STRING or not MARK_SIDES.has(String(block["side"])):
 		errors.append("'mark_cue.side' must be one of %s" % str(MARK_SIDES))
 	for key: String in ["color", "outline_color"]:
-		if not Color.html_is_valid(String(block.get(key, ""))):
+		if typeof(block.get(key)) != TYPE_STRING or not Color.html_is_valid(String(block[key])):
 			errors.append("'mark_cue.%s' must be a hex color" % key)
 	return errors
 

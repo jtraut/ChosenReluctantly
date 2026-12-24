@@ -20,6 +20,7 @@ static var _live: Array[StatusStackLabel] = []
 static var _introduced: Dictionary = {}
 var _intro_ids: Array[String] = []
 var _intro_left: float = 0.0
+var _color_layers: Array[Label3D] = []
 
 
 # ---- Pure rules (unit-tested) ----
@@ -40,31 +41,36 @@ static func shows(stacks: int, cfg: Dictionary) -> bool:
 ## The whole label: one line per stacking status, ordered by id so two statuses never swap places. entries are
 ## {"id": String, "name": String, "stacks": int, "max": int}.
 static func compose(entries: Array, cfg: Dictionary) -> String:
+	return compose_with_intro(entries, cfg, [] as Array[String])
+
+
+## The label's lines top to bottom as {"id", "text"}, so each line can take its own status's colour: the counts ordered by id, then
+## (UX1b) a name-only line, ordered by id, for each status in `intro_ids` that does not show a count yet (a lone Bleed).
+static func line_rows(entries: Array, cfg: Dictionary, intro_ids: Array[String]) -> Array[Dictionary]:
 	var shown: Array[Dictionary] = []
 	for entry: Variant in entries:
 		var row: Dictionary = entry
 		if shows(int(row["stacks"]), cfg):
 			shown.append(row)
 	shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
-	var lines: Array[String] = []
+	var rows: Array[Dictionary] = []
 	for row: Dictionary in shown:
-		lines.append(line_text(String(row["name"]), int(row["stacks"]), int(row["max"]), cfg))
-	return "\n".join(lines)
-
-
-## UX1b: `compose` plus a name-only line for each status in `intro_ids` that does not show a count yet (a lone Bleed). entries as for `compose`.
-static func compose_with_intro(entries: Array, cfg: Dictionary, intro_ids: Array[String]) -> String:
-	var lines: Array[String] = []
-	var counted: String = compose(entries, cfg)
-	if counted != "":
-		lines.append(counted)
+		rows.append({"id": String(row["id"]), "text": line_text(String(row["name"]), int(row["stacks"]), int(row["max"]), cfg)})
 	var ids: Array[String] = intro_ids.duplicate()
 	ids.sort()
 	for id: String in ids:
 		for entry: Variant in entries:
 			var row: Dictionary = entry
 			if String(row["id"]) == id and not shows(int(row["stacks"]), cfg):
-				lines.append(String(row["name"]))
+				rows.append({"id": id, "text": String(row["name"])})
+	return rows
+
+
+## UX1b: `compose` plus the intro names. entries as for `compose`.
+static func compose_with_intro(entries: Array, cfg: Dictionary, intro_ids: Array[String]) -> String:
+	var lines: Array[String] = []
+	for row: Dictionary in line_rows(entries, cfg, intro_ids):
+		lines.append(String(row["text"]))
 	return "\n".join(lines)
 
 
@@ -154,7 +160,6 @@ func refresh() -> void:
 	if _status == null or not is_instance_valid(_status):
 		return
 	var entries: Array = []
-	var tint := Color.WHITE
 	for id: Variant in _status.active_status_ids():
 		var status_id: String = String(id)
 		var def: Dictionary = StatusDatabase.get_status(status_id)
@@ -162,26 +167,54 @@ func refresh() -> void:
 			continue
 		var stacks: int = _status.stacks_of(status_id)
 		entries.append({"id": status_id, "name": String(def["display_name"]), "stacks": stacks, "max": _status.max_stacks_of(status_id)})
-		if shows(stacks, _cfg):
-			tint = _status_color(def)
 	for row: Variant in entries:
 		var id: String = String((row as Dictionary)["id"])
 		if needs_intro(_introduced, id, _cfg):
 			_introduced[id] = true
 			_intro_ids.append(id)
 			_intro_left = float(_cfg["intro_seconds"])
-			if not shows(int((row as Dictionary)["stacks"]), _cfg):
-				tint = _status_color(StatusDatabase.get_status(id))
 	_intro_ids.assign(_intro_ids.filter(func(i: String) -> bool: return _status.has_status(i)))
 	if _intro_ids.is_empty():
 		_intro_left = 0.0
-	text = compose_with_intro(entries, _cfg, _intro_ids if _intro_left > 0.0 else ([] as Array[String]))
-	modulate = tint
+	var rows: Array[Dictionary] = line_rows(entries, _cfg, _intro_ids if _intro_left > 0.0 else ([] as Array[String]))
+	var lines: Array[String] = []
+	var colors: Array[Color] = []
+	for row: Dictionary in rows:
+		lines.append(String(row["text"]))
+		colors.append(_status_color(StatusDatabase.get_status(String(row["id"]))))
+	text = "\n".join(lines)
+	_paint(lines, colors)
 	visible = text != ""
 	set_process(visible)
 	if not visible:
 		_lift = 0.0
 		position.y = _base_height
+
+
+## A Label3D has one colour. When the lines' colours differ, one child per line draws it at the height it has in the whole text, and this
+## label stops drawing itself; it keeps the whole text for sizing and overlap.
+func _paint(lines: Array[String], colors: Array[Color]) -> void:
+	var mixed: bool = colors.any(func(c: Color) -> bool: return c != colors[0])
+	layers = 0 if mixed else 1
+	modulate = Color.WHITE if mixed or colors.is_empty() else colors[0]
+	while mixed and _color_layers.size() < lines.size():
+		_color_layers.append(_new_color_layer())
+	var step: float = ThemeDB.fallback_font.get_height(font_size) + line_spacing
+	for i: int in _color_layers.size():
+		var layer: Label3D = _color_layers[i]
+		layer.visible = mixed and i < lines.size()
+		if layer.visible:
+			layer.text = lines[i]
+			layer.modulate = colors[i]
+			layer.offset = Vector2(0.0, (float(lines.size() - 1) * 0.5 - float(i)) * step)
+
+
+func _new_color_layer() -> Label3D:
+	var layer := Label3D.new()
+	for property: StringName in [&"billboard", &"no_depth_test", &"fixed_size", &"font_size", &"pixel_size", &"outline_size", &"outline_modulate", &"render_priority", &"outline_render_priority"]:
+		layer.set(property, get(property))
+	add_child(layer)
+	return layer
 
 
 ## The label's centre without its lift, in the world: the owner's position plus the base height.
@@ -235,6 +268,8 @@ func _process(delta: float) -> void:
 	_lift = move_toward(_lift, target, float(_cfg["lift_speed"]) * delta)
 	position.y = _base_height + _lift
 	modulate.a = alpha_step(modulate.a, _covered_by_number(camera, size), float(_cfg["number_dim_alpha"]), float(_cfg["number_dim_speed"]), delta)
+	for layer: Label3D in _color_layers:
+		layer.modulate.a = modulate.a
 
 
 ## True while a live damage number (or a "detonated" word) overlaps this label on screen.

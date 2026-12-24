@@ -133,3 +133,31 @@ func test_a_status_with_a_bad_mark_cue_applies_without_a_cue() -> void:
 	assert_dict(def).is_not_empty()
 	assert_array(shown).is_empty()
 	assert_object(overlay).is_null()
+
+
+func test_each_line_of_the_stack_label_keeps_its_own_colour() -> void:
+	StatusStackLabel.reset_intros()
+	var enemy: Enemy = await _enemy()
+	var label := enemy.get_node("StatusStackLabel") as StatusStackLabel
+	var stacking_bleed: Dictionary = StatusDatabase.get_status("bleed").duplicate(true)
+	stacking_bleed["stacking"] = {"max_stacks": 5}  # a stat raises the cap in a run
+	for i in 3:
+		enemy.status_manager.apply_status("bleed", stacking_bleed, 9.0)
+	var bleed_color: Color = label.modulate
+	_apply(enemy.status_manager, "marked", 9.0)
+	_apply(enemy.status_manager, "marked", 9.0)  # a later refresh inside the intro window keeps both colours
+	assert_str(label.text).is_equal("Bleed x3\nMarked")
+	assert_int(label.layers).is_equal(0)
+	var drawn: Dictionary = {}
+	for child: Node in label.get_children():
+		var layer := child as Label3D
+		if layer.visible:
+			drawn[layer.text] = layer.modulate
+	assert_dict(drawn).contains_keys(["Bleed x3", "Marked"])
+	assert_that(drawn["Bleed x3"]).is_equal(bleed_color)
+	assert_that(drawn["Marked"]).is_equal(Color.html(String(StatusMarkCue.cue_of("marked")["color"])))
+	label._process(float(UiConfig.status_stacks()["intro_seconds"]) + 0.1)
+	assert_str(label.text).is_equal("Bleed x3")
+	assert_int(label.layers).is_equal(1)
+	assert_that(label.modulate).is_equal(bleed_color)
+	StatusStackLabel.reset_intros()

@@ -4,7 +4,8 @@ extends Node
 ## windup: a BossDuelist, a chaser and a shooter, all marked, captured while their attacks are winding up.
 ## stolen: a Thief's room reward made of the longest Wizard cards, each tagged.
 ## elite: elite-tier chaser and shooter and a mini-boss-tier BossBrute (the box body), all marked, with their tier markers and HP bars showing.
-## shooter: a marked RangedShooter captured while its shot lane is telegraphed.
+## shooter: a marked RangedShooter captured while its shot lane is telegraphed. It starts in range with no cooldown, so it winds up on its first tick, before it has turned:
+## the lane follows the default -Z facing, not the player.
 ## cost: process and frame time of a large frozen wave, unmarked then marked then unmarked again (vsync off).
 
 const WAVE := 60

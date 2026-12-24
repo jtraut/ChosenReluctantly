@@ -204,6 +204,9 @@ var _close_busy_until: Dictionary = {}
 var _close_last_t: float = -1.0
 var _backoff_until: float = -1.0  # SC2e1: sim time the current pack back-off ends, -1 = not backing off
 var _damage_by_run: Array[Dictionary] = []
+## SC3f1 `--sim-tally` (wrapper -Tally): null = off, and then no line of this runs (tools/sim_tally.gd).
+const SimTally := preload("res://tools/sim_tally.gd")
+var _tally: SimTally = null
 ## 3b: the reward bot's own stream (seeded per run, so the picks repeat from --seed and never touch the combat bot).
 var _policy_rng := RandomNumberGenerator.new()
 ## SC1b: the subclass pick's own seeded draw (a new stream: no other stream shifts, and a run with no subclass data never draws from it).
@@ -311,6 +314,8 @@ func _ready() -> void:
 			RunSession.selected_character = _sim_class
 		elif arg.begins_with("--sim-passives="):
 			_passives_flag = arg.substr(15)
+		elif arg == "--sim-tally":
+			_tally = SimTally.new()
 		elif arg.begins_with("--sim-subclass="):
 			_forced_subclass = arg.substr(15)
 		elif arg.begins_with("--sim-benefits="):
@@ -1353,6 +1358,13 @@ func _run_whole(run_seed: int) -> void:
 	var tally := _on_hit_for_tally
 	if relay != null:
 		relay.hit_landed.connect(tally)
+	var tally_hit := func(target: Node, amount: float, _damage_type: String, _kind: StringName, origin: String, _position: Vector3) -> void: _tally.on_hit(target, amount, origin)
+	var tally_status := func(target: Node, status_id: String, _stacks: int, _source: Node, origin: String, _position: Vector3) -> void: _tally.on_status(target, status_id, origin)
+	if _tally != null:
+		_tally.reset()
+		if relay != null:
+			relay.hit_landed.connect(tally_hit)
+			relay.status_applied.connect(tally_status)
 	_route_summaries = []
 	_act_records = []
 	var rooms: Array[Dictionary] = _setup_route(run_seed)
@@ -1429,6 +1441,8 @@ func _run_whole(run_seed: int) -> void:
 		var run_state: RunState = controller.state()
 		if room_result != "cleared":
 			result["outcome"] = "lost" if room_result == "lost" else room_result
+			if _tally != null:
+				_tally.data["death"] = {"act": run_state.act, "type": String(rooms[room_index]["type"])}
 			_record_act(run_state, false, act_seconds, run_state.act)
 			break
 		if controller.is_last_room() and not RunNodes.has_next_act(run_state):
@@ -1471,6 +1485,8 @@ func _run_whole(run_seed: int) -> void:
 					merchant_seen = false
 				if run_state.pending == RunState.PENDING_SUBCLASS:
 					SubclassTally.record(_subclass_tally, choice_id)  # SC2a: the pick tally (picks per subclass id, skips)
+				if _tally != null:
+					_tally.on_choice(controller.current_choice(), run_state, choice_id)
 				var outcome: Dictionary = controller.choose(choice_id)
 				if not bool(outcome["ok"]):
 					_fail("run %d room %d: the bot choice '%s' was refused: %s" % [run_seed, room_index + 1, choice_id, str(outcome.get("reason", ""))])
@@ -1491,6 +1507,9 @@ func _run_whole(run_seed: int) -> void:
 		Input.use_accumulated_input = true
 	if relay != null and relay.hit_landed.is_connected(tally):
 		relay.hit_landed.disconnect(tally)
+	if _tally != null and relay != null:
+		relay.hit_landed.disconnect(tally_hit)
+		relay.status_applied.disconnect(tally_status)
 	_damage_by_run.append(_damage_run)
 	for origin: Variant in _damage_run.keys():
 		_damage_all[origin] = float(_damage_all.get(origin, 0.0)) + float(_damage_run[origin])
@@ -1554,6 +1573,8 @@ func _run_whole(run_seed: int) -> void:
 		print("    merchant: visited %s | gold spent %d | relics bought %d, cards bought %d, removals %d, rerolls %d" % [str(_visited_merchant(result)), int(result["gold_spent"]), int(result["shop_relics"]), int(result["shop_cards"]), int(result["shop_removals"]), int(result["shop_rerolls"])])
 	if _profile != "":
 		_print_formulated_run(result)
+	if _tally != null:
+		print(_tally.line(run_seed, RunSession.current, result))
 	if _plan:
 		print("    plan policy: %d card casts (%d with the condition live, %d held payoff casts), %d dead-card swaps%s" % [int(_plan_stats["casts"]), int(_plan_stats["live_casts"]), int(_plan_stats["held_casts"]), int(_plan_stats["swaps"]), _spender_note()])
 	# Leave nothing of this run behind for the next one.
@@ -1905,6 +1926,8 @@ func _begin_run_room(run_seed: int, room: Dictionary) -> void:
 	_rng.seed = run_seed * 131 + int(room["index"])
 	_human.reset(_bot_settings, run_seed * 7919 + 31 + int(room["index"]))
 	_player.card_slots.card_cast.connect(func(_slot_type: String, card_id: String) -> void: _card_casts[card_id] = int(_card_casts.get(card_id, 0)) + 1)
+	if _tally != null:
+		_player.card_slots.card_cast.connect(func(_slot_type: String, card_id: String) -> void: _tally.on_cast(card_id))
 	_slot_stuck_since.clear()
 	_room_min_hp = _player.health.current_health
 	# N3: a deck with an empty slot is a broken run.
@@ -1961,6 +1984,8 @@ func _play_room(run_seed: int, controller: RunController, room: Dictionary) -> S
 		_check_world(enemies, cap, dt)
 		_check_cooldowns(run_seed, room)
 		_sample_proximity(enemies, dt)
+		if _tally != null and not enemies.is_empty():
+			_tally.on_fight_frame(_player, dt)
 		_count_kills(enemies, prev_enemies)
 		_track_boss(enemies)
 		if _watch != null:

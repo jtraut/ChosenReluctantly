@@ -10,15 +10,15 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
 - **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
 - **SC3d: qa PASS 61a03cd;** closes with SC3f's docs pass.
-- **SC3e: qa FAIL fd4304d on B1 only** (`mark_cue` validation, `StatusDatabase.gd:156-161`). **`main` runs, but `sc3e_qa` has one red test until the fix lands.** Fix (B1 + N4) is with gameplay-dev.
+- **SC3e: qa FAIL fd4304d on B1 only** (`mark_cue` validation, `StatusDatabase.gd:156-161`). Fixed 104e6c4, 192db77; the red test is green. Short re-check with qa.
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: gameplay-dev fixes SC3e's B1 and N4** (`docs/reviews/2026-12-23-sc3e-qa.md`). Then a short qa re-check (`sc3e_qa`, `sc3e_mark_cue`, `status_database`) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: short qa re-check of SC3e's fixes** (fd78f5a..192db77) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** gameplay-dev (SC3e fix), then qa (re-check), then gameplay-dev (SC3f measures). Nothing waits on the director.
+**Next role:** qa (SC3e re-check), then gameplay-dev (SC3f measures). Nothing waits on the director.
 
 ## Current baselines
 - **Suite after SC3d (qa 61a03cd): one full run, 3670 in 291, 1 failure** (a stale list in `map4_qa`, fixed and re-run alone). With `sc3d_qa` added, expect 3683 in 292; not yet run as one.

@@ -1,11 +1,13 @@
 extends Node
 ## qa SC3e tool (needs a renderer):
-##   godot --path . res://tools/Sc3eQaCapture.tscn -- --mode=windup|elite|shooter|stolen|cost [--size=1152x648] --out=<png>
+##   godot --path . res://tools/Sc3eQaCapture.tscn -- --mode=windup|elite|shooter|stolen|cost|labels [--size=1152x648] --out=<png>
 ## windup: a BossDuelist, a chaser and a shooter, all marked, captured while their attacks are winding up.
 ## stolen: a Thief's room reward made of the longest Wizard cards, each tagged.
 ## elite: elite-tier chaser and shooter and a mini-boss-tier BossBrute (the box body), all marked, with their tier markers and HP bars showing.
 ## shooter: a marked RangedShooter captured while its shot lane is telegraphed. It starts in range with no cooldown, so it winds up on its first tick, before it has turned:
 ## the lane follows the default -Z facing, not the player.
+## labels: a Bleed+Burn chaser, a Bleed+Marked chaser and a mixed-label Guardian. Also saves <out>_root.png, the same frame with every label drawn by its root
+## alone (one colour), to check that the per-line children sit where the whole text does.
 ## cost: process and frame time of a large frozen wave, unmarked then marked then unmarked again (vsync off).
 
 const WAVE := 60
@@ -46,13 +48,52 @@ func _ready() -> void:
 			await _elite(main)
 		elif mode == "shooter":
 			await _shooter(main)
+		elif mode == "labels":
+			await _labels(main)
 		else:
 			await _windup(main)
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out.get_base_dir()))
 	sub.get_texture().get_image().save_png(ProjectSettings.globalize_path(out))
 	print("saved ", out)
+	if mode == "labels":
+		for node: Node in get_tree().get_nodes_in_group(StatusStackLabel.GROUP):
+			var label := node as StatusStackLabel
+			label.layers = 1
+			for child: Node in label.get_children():
+				(child as Label3D).visible = false
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var root_out: String = out.get_basename() + "_root.png"
+		sub.get_texture().get_image().save_png(ProjectSettings.globalize_path(root_out))
+		print("saved ", root_out)
 	get_tree().quit()
+
+
+func _labels(main: Main) -> void:
+	var rows: Array = [["MeleeChaser", Vector3(-3.5, 0.0, 0.5), {"bleed": 3, "burn": 2}], ["MeleeChaser", Vector3(3.5, 0.0, 0.5), {"bleed": 3, "marked": 1}],
+		["BossGuardian", Vector3(0.0, 0.0, -3.0), {"bleed": 3, "burn": 2, "marked": 1}]]
+	var enemies: Array[Enemy] = []
+	for row: Array in rows:
+		var enemy: Enemy = _spawn(main, String(row[0]), row[1])
+		enemy.set_physics_process(false)
+		enemies.append(enemy)
+	await get_tree().create_timer(0.3).timeout
+	for i: int in rows.size():
+		StatusStackLabel.reset_intros()
+		var wanted: Dictionary = rows[i][2]
+		for id: String in wanted:
+			var def: Dictionary = StatusDatabase.get_status(id).duplicate(true)
+			if id == "bleed" or id == "burn":
+				def["stacking"] = {"max_stacks": 5}
+				def["tick_interval"] = 100.0  # no tick numbers over the lines being looked at
+			for n: int in int(wanted[id]):
+				enemies[i].status_manager.apply_status(id, def, 30.0)
+	await get_tree().create_timer(1.2).timeout
+	for node: Node in get_tree().get_nodes_in_group(StatusStackLabel.GROUP):
+		var label := node as StatusStackLabel
+		label.set_process(false)  # hold the intro names and positions for both shots
+		print("label ", label.get_parent().name, " layers=", label.layers, " text=", label.text.c_escape())
 
 
 func _spawn(main: Main, scene: String, offset: Vector3) -> Enemy:

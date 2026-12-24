@@ -10,15 +10,15 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
 - **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
 - **SC3d: qa PASS 61a03cd;** closes with SC3f's docs pass.
-- **SC3e: built 28ac1a9..6f836cc; with qa.**
+- **SC3e: qa FAIL fd4304d on B1 only** (`mark_cue` validation, `StatusDatabase.gd:156-161`). **`main` runs, but `sc3e_qa` has one red test until the fix lands.** Fix (B1 + N4) is with gameplay-dev.
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: qa reviews SC3e** (4874fb5..6f836cc; ROADMAP "SC3, the Rogue subclasses"; STATS.md §7), including the intermittent `sc3d_qa` failure -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: gameplay-dev fixes SC3e's B1 and N4** (`docs/reviews/2026-12-23-sc3e-qa.md`). Then a short qa re-check (`sc3e_qa`, `sc3e_mark_cue`, `status_database`) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** qa (SC3e), then gameplay-dev (SC3f measures). Nothing waits on the director.
+**Next role:** gameplay-dev (SC3e fix), then qa (re-check), then gameplay-dev (SC3f measures). Nothing waits on the director.
 
 ## Current baselines
 - **Suite after SC3d (qa 61a03cd): one full run, 3670 in 291, 1 failure** (a stale list in `map4_qa`, fixed and re-run alone). With `sc3d_qa` added, expect 3683 in 292; not yet run as one.
@@ -57,6 +57,7 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
+- **SC3e qa notes (fd4304d):** `sc3d_qa` `test_the_payoff_window_is_inclusive_at_two_seconds` failed once for the builder; qa couldn't reproduce it (7 suite runs, 720 loops), cause unknown. If it fails again, keep the assert line. N6 for ENM1: an enemy in range on its first tick winds up before it turns (`Enemy.gd:368`).
 - **SC3b qa notes (bb892c9):** marks are effectively invisible in play until SC3e (the word shows once per launch). An "If Marked" bonus is a second hit with its own crit roll, like earlier conditional cards. For SC3f's report: Exsanguinate with marks, a forced crit and x1.5 Bleed ticks totals 418.8 at 5 stacks and 778.8 at 10; whether a run can reach 10 is unchecked.
 - **SC3a qa nits (48f3b42):** `RelicOffer.for_run` is only called by tests; a second forced move over a running card dash drops its pending pass events (older than SC3a, not expected in play).
 - **STAT1b gap (461570e):** `Projectile._apply_status` still applies a status after an evaded projectile hit. Latent: no shipped enemy attack carries a status. Fix in ENM1, before any enemy projectile applies a status.

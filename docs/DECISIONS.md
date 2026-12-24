@@ -3671,3 +3671,9 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **"Stolen from Wizard" is always shown on the card.** [Rejected: a tooltip.]
 - **Every pass-through dash now says "through enemies",** not only the Stapler. [Rejected: changing one card.]
 - **The empty band above the subclass pick stays,** since it's kept for the HP bar and attack meters. [Rejected: centring the panel over them.]
+
+## 2026-12-23 - SC3e qa triage (game-lead; qa fd4304d)
+- **B1 is fixed before SC3f, with N4** (the one-time mark words can turn an enemy's Bleed text red, since one label has one colour). [Rejected: waiving B1 because shipped data is valid. Content is data, so its checks have to work.]
+- **N2 and N5 (whose icon is whose in a tight pile) go to the SC3f playtester.** N1 (stolen tag colour unchecked) is accepted, like the older colour keys.
+- **N6 (an enemy already in range on its first tick winds up before it turns) goes to ENM1,** which reworks enemies. qa saw it only in a capture setup. [Rejected: fixing it now, which could move the hashes.]
+- **The intermittent `sc3d_qa` failure stays open as a known issue.** qa couldn't reproduce it in 7 suite runs and 720 looped trials. The assert now prints more. [Rejected: holding SC3 for it.]

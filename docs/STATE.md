@@ -14,7 +14,7 @@ Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds o
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: gameplay-dev measures SC3f1** (ROADMAP SC3f) -> SC3f (measure, playtest, docs, tag). SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: gameplay-dev measures SC3f1** (ROADMAP SC3f) -> SC3f2 qa with the full suite -> playtester -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 

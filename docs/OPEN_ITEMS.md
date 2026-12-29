@@ -1,6 +1,6 @@
 # Director open items
 
-Last updated: 2026-12-29 (SC3 measured; D74 added)
+Last updated: 2026-12-29 (D74 answered; SC3 gets small readability fixes, then its tag)
 **Status:** **The latest tag is still `playtest-2026-12-10-SC2` (the Battlemage).** The Battlemage is closed as a risky pick (your D73 = D). Its crowd cards' "LIVE" glow now lights in a crowd; see it with `godot --path . -- --scenario=sc2f_crowd_glow` (or `sc2f_crowd_glow_far` for dark). The crit and evade plumbing (STAT1a) is in, invisible until something grants them. STAT1b (damage types, resistances, energy shield, your 75% armour cap) passed qa; it's invisible until gear and new enemies use it. SC3 (the Rogue's Assassin and Thief) is built and measured; its final checks are running and it has no tag yet.
 
 Only active items live here. Everything you've answered or acknowledged is in `docs/RESOLVED.md` (newest first). Owned by game-lead. Answer in chat with the ID, for example "D31 = A".
@@ -27,19 +27,7 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 Next new number: D75.
 
-- **D74: the Rogue is slightly outside both win-rate limits after SC3. Accept it for now?** These are bots playing 72 runs each, with a random subclass:
-
-  | Bot | Before SC3 | Now | Limit |
-  |---|---|---|---|
-  | Human-like | 38 wins | 43 | at most 42 |
-  | Perfect | 63 wins | 58 | at least 62 |
-
-  The two moved in opposite directions, each by about the normal luck of 72 runs, so this doesn't show that SC3 made the Rogue easier or harder. Assassin and Thief came out equal (42 and 59 each). The bots don't dash through enemies on purpose, so the Assassin's marks are barely tested.
-  - **A (my pick):** accept it, change nothing, keep the limits, and let you play both first. The difficulty pass (MD1) sets the final numbers.
-  - **B:** run 72 more on new seeds before deciding (about an hour of sims, no design change).
-  - **C:** tune the Rogue now. I'd advise against it, because one bot says too easy and the other says too hard.
-
-  This doesn't hold up the SC3 build.
+Nothing right now.
 
 ## Needs your eyes
 

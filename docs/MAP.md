@@ -399,5 +399,6 @@ game-lead design note, 2026-11-11. The director's direction is in GDD §9 ("Each
   - off-bot guards: Rogue at least 31/36, Wizard at least 30/36.
   - (DF1, game-lead 2026-11-17; were human Rogue at least 21 and Wizard at least 9, off 32 and 25, no ceiling.)
   - **From BAL1 on, the gate runs at 72 runs a row** (seeds 1/13/25/37/49/61, 12 runs each; game-lead 2026-11-28, DECISIONS "SIM1 gate at 72 runs"). It uses the same rates doubled: human Rogue 24-42/72, Wizard 20-40/72; off Rogue at least 62/72, Wizard at least 60/72. The 36-run figures above are the same gate on seeds 1/13/25 only.
+  - **After SC3 the Rogue is accepted outside both limits** (human 43, off 58) [DIRECTOR DECISION, 2026-12-29, D74 = A]. The limits stay as they are, nothing is tuned until he has played both subclasses, and MD1 sets the final numbers.
 - qa also reports **the room where each human-preset loss happens** (10 = the brute, 20 = the duelist), so a mini-boss spike shows up even when the floor holds.
 - If the Wizard falls under its floor because of room 20, the first knob is the duelist's damage, not its telegraphs.

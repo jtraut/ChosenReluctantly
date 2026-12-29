@@ -10,7 +10,7 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
 - **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
 - **SC3d: qa PASS 61a03cd;** closes with SC3f's docs pass.
-- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 measured 1447128 (dfc18ba..c6687bc, `docs/reviews/2026-12-23-sc3f-sim.md`):** both Rogue gates trip, human 43 (ceiling 42) and off 58 (floor 62). It's D74, with the director; nothing is tuned. **SC3f2: qa PASS for all of SC3, 4593d14, acf27fd** (`docs/reviews/2026-12-29-sc3f-qa.md`). **Playtester: no blocker** (dc367c3, c2f6c4e). **SC3g (readability fixes, ROADMAP) is with ux-designer.**
+- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 measured 1447128 (dfc18ba..c6687bc, `docs/reviews/2026-12-23-sc3f-sim.md`):** both Rogue gates trip, human 43 (ceiling 42) and off 58 (floor 62). Accepted (D74 = A, MAP.md §11.4); nothing is tuned. **SC3f2: qa PASS for all of SC3, 4593d14, acf27fd** (`docs/reviews/2026-12-29-sc3f-qa.md`). **Playtester: no blocker** (dc367c3, c2f6c4e). **SC3g (readability fixes, ROADMAP) is with ux-designer.**
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
@@ -18,7 +18,7 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** ux-designer (SC3g), qa, tech-writer, tag. D74 waits on the director and doesn't block these.
+**Next role:** ux-designer (SC3g), qa, tech-writer, tag. Nothing waits on the director.
 
 ## Current baselines
 - **Suite after SC3 (SC3f2, qa 4593d14): one full run at 60efcfe, 3713 in 296, 1 failure** (`threed_qa`: a missing session reset in `sc3e_mark_cue`; fixed, named suites re-run only). With `sc3f_carryover`, expect 3714 in 297. Four hashes unchanged.
@@ -50,6 +50,7 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
+- RESOLVED: D74 = A (2026-12-29), accept the Rogue at human 43 / off 58, keep the limits, he plays both subclasses first, MD1 sets the final numbers. Recorded in MAP.md §11.4; item text at `git show 45393d1:docs/OPEN_ITEMS.md`. `[Director decision]` in the changelog.
 - SC3f: `run_wave_sim.ps1 -Tally` (needs `-Run`), `tools/sim_tally.gd`, suites `sc3f_carryover` and `sc3f` reviews (sim and qa).
 - SC3e: `mark_cue` in `statuses.json` and `ui.json`, `src/ui/StatusMarkCue.gd`, the stolen tag, "through enemies" dash text; `Sc1cCapture` mode `real_two` is now `real_rogue`; `UxCapture` modes `sc3e_marks`, `sc3e_boss` and `--act=N`; README line 181 is stale; suites `sc3e_mark_cue`, `sc3e_readability`.
 - SC3d: `thief` and its six cards, preset deck `rogue-thief`, `run_wave_sim.ps1 -Run -Subclass <id>` (raw `--sim-subclass=`; exits 2 on a bad id, the wrong class or no `-Run`), the Rogue's two-option pick with no skip, map hover pay, picked passives run at once; suite `sc3d_thief`.
@@ -119,9 +120,9 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72-D73 answered (D73 = D, 2026-12-22). D74 open (Rogue gates after SC3). Next free: D75. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 answered 2026-12-22 (keep it). Next eyes number: 78.
+**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72-D73 answered (D73 = D, 2026-12-22). D74 answered 2026-12-29 (A). Next free: D75. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 answered 2026-12-22 (keep it). Next eyes number: 78.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: D74 open, no eyes items; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: no decisions or eyes items open; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

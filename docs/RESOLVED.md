@@ -2,6 +2,22 @@
 
 The archive of the director's answered, received and acknowledged items, moved here from `docs/OPEN_ITEMS.md`. Owned by tech-writer (director, 2026-11-02). Newest dated section first; IDs (D19, call 16, checklist item 33) are kept so they can be searched. Old entries change only to fix a factual error.
 
+## 2026-12-29 (D74)
+
+Answered by the director. Item text as asked is in `git show 45393d1:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| D74 | The Rogue is slightly outside both win-rate limits after SC3 (wins of 72: human-like 38 -> 43 with a maximum of 42, perfect 63 -> 58 with a minimum of 62). Accept it for now? A accept and keep the limits, B run 72 more on new seeds first, C tune the Rogue now. | A: accept it, change nothing, keep the limits, you play both subclasses first; MD1 sets the final numbers. | `docs/MAP.md` section 11.4. |
+
+## 2026-12-23 (the ordering call)
+
+Item text as asked is in `git show 3fe81af:docs/OPEN_ITEMS.md`.
+
+| ID | Question | Your answer | Where it went |
+|---|---|---|---|
+| The ordering call | With more bodies, the bigger-waves slice (PACE1) changes difficulty a lot, so it was moved before MD1 (the fix for "it felt easy"). Default: keep that order; say "MD1 sooner" to tune difficulty first. | "sounds good": keep that order. PACE1 stays before MD1. | `docs/STATS.md` sections 9 to 11. |
+
 ## 2026-12-22 (D73, eyes 77)
 
 Answered by the director. Item text as asked is in `git show 5bed5d6:docs/OPEN_ITEMS.md`.

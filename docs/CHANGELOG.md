@@ -2,7 +2,80 @@
 
 A plain-language history of the project for the director, grouped by date (from git commit dates). **Newest entry first:** new entries are always added directly under this header, never at the bottom. Hashes in parentheses are short git commit IDs.
 
-## 2026-12-22 (SC2f: crowd-card glow fix; SC2e closes)
+## 2026-12-29 (SC3 closes: the Rogue subclasses measured and made readable)
+
+**What SC3 gives you.** After the act 1 boss a Rogue now picks a subclass: two options, no skip.
+- **Assassin:** your cards crit more often and crits hit harder. Dash through enemies to **mark** them (they take more damage from your direct hits), then hit them with a card that pays off on a mark.
+- **Thief:** fights pay more and your Utility slot is faster. Utility cards feed the attacks and attacks feed Utility. One card in each room reward is **stolen** from the Wizard, and is tagged "Stolen from Wizard".
+- **On screen:** a mark shows an icon and a violet outline, and blinks in its last second. The subclass you hold shows as a chip above the relic row, with its passive on the pause screen. A slot says "Out of reach" when the marked enemy is outside the card's area.
+- Numbers: `data/subclasses/`, `data/cards/` and `data/statuses.json`; design in `docs/BUILD_DEPTH.md` sections 15.7 and 15.8.
+
+**The measurement (SC3f1, `docs/reviews/2026-12-23-sc3f-sim.md`).** Bots, 72 runs a row, `-Route first`; wins of 72. Nothing was tuned (dfc18ba to c6687bc).
+
+| Rogue | Before SC3 | After, random pick | Assassin forced | Thief forced | Gate |
+|---|---|---|---|---|---|
+| Human-like bot | 38 | 43 | 42 | 42 | at most 42 |
+| Perfect bot | 63 | 58 | 59 | 59 | at least 62 |
+
+- Both gates tripped: the human-like row is 1 over its ceiling and the perfect row 4 under its floor. Each change is about one standard deviation and they point in opposite directions, so this does not show that SC3 made the Rogue easier or harder.
+- Relic medians pass: `relic` route 15.0 (was 15.0), `safe` route 5.0 -> 6.0.
+- Wizard runs were identical before and after over the 48 runs compared (seeds 1 and 49), not all 144.
+- The bots do not dash through enemies on purpose, so these rows measure the crit passive and the cards, not the ambush kit.
+- qa PASS for SC3a to SC3f as a whole (4593d14, acf27fd; `docs/reviews/2026-12-29-sc3f-qa.md`). Smoke test of both subclasses: no blocker (dc367c3, c2f6c4e; `docs/playtests/2026-12-29-sc3-smoke.md`).
+
+**SC3g: readability fixes from the smoke test.** Commits f8d62b1, acc8fb2, b59306a, 64a98b0, 1fde55c; qa PASS 2300a4f, 261057d (`docs/reviews/2026-12-29-sc3g-qa.md`). Wording and display only.
+
+*Changed*
+- Conditional bonus damage now reads as an addition ("+4 physical damage if the target is Marked"), on every class's cards. The damage was always added on top: the old text was wrong, not the damage (f8d62b1).
+- "Noted" looks weaker than "Marked" (smaller icon, thinner outline), and "Marked" wins the outline when both are on (64a98b0).
+- The pause screen drops its joke line when the subclass block leaves no room (1fde55c).
+
+*Added*
+- Subclass chip above the relic row (`src/ui/SubclassChip.gd`) and the passive's rule on the pause screen (b59306a).
+- Mark icons blink in their last second (64a98b0). "Out of reach" on a card slot (acc8fb2).
+- Suites `sc3g_readability` and `sc3g_qa`.
+
+*Docs and process*
+- [Director decision] D74 = A (2026-12-29): accept the Rogue at 43 / 58 wins of 72. The limits stay as they are, nothing is tuned until you have played both subclasses, and MD1 sets the final numbers. Recorded in `docs/MAP.md` section 11.4 (750c984).
+- Full suite: **3730 cases in 298 suites, 0 failures**, one full run at a1b86ea. `sc3g_qa` (6 cases) was added after that run and passed alone. The four sim hashes are unchanged.
+- No new third-party assets.
+
+*Known and open*
+- Hit order in a sim depends on earlier runs in the same process, so one seed does not always repeat outside its batch. Older than SC3; the fix is planned for ENM1.
+- D75 (crowd-bonus timing on Mandatory Team Hug and Open Door Policy) is with you. It is older than SC3g.
+
+## 2026-12-23 (SC3a to SC3e: the Assassin and the Thief built; the ordering call)
+
+*Added*
+- **SC3a, the mark engine** (38832eb, ac79a38, aa259a5; qa 48f3b42). A status type `damage_taken_up` that raises the player's direct hits (not status or zone ticks); a per-enemy `dash_passed_enemy` event; relics can be gated by a subclass pool. Fixtures only.
+- **SC3b, the Assassin** (69d90b7, 83cdb21, 14696c2, 19695e9; qa bb892c9). Passive: +15% card crit chance, crits deal 200%. Statuses `marked` (+25% damage taken, from the dash card) and `noted` (+15%, from the relic); together +40%. Six cards, the relic "Noted, Thanks", preset deck `rogue-assassin`, scenario `sc3b_assassin_ambush`. A status detonation can crit but gets no mark bonus.
+- **SC3c, the Thief's engine** (894a764, 12c72ba; qa ef711d3). `money_mult` on won-fight money, and a subclass `steal` slot in room rewards, on its own random stream.
+- **SC3d, the Thief** (c2b13a3, f15ce25; qa 61a03cd). Passive: fights pay 25% more, Utility slot cooldown -15%, one stolen card per room reward. Six cards, preset deck `rogue-thief`, `run_wave_sim.ps1 -Subclass <id>`. The map hover shows the Thief's real fight pay.
+- **SC3e, readability** (28ac1a9 to 6f836cc; fixes 104e6c4, 192db77). Mark icons and outline, the "Stolen from Wizard" tag, a two-option subclass pick readable at 1152x648. qa failed it first on one validation gap, then passed (a570f77).
+- `run_wave_sim.ps1 -Tally`: a read-only per-run count of casts, offers, stolen cards, marks and money (5c09dd4).
+
+*Changed*
+- A picked subclass's passive now runs at once, for every subclass. Before, it waited for the next room (f15ce25).
+- Every pass-through dash card now says "through enemies" (202ae23).
+
+*Docs and process*
+- [Director decision] The ordering call (2026-12-23): "sounds good", keep PACE1 (bigger waves) before MD1. This puts MD1 later. Recorded in `docs/STATS.md` sections 9 to 11 (15fcd68).
+- SC3 brief (41ca262): six sittings; designs in `docs/BUILD_DEPTH.md` sections 15.7 and 15.8 (the numbers there are proposed defaults).
+
+## 2026-12-22 (SC2f: crowd-card glow fix; SC2e closes; STAT1b: defence layers)
+
+**STAT1b: player resistances, energy shield, a higher armour cap.** Commit 461570e; qa b7dd810 PASS (`docs/reviews/2026-12-22-stat1b-qa.md`: full suite 3604 cases in 284 suites, 0 failures; four sim hashes unchanged; 72 Wizard runs identical to the parent run by run). Nothing you see changes today: every shipped enemy hit is physical, and nothing grants resistance or energy shield.
+
+*Changed*
+- Player armour damage-reduction cap: **50% -> 75%** (D71 = A). Enemies and bosses stay at 50% (`data/armor.json`).
+- An evaded boss attack no longer fires screen shake or hit-stop, and counts as a miss.
+
+*Added*
+- Resistances for fire, cold, lightning and poison (cap 75% each), for elemental hits; physical and neutral hits use armour.
+- Energy shield: takes damage before health and recharges after a pause without hits.
+- One damage order: evade, then armour or resistance, then damage taken, then energy shield, then health.
+- Enemy and boss attacks carry a damage type (default physical).
+- Suite `stat1b_defences` (16 cases).
 
 **SC2f: the "LIVE" glow for crowd cards.** Commits 6f54e49, scenarios df88afd; qa 8d2cb90 PASS (`docs/reviews/2026-12-22-sc2f-qa.md`); smoke 166dbca and re-shoot 87bd331 (`docs/playtests/2026-12-22-sc2f-smoke.md`), all four re-shot images pass. Full suite 3588 cases in 283 suites, 0 failures. The four sim hashes are unchanged (30 s 3172486861, 90 s 916264160, `-Plan` 2427461800, bot sim 3476063471). No new third-party assets.
 

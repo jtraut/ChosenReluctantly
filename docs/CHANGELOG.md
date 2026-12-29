@@ -56,7 +56,7 @@ A plain-language history of the project for the director, grouped by date (from 
 
 *Changed*
 - A picked subclass's passive now runs at once, for every subclass. Before, it waited for the next room (f15ce25).
-- Every pass-through dash card now says "through enemies" (202ae23).
+- Every pass-through dash card now says it goes through enemies (202ae23).
 
 *Docs and process*
 - [Director decision] The ordering call (2026-12-23): "sounds good", keep PACE1 (bigger waves) before MD1. This puts MD1 later. Recorded in `docs/STATS.md` sections 9 to 11 (15fcd68).

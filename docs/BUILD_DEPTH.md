@@ -1101,7 +1101,7 @@ Code cost comes from a grep of `src/` (2026-12-07). Already built: modifiers inc
 | Group Critique | attack_aoe | rare | 0.0 | AoE 14 in 2.5 m; +6 to Marked targets. |
 | Effective Immediately | attack_single | legendary | +1.0 | Cone 22, range 2.0 m; +14 if the target is Marked. |
 
-"If Marked" reads `marked` only, so the ambush card matters even with the relic.
+"If Marked" reads `marked` only, so the ambush card matters even with the relic. Noted therefore looks weaker than Marked on an enemy (SC3g).
 
 ### 15.8 Thief (Rogue; D61) [PROPOSED numbers, game-lead 2026-12-23]
 

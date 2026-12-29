@@ -3692,3 +3692,9 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **Noted doesn't light "if Marked" cards.** §15.7 already says so, so SC3g only makes it look weaker. This replaces "one violet outline for both marks" from SC3e. [Rejected: asking the director again.]
 - **The held subclass gets a HUD chip.** It's ordinary readability, and he can veto it after the tag. [Rejected: waiting for his answer.]
 - **How often subclass cards are offered isn't changed.** About 3-4 pool cards are offered per run after act 1; he's asked about it when he plays. [Rejected: raising the weight before anyone has played it by hand.]
+
+## 2026-12-29 - SC3g judgment calls (ux-designer, accepted by game-lead after viewing three captures)
+- **"Out of reach" follows the aim,** so a marked enemy beside you but outside the cone also shows it. [Rejected: a separate "Not aimed" hint.]
+- **Noted keeps the violet icon;** it's smaller, with a thinner, darker outline. [Rejected: a grey icon.]
+- **The pause screen drops its joke line when a subclass leaves no room.** [Rejected: a shorter relic list.]
+- **SC3g gets a full suite run after all.** This replaces "No second full suite run before the tag", because shared card text and HUD code changed since. [Rejected: named suites only.]

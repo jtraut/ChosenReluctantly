@@ -65,7 +65,7 @@ func _snapshot(main: Main) -> Dictionary:
 	return {"deck": deck, "relics": state.relics.duplicate(), "subclasses": state.subclasses.duplicate(),
 		"subclass_passives": state.subclass_passives.size(), "passives": state.passives.size(), "gold": state.gold,
 		"max_hp": state.max_hp, "hp": main.player.health.current_health, "modifiers": modifiers, "slots": slots,
-		"status_factor": main.player.health.damage_immune}
+		"damage_immune": main.player.health.damage_immune}
 
 
 func test_try_again_after_a_thief_run_with_live_buffs_matches_a_fresh_launch() -> void:

@@ -3,18 +3,20 @@
 > **Director: what's waiting on you is in `docs/OPEN_ITEMS.md`.**
 > **History: closed slices are in `docs/ROADMAP.md` and `docs/CHANGELOG.md` (newest first). Code map: `docs/ARCHITECTURE.md`. Full STATE history before the 2026-11-12 trim: `git show dca0975:docs/STATE.md`.**
 
-Last updated: 2026-12-23 (ordering call answered; STAT1b qa PASS). STATE holds only what's live (CLAUDE.md "Cost controls").
+Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's live (CLAUDE.md "Cost controls").
 
 ## In progress
 - **SC3a: qa PASS 48f3b42;** closes with SC3f's docs pass.
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
 - **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
 - **SC3d: qa PASS 61a03cd;** closes with SC3f's docs pass.
-- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 (72-run measurement) is with gameplay-dev;** it commits each finished row to `docs/reviews/2026-12-23-sc3f-sim.md`, so a cutoff loses one row at most.
+- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 (72-run measurement) was cut off 2026-12-23 after 5c09dd4 (the `-Tally` flag, not yet reviewed by qa); a fresh gameplay-dev resumes it.** Its raw logs are in `logs/sc3f/old/` (gitignored), driver `logs/sc3f/drv.sh`, pre-SC3 worktree at `C:/Users/jaket/AppData/Local/Temp/claude/s/691647854199/scratchpad/pre-sc3` (41ca262).
+  - **Done:** the Rogue just before SC3 still gives human 38 (6/5/6/9/8/4) and off 63 (9/12/12/8/11/11), seeds 1/13/25/37/49/61. No full re-measure needed.
+  - **Remaining:** (1) the review file `docs/reviews/2026-12-23-sc3f-sim.md`, with those rows; (2) the Wizard identity check: old human-1, human-49 and off-49 are done, old off-1 was cut off and must be re-run, then the same four at HEAD; (3) Rogue at HEAD with `-Tally`, human and off, 72 runs each: random pick, Assassin, Thief; (4) Rogue relic medians, routes `relic` and `safe`, off bot; (5) the write-up against the gates.
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: gameplay-dev measures SC3f1** (ROADMAP SC3f) -> SC3f2 qa with the full suite -> playtester -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: gameplay-dev finishes SC3f1's Remaining list above** (ROADMAP SC3f) -> SC3f2 qa with the full suite and a review of 5c09dd4 -> playtester -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 

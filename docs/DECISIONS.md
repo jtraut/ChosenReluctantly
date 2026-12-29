@@ -3686,3 +3686,9 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **The hit-order fix waits for ENM1's first sitting.** Physics results come back unsorted, so a seed doesn't always repeat outside its batch. The game's rules aren't affected, and the sort moves sim rows and probably the hashes, which ENM1 re-measures anyway. [Rejected: fixing it now, which would make the SC3f1 rows stale on the day they were measured.]
 - **No second full suite run before the tag.** The one failure was a missing reset in a test file, and qa re-ran the affected suites. [Rejected: another 25 minutes for a test-only fix.]
 - **"Wizard rows proven identical" is accepted on 48 of 144 runs** (seeds 1 and 49, both presets), with every hash unchanged. [Rejected: re-running the other 96.]
+
+## 2026-12-29 - SC3 smoke triage (game-lead; report c2f6c4e)
+- **Four readability findings are fixed before the tag (SC3g).** Pointed Feedback's text says the opposite of its design (+4 on a marked target reads as 4 instead of 9), and the director's first play is what judges the Assassin. [Rejected: tagging now and fixing after, which spends his play on a wrong card text.]
+- **Noted doesn't light "if Marked" cards.** §15.7 already says so, so SC3g only makes it look weaker. This replaces "one violet outline for both marks" from SC3e. [Rejected: asking the director again.]
+- **The held subclass gets a HUD chip.** It's ordinary readability, and he can veto it after the tag. [Rejected: waiting for his answer.]
+- **How often subclass cards are offered isn't changed.** About 3-4 pool cards are offered per run after act 1; he's asked about it when he plays. [Rejected: raising the weight before anyone has played it by hand.]

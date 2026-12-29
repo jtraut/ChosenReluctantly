@@ -10,15 +10,15 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
 - **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
 - **SC3d: qa PASS 61a03cd;** closes with SC3f's docs pass.
-- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 measured 1447128 (dfc18ba..c6687bc, `docs/reviews/2026-12-23-sc3f-sim.md`):** both Rogue gates trip, human 43 (ceiling 42) and off 58 (floor 62). It's D74, with the director; nothing is tuned. **SC3f2: qa PASS for all of SC3, 4593d14, acf27fd** (`docs/reviews/2026-12-29-sc3f-qa.md`). The playtester smoke of both subclasses is next.
+- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 measured 1447128 (dfc18ba..c6687bc, `docs/reviews/2026-12-23-sc3f-sim.md`):** both Rogue gates trip, human 43 (ceiling 42) and off 58 (floor 62). It's D74, with the director; nothing is tuned. **SC3f2: qa PASS for all of SC3, 4593d14, acf27fd** (`docs/reviews/2026-12-29-sc3f-qa.md`). **Playtester: no blocker** (dc367c3, c2f6c4e). **SC3g (readability fixes, ROADMAP) is with ux-designer.**
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: playtester smoke of the Assassin and Thief** (report `docs/playtests/2026-12-29-sc3-smoke.md`) -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: ux-designer SC3g** (ROADMAP) -> qa -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** playtester, then tech-writer, tag. D74 waits on the director and doesn't block these.
+**Next role:** ux-designer (SC3g), qa, tech-writer, tag. D74 waits on the director and doesn't block these.
 
 ## Current baselines
 - **Suite after SC3 (SC3f2, qa 4593d14): one full run at 60efcfe, 3713 in 296, 1 failure** (`threed_qa`: a missing session reset in `sc3e_mark_cue`; fixed, named suites re-run only). With `sc3f_carryover`, expect 3714 in 297. Four hashes unchanged.
@@ -60,6 +60,9 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
+- **SC3 smoke leftovers (c2f6c4e), next ux polish:** LIVE stays lit about 0.5 s after a mark ends (shared glow, so every payoff card); a boosted hit's number looks like any other; boss status words sit on the boss bar when the boss is high on screen; mark icons mostly cover the stun stars on small enemies; the pick panel sits low, with the dead mini-boss's call-out in the gap; the Thief's extra money isn't labelled.
+- **Held movement and card keys still move the hidden player under the map screen** (SC3 smoke; position changed, cards and HP unchecked). gameplay-dev, FEEL1's first sitting: block combat input while the map is up.
+- The act 2 map says the merchant is "always in room 9" over rooms numbered 11-20 (next ux polish).
 - **Hit order depends on earlier runs in the same process (qa 4593d14, S3, older than SC3).** `MeleeQuery.find_hurtboxes_in_sphere` returns physics results unsorted, and status and crit rolls are drawn in that order, so one seed doesn't always repeat outside its batch (batches do repeat). No gameplay state leaks through Try again, New run or HQ; Continue after another run wasn't tested. Fix (sort by a stable key) goes in ENM1's first sitting with a re-baseline, since it moves sim rows and probably the hashes.
 - S4: `-Tally` without `-Run` is silently ignored.
 - **SC3e qa notes (fd4304d):** `sc3d_qa` `test_the_payoff_window_is_inclusive_at_two_seconds` failed once for the builder; qa couldn't reproduce it (7 suite runs, 720 loops), cause unknown. If it fails again, keep the assert line. N6 for ENM1: an enemy in range on its first tick winds up before it turns (`Enemy.gd:368`).

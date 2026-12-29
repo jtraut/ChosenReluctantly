@@ -3681,3 +3681,8 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 ## 2026-12-29 - SC3f1 triage (game-lead; measured 1447128)
 - **SC3 goes on to qa, playtest and a tag while D74 is open.** Both Rogue gates trip (human 43 over 42, off 58 under 62), but each change is about one standard deviation and they point in opposite directions, and the director needs a build to judge. [Rejected: holding the tag for his answer; tuning, which the brief rules out; and re-running on new seeds unasked, since picking seeds after a trip weakens the gate.]
 - **qa looks into the run-to-run carry-over before the tag,** because if it reaches the real game it's a bug players can hit. [Rejected: filing it as sim noise.]
+
+## 2026-12-29 - SC3f2 qa triage (game-lead; qa 4593d14, acf27fd)
+- **The hit-order fix waits for ENM1's first sitting.** Physics results come back unsorted, so a seed doesn't always repeat outside its batch. The game's rules aren't affected, and the sort moves sim rows and probably the hashes, which ENM1 re-measures anyway. [Rejected: fixing it now, which would make the SC3f1 rows stale on the day they were measured.]
+- **No second full suite run before the tag.** The one failure was a missing reset in a test file, and qa re-ran the affected suites. [Rejected: another 25 minutes for a test-only fix.]
+- **"Wizard rows proven identical" is accepted on 48 of 144 runs** (seeds 1 and 49, both presets), with every hash unchanged. [Rejected: re-running the other 96.]

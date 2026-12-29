@@ -25,9 +25,13 @@ Only active items live here. Everything you've answered or acknowledged is in `d
 
 ## Needs your decision
 
-Next new number: D75.
+Next new number: D76.
 
-Nothing right now.
+- **D75: when should the Battlemage's crowd bonus be decided?** Mandatory Hug and Open Door Policy hit harder with at least 2 enemies close. Today the game counts enemies after the card's first hit lands. If that hit kills one of exactly two enemies, the other one doesn't take the bonus, even though the card was glowing LIVE when you pressed it (21 damage instead of 33 for one card, 15 instead of 24 for the other).
+  - **A (my pick):** decide once, when you cast. If it glowed, you get the bonus. The Battlemage gets slightly stronger, only in that case.
+  - **B:** leave it. The bonus needs a crowd that survives the first hit.
+
+  This doesn't hold up the SC3 build.
 
 ## Needs your eyes
 

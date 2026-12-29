@@ -10,17 +10,18 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
 - **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
 - **SC3d: qa PASS 61a03cd;** closes with SC3f's docs pass.
-- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 measured 1447128 (dfc18ba..c6687bc, `docs/reviews/2026-12-23-sc3f-sim.md`):** both Rogue gates trip, human 43 (ceiling 42) and off 58 (floor 62). Accepted (D74 = A, MAP.md §11.4); nothing is tuned. **SC3f2: qa PASS for all of SC3, 4593d14, acf27fd** (`docs/reviews/2026-12-29-sc3f-qa.md`). **Playtester: no blocker** (dc367c3, c2f6c4e). **SC3g built f8d62b1..1fde55c (ROADMAP); with qa, full suite.**
+- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 measured 1447128 (dfc18ba..c6687bc, `docs/reviews/2026-12-23-sc3f-sim.md`):** both Rogue gates trip, human 43 (ceiling 42) and off 58 (floor 62). Accepted (D74 = A, MAP.md §11.4); nothing is tuned. **SC3f2: qa PASS for all of SC3, 4593d14, acf27fd** (`docs/reviews/2026-12-29-sc3f-qa.md`). **Playtester: no blocker** (dc367c3, c2f6c4e). **SC3g: qa PASS 2300a4f, 261057d** (`docs/reviews/2026-12-29-sc3g-qa.md`). **The docs pass for SC3 and STAT1b is with tech-writer.**
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: qa on SC3g** (full suite) -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: tech-writer docs pass** (SC3a-SC3g, STAT1b) -> game-lead closes SC3 and STAT1b in ROADMAP, updates OPEN_ITEMS "How to playtest", tags `playtest-<date>-SC3`. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** qa (SC3g), tech-writer, tag. Nothing waits on the director.
+**Next role:** tech-writer, then game-lead's close and tag. D75 (crowd bonus timing) waits on the director and doesn't block the tag.
 
 ## Current baselines
+- **Suite at SC3g (qa 2300a4f): 3730 in 298, 0 failures, one full run at a1b86ea.** With `sc3g_qa` (6 cases) expect 3736 in 299. Four hashes unchanged.
 - **Suite after SC3 (SC3f2, qa 4593d14): one full run at 60efcfe, 3713 in 296, 1 failure** (`threed_qa`: a missing session reset in `sc3e_mark_cue`; fixed, named suites re-run only). With `sc3f_carryover`, expect 3714 in 297. Four hashes unchanged.
 - **Rogue after SC3 (SC3f1, 72 runs, `-Route first`):** human 43, off 58 (random pick); Assassin 42 / 59, Thief 42 / 59 (forced). Just before SC3: 38 / 63. Relic medians `relic` 15.0, `safe` 6.0. Wizard identical over 48 runs (seeds 1 and 49, `-Stance kite`).
 - **Suite after SC3d (qa 61a03cd): one full run, 3670 in 291, 1 failure** (a stale list in `map4_qa`, fixed and re-run alone). With `sc3d_qa` added, expect 3683 in 292; not yet run as one.
@@ -50,7 +51,7 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - Late shares for a Bleed Rogue: Bleed 12.5%, Fire 22.8%, Burn 10.0%. Relic Burn share 21.1% (4 of 19). Thesis Wizard late Fire share about 26%.
 
 ## Pending for the next docs pass
-- SC3g: additive conditional text on every class's cards, `src/ui/SubclassChip.gd` and the pause screen's subclass block, mark blink, weaker Noted, "Out of reach"; new keys in `run.json` (`ui.effect.condition_bonus_line`, `condition_bonus_join`, `ui.slot_condition.out_of_reach`, `ui.subclass.pause_title`), `ui.json` `mark_cue` (`blink_window`, `blink_hz`, `blink_alpha`), `statuses.json` `mark_cue` (`scale`, `priority`); suite `sc3g_readability`.
+- SC3g: additive conditional text on every class's cards, `src/ui/SubclassChip.gd` and the pause screen's subclass block, mark blink, weaker Noted, "Out of reach"; new keys in `run.json` (`ui.effect.condition_bonus_line`, `condition_bonus_join`, `ui.slot_condition.out_of_reach`, `ui.subclass.pause_title`), `ui.json` `mark_cue` (`blink_window`, `blink_hz`, `blink_alpha`), `statuses.json` `mark_cue` (`scale`, `priority`); suites `sc3g_readability`, `sc3g_qa`.
 - RESOLVED: D74 = A (2026-12-29), accept the Rogue at human 43 / off 58, keep the limits, he plays both subclasses first, MD1 sets the final numbers. Recorded in MAP.md §11.4; item text at `git show 45393d1:docs/OPEN_ITEMS.md`. `[Director decision]` in the changelog.
 - SC3f: `run_wave_sim.ps1 -Tally` (needs `-Run`), `tools/sim_tally.gd`, suites `sc3f_carryover` and `sc3f` reviews (sim and qa).
 - SC3e: `mark_cue` in `statuses.json` and `ui.json`, `src/ui/StatusMarkCue.gd`, the stolen tag, "through enemies" dash text; `Sc1cCapture` mode `real_two` is now `real_rogue`; `UxCapture` modes `sc3e_marks`, `sc3e_boss` and `--act=N`; README line 181 is stale; suites `sc3e_mark_cue`, `sc3e_readability`.
@@ -62,6 +63,8 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
+- **D75, crowd bonus timing (SC3g qa S3-1, older than SC3g):** Mandatory Hug and Open Door Policy check "at least 2 enemies" after the plain hit, so killing one of exactly two loses the bonus the slot showed as LIVE (20.7 instead of 32.7; 15 instead of 24). `sc3g_qa` only prints the figures; a fix needs a real assertion.
+- SC3g qa S4s: Fan the Flames' "+10 fire damage and Burn ..." can read as a second Burn; `pause_title` and `condition_bonus_line` validation misses a stray `%d`; past 40 m a marked enemy reads "Needs Marked".
 - **SC3 smoke leftovers (c2f6c4e), next ux polish:** LIVE stays lit about 0.5 s after a mark ends (shared glow, so every payoff card); a boosted hit's number looks like any other; boss status words sit on the boss bar when the boss is high on screen; mark icons mostly cover the stun stars on small enemies; the pick panel sits low, with the dead mini-boss's call-out in the gap; the Thief's extra money isn't labelled.
 - **Held movement and card keys still move the hidden player under the map screen** (SC3 smoke; position changed, cards and HP unchecked). gameplay-dev, FEEL1's first sitting: block combat input while the map is up.
 - The act 2 map says the merchant is "always in room 9" over rooms numbered 11-20 (next ux polish).
@@ -121,9 +124,9 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72-D73 answered (D73 = D, 2026-12-22). D74 answered 2026-12-29 (A). Next free: D75. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 answered 2026-12-22 (keep it). Next eyes number: 78.
+**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72-D73 answered (D73 = D, 2026-12-22). D74 answered 2026-12-29 (A). D75 open. Next free: D76. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 answered 2026-12-22 (keep it). Next eyes number: 78.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: no decisions or eyes items open; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: D75 open, no eyes items; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

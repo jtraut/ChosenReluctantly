@@ -263,6 +263,7 @@ func _run() -> RunController:
 func refresh_relics() -> void:
 	var controller: RunController = _run()
 	relic_section.visible = controller != null
+	line_label.visible = true
 	if controller == null:
 		column.add_theme_constant_override("separation", roundi(24.0 * GameOverScreen.ui_scale(get_viewport().get_visible_rect().size.y, float(UiConfig.settings_screen()["reference_height"]))))
 		_style_plate(UiConfig.settings_screen(), 1.0)
@@ -423,6 +424,10 @@ func _style_relic_section(cfg: Dictionary, s: float) -> void:
 	# The list is as tall as its entries, up to the data ceiling and up to the room left above the slot bar; beyond that it scrolls. (BD2 playtest:
 	# a fixed 150 px showed 2 of 3 relics in a short box while there was room for more.)
 	var wanted: float = relic_list.get_combined_minimum_size().y
+	# SC3g: with a subclass block (and relics given up, event modifiers) the panel can be taller than the room over the slots. The joke line goes first.
+	line_label.visible = true
+	if not SubclassChip.held(_run().state()).is_empty() and _relic_room_px(cfg, s) < float(cfg["relic_list_min_height"]) * s:
+		line_label.visible = false
 	var height: float = minf(wanted, float(cfg["relic_list_max_height"]) * s)
 	height = minf(height, maxf(_relic_room_px(cfg, s), float(cfg["relic_list_min_height"]) * s))
 	relic_scroll.custom_minimum_size = Vector2(width + 14.0 * s, height)

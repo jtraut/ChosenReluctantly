@@ -212,3 +212,21 @@ func test_the_new_mark_keys_are_validated() -> void:
 			var block: Dictionary = UiConfig.mark_cue()
 			block[key] = bad
 			assert_int(UiConfig.validate_mark_cue(block).size()).override_failure_message("%s = %s" % [key, bad]).is_equal(1)
+
+
+func test_a_bonus_cone_of_another_size_keeps_its_shape_word() -> void:
+	var base: Dictionary = {"template": "cone", "params": {"damage": 9, "damage_type": "physical", "range": 1.8, "half_angle_degrees": 45}}
+	for change: Dictionary in [{"range": 3.0}, {"half_angle_degrees": 60}, {}]:
+		var bonus: Dictionary = base.duplicate(true)
+		bonus["params"].merge({"damage": 4}, true)
+		bonus["params"].merge(change, true)
+		bonus["condition"] = {"type": "zone_active"}
+		var line: String = _line({"effects": [base, bonus]})
+		assert_bool(line.get_slice("\n", 1).contains("(cone)")).override_failure_message(line).is_equal(not change.is_empty())
+
+
+func test_the_battlemage_bonus_text() -> void:
+	for id: String in ["battlemage_mandatory_hug", "battlemage_open_door_policy"]:
+		var line: String = _line(CardDatabase.get_card(id))
+		print("SC3g text | ", id, " | ", line.replace("\n", " // "))
+		assert_str(line).contains(" neutral damage with at least 2 enemies within 2.5 m")

@@ -96,7 +96,7 @@ func test_forced_offer_is_validated_and_used_once_by_the_first_reward() -> void:
 func test_a_keystone_reward_option_carries_the_condition_text_and_the_keyword() -> void:
 	var ctx: Dictionary = RunChoices.shipped_context(["rogue", "fire", "neutral"])
 	var option: Dictionary = RunChoices.card_option("o", "card", "rogue_drive_by", ctx)
-	assert_str(String(option["detail"])).contains("If you used your Movement slot in the last 2 s")
+	assert_str(String(option["detail"])).contains("if you used your Movement slot in the last 2 s")
 	assert_bool(CardDatabase.has_tag("rogue_drive_by", "Keystone")).is_true()  # ux shows the chip from this
 
 

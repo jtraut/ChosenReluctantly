@@ -685,9 +685,11 @@ static func _validate_effect_text(effect: Variant) -> Array[String]:
 		errors.append("ui.effect must be an object")
 		return errors
 	var e: Dictionary = effect
-	for key: String in ["condition_line", "within"]:
+	for key: String in ["condition_line", "condition_bonus_line", "condition_bonus_join", "within"]:
 		if typeof(e.get(key)) != TYPE_STRING:
 			errors.append("ui.effect.%s must be a string" % key)
+	if typeof(e.get("condition_bonus_line")) == TYPE_STRING and String(e["condition_bonus_line"]).count("%s") != 2:
+		errors.append("ui.effect.condition_bonus_line must contain %s twice (the bonus, then the condition)")
 	for group: String in EFFECT_TEXT_GROUPS:
 		if typeof(e.get(group)) != TYPE_DICTIONARY:
 			errors.append("ui.effect.%s must be an object" % group)

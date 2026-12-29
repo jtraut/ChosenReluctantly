@@ -173,7 +173,9 @@
                 "enemies_within": "With at least %d enemies within %s m"
             },
             "scale": { "self_stacks": "+%s per %s", "deck_count": "+%s per %s card in your deck", "max": "(up to +%s)", "consume": "uses up your %s" },
-            "condition_line": "%s: %s"
+            "condition_line": "%s: %s",
+            "condition_bonus_line": "%s %s",
+            "condition_bonus_join": " and "
         },
         "loadout_editor": {
             "title": "Loadouts", "subtitle": "Editing for %s", "slot_title": "%d. %s", "slot_empty": "Empty", "slot_skipped": "Can't start", "default_name": "%s loadout %d", "tab_unsaved": "unsaved",

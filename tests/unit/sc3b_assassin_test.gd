@@ -207,11 +207,11 @@ func test_lucky_guess_raises_the_passive_crit_chance_and_refreshes() -> void:
 func test_the_generated_card_text() -> void:
 	var expected: Dictionary = {
 		"assassin_right_behind_you": "Dash 4 m, enemies you pass through get Marked (+25% damage from your direct hits) for 4 s. Cooldown 4 s",
-		"assassin_pointed_feedback": "9 physical damage (cone). Cooldown 1 s\nIf the target is Marked: 4 physical damage (cone)",
+		"assassin_pointed_feedback": "9 physical damage (cone). Cooldown 1 s\n+4 physical damage if the target is Marked",
 		"assassin_lucky_guess": "+15% card crit chance for 6 s. Cooldown 4 s",
 		"assassin_overprepared": "20 physical damage (cone). Cooldown 2 s",
-		"assassin_group_critique": "14 physical damage (area), up to 2.5 m. Cooldown 2.5 s\nIf the target is Marked: 6 physical damage (area), up to 2.5 m",
-		"assassin_effective_immediately": "22 physical damage (cone). Cooldown 2 s\nIf the target is Marked: 14 physical damage (cone)",
+		"assassin_group_critique": "14 physical damage (area), up to 2.5 m. Cooldown 2.5 s\n+6 physical damage if the target is Marked",
+		"assassin_effective_immediately": "22 physical damage (cone). Cooldown 2 s\n+14 physical damage if the target is Marked",
 	}
 	var ctx: Dictionary = RunChoices.shipped_context([POOL] as Array[String])
 	var shipped: Dictionary = ((ctx["ui"] as Dictionary)["effect"] as Dictionary).duplicate()

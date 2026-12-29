@@ -106,12 +106,12 @@ func test_the_data_matches_the_design() -> void:
 
 func test_the_generated_text() -> void:
 	var expected: Dictionary = {
-		"thief_petty_cash": "7 physical damage (cone), Take 0.5 s off your Utility cooldown. Cooldown 1 s",
+		"thief_petty_cash": "7 physical damage (cone), take 0.5 s off your Utility cooldown. Cooldown 1 s",
 		"thief_sticky_fingers": "Move speed +15% for 5 s, Attack: AoE cooldown -0.8 s for 5 s. Cooldown 4 s",
-		"thief_leaving_with_your_stapler": "Dash 4.5 m through enemies, Take 1 s off your Utility cooldown. Cooldown 3 s",
-		"thief_expense_fraud": "9 physical damage (cone). Cooldown 1.2 s\nIf you used your Utility slot in the last 2 s: 9 physical damage (cone)",
-		"thief_inventory_shrinkage": "13 physical damage (area), up to 2.5 m. Cooldown 2.5 s\nIf you used your Utility slot in the last 2 s: 7 physical damage (area), up to 2.5 m",
-		"thief_hostile_acquisition": "Damage +25% for 5 s, Your Attack: Single cooldown is ready again, Your Attack: AoE cooldown is ready again. Cooldown 6 s",
+		"thief_leaving_with_your_stapler": "Dash 4.5 m through enemies, take 1 s off your Utility cooldown. Cooldown 3 s",
+		"thief_expense_fraud": "9 physical damage (cone). Cooldown 1.2 s\n+9 physical damage if you used your Utility slot in the last 2 s",
+		"thief_inventory_shrinkage": "13 physical damage (area), up to 2.5 m. Cooldown 2.5 s\n+7 physical damage if you used your Utility slot in the last 2 s",
+		"thief_hostile_acquisition": "Damage +25% for 5 s, your Attack: Single cooldown is ready again, your Attack: AoE cooldown is ready again. Cooldown 6 s",
 	}
 	var ctx: Dictionary = RunChoices.shipped_context([POOL] as Array[String])
 	for id: String in expected:

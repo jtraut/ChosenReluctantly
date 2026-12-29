@@ -2,7 +2,8 @@ class_name CardSummary
 extends RefCounted
 ## Generic one-line description of a card, built from its effect templates and params (never from a card id),
 ## for the reward and rest screens: "12 fire damage (area), Burn 2 damage/s for 5 s. Cooldown 3.3 s". Conditional effects follow
-## on their own lines, one per condition. Pure.
+## on their own lines, one per condition. Extra damage on top of the card's plain damage reads as an addition ("+4 physical damage if
+## the target is Marked"), not as "If ...: 4 damage", which looked like it replaced the base hit (SC3g). Pure.
 
 
 ## `slot_base_cooldown` < 0 skips the cooldown part. `text` (data/run.json ui.effect plus a `slot_names` map) words the
@@ -12,6 +13,9 @@ static func effect_line(card: Dictionary, slot_base_cooldown: float = -1.0, text
 	# Conditional effects are grouped by their condition, in card order: "If the target has Burn: 10 fire damage (area)".
 	var conditional_keys: Array[String] = []
 	var conditional_parts: Dictionary = {}
+	var bonus_parts: Dictionary = {}  # condition key -> the "+N damage" parts
+	var cooldown_parts: Array[String] = []  # SC3g: "Take 1 s off ..." reads in lower case after another part
+	var base_damage: Array[Dictionary] = _plain_damage_effects(card)
 	for effect: Variant in (card.get("effects", []) as Array):
 		if typeof(effect) != TYPE_DICTIONARY:
 			continue
@@ -19,29 +23,103 @@ static func effect_line(card: Dictionary, slot_base_cooldown: float = -1.0, text
 		var part: String = _effect_part(String(effect_dict.get("template", "")), effect_dict.get("params", {}), text)
 		if part == "":
 			continue
+		if String(effect_dict.get("template", "")) == "reduce_cooldown":
+			cooldown_parts.append(part)
+		var conditional: bool = _has_condition(effect_dict)
+		var bonus: bool = conditional and not base_damage.is_empty() and _deals_area_damage(effect_dict)
+		if bonus:
+			part = "+" + (_damage_words(effect_dict.get("params", {}), text) if _same_shape_as_any(effect_dict, base_damage) else part)
 		var scale: Variant = effect_dict.get("scale")
 		if typeof(scale) == TYPE_DICTIONARY and not (scale as Dictionary).is_empty():
 			part += ", " + EffectScale.text(scale, _word(text, "scale"), _status_name(String((scale as Dictionary).get("status_id", "")), text))
-		var condition: Variant = effect_dict.get("condition")
-		if typeof(condition) == TYPE_DICTIONARY and not (condition as Dictionary).is_empty():
-			var key: String = condition_text(condition, text)
+		if conditional:
+			var key: String = condition_text(effect_dict["condition"], text)
 			if not conditional_parts.has(key):
 				conditional_parts[key] = [] as Array[String]
+				bonus_parts[key] = [] as Array[String]
 				conditional_keys.append(key)
-			(conditional_parts[key] as Array[String]).append(part)
+			((bonus_parts if bonus else conditional_parts)[key] as Array[String]).append(part)
 		else:
 			parts.append(part)
-	var line: String = ", ".join(_collapse_repeats(parts, text))
+	var line: String = ", ".join(_lower_mid_sentence(_collapse_repeats(parts, text), cooldown_parts, 1))
 	if slot_base_cooldown >= 0.0:
 		var cooldown: float = maxf(slot_base_cooldown + float(card.get("cooldown_modifier", 0.0)), 0.0)
 		line += ("" if line == "" else ". ") + String(_word(text, "cooldown")) % _num(cooldown)
 	# BD1 ux: each condition gets a line of its own under the plain effects and the cooldown ("If the target has Burn: ..."),
 	# so the part that depends on the board is easy to find.
 	for key: String in conditional_keys:
-		var sentence: String = String(_word(text, "condition_line")) % [key, ", ".join(conditional_parts[key] as Array[String])]
+		var extra: Array[String] = bonus_parts[key]
+		var rest: Array[String] = conditional_parts[key]
+		var sentence: String
+		if extra.is_empty():
+			sentence = String(_word(text, "condition_line")) % [key, ", ".join(_lower_mid_sentence(rest, cooldown_parts, 0))]
+		else:
+			# The bonus damage first, then anything else the same condition adds: "+10 fire damage and Burn ... if the target has Burn".
+			var all: Array[String] = extra.duplicate()
+			all.append_array(_lower_mid_sentence(rest, cooldown_parts, 0))
+			sentence = String(_word(text, "condition_bonus_line")) % [String(_word(text, "condition_bonus_join")).join(all), _lower_first(key)]
 		line += ("" if line == "" else "
 ") + sentence
 	return line
+
+
+## Params that decide where a hit lands. A bonus with the same values as a plain hit says only its damage.
+const SHAPE_KEYS: Array[String] = ["radius", "max_range", "range", "angle_degrees", "half_angle_degrees", "duration", "tick_interval"]
+
+
+static func _has_condition(effect: Dictionary) -> bool:
+	var condition: Variant = effect.get("condition")
+	return typeof(condition) == TYPE_DICTIONARY and not (condition as Dictionary).is_empty()
+
+
+static func _deals_area_damage(effect: Dictionary) -> bool:
+	var params: Variant = effect.get("params", {})
+	return ["cone", "aoe", "projectile", "zone"].has(String(effect.get("template", ""))) and typeof(params) == TYPE_DICTIONARY and (params as Dictionary).has("damage")
+
+
+## The effects that deal damage with no condition: only next to one of these is a conditional damage a "+" bonus.
+static func _plain_damage_effects(card: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for effect: Variant in (card.get("effects", []) as Array):
+		if typeof(effect) != TYPE_DICTIONARY or _has_condition(effect):
+			continue
+		var params: Variant = (effect as Dictionary).get("params", {})
+		if typeof(params) == TYPE_DICTIONARY and (params as Dictionary).has("damage"):
+			out.append(effect)
+	return out
+
+
+static func _same_shape_as_any(effect: Dictionary, others: Array[Dictionary]) -> bool:
+	var params: Dictionary = effect.get("params", {})
+	if params.has("status_id"):
+		return false  # its "each hit applies ..." words would be lost
+	for other: Dictionary in others:
+		if String(other.get("template", "")) != String(effect.get("template", "")):
+			continue
+		var theirs: Dictionary = other.get("params", {})
+		if SHAPE_KEYS.all(func(key: String) -> bool: return is_equal_approx(float(params.get(key, -1.0)), float(theirs.get(key, -1.0)))):
+			return true
+	return false
+
+
+static func _damage_words(params: Dictionary, text: Dictionary) -> String:
+	var hits: int = int(params.get("hits", 1))
+	if hits > 1:
+		return String(_word(text, "hits")) % [_num(float(params["damage"])), String(params.get("damage_type", "")), hits]
+	return String(_word(text, "damage")) % [_num(float(params["damage"])), String(params.get("damage_type", ""))]
+
+
+static func _lower_first(sentence: String) -> String:
+	return sentence.left(1).to_lower() + sentence.substr(1)
+
+
+## `parts` with the listed ones starting in lower case from index `from` on (0 when something already precedes the first).
+static func _lower_mid_sentence(parts: Array[String], listed: Array[String], from: int) -> Array[String]:
+	var out: Array[String] = parts.duplicate()
+	for i in range(from, out.size()):
+		if listed.has(out[i]):
+			out[i] = _lower_first(out[i])
+	return out
 
 
 ## BD3a: identical neighbouring parts read once with a count ("5 times: 3 physical damage (shot), each hit applies Bleed for 3 s"), so a fan of five
@@ -157,6 +235,8 @@ const DEFAULT_TEXT: Dictionary = {
 	},
 	"scale": {"self_stacks": "+%s per %s", "deck_count": "+%s per %s card in your deck", "max": "(up to +%s)", "consume": "uses up your %s"},
 	"condition_line": "%s: %s",
+	"condition_bonus_line": "%s %s",
+	"condition_bonus_join": " and ",
 }
 
 
@@ -180,12 +260,7 @@ static func short_reach(template: String, params: Dictionary) -> float:
 
 static func _effect_part(template: String, params: Dictionary, text: Dictionary = {}) -> String:
 	var hits: int = int(params.get("hits", 1))
-	var damage: String = ""
-	if params.has("damage"):
-		if hits > 1:
-			damage = String(_word(text, "hits")) % [_num(float(params["damage"])), String(params.get("damage_type", "")), hits]
-		else:
-			damage = String(_word(text, "damage")) % [_num(float(params["damage"])), String(params.get("damage_type", ""))]
+	var damage: String = _damage_words(params, text) if params.has("damage") else ""
 	match template:
 		"cone", "aoe", "projectile":
 			var shape_line: String = String(_word(text, "shape")) % [damage, _shape_name(template, text)]

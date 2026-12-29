@@ -62,3 +62,49 @@ func test_the_shipped_strings_are_checked() -> void:
 		var effect: Dictionary = (ui["effect"] as Dictionary).duplicate(true)
 		effect["condition_bonus_line"] = bad
 		assert_array(RunConfig._validate_effect_text(effect)).override_failure_message(str(bad)).is_not_empty()
+
+
+const MARKED_CARD := "assassin_pointed_feedback"
+
+
+func _view(enemies: Array[Dictionary]) -> Dictionary:
+	return {"origin": Vector3.ZERO, "forward": Vector3.FORWARD, "enemies": enemies}
+
+
+func _enemy(at: Vector3, statuses: Array, dead: bool = false) -> Dictionary:
+	return {"pos": at, "statuses": statuses, "dead": dead}
+
+
+func test_out_of_reach_only_when_a_living_marked_enemy_is_outside_the_area() -> void:
+	var card: Dictionary = CardDatabase.get_card(MARKED_CARD)
+	var near := Vector3(0.0, 0.0, -1.0)
+	var far := Vector3(0.0, 0.0, -12.0)
+	assert_bool(SlotSynergy.out_of_reach(card, _view([_enemy(near, [])]))).override_failure_message("none marked").is_false()
+	assert_bool(SlotSynergy.out_of_reach(card, _view([_enemy(far, ["marked"])]))).is_true()
+	assert_bool(SlotSynergy.out_of_reach(card, _view([_enemy(near, []), _enemy(far, ["marked"])]))).is_true()
+	assert_bool(SlotSynergy.out_of_reach(card, _view([_enemy(near, ["marked"]), _enemy(far, ["marked"])]))).override_failure_message("one in reach").is_false()
+	assert_bool(SlotSynergy.out_of_reach(card, _view([_enemy(far, ["noted"])]))).override_failure_message("Noted is not Marked").is_false()
+	assert_bool(SlotSynergy.out_of_reach(card, _view([_enemy(far, ["marked"], true)]))).override_failure_message("dead").is_false()
+	assert_bool(SlotSynergy.out_of_reach(CardDatabase.get_card("thief_expense_fraud"), _view([_enemy(far, ["marked"])]))).override_failure_message("a caster condition").is_false()
+
+
+func test_the_slot_says_out_of_reach_and_goes_back() -> void:
+	var widget: CardSlotWidget = (load("res://scenes/ui/CardSlotWidget.tscn") as PackedScene).instantiate()
+	add_child(widget)
+	auto_free(widget)
+	widget._refresh_condition_short(MARKED_CARD)
+	assert_str(widget.condition_short()).is_equal("Needs Marked")
+	widget.update_synergy({"condition_out_of_reach": true}, 0.016)
+	assert_str(widget.condition_short()).is_equal("Out of reach")
+	widget.update_synergy({"condition_out_of_reach": false}, 0.016)
+	assert_str(widget.condition_short()).is_equal("Needs Marked")
+
+
+func test_the_new_strings_are_validated() -> void:
+	var ui: Dictionary = RunConfig.ui()
+	assert_array(RunConfig._validate_held_subclass_text(ui)).is_empty()
+	for bad: Variant in [5, null, true, [], ""]:
+		var broken: Dictionary = ui.duplicate(true)
+		broken["slot_condition"]["out_of_reach"] = bad
+		broken["subclass"]["pause_title"] = bad
+		assert_int(RunConfig._validate_held_subclass_text(broken).size()).override_failure_message(str(bad)).is_equal(2)

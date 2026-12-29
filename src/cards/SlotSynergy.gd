@@ -13,7 +13,7 @@ extends RefCounted
 ##   self_stacks: Dictionary     status id -> stacks the caster holds on itself (BD3b)
 ##   deck_card_ids: Array        the run deck's card ids, copies included (BD3b)
 ##   hp_fraction: float          the caster's HP / max HP (BD3b; missing = 1.0)
-##   enemies: Array[Dictionary]  [{pos: Vector3, statuses: Array, stacks: Dictionary status id -> stack count (MAP3b; optional)}]
+##   enemies: Array[Dictionary]  [{pos: Vector3, statuses: Array, stacks: Dictionary status id -> stack count (MAP3b; optional), dead: bool (SC3g; optional)}]
 ##
 ## Live rule: a card with a condition is live when ANY of its conditional effects has a live condition. cast_within
 ## and zone_active read the caster; target_has_status is live when any enemy inside that effect's preview area (the
@@ -75,6 +75,24 @@ static func is_live(card: Dictionary, view: Dictionary) -> bool:
 		if condition_live(effect, card, view):
 			return true
 	return false
+
+
+## SC3g: true when the card waits on a status a target must have (and on nothing else), no enemy in its area has it, and some living enemy
+## outside the area does. The slot then says "Out of reach" instead of "Needs Marked". Display only: nothing reads it to decide a cast.
+static func out_of_reach(card: Dictionary, view: Dictionary) -> bool:
+	var effects: Array[Dictionary] = conditional_effects(card)
+	if effects.is_empty() or not detonate_status_of(card).is_empty():
+		return false
+	var held_elsewhere: bool = false
+	for effect: Dictionary in effects:
+		var condition: Dictionary = effect["condition"]
+		if String(condition.get("type", "")) != EffectCondition.TARGET_HAS_STATUS or condition_live(effect, card, view):
+			return false
+		for enemy: Variant in (view.get("enemies", []) as Array):
+			var entry: Dictionary = enemy
+			if not bool(entry.get("dead", false)) and (entry.get("statuses", []) as Array).has(String(condition.get("status_id", ""))):
+				held_elsewhere = true
+	return held_elsewhere
 
 
 ## MAP3b: the status a card cashes in (the first `detonate_status` effect's `status_id`), or "".
@@ -204,7 +222,7 @@ static func primed_for(slot_type: String, card_id: String, primed_state: Array[D
 ##   slot_type, card_id
 ##   chips        keywords first, then derived tags (all of them; the UI picks how many to draw)
 ##   keywords     the authored keywords only; keyword_rules maps each to its rule text (data/keywords.json)
-##   has_condition, condition_text ("" without one), condition_live
+##   has_condition, condition_text ("" without one), condition_live, condition_out_of_reach (SC3g)
 ##   detonate_status ("" unless the card cashes a status in), detonate_stacks (the most stacks of it on one enemy in the card's area, MAP3b)
 ##   primed, primed_time_left (seconds, -1 = no limit), primed_duration (the full window, for a bar), primed_charges
 static func slot_info(slot_type: String, card_id: String, view: Dictionary, primed_state: Array[Dictionary], text: Dictionary) -> Dictionary:
@@ -232,6 +250,7 @@ static func slot_info(slot_type: String, card_id: String, view: Dictionary, prim
 		"has_condition": has_condition,
 		"condition_text": condition_display(card, text) if has_condition else "",
 		"condition_live": has_condition and is_live(card, view),
+		"condition_out_of_reach": has_condition and out_of_reach(card, view),
 		"detonate_status": detonate_status_of(card),
 		"detonate_stacks": stacks_in_area(card, detonate_status_of(card), view) if not detonate_status_of(card).is_empty() else 0,
 		"primed": not matching.is_empty(),

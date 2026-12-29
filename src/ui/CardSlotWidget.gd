@@ -44,6 +44,8 @@ var _condition_short_card: String = UNSET
 ## value of a scaled card as candidates (longest first; the slot picks the one that fits).
 var _swap_line: String = ""
 var _condition_only: String = ""
+## SC3g: a target with the wanted status exists but is outside the card's area: the reason pill says so.
+var _out_of_reach: bool = false
 var _free_line: String = ""
 ## UX1a: the element word of the card in the slot ("Fire"), "" for none.
 var _element_mark: String = ""
@@ -262,7 +264,7 @@ func _draw_cues(r: Rect2, inset: float) -> void:
 ## the scale value stays (it is a number the player acts on).
 func _draw_pills() -> void:
 	var lit: bool = _primed or float(_glow["level"]) >= 0.5 or float(_spent["level"]) > 0.01
-	var lines: Array[Dictionary] = ConditionCue.pill_lines(_swap_line, _scale_candidates, "" if lit else _condition_only, "" if lit else _free_line, int(_cfg.get("pill_max", 2)), _ready_state, _swaps_locked)
+	var lines: Array[Dictionary] = ConditionCue.pill_lines(_swap_line, _scale_candidates, "" if lit else _reason_line(), "" if lit else _free_line, int(_cfg.get("pill_max", 2)), _ready_state, _swaps_locked)
 	var font: Font = key_label.get_theme_font("font")
 	var min_px: int = int(_cfg.get("condition_min_font_px", 12))
 	var base_px: int = maxi(roundi(float(_cfg.get("condition_font_size", 12)) * _scale), min_px)
@@ -406,6 +408,9 @@ func update_synergy(info: Dictionary, delta: float) -> void:
 		chip_row.show_chips([String(_cfg.get("curse_chip_text", ""))] if _is_curse(_card_id) else info.get("chips", []))
 	_condition_text = String(info.get("condition_text", ""))
 	_refresh_scale(info.get("scaled", []))
+	var out_of_reach: bool = bool(info.get("condition_out_of_reach", false))
+	var reach_changed: bool = out_of_reach != _out_of_reach
+	_out_of_reach = out_of_reach
 	_live_target = bool(info.get("condition_live", false)) or SlotCues.detonate_live(info, int(_cfg.get("detonate_live_stacks", 2)))
 	var before_level: float = float(_glow["level"])
 	_glow = SlotCues.glow_step(_glow, _live_target, delta, float(_cfg.get("live_attack", 0.08)), float(_cfg.get("live_hold", 0.3)), float(_cfg.get("live_release", 0.25)))
@@ -414,7 +419,7 @@ func update_synergy(info: Dictionary, delta: float) -> void:
 	var charges: int = int(info.get("primed_charges", 0)) if primed else 0
 	var before_spent: float = float(_spent["level"])
 	_spent = SlotCues.spent_step(_spent, _primed, primed, _primed_fraction, delta, float(_cfg.get("primed_spent_duration", 0.6)), float(_cfg.get("primed_expired_below", 0.08)))
-	var changed: bool = primed != _primed or charges != _primed_charges or not is_equal_approx(fraction, _primed_fraction) or not is_equal_approx(before_level, float(_glow["level"])) or not is_equal_approx(before_spent, float(_spent["level"]))
+	var changed: bool = reach_changed or primed != _primed or charges != _primed_charges or not is_equal_approx(fraction, _primed_fraction) or not is_equal_approx(before_level, float(_glow["level"])) or not is_equal_approx(before_spent, float(_spent["level"]))
 	_primed = primed
 	_primed_fraction = fraction
 	_primed_charges = charges
@@ -443,7 +448,14 @@ func spent_used() -> bool:
 
 ## The dim reason line of the card in the slot ("" for a card with no condition).
 func condition_short() -> String:
-	return _condition_short
+	return _reason_line() if _swap_line == "" else _condition_short
+
+
+## Why a conditional card is not lit: what it needs, or "Out of reach" when a target that has it is elsewhere (SC3g).
+func _reason_line() -> String:
+	if _condition_only == "" or not _out_of_reach:
+		return _condition_only
+	return String((RunConfig.ui().get("slot_condition", {}) as Dictionary).get("out_of_reach", _condition_only))
 
 
 ## `penalty` is what swapping away the revealed card costs now (CardSlot.current_swap_penalty(stat_modifiers)) and `base_penalty` what it costs with no

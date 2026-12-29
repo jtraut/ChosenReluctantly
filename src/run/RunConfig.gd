@@ -567,6 +567,7 @@ static func _validate_ui(ui_value: Variant) -> Array[String]:
 	if u.has("event"):
 		errors.append_array(_validate_event_text(u["event"]))
 	errors.append_array(_validate_effect_text(u.get("effect")))
+	errors.append_array(_validate_held_subclass_text(u))
 	if typeof(u.get("next_line")) != TYPE_STRING or String(u["next_line"]).count("%d") != 2 or String(u["next_line"]).count("%s") != 1:
 		errors.append("ui.next_line must be a format string with two %d and one %s")
 	return errors
@@ -677,6 +678,20 @@ const EFFECT_TEXT_GROUPS: Dictionary = {
 	"buff_stats": ["slot_cooldown_skip", "status_damage_mult", "card_damage_mult_vs_status"],
 	"scale": ["self_stacks", "deck_count", "max", "consume"],
 }
+
+
+## SC3g: the slot's "Out of reach" line and the pause screen's title for a held subclass (name, then side).
+static func _validate_held_subclass_text(u: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var slot: Variant = u.get("slot_condition")
+	var reach: Variant = (slot as Dictionary).get("out_of_reach") if slot is Dictionary else null
+	if typeof(reach) != TYPE_STRING or String(reach).strip_edges().is_empty():
+		errors.append("ui.slot_condition.out_of_reach must be a non-empty string")
+	var subclass: Variant = u.get("subclass")
+	var title: Variant = (subclass as Dictionary).get("pause_title") if subclass is Dictionary else null
+	if typeof(title) != TYPE_STRING or String(title).count("%s") != 2:
+		errors.append("ui.subclass.pause_title must be a string with two %s (the name, then the side)")
+	return errors
 
 
 static func _validate_effect_text(effect: Variant) -> Array[String]:

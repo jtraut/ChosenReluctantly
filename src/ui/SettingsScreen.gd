@@ -36,6 +36,8 @@ var save_note_label: Label = null
 ## BD2: the relics of the run in progress (name, rule, flavour), and the ones given up. Built in code, only in a run.
 var relic_section: VBoxContainer = null
 var relic_header: Label = null
+## SC3g: the held subclass(es), name and passive rule, above the relic header. Hidden with none.
+var subclass_box: VBoxContainer = null
 var relic_scroll: ScrollContainer = null
 var relic_list: VBoxContainer = null
 var relic_given_up_label: Label = null
@@ -217,6 +219,11 @@ func _build_relic_section() -> void:
 	relic_section.visible = false
 	column.add_child(relic_section)
 	column.move_child(relic_section, resume_button.get_index())
+	subclass_box = VBoxContainer.new()
+	subclass_box.name = "Subclass"
+	subclass_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	subclass_box.visible = false
+	relic_section.add_child(subclass_box)
 	relic_header = Label.new()
 	relic_header.name = "Header"
 	relic_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -264,6 +271,7 @@ func refresh_relics() -> void:
 	var s := GameOverScreen.ui_scale(get_viewport().get_visible_rect().size.y, float(cfg["reference_height"]))
 	column.add_theme_constant_override("separation", roundi(float(cfg["run_separation"]) * s))  # tighter in a run: the relic list needs the height
 	_style_plate(cfg, s)
+	_fill_subclasses(controller, cfg, s)  # before the list is sized, so its height counts
 	var texts: Dictionary = RunConfig.ui().get("relic", {})
 	var owned: Array[Dictionary] = controller.owned_relics()
 	var swap: Dictionary = controller.relic_swap_state()
@@ -303,6 +311,25 @@ func refresh_relics() -> void:
 	_style_relic_section(cfg, s)
 	relic_section.update_minimum_size()
 	_keep_clear_of_slots()
+
+
+## One block per held subclass: "Assassin  (Class subclass)" and its passive's rule, read from the run's snapshot.
+func _fill_subclasses(controller: RunController, cfg: Dictionary, s: float) -> void:
+	for child in subclass_box.get_children():
+		subclass_box.remove_child(child)
+		child.queue_free()
+	var held: Array[Dictionary] = SubclassChip.held(controller.state())
+	subclass_box.visible = not held.is_empty()
+	var texts: Dictionary = RunConfig.ui().get("subclass", {})
+	var width: float = float(cfg["relic_list_width"]) * s
+	for entry: Dictionary in held:
+		var side: String = String((texts.get("side_names", {}) as Dictionary).get(String(entry["side"]), ""))
+		var title: Label = _relic_text(String(texts.get("pause_title", "%s  (%s subclass)")) % [String(entry["name"]), side], roundi(float(cfg["relic_name_font_size"]) * s), Color.html(String(cfg["title_color"])), false)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		subclass_box.add_child(title)
+		var rule: Label = _relic_text(String(entry["rule_text"]), roundi(float(cfg["relic_rule_font_size"]) * s), Color.html(String(cfg["line_color"])), true, width)
+		rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		subclass_box.add_child(rule)
 
 
 ## The height the relic list may take: what is left above the slot bar after the other rows of the panel and the plate's padding.

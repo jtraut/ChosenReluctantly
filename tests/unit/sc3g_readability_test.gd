@@ -108,3 +108,38 @@ func test_the_new_strings_are_validated() -> void:
 		broken["slot_condition"]["out_of_reach"] = bad
 		broken["subclass"]["pause_title"] = bad
 		assert_int(RunConfig._validate_held_subclass_text(broken).size()).override_failure_message(str(bad)).is_equal(2)
+
+
+func _run_state(character: String, subclass_ids: Array) -> RunState:
+	var state := RunState.new_run(7, [] as Array[String], 3, character)
+	for id: String in subclass_ids:
+		assert_str(SubclassStart.grant(state, id)).is_empty()
+	return state
+
+
+func test_the_chip_lists_every_shipped_subclass_from_data_and_survives_a_save() -> void:
+	for id: String in ["battlemage", "assassin", "thief"]:
+		var data: Dictionary = SubclassDatabase.get_subclass(id)
+		var state: RunState = _run_state(String(data["parent"]), [id])
+		var loaded: RunState = RunState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+		for shown: RunState in [state, loaded]:
+			var held: Array[Dictionary] = SubclassChip.held(shown)
+			assert_int(held.size()).override_failure_message(id).is_equal(1)
+			assert_str(String(held[0]["name"])).is_equal(String(data["display_name"]))
+			assert_str(String(held[0]["rule_text"])).is_equal(String((data["passive"] as Dictionary)["rule_text"]))
+	assert_array(SubclassChip.held(_run_state("rogue", []))).is_empty()
+	assert_array(SubclassChip.held(null)).is_empty()
+
+
+func test_the_chip_shows_only_when_something_is_held() -> void:
+	var chip := SubclassChip.new()
+	add_child(chip)
+	auto_free(chip)
+	chip.configure(UiConfig.hud(), 1.0)
+	assert_float(chip.row_height()).is_equal(0.0)
+	chip.set_entries(SubclassChip.held(_run_state("rogue", ["thief"])))
+	assert_bool(chip.visible).is_true()
+	assert_float(chip.row_height()).is_greater(20.0)
+	chip.set_entries(SubclassChip.held(_run_state("rogue", [])))
+	assert_bool(chip.visible).is_false()
+	assert_float(chip.row_height()).is_equal(0.0)

@@ -14,6 +14,7 @@ class_name Hud
 
 var dodge_pips: DodgePips = null
 var relic_row: RelicRow = null
+var subclass_chip: SubclassChip = null
 var status_readout: StatusReadout = null
 var relic_cues: RelicCueLayer = null
 var player: Player = null
@@ -33,6 +34,12 @@ func _ready() -> void:
 	var host: Node = get_parent()
 	relic_row.bind(host.get_node_or_null("RunController") as RunController if host != null else null, host)
 	relic_row.relics_set.connect(_apply_layout)
+	subclass_chip = SubclassChip.new()
+	subclass_chip.name = "SubclassChip"
+	subclass_chip.visible = false
+	$Root.add_child(subclass_chip)
+	subclass_chip.bind(host.get_node_or_null("RunController") as RunController if host != null else null)
+	subclass_chip.chips_changed.connect(_apply_layout)
 	relic_cues = RelicCueLayer.new()
 	relic_cues.name = "RelicCues"
 	$Root.add_child(relic_cues)
@@ -85,7 +92,12 @@ func _apply_layout() -> void:
 	relic_cues.configure(cfg, s)
 	var rr := HudLayout.relic_row_rect(vp, cfg, relic_row.entries().size())
 	relic_row.configure(cfg, s)
-	relic_row.position = rr.position
+	# SC3g: the held subclass sits above the relics, which move down by its height (nothing moves with none held).
+	subclass_chip.configure(cfg, s)
+	var chip_h: float = subclass_chip.row_height()
+	subclass_chip.position = rr.position
+	subclass_chip.size = Vector2(rr.size.x, chip_h)
+	relic_row.position = rr.position + Vector2(0.0, chip_h + (float(cfg["relic_chip_gap"]) * s if chip_h > 0.0 else 0.0))
 	relic_row.size = rr.size
 
 	var hp := HudLayout.health_rect(vp, cfg)

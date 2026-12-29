@@ -294,6 +294,9 @@
         "gap": 0.08,
         "boss_height": 0.75,
         "outline_width": 0.09,
+        "blink_window": 1.0,
+        "blink_hz": 2.5,
+        "blink_alpha": 0.2,
         "render_priority": 9
     },
     "popups": {

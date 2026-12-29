@@ -36,6 +36,8 @@ const STARS_RULES: Dictionary = {
 ## SC3e: the optional display block "mark_cue" (read by StatusMarkCue only, never by combat).
 const MARK_SHAPES: Array[String] = ["reticle", "note"]
 const MARK_SIDES: Array[String] = ["left", "right"]
+## SC3g: the optional "priority" (which mark colours the outline) is a whole number up to this.
+const MARK_PRIORITY_MAX := 100
 
 ## Per effect_type required numbers. field -> [min, max, min_inclusive].
 const NUMBER_RULES_BY_TYPE: Dictionary = {
@@ -161,6 +163,11 @@ static func _validate_mark_cue(cue: Variant) -> Array[String]:
 	for key: String in ["color", "outline_color"]:
 		if typeof(block.get(key)) != TYPE_STRING or not Color.html_is_valid(String(block[key])):
 			errors.append("'mark_cue.%s' must be a hex color" % key)
+	# SC3g, both optional: "scale" shrinks a weaker mark's icon and outline; "priority" says which mark colours the outline when both are on.
+	if block.has("scale") and not EffectTemplates.number_in(block["scale"], 0.0, 1.0, false):
+		errors.append("'mark_cue.scale' must be a number above 0 and at most 1")
+	if block.has("priority") and (not EffectTemplates.number_in(block["priority"], 0.0, float(MARK_PRIORITY_MAX), true) or float(block["priority"]) != floorf(float(block["priority"]))):
+		errors.append("'mark_cue.priority' must be a whole number from 0 to %d" % MARK_PRIORITY_MAX)
 	return errors
 
 

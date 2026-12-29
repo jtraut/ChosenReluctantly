@@ -2,6 +2,8 @@ class_name StatusMarkCue
 extends Node3D
 ## SC3e: the mark over an enemy. Every active status with a `mark_cue` block in data/statuses.json shows its icon just under the HP bar (its own fixed slot, its own
 ## shape, so two marks never read as one and neither moves when the other ends), and the body gets a tinted outline while any mark is on.
+## SC3g: an icon blinks in the last `blink_window` seconds of its status, read from the status's own remaining time (so a refresh stops it and a pause holds it),
+## and a weaker mark ("scale" and "priority" in its `mark_cue`) has a smaller icon and a thinner outline, which the stronger one overrides.
 ## It reads which statuses are marks from data (never an id), reacts to the status signals and the owner's death, and only processes while something shows.
 ## Added next to StatusStackLabel (EnemyHpBar for enemies, BossHpBar for bosses). Display only. Sizes: data/ui.json `mark_cue`.
 
@@ -99,13 +101,41 @@ func refresh() -> void:
 		if not _icons.has(id):
 			_icons[id] = _make_icon(cue_of(id))
 			add_child(_icons[id])
-	_set_outline(cue_of(ids[0]) if not ids.is_empty() else {})
+	_set_outline(cue_of(outline_id(ids)) if not ids.is_empty() else {})
 	set_process(not ids.is_empty())
 	_follow()
+	_blink()
 
 
 func _process(_delta: float) -> void:
 	_follow()
+	_blink()
+
+
+## The mark that colours the outline: the highest `priority` among `ids` (the first of them on a tie).
+static func outline_id(ids: Array[String]) -> String:
+	var best: String = ""
+	for id: String in ids:
+		if best == "" or int(cue_of(id).get("priority", 0)) > int(cue_of(best).get("priority", 0)):
+			best = id
+	return best
+
+
+## Icon opacity with `time_left` seconds of the status remaining: 1.0 until the last `blink_window`, then dim and full in turn, starting dim.
+static func blink_alpha(time_left: float, cfg: Dictionary) -> float:
+	var window: float = float(cfg["blink_window"])
+	if time_left > window:
+		return 1.0
+	return float(cfg["blink_alpha"]) if fposmod((window - time_left) * float(cfg["blink_hz"]), 1.0) < 0.5 else 1.0
+
+
+func _blink() -> void:
+	if _status == null or not is_instance_valid(_status):
+		return
+	for id: String in _icons:
+		var icon := _icons[id] as Sprite3D
+		if icon.visible:
+			icon.modulate.a = blink_alpha(_status.status_time_left(id), _cfg)
 
 
 ## The icons hang from the HP bar (which the crowd layout may have lifted), or part way up a body that has none (a boss).
@@ -123,7 +153,7 @@ func _make_icon(cue: Dictionary) -> Sprite3D:
 	if _body != null and _body.mesh != null:
 		half_body = _body.mesh.get_aabb().size.x * 0.5 * absf(_body.scale.x)
 	var large: bool = host.get_node_or_null("EnemyHpBar") == null
-	var size: float = float(_cfg["large_icon_size"] if large else _cfg["icon_size"])
+	var size: float = float(_cfg["large_icon_size"] if large else _cfg["icon_size"]) * float(cue.get("scale", 1.0))
 	var icon := Sprite3D.new()
 	icon.texture = icon_texture(String(cue["shape"]), Color.html(String(cue["color"])))
 	icon.pixel_size = size / float(TEXTURE_PIXELS)
@@ -147,7 +177,7 @@ func _set_outline(cue: Dictionary) -> void:
 		if _outline != null and _body.material_overlay == _outline:
 			_body.material_overlay = null
 		return
-	_outline = outline_material(Color.html(String(cue["outline_color"])), _body.mesh is BoxMesh, float(_cfg["outline_width"]))
+	_outline = outline_material(Color.html(String(cue["outline_color"])), _body.mesh is BoxMesh, float(_cfg["outline_width"]) * float(cue.get("scale", 1.0)))
 	_body.material_overlay = _outline  # material_override is left alone: the hit flash and the stun tint own it
 
 

@@ -143,3 +143,72 @@ func test_the_chip_shows_only_when_something_is_held() -> void:
 	chip.set_entries(SubclassChip.held(_run_state("rogue", [])))
 	assert_bool(chip.visible).is_false()
 	assert_float(chip.row_height()).is_equal(0.0)
+
+
+const CHASER := "res://scenes/enemies/MeleeChaser.tscn"
+
+
+func _marked_enemy(statuses: Array, seconds: float = 4.0) -> Enemy:
+	var enemy: Enemy = (load(CHASER) as PackedScene).instantiate()
+	add_child(enemy)
+	auto_free(enemy)
+	enemy.set_physics_process(false)
+	await get_tree().process_frame
+	enemy.status_manager.set_process(false)  # the remaining time moves only when the test moves it
+	for id: String in statuses:
+		enemy.status_manager.apply_status(id, StatusDatabase.get_status(id), seconds)
+	return enemy
+
+
+func test_the_blink_covers_only_the_last_second() -> void:
+	var cfg: Dictionary = UiConfig.mark_cue()
+	var dim: float = float(cfg["blink_alpha"])
+	for left: float in [4.0, 1.5, 1.01]:
+		assert_float(StatusMarkCue.blink_alpha(left, cfg)).is_equal(1.0)
+	assert_float(StatusMarkCue.blink_alpha(0.99, cfg)).is_equal(dim)
+	assert_float(StatusMarkCue.blink_alpha(0.75, cfg)).is_equal(1.0)  # 2.5 Hz: half a cycle is 0.2 s
+	assert_float(StatusMarkCue.blink_alpha(0.55, cfg)).is_equal(dim)
+
+
+func test_the_icon_blinks_from_the_status_time_and_a_refresh_stops_it() -> void:
+	var enemy: Enemy = await _marked_enemy(["marked"], 0.95)
+	var cue := enemy.get_node(StatusMarkCue.NODE_NAME) as StatusMarkCue
+	await get_tree().process_frame
+	var icon: Sprite3D = cue.icon_of("marked")
+	assert_float(icon.modulate.a).is_equal_approx(float(UiConfig.mark_cue()["blink_alpha"]), 0.01)
+	assert_bool(icon.visible).is_true()
+	enemy.status_manager.apply_status("marked", StatusDatabase.get_status("marked"), 4.0)
+	await get_tree().process_frame
+	assert_float(icon.modulate.a).is_equal(1.0)
+
+
+func test_noted_is_smaller_and_thinner_and_marked_wins() -> void:
+	var noted: Enemy = await _marked_enemy(["noted"])
+	var both: Enemy = await _marked_enemy(["noted", "marked"])
+	var noted_cue := noted.get_node(StatusMarkCue.NODE_NAME) as StatusMarkCue
+	var both_cue := both.get_node(StatusMarkCue.NODE_NAME) as StatusMarkCue
+	var weak: ShaderMaterial = noted.body_mesh.material_overlay
+	var strong: ShaderMaterial = both.body_mesh.material_overlay
+	assert_float(float(weak.get_shader_parameter("width"))).is_less(float(strong.get_shader_parameter("width")) * 0.8)
+	assert_that(strong.get_shader_parameter("tint")).is_equal(Color.html(String(StatusMarkCue.cue_of("marked")["outline_color"])))
+	assert_float(noted_cue.icon_of("noted").pixel_size).is_less(both_cue.icon_of("marked").pixel_size * 0.8)
+	assert_array(both_cue.shown_ids()).contains_exactly(["marked", "noted"])
+	# Marked ends first: the weak look comes back.
+	both.status_manager.consume_status("marked")
+	await get_tree().process_frame
+	assert_object(both.body_mesh.material_overlay).is_same(weak)
+
+
+func test_the_new_mark_keys_are_validated() -> void:
+	var entry: Dictionary = StatusDatabase.get_status("noted").duplicate(true)
+	assert_array(StatusDatabase.validate_entry(entry)).is_empty()
+	for key: String in ["scale", "priority"]:
+		for bad: Variant in ["1", null, true, [], -1, 101, 0.5 if key == "priority" else 1.5]:
+			var broken: Dictionary = entry.duplicate(true)
+			(broken["mark_cue"] as Dictionary)[key] = bad
+			assert_int(StatusDatabase.validate_entry(broken).size()).override_failure_message("%s = %s" % [key, bad]).is_equal(1)
+	for key: String in ["blink_window", "blink_hz", "blink_alpha"]:
+		for bad: Variant in ["1", null, true, [], 0, 4.0 if key == "blink_hz" else -1.0]:
+			var block: Dictionary = UiConfig.mark_cue()
+			block[key] = bad
+			assert_int(UiConfig.validate_mark_cue(block).size()).override_failure_message("%s = %s" % [key, bad]).is_equal(1)

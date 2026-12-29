@@ -573,7 +573,12 @@ const DEFAULT_MARK_CUE: Dictionary = {
 	"boss_height": 0.75,
 	"outline_width": 0.09,
 	"render_priority": 9,
+	"blink_window": 1.0,
+	"blink_hz": 2.5,
+	"blink_alpha": 0.2,
 }
+## SC3g: a blink faster than this is uncomfortable to watch; a dim alpha of 1 would be no blink at all.
+const MARK_BLINK_MAX_HZ := 3.0
 
 
 static func mark_cue() -> Dictionary:
@@ -591,6 +596,10 @@ static func validate_mark_cue(block: Dictionary) -> Array[String]:
 		var value: Variant = block.get(key)
 		if (typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT) or float(value) <= 0.0:
 			problems.append("%s must be a number above 0" % key)
+		elif key == "blink_hz" and float(value) > MARK_BLINK_MAX_HZ:
+			problems.append("blink_hz must be at most %s" % str(MARK_BLINK_MAX_HZ))
+		elif key == "blink_alpha" and float(value) >= 1.0:
+			problems.append("blink_alpha must be below 1")
 	return problems
 
 

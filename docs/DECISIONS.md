@@ -3677,3 +3677,7 @@ His changes are recorded in GDD §3, §7 "Player defences" and §8. These are ga
 - **N2 and N5 (whose icon is whose in a tight pile) go to the SC3f playtester.** N1 (stolen tag colour unchecked) is accepted, like the older colour keys.
 - **N6 (an enemy already in range on its first tick winds up before it turns) goes to ENM1,** which reworks enemies. qa saw it only in a capture setup. [Rejected: fixing it now, which could move the hashes.]
 - **The intermittent `sc3d_qa` failure stays open as a known issue.** qa couldn't reproduce it in 7 suite runs and 720 looped trials. The assert now prints more. [Rejected: holding SC3 for it.]
+
+## 2026-12-29 - SC3f1 triage (game-lead; measured 1447128)
+- **SC3 goes on to qa, playtest and a tag while D74 is open.** Both Rogue gates trip (human 43 over 42, off 58 under 62), but each change is about one standard deviation and they point in opposite directions, and the director needs a build to judge. [Rejected: holding the tag for his answer; tuning, which the brief rules out; and re-running on new seeds unasked, since picking seeds after a trip weakens the gate.]
+- **qa looks into the run-to-run carry-over before the tag,** because if it reaches the real game it's a bug players can hit. [Rejected: filing it as sim noise.]

@@ -10,19 +10,18 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - **SC3b: qa PASS bb892c9;** closes with SC3f's docs pass.
 - **SC3c: qa PASS ef711d3;** closes with SC3f's docs pass.
 - **SC3d: qa PASS 61a03cd;** closes with SC3f's docs pass.
-- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 (72-run measurement) was cut off 2026-12-23 after 5c09dd4 (the `-Tally` flag, not yet reviewed by qa); a fresh gameplay-dev resumes it.** Its raw logs are in `logs/sc3f/old/` (gitignored), driver `logs/sc3f/drv.sh`, pre-SC3 worktree at `C:/Users/jaket/AppData/Local/Temp/claude/s/691647854199/scratchpad/pre-sc3` (41ca262).
-  - **Done:** the Rogue just before SC3 still gives human 38 (6/5/6/9/8/4) and off 63 (9/12/12/8/11/11), seeds 1/13/25/37/49/61. No full re-measure needed.
-  - **Remaining:** (1) the review file `docs/reviews/2026-12-23-sc3f-sim.md`, with those rows; (2) the Wizard identity check: old human-1, human-49 and off-49 are done, old off-1 was cut off and must be re-run, then the same four at HEAD; (3) Rogue at HEAD with `-Tally`, human and off, 72 runs each: random pick, Assassin, Thief; (4) Rogue relic medians, routes `relic` and `safe`, off bot; (5) the write-up against the gates.
+- **SC3e: qa PASS a570f77;** closes with SC3f's docs pass. **SC3f1 measured 1447128 (dfc18ba..c6687bc, `docs/reviews/2026-12-23-sc3f-sim.md`):** both Rogue gates trip, human 43 (ceiling 42) and off 58 (floor 62). It's D74, with the director; nothing is tuned. **SC3f2 is with qa.** The pre-SC3 worktree (`C:/Users/jaket/AppData/Local/Temp/claude/s/691647854199/scratchpad/pre-sc3`, 41ca262) stays until qa is done with it.
 - **STAT1b: qa PASS b7dd810** (`docs/reviews/2026-12-22-stat1b-qa.md`; full suite 3604 in 284, 0 failures, also covering df88afd; four hashes unchanged; Wizard A/B across the 75% armour cap identical run by run). It closes with the next docs pass (SC3 or the next player-visible close), like STAT1a did.
 
 ## Exact next step
-1. **Next: gameplay-dev finishes SC3f1's Remaining list above** (ROADMAP SC3f) -> SC3f2 qa with the full suite and a review of 5c09dd4 -> playtester -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
+1. **Next: SC3f2 qa** (full suite, review of 5c09dd4, the run-to-run carry-over in Known issues) -> playtester -> tech-writer -> tag. SC3 grants no evade, so the `Projectile._apply_status` gap stays with ENM1.
 2. After SC3: FEEL1 -> SC4 -> ENM1 -> ENM2 -> PACE1 (his play of FEEL1 and ENM1 comes first) -> MD1 -> STAT2 -> GEAR1-GEAR5 (STATS.md §10).
 3. Small cleanups for any sitting that touches these files: the SC2d3 qa nits (t_decks_qa guard) and `--subclass=` with the wrong class, which prints an error and carries on instead of exiting 2 (`RunSession.gd:126`; older than SC3b).
 
-**Next role:** gameplay-dev (SC3f1), then qa with the full suite, playtester, tech-writer. Nothing waits on the director.
+**Next role:** qa (SC3f2), then playtester, tech-writer, tag. D74 waits on the director and doesn't block these.
 
 ## Current baselines
+- **Rogue after SC3 (SC3f1, 72 runs, `-Route first`):** human 43, off 58 (random pick); Assassin 42 / 59, Thief 42 / 59 (forced). Just before SC3: 38 / 63. Relic medians `relic` 15.0, `safe` 6.0. Wizard identical over 48 runs (seeds 1 and 49, `-Stance kite`).
 - **Suite after SC3d (qa 61a03cd): one full run, 3670 in 291, 1 failure** (a stale list in `map4_qa`, fixed and re-run alone). With `sc3d_qa` added, expect 3683 in 292; not yet run as one.
 - **Suite after SC3b (qa 9ec9e7b): 3641 in 288, 0 failures, one full run** (then `sc3b_qa` went from 7 cases to 6, re-run alone, so expect 3640).
 - **Suite after STAT1b (qa b7dd810): 3604 in 284, 0 failures, one full run.**
@@ -59,6 +58,7 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - (tech-writer note: `docs/ARCHITECTURE.md` is about 485 lines, over its ~400 target; a dedicated trim pass is still owed. ARCHITECTURE and CHANGELOG are CRLF, README LF.)
 
 ## Known issues
+- **A sim run depends a little on the runs before it in the same process (SC3f1).** 7 of 152 paired runs differ in time, casts and damage, with the same result and rooms reached. Run seed 8 alone takes 549 s, but 550 s after a mixed batch. Cause unknown, and unknown whether it reaches the real game (Try again) or predates SC3. With qa in SC3f2.
 - **SC3e qa notes (fd4304d):** `sc3d_qa` `test_the_payoff_window_is_inclusive_at_two_seconds` failed once for the builder; qa couldn't reproduce it (7 suite runs, 720 loops), cause unknown. If it fails again, keep the assert line. N6 for ENM1: an enemy in range on its first tick winds up before it turns (`Enemy.gd:368`).
 - **SC3b qa notes (bb892c9):** marks are effectively invisible in play until SC3e (the word shows once per launch). An "If Marked" bonus is a second hit with its own crit roll, like earlier conditional cards. For SC3f's report: Exsanguinate with marks, a forced crit and x1.5 Bleed ticks totals 418.8 at 5 stacks and 778.8 at 10; whether a run can reach 10 is unchecked.
 - **SC3a qa nits (48f3b42):** `RelicOffer.for_run` is only called by tests; a second forced move over a running card dash drops its pending pass events (older than SC3a, not expected in play).
@@ -113,9 +113,9 @@ Last updated: 2026-12-29 (SC3f1 resumed after a cutoff). STATE holds only what's
 - **SC1b qa nits (cbe24de):** the wave sim has no subclass pick tally (add one with SC2's content, for the dominate-or-never-picked check); a pick-time card reject is disabled at 0 rejects, like any reward; the error text "unknown pending value subclass" blames the pending value, not the missing id (fix with B1).
 - Re-run the reload soak whenever Main, Juice, Player or the autoloads change.
 
-**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72-D73 answered (D73 = D, 2026-12-22). Next free: D74. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 answered 2026-12-22 (keep it). Next eyes number: 78.
+**D-numbers:** D21-D69 answered (D65-D69 on 2026-12-17); D70-D71 answered 2026-12-17; D72-D73 answered (D73 = D, 2026-12-22). D74 open (Rogue gates after SC3). Next free: D75. Eyes 73 expired at META3's close (default kept); eyes 74 expired at META3c's close (defaults kept and built). Eyes 75 expired at TL7's close (default kept). Eyes 76 expired at UX3b's close (default kept). Eyes 77 answered 2026-12-22 (keep it). Next eyes number: 78.
 
 **Orchestration:** game-lead has the `Agent` tool. Restart with `claude --agent game-lead` and say "continue the pass". Run roles one at a time; each role commits only its own paths. A role that stops with a `Remaining:` list gets a fresh agent, never a resumed one.
 
 ## Open questions
-All director-facing items are in `docs/OPEN_ITEMS.md`: no decisions or eyes items open; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.
+All director-facing items are in `docs/OPEN_ITEMS.md`: D74 open, no eyes items; the round 2 vision check and a timed run; under "Later, optional", class names and the research digest.

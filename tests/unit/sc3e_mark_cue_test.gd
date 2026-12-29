@@ -6,6 +6,11 @@ const CHASER := "res://scenes/enemies/MeleeChaser.tscn"
 const GUARDIAN := "res://scenes/enemies/BossGuardian.tscn"
 
 
+## A suite that emits a death signal resets the account session (threed_qa guard, SC3f2).
+func after() -> void:
+	LoadoutSession.reset()
+
+
 func after_test() -> void:
 	CombatEvents.reset()
 	Juice.reset()
